@@ -343,7 +343,7 @@ button:disabled{opacity:.5}
   <button id="flip">Balik Papan</button>
  </div>
 
- <div class="analysis-controls">
+ <div class="analysis-controls" id="analysisControls">
   <select id="level">
    <option value="100">Cepat</option>
    <option value="100" selected>Seimbang</option>
@@ -353,8 +353,8 @@ button:disabled{opacity:.5}
   <button id="analyze">Analisis Posisi</button>
  </div>
 
- <div class="panel">
-  <h2>Rekomendasi AI</h2>
+ <div class="panel" id="analysisPanel">
+  <h2 id="recommendationTitle">Rekomendasi AI</h2>
   <div id="recommendations" class="small">
    Pilih Analisis Posisi untuk mendapatkan rekomendasi.
   </div>
@@ -993,6 +993,9 @@ modeEl.addEventListener("change",()=>{
  const computerMode=isComputerMode();
  const analysisMode=modeEl.value==="analysis";
  sideEl.closest(".side-picker").style.display=(computerMode||analysisMode)?"flex":"none";
+ document.getElementById("analysisControls").style.display=modeEl.value==="two"?"none":"flex";
+ document.getElementById("recommendationTitle").style.display=modeEl.value==="two"?"none":"block";
+ recommendationsEl.style.display=modeEl.value==="two"?"none":"block";
  computerControlsEl.style.display="none";
  if(computerTurnTimer)clearTimeout(computerTurnTimer);
  if(engineBusy)stopAnalysis();
