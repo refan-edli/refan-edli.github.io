@@ -58,11 +58,10 @@ body{
 }
 .app{max-width:520px;margin:auto;display:none}
 .app.active{display:block}
-#workspace{max-width:1050px;margin:0 auto;display:grid;grid-template-columns:minmax(190px, .72fr) minmax(0,1.5fr);gap:18px;align-items:start}
-#modeMenu{width:100%;min-height:calc(100vh - 40px);display:flex;flex-direction:column;justify-content:center;gap:14px;padding:18px;background:#211a22;border:1px solid #493943;border-radius:16px}
-#modeMenu h2{font-size:20px;text-align:center;margin:0 0 5px}
+#modeMenu{max-width:520px;width:100%;min-height:calc(100vh - 40px);margin:0 auto;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:22px;background:#211a22;border:1px solid #493943;border-radius:16px}
+#modeMenu h2{font-size:22px;text-align:center;margin:0 0 5px}
 #modeMenu p{font-size:13px;color:#c9b9c0;text-align:center;margin:0 0 12px}
-#computerSetup{width:100%;min-height:calc(100vh - 40px);display:none;flex-direction:column;justify-content:center;gap:14px;padding:18px;background:#211a22;border:1px solid #493943;border-radius:16px}
+#computerSetup{max-width:520px;width:100%;min-height:calc(100vh - 40px);margin:0 auto;display:none;flex-direction:column;justify-content:center;gap:14px;padding:22px;background:#211a22;border:1px solid #493943;border-radius:16px}
 #computerSetup h2{font-size:22px;text-align:center;margin:0 0 5px}
 #computerSetup p{font-size:13px;color:#c9b9c0;text-align:center;margin:0 0 12px}
 .setup-card{padding:16px;background:#241e25;border:1px solid #493943;border-radius:14px}
@@ -82,7 +81,7 @@ body{
 .mode-choice{width:100%;padding:17px 14px;text-align:left;border:1px solid #66545d;background:#30262e;border-radius:12px}
 .mode-choice strong{display:block;font-size:15px;color:#f2d19e;margin-bottom:5px}
 .mode-choice span{font-size:11px;color:#c9b9c0}
-@media(max-width:650px){#workspace{display:flex;flex-direction:column;gap:12px}#modeMenu{min-height:0;padding:14px;gap:9px}#modeMenu h2{font-size:18px}.mode-choice{padding:12px}#computerSetup{min-height:0;padding:14px}.app{width:100%}}
+@media(max-width:650px){#modeMenu{min-height:calc(100vh - 24px);padding:18px;gap:12px}#modeMenu h2{font-size:20px}.mode-choice{padding:15px}#computerSetup{min-height:calc(100vh - 24px);padding:18px}.app{width:100%}}
 .header{
  display:flex;align-items:center;justify-content:space-between;
  gap:8px;margin-bottom:15px;
@@ -254,7 +253,7 @@ button:disabled{opacity:.5}
  <div class="splash-title">AI CHESS COMPANION</div>
  <div class="splash-subtitle">READY TO PLAY</div>
 </div>
-<div id="workspace"><div id="modeMenu" aria-label="Pilih mode permainan">
+<div id="modeMenu" aria-label="Pilih mode permainan">
  <h2>PILIH MODE PERMAINAN</h2>
  <p>Pilih cara bermain yang kamu inginkan.</p>
  <button class="mode-choice" data-mode="computer">
@@ -353,7 +352,7 @@ button:disabled{opacity:.5}
   <div id="history" class="history">Belum ada langkah.</div>
  </div>
 
-</div></div>
+</div>
 
 <!-- NOTIFIKASI HASIL -->
 <div id="resultOverlay" class="result-overlay">
@@ -1414,6 +1413,8 @@ updateGameStatus();
 sideEl.style.display="none";
 computerControlsEl.style.display="none";
 function openGameMode(mode){
+ document.getElementById("modeMenu").style.display="none";
+ document.getElementById("computerSetup").style.display="none";
  if(mode==="computer"){
   sideEl.value=selectedComputerSide==="random"?(Math.random()<0.5?"w":"b"):selectedComputerSide;
  }
@@ -1426,6 +1427,7 @@ document.querySelectorAll(".mode-choice").forEach(button=>{
  button.addEventListener("click",()=>{
   const mode=button.dataset.mode;
   if(mode==="computer"){
+   document.getElementById("modeMenu").style.display="none";
    document.getElementById("computerSetup").style.display="flex";
    return;
   }
@@ -1434,6 +1436,7 @@ document.querySelectorAll(".mode-choice").forEach(button=>{
 });
 document.getElementById("backFromComputerSetup").addEventListener("click",()=>{
  document.getElementById("computerSetup").style.display="none";
+ document.getElementById("modeMenu").style.display="flex";
 });
 document.getElementById("startComputer").addEventListener("click",()=>{
  openGameMode("computer");
