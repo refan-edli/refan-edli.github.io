@@ -1418,7 +1418,7 @@ analyzeBtn.addEventListener("click",analyzePosition);
 
 renderBoard();
 updateGameStatus();
-sideEl.style.display="none";
+sideEl.closest(".side-picker").style.display="none";
 computerControlsEl.style.display="none";
 function openGameMode(mode){
  document.getElementById("modeMenu").style.display="none";
