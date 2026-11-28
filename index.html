@@ -263,6 +263,10 @@ button:disabled{opacity:.5}
 <div id="modeMenu" aria-label="Pilih mode permainan">
  <h2>PILIH MODE PERMAINAN</h2>
  <p>Pilih cara bermain yang kamu inginkan.</p>
+ <button class="mode-choice" data-mode="analysis">
+  <strong>Analisis</strong>
+  <span>Atur kedua warna sendiri dan analisis posisi catur.</span>
+ </button>
  <button class="mode-choice" data-mode="computer">
   <strong>Player vs Computer</strong>
   <span>Bermain melawan komputer sesuai level yang dipilih.</span>
@@ -270,10 +274,6 @@ button:disabled{opacity:.5}
  <button class="mode-choice" data-mode="two">
   <strong>2 Players</strong>
   <span>Bermain bergantian bersama pemain lain.</span>
- </button>
- <button class="mode-choice" data-mode="analysis">
-  <strong>Analisis</strong>
-  <span>Atur kedua warna sendiri dan analisis warna yang kamu pilih.</span>
  </button>
 </div>
 <div id="computerSetup" aria-label="Pengaturan Player vs Computer">
@@ -983,7 +983,7 @@ sideEl.addEventListener("change",()=>{
 modeEl.addEventListener("change",()=>{
  const computerMode=isComputerMode();
  const analysisMode=modeEl.value==="analysis";
- sideEl.closest(".side-picker").style.display=(computerMode||analysisMode)?"flex":"none";
+ sideEl.closest(".side-picker").style.display=analysisMode?"flex":"none";
  document.getElementById("analysisControls").style.display=modeEl.value==="two"?"none":"flex";
  document.getElementById("recommendationTitle").style.display=modeEl.value==="two"?"none":"block";
  recommendationsEl.style.display=modeEl.value==="two"?"none":"block";
@@ -1425,6 +1425,7 @@ function openGameMode(mode){
  document.getElementById("computerSetup").style.display="none";
  if(mode==="computer"){
   sideEl.value=selectedComputerSide==="random"?(Math.random()<0.5?"w":"b"):selectedComputerSide;
+  orientation=sideEl.value;
  }
  modeEl.value=mode;
  document.getElementById("computerSetup").style.display="none";
