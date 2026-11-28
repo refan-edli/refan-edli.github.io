@@ -58,21 +58,31 @@ body{
 }
 .app{max-width:520px;margin:auto;display:none}
 .app.active{display:block}
-#modeMenu{max-width:520px;margin:0 auto;min-height:calc(100vh - 24px);display:flex;flex-direction:column;justify-content:center;gap:14px}
-#modeMenu h2{font-size:22px;text-align:center;margin:0 0 5px}
+#workspace{max-width:1050px;margin:0 auto;display:grid;grid-template-columns:minmax(190px, .72fr) minmax(0,1.5fr);gap:18px;align-items:start}
+#modeMenu{width:100%;min-height:calc(100vh - 40px);display:flex;flex-direction:column;justify-content:center;gap:14px;padding:18px;background:#211a22;border:1px solid #493943;border-radius:16px}
+#modeMenu h2{font-size:20px;text-align:center;margin:0 0 5px}
 #modeMenu p{font-size:13px;color:#c9b9c0;text-align:center;margin:0 0 12px}
-#computerSetup{max-width:520px;margin:0 auto;min-height:calc(100vh - 24px);display:none;flex-direction:column;justify-content:center;gap:14px}
+#computerSetup{width:100%;min-height:calc(100vh - 40px);display:none;flex-direction:column;justify-content:center;gap:14px;padding:18px;background:#211a22;border:1px solid #493943;border-radius:16px}
 #computerSetup h2{font-size:22px;text-align:center;margin:0 0 5px}
 #computerSetup p{font-size:13px;color:#c9b9c0;text-align:center;margin:0 0 12px}
-.setup-card{padding:18px;background:#241e25;border:1px solid #493943;border-radius:14px}
+.setup-card{padding:16px;background:#241e25;border:1px solid #493943;border-radius:14px}
 .setup-card label{display:block;font-size:12px;color:#c9b9c0;margin-bottom:9px}
 .setup-card select{width:100%;max-width:none;padding:13px}
+.setup-card input[type=range]{width:100%;accent-color:#d4a36d}
+.play-as{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.play-as button{padding:10px 4px}
+.play-as button.active{background:#8e5d3c;border-color:#d6a875}
+.stats-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.stat{padding:9px 4px;text-align:center;background:#30262e;border-radius:8px}
+.stat strong{display:block;color:#f2d19e;font-size:15px}
+.stat span{display:block;color:#c9b9c0;font-size:9px;margin-top:4px}
 .setup-actions{display:flex;gap:9px}
 .setup-actions button{flex:1;padding:12px}
 #startComputer{background:#8e5d3c;border-color:#a77a59;font-weight:bold}
 .mode-choice{width:100%;padding:17px 14px;text-align:left;border:1px solid #66545d;background:#30262e;border-radius:12px}
 .mode-choice strong{display:block;font-size:15px;color:#f2d19e;margin-bottom:5px}
 .mode-choice span{font-size:11px;color:#c9b9c0}
+@media(max-width:650px){#workspace{display:flex;flex-direction:column;gap:12px}#modeMenu{min-height:0;padding:14px;gap:9px}#modeMenu h2{font-size:18px}.mode-choice{padding:12px}#computerSetup{min-height:0;padding:14px}.app{width:100%}}
 .header{
  display:flex;align-items:center;justify-content:space-between;
  gap:8px;margin-bottom:15px;
@@ -244,7 +254,7 @@ button:disabled{opacity:.5}
  <div class="splash-title">AI CHESS COMPANION</div>
  <div class="splash-subtitle">READY TO PLAY</div>
 </div>
-<div id="modeMenu" aria-label="Pilih mode permainan">
+<div id="workspace"><div id="modeMenu" aria-label="Pilih mode permainan">
  <h2>PILIH MODE PERMAINAN</h2>
  <p>Pilih cara bermain yang kamu inginkan.</p>
  <button class="mode-choice" data-mode="computer">
@@ -260,23 +270,28 @@ button:disabled{opacity:.5}
   <span>Atur kedua warna sendiri dan analisis warna yang kamu pilih.</span>
  </button>
 </div>
-<div id="computerSetup" aria-label="Pilih level komputer">
- <h2>PILIH LEVEL KOMPUTER</h2>
- <p>Tentukan kekuatan komputer sebelum memulai permainan.</p>
+<div id="computerSetup" aria-label="Pengaturan Player vs Computer">
+ <h2>PLAYER VS COMPUTER</h2>
+ <p>Atur sisi bermain dan tingkat kesulitan komputer.</p>
  <div class="setup-card">
-  <label for="computerLevel">Level komputer</label>
-  <select id="computerLevel" aria-label="Level komputer">
-   <option value="1">Level 1 · Pemula</option>
-   <option value="2">Level 2 · Mudah</option>
-   <option value="3">Level 3 · Santai</option>
-   <option value="4">Level 4 · Menengah</option>
-   <option value="5">Level 5 · Cukup Kuat</option>
-   <option value="6">Level 6 · Kuat</option>
-   <option value="7">Level 7 · Sangat Kuat</option>
-   <option value="8">Level 8 · Ahli</option>
-   <option value="9">Level 9 · Master</option>
-   <option value="10">Level 10 · Champion</option>
-  </select>
+  <label>Play as</label>
+  <div class="play-as">
+   <button type="button" data-play-as="w" class="active">♙ Putih</button>
+   <button type="button" data-play-as="random">Acak</button>
+   <button type="button" data-play-as="b">♟ Hitam</button>
+  </div>
+ </div>
+ <div class="setup-card">
+  <label for="computerLevel">Difficulty level · <strong id="computerLevelName">Pemula</strong></label>
+  <input id="computerLevel" type="range" min="1" max="10" step="1" value="1" aria-label="Level komputer">
+ </div>
+ <div class="setup-card">
+  <div class="stats-row">
+   <div class="stat"><strong id="gamesWon">0</strong><span>Games Won</span></div>
+   <div class="stat"><strong id="gamesPlayed">0</strong><span>Games Played</span></div>
+   <div class="stat"><strong id="gamesLost">0</strong><span>Games Lost</span></div>
+   <div class="stat"><strong id="winRate">0%</strong><span>Win Rate</span></div>
+  </div>
  </div>
  <div class="setup-actions">
   <button id="backFromComputerSetup">Kembali</button>
@@ -338,7 +353,7 @@ button:disabled{opacity:.5}
   <div id="history" class="history">Belum ada langkah.</div>
  </div>
 
-</div>
+</div></div>
 
 <!-- NOTIFIKASI HASIL -->
 <div id="resultOverlay" class="result-overlay">
@@ -975,8 +990,17 @@ modeEl.addEventListener("change",()=>{
  updateGameStatus();
  scheduleComputerTurn();
 });
-computerLevelEl.addEventListener("change",()=>{
- statusEl.textContent="Level komputer diubah menjadi "+computerLevelEl.value+".";
+const computerLevelNames=["Pemula","Mudah","Santai","Menengah","Cukup Kuat","Kuat","Sangat Kuat","Ahli","Master","Champion"];
+let selectedComputerSide="w";
+document.querySelectorAll("[data-play-as]").forEach(button=>{
+ button.addEventListener("click",()=>{
+  document.querySelectorAll("[data-play-as]").forEach(item=>item.classList.remove("active"));
+  button.classList.add("active");
+  selectedComputerSide=button.dataset.playAs;
+ });
+});
+computerLevelEl.addEventListener("input",()=>{
+ document.getElementById("computerLevelName").textContent=computerLevelNames[Number(computerLevelEl.value)-1];
 });
 
 // =====================================
@@ -1302,56 +1326,34 @@ async function analyzePosition(){
    :lines.find(line=>line.index===1)||lines[0];
 
   let recommendationHTML="";
-
-  lines.slice(0,3).forEach((line,index)=>{
-   const arrow=moveArrow(line,originalFen);
-   const move=uciToMove(line.pv[0]);
-
-   recommendationHTML+=
-    '<div class="recommendation"><strong>Rekomendasi '+
-    (index+1)+'</strong><br>'+
-    '<strong>'+arrow+': '+
-    move.from+' → '+move.to+'</strong><br>'+
-    scoreText(line.score)+'<br>'+
-    '<span class="small">'+
-    describeLine(line,originalFen)+
-    '</span></div>';
-  });
-
+  const recommendationLine=selectedLine||lines.find(line=>line.index===1)||lines[0];
+  if(recommendationLine && recommendationLine.pv.length){
+   const arrow=moveArrow(recommendationLine,originalFen);
+   const move=uciToMove(recommendationLine.pv[0]);
+   recommendationHTML=
+    '<div class="recommendation"><strong>Rekomendasi utama</strong><br>'+
+    '<strong>'+arrow+': '+move.from+' → '+move.to+'</strong><br>'+
+    scoreText(recommendationLine.score)+'<br>'+
+    '<span class="small">'+describeLine(recommendationLine,originalFen)+'</span></div>';
+  }
   if(!recommendationHTML){
    const fallbackMove=uciToMove(bestMove);
-   const fallbackName=pieceNameAt(originalFen,fallbackMove.from);
-
-   recommendationHTML=
-    '<div class="recommendation"><strong>Rekomendasi 1</strong><br>'+
-    '<strong>'+fallbackName+': '+
-    fallbackMove.from+' → '+fallbackMove.to+
-    '</strong><br>Langkah terbaik ditemukan.</div>';
+   recommendationHTML='<div class="recommendation"><strong>Rekomendasi utama</strong><br>'+
+    fallbackMove.from+' → '+fallbackMove.to+'</div>';
   }
-
-  if(mateMode && mateLines.length){
+  if(mateLines.length){
    recommendationsEl.innerHTML=
-    '<div class="recommendation"><strong>Jalur Checkmate Cepat</strong><br>'+
-    'Jalur checkmate tercepat ditemukan: '+scoreText(selectedLine.score)+
+    '<div class="recommendation"><strong>Jalur Checkmate Tercepat</strong><br>'+
+    scoreText(selectedLine.score)+
     '<br><span class="small">Langkah awal: '+moveArrow(selectedLine,originalFen)+
-    ' — '+selectedLine.pv[0]+'</span></div>'+
-    recommendationHTML;
+    ' — '+selectedLine.pv[0]+'</span></div>';
   }else if(mateMode){
    recommendationsEl.innerHTML=
-    '<div class="recommendation"><strong>Jalur Checkmate Cepat</strong><br>'+
-    'Belum ditemukan jalur checkmate paksa dari posisi ini. Coba analisis lagi setelah posisi berubah.</div>'+
-    recommendationHTML;
-  }else if(mateLines.length){
-   recommendationsEl.innerHTML=
-    '<div class="recommendation"><strong>Jalur CHECKMATE tercepat ditemukan!</strong><br>'+
-    scoreText(selectedLine.score)+
-    '<br><span class="small">Bidak yang dijalankan: '+
-    moveArrow(selectedLine,originalFen)+'</span></div>'+
-    recommendationHTML;
+    '<div class="recommendation"><strong>Jalur Checkmate Tercepat</strong><br>'+
+    'Belum ditemukan jalur checkmate paksa dari posisi ini.</div>';
   }else{
    recommendationsEl.innerHTML=recommendationHTML;
   }
-
   // Jalankan langkah pertama dari jalur yang dipilih
   const chosenUci=
    selectedLine && selectedLine.pv.length
@@ -1412,8 +1414,10 @@ updateGameStatus();
 sideEl.style.display="none";
 computerControlsEl.style.display="none";
 function openGameMode(mode){
+ if(mode==="computer"){
+  sideEl.value=selectedComputerSide==="random"?(Math.random()<0.5?"w":"b"):selectedComputerSide;
+ }
  modeEl.value=mode;
- document.getElementById("modeMenu").style.display="none";
  document.getElementById("computerSetup").style.display="none";
  document.querySelector(".app").classList.add("active");
  modeEl.dispatchEvent(new Event("change"));
@@ -1422,7 +1426,6 @@ document.querySelectorAll(".mode-choice").forEach(button=>{
  button.addEventListener("click",()=>{
   const mode=button.dataset.mode;
   if(mode==="computer"){
-   document.getElementById("modeMenu").style.display="none";
    document.getElementById("computerSetup").style.display="flex";
    return;
   }
@@ -1431,7 +1434,6 @@ document.querySelectorAll(".mode-choice").forEach(button=>{
 });
 document.getElementById("backFromComputerSetup").addEventListener("click",()=>{
  document.getElementById("computerSetup").style.display="none";
- document.getElementById("modeMenu").style.display="flex";
 });
 document.getElementById("startComputer").addEventListener("click",()=>{
  openGameMode("computer");
