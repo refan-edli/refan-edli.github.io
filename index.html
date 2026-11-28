@@ -339,10 +339,6 @@ button:disabled{opacity:.5}
   <button id="undo">Undo</button>
   <button id="reset">Restart</button>
  </div>
- <div class="board-extra-controls">
-  <button id="flip">Balik Papan</button>
- </div>
-
  <div class="analysis-controls" id="analysisControls">
   <select id="level">
    <option value="100">Cepat</option>
@@ -971,11 +967,6 @@ document.getElementById("reset").addEventListener("click",()=>{
  renderBoard();
  updateGameStatus();
  scheduleComputerTurn();
-});
-
-document.getElementById("flip").addEventListener("click",()=>{
- orientation=orientation==="w"?"b":"w";
- renderBoard();
 });
 
 sideEl.addEventListener("change",()=>{
