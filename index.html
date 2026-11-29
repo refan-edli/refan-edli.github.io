@@ -1653,6 +1653,7 @@ document.getElementById("reset").addEventListener("click",()=>{
  renderBoard();
  resetClock();
  updateGameStatus();
+ if(modeEl.value==="puzzle"&&activePuzzle)statusEl.textContent=activePuzzle.prompt;
  updateResumeButton();
  scheduleComputerTurn();
 });
