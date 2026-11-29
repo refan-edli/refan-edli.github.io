@@ -1043,7 +1043,7 @@ function restoreSavedGame(){
  clockRemaining={w:Number(data.clockRemaining&&data.clockRemaining.w)||clockInitialMs,b:Number(data.clockRemaining&&data.clockRemaining.b)||clockInitialMs};
  clockActiveColor=game.turn();
  applyBoardTheme(data.theme||"classic");
- applyPieceTheme(data.pieceTheme||"classic");
+ applyPieceTheme(data.pieceTheme||localStorage.getItem(PIECE_THEME_KEY)||"classic");
  document.getElementById("modeMenu").style.display="none";
  document.getElementById("computerSetup").style.display="none";
  document.querySelector(".app").classList.add("active");
@@ -1624,6 +1624,7 @@ document.getElementById("undo").addEventListener("click",()=>{
  if(engineBusy||clockFlagged)return;
 
  game.undo();
+ if(modeEl.value==="puzzle")puzzleSolved=false;
  clockFlagged=false;
  if(clockEnabled&&!clockPaused){clockActiveColor=game.turn();clockLastTick=Date.now();renderClock();}
  clearSelection();
