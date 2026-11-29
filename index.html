@@ -1272,7 +1272,7 @@ function clearSelection(){
 // =====================================
 
 document.getElementById("undo").addEventListener("click",()=>{
- if(engineBusy)return;
+ if(engineBusy||clockFlagged)return;
 
  game.undo();
  clockFlagged=false;
