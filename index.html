@@ -135,6 +135,23 @@ select{max-width:125px}
  border:3px solid #39252c;border-radius:5px;
  overflow:hidden;user-select:none;
 }
+#board.theme-ocean .light{background:#dcebf0}
+#board.theme-ocean .dark{background:#426879}
+#board.theme-forest .light{background:#e2e8cf}
+#board.theme-forest .dark{background:#66805b}
+.game-tools{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:9px}
+.game-tools label,.clock-setting label{font-size:10px;color:#bcaeb5;letter-spacing:.25px}
+.game-tools select{max-width:145px;min-width:125px;padding:8px 9px}
+.clock-panel{margin-top:9px;padding:10px;background:linear-gradient(110deg,rgba(49,61,70,.48),rgba(48,38,46,.78));border:1px solid rgba(116,190,224,.22);border-radius:11px}
+.clock-setting{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.clock-setting select{min-width:92px;padding:6px 8px;font-size:11px}
+.clock-readouts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.clock-card{padding:8px 10px;border:1px solid rgba(255,255,255,.07);border-radius:8px;background:rgba(0,0,0,.16);text-align:center}
+.clock-card.active{border-color:rgba(137,207,239,.65);background:rgba(71,143,174,.16);box-shadow:0 0 10px rgba(72,166,211,.12)}
+.clock-card span{display:block;font-size:9px;color:#bcaeb5;margin-bottom:4px;letter-spacing:.8px}
+.clock-card strong{font-size:20px;font-variant-numeric:tabular-nums;letter-spacing:1px;color:#f2d19e}
+.clock-card.active strong{color:#d9efff}
+.clock-card.low strong{color:#ff9d91}
 .square{
  position:relative;display:flex;align-items:center;
  justify-content:center;aspect-ratio:1;cursor:grab;
@@ -336,6 +353,10 @@ button:disabled{opacity:.5}
   <strong>2 Players</strong>
   <span>Bermain bergantian bersama pemain lain.</span>
  </button>
+ <button id="resumeSavedGame" class="mode-choice" type="button" style="display:none">
+  <strong>Lanjutkan Permainan</strong>
+  <span>Teruskan permainan terakhir yang tersimpan.</span>
+ </button>
 </div>
 <div id="computerSetup" aria-label="Pengaturan Player vs Computer">
  <h2>PLAYER VS COMPUTER</h2>
@@ -386,6 +407,29 @@ button:disabled{opacity:.5}
  <div id="computerControls" style="display:none"></div>
  <div class="board-wrap">
   <div id="board"></div>
+ </div>
+ <div class="game-tools">
+  <label for="boardTheme">TEMA PAPAN</label>
+  <select id="boardTheme" aria-label="Tema warna papan">
+   <option value="classic">Klasik</option>
+   <option value="ocean">Ocean Blue</option>
+   <option value="forest">Forest Green</option>
+  </select>
+ </div>
+ <div id="clockPanel" class="clock-panel" style="display:none">
+  <div class="clock-setting">
+   <label for="clockPreset">JAM CATUR</label>
+   <select id="clockPreset" aria-label="Durasi jam catur">
+    <option value="3">3 menit</option>
+    <option value="5">5 menit</option>
+    <option value="10" selected>10 menit</option>
+    <option value="15">15 menit</option>
+   </select>
+  </div>
+  <div class="clock-readouts">
+   <div id="clockWhite" class="clock-card active"><span>PUTIH</span><strong>10:00</strong></div>
+   <div id="clockBlack" class="clock-card"><span>HITAM</span><strong>10:00</strong></div>
+  </div>
  </div>
 
  <div class="side-picker">
@@ -451,6 +495,24 @@ const historyEl = document.getElementById("history");
 const resultOverlay = document.getElementById("resultOverlay");
 const resultTitle = document.getElementById("resultTitle");
 const resultReason = document.getElementById("resultReason");
+const clockPanel = document.getElementById("clockPanel");
+const clockPreset = document.getElementById("clockPreset");
+const clockWhite = document.getElementById("clockWhite");
+const clockBlack = document.getElementById("clockBlack");
+const boardTheme = document.getElementById("boardTheme");
+const resumeSavedGameBtn = document.getElementById("resumeSavedGame");
+const SAVE_KEY = "aiChessCompanionSavedGameV1";
+const THEME_KEY = "aiChessCompanionBoardThemeV1";
+
+let clockEnabled = false;
+let clockInitialMs = 600000;
+let clockRemaining = {w:600000,b:600000};
+let clockActiveColor = "w";
+let clockLastTick = 0;
+let clockInterval = null;
+let clockPaused = true;
+let clockFlagged = false;
+let lastClockSave = 0;
 
 let resultShown = false;
 let computerTurnTimer = null;
@@ -461,10 +523,12 @@ function showGameResult(title,reason){
 
  resultTitle.textContent=title;
  resultReason.textContent=reason;
- resultOverlay.classList.toggle("is-win",title==="CHECKMATE");
- resultOverlay.classList.toggle("is-draw",title!=="CHECKMATE");
+ const isWin=title==="CHECKMATE"||title==="TIME OUT";
+ resultOverlay.classList.toggle("is-win",isWin);
+ resultOverlay.classList.toggle("is-draw",!isWin);
  resultOverlay.style.display="flex";
  resultShown=true;
+ playSound(isWin?"win":"draw");
 }
 
 function hideGameResult(){
@@ -594,6 +658,15 @@ function playSound(type){
   }else if(type==="check"){
    tone(620,0.09,0,0.27);
    tone(790,0.12,0.105,0.25);
+  }else if(type==="win"){
+   tone(523,0.13,0,0.25);
+   tone(659,0.14,0.13,0.27);
+   tone(784,0.18,0.27,0.30);
+   tone(1047,0.24,0.45,0.28);
+  }else if(type==="draw"){
+   tone(440,0.14,0,0.22);
+   tone(554,0.16,0.16,0.22);
+   tone(494,0.22,0.34,0.20);
   }else{
    tone(430,0.075,0,0.28);
    tone(270,0.055,0.012,0.14);
@@ -616,6 +689,168 @@ function prepareAudio(){
  }
 }
 
+function formatClock(ms){
+ const total=Math.max(0,Math.ceil(ms/1000));
+ const minutes=Math.floor(total/60);
+ const seconds=total%60;
+ return String(minutes).padStart(2,"0")+":"+String(seconds).padStart(2,"0");
+}
+
+function renderClock(){
+ if(!clockEnabled){clockPanel.style.display="none";return;}
+ clockPanel.style.display="block";
+ const whiteActive=!clockPaused&&!clockFlagged&&clockActiveColor==="w";
+ const blackActive=!clockPaused&&!clockFlagged&&clockActiveColor==="b";
+ clockWhite.classList.toggle("active",whiteActive);
+ clockBlack.classList.toggle("active",blackActive);
+ clockWhite.classList.toggle("low",clockRemaining.w<=30000);
+ clockBlack.classList.toggle("low",clockRemaining.b<=30000);
+ clockWhite.querySelector("strong").textContent=formatClock(clockRemaining.w);
+ clockBlack.querySelector("strong").textContent=formatClock(clockRemaining.b);
+}
+
+function stopClock(){
+ if(clockInterval){clearInterval(clockInterval);clockInterval=null;}
+ clockPaused=true;
+ clockLastTick=0;
+ renderClock();
+}
+
+function tickClock(){
+ if(!clockEnabled||clockPaused||clockFlagged)return;
+ const now=Date.now();
+ if(clockLastTick){
+  clockRemaining[clockActiveColor]=Math.max(0,clockRemaining[clockActiveColor]-(now-clockLastTick));
+ }
+ clockLastTick=now;
+ renderClock();
+ if(clockRemaining[clockActiveColor]<=0){
+  clockFlagged=true;
+  const loser=clockActiveColor==="w"?"Putih":"Hitam";
+  const winner=clockActiveColor==="w"?"Hitam":"Putih";
+  stopClock();
+  statusEl.className="status is-ended";
+  statusEl.textContent="Waktu "+loser+" habis. "+winner+" menang berdasarkan waktu.";
+  showGameResult("TIME OUT",winner.toUpperCase()+" WINS");
+  saveGameState();
+  return;
+ }
+ if(now-lastClockSave>1000){lastClockSave=now;saveGameState();}
+}
+
+function startClock(){
+ if(!clockEnabled||game.game_over()||clockFlagged)return;
+ if(clockPaused){clockPaused=false;clockActiveColor=game.turn();clockLastTick=Date.now();}
+ if(!clockInterval)clockInterval=setInterval(tickClock,200);
+ renderClock();
+}
+
+function resetClock(){
+ stopClock();
+ clockFlagged=false;
+ clockInitialMs=Number(clockPreset.value)*60000;
+ clockRemaining={w:clockInitialMs,b:clockInitialMs};
+ clockActiveColor=game.turn();
+ lastClockSave=0;
+ renderClock();
+}
+
+function switchClockToTurn(){
+ if(!clockEnabled||clockFlagged)return;
+ clockActiveColor=game.turn();
+ clockLastTick=Date.now();
+ renderClock();
+ saveGameState();
+}
+
+function applyBoardTheme(theme){
+ const allowed=["classic","ocean","forest"];
+ const chosen=allowed.includes(theme)?theme:"classic";
+ boardEl.classList.remove("theme-classic","theme-ocean","theme-forest");
+ boardEl.classList.add("theme-"+chosen);
+ boardTheme.value=chosen;
+ try{localStorage.setItem(THEME_KEY,chosen);}catch(error){}
+}
+
+function saveGameState(){
+ try{
+  if(!game.history().length||game.game_over()||clockFlagged){
+   localStorage.removeItem(SAVE_KEY);
+   updateResumeButton();
+   return;
+  }
+  const data={
+   mode:modeEl.value,
+   moves:game.history({verbose:true}).map(move=>({from:move.from,to:move.to,promotion:move.promotion||"q"})),
+   orientation:orientation,
+   side:sideEl.value,
+   computerLevel:computerLevelEl.value,
+   clockPreset:clockPreset.value,
+   clockEnabled:clockEnabled,
+   clockRemaining:clockRemaining,
+   clockActiveColor:game.turn(),
+   theme:boardTheme.value,
+   savedAt:Date.now()
+  };
+  localStorage.setItem(SAVE_KEY,JSON.stringify(data));
+  updateResumeButton();
+ }catch(error){console.warn("Permainan tidak dapat disimpan:",error);}
+}
+
+function readSavedGame(){
+ try{
+  const raw=localStorage.getItem(SAVE_KEY);
+  if(!raw)return null;
+  const data=JSON.parse(raw);
+  if(!data||!Array.isArray(data.moves)||!data.moves.length||!["analysis","computer","two"].includes(data.mode))return null;
+  return data;
+ }catch(error){return null;}
+}
+
+function updateResumeButton(){
+ if(!resumeSavedGameBtn)return;
+ resumeSavedGameBtn.style.display=readSavedGame()?"block":"none";
+}
+
+function restoreSavedGame(){
+ const data=readSavedGame();
+ if(!data)return false;
+ game.reset();
+ for(const move of data.moves){
+  const applied=game.move({from:move.from,to:move.to,promotion:move.promotion||"q"});
+  if(!applied){game.reset();return false;}
+ }
+ orientation=data.orientation==="b"?"b":"w";
+ sideEl.value=data.side==="b"?"b":"w";
+ computerLevelEl.value=String(Math.min(10,Math.max(1,Number(data.computerLevel)||1)));
+ document.getElementById("computerLevelName").textContent=computerLevelNames[Number(computerLevelEl.value)-1];
+ modeEl.value=data.mode;
+ clockPreset.value=["3","5","10","15"].includes(String(data.clockPreset))?String(data.clockPreset):"10";
+ clockEnabled=data.mode!=="analysis"&&data.clockEnabled!==false;
+ clockInitialMs=Number(clockPreset.value)*60000;
+ clockRemaining={w:Number(data.clockRemaining&&data.clockRemaining.w)||clockInitialMs,b:Number(data.clockRemaining&&data.clockRemaining.b)||clockInitialMs};
+ clockActiveColor=game.turn();
+ clockFlagged=false;
+ clockPaused=true;
+ applyBoardTheme(data.theme||"classic");
+ document.getElementById("modeMenu").style.display="none";
+ document.getElementById("computerSetup").style.display="none";
+ document.querySelector(".app").classList.add("active");
+ modeEl.dispatchEvent(new Event("change"));
+ renderClock();
+ startClock();
+ scheduleComputerTurn();
+ return true;
+}
+
+boardTheme.addEventListener("change",()=>applyBoardTheme(boardTheme.value));
+clockPreset.addEventListener("change",()=>{
+ if(!clockEnabled)return;
+ resetClock();
+ startClock();
+ saveGameState();
+});
+
 document.addEventListener(
  "pointerdown",
  prepareAudio,
@@ -635,9 +870,8 @@ document.addEventListener(
 );
 
 document.addEventListener("visibilitychange",()=>{
- if(!document.hidden && soundEnabled){
-  unlockAudio();
- }
+ if(document.hidden){saveGameState();}
+ if(!document.hidden && soundEnabled){unlockAudio();}
 });
 
 soundBtn.addEventListener("click",()=>{
@@ -678,7 +912,7 @@ function suppressNextClick(){
 }
 
 document.addEventListener("pointerdown",event=>{
- if(dragState || game.game_over() || !isHumanTurn())return;
+ if(dragState || game.game_over() || clockFlagged || !isHumanTurn())return;
  const square=event.target.closest && event.target.closest("#board .square");
  if(!square)return;
  const from=square.dataset.square;
@@ -735,6 +969,7 @@ document.addEventListener("pointerup",event=>{
    legalMoves=[];
    renderBoard();
    animatePieceToSquare(drag.from,to,result);
+   switchClockToTurn();
    updateGameStatus();
    scheduleComputerTurn();
    return;
@@ -809,7 +1044,7 @@ function animatePieceToSquare(from,to,moveResult){
 function isComputerMode(){ return modeEl.value==="computer"; }
 function isHumanTurn(){ return !isComputerMode() || game.turn()===sideEl.value; }
 function scheduleComputerTurn(){
- if(!isComputerMode() || game.game_over() || isHumanTurn())return;
+ if(!isComputerMode() || game.game_over() || clockFlagged || isHumanTurn())return;
  if(computerTurnTimer)clearTimeout(computerTurnTimer);
  computerTurnTimer=setTimeout(()=>{computerTurnTimer=null;playComputerTurn();},250);
 }
@@ -884,7 +1119,7 @@ function handleSquareClick(square){
  }
  unlockAudio();
 
- if(game.game_over() || !isHumanTurn())return;
+ if(game.game_over() || clockFlagged || !isHumanTurn())return;
 
  const piece = game.get(square);
 
@@ -904,6 +1139,7 @@ function handleSquareClick(square){
     legalMoves=[];
     renderBoard();
     animatePieceToSquare(result.from,result.to,result);
+    switchClockToTurn();
     updateGameStatus();
     scheduleComputerTurn();
     return;
@@ -1027,6 +1263,8 @@ document.getElementById("undo").addEventListener("click",()=>{
  if(engineBusy)return;
 
  game.undo();
+ clockFlagged=false;
+ if(clockEnabled){clockActiveColor=game.turn();clockLastTick=Date.now();startClock();}
  clearSelection();
  renderBoard();
  updateGameStatus();
@@ -1036,6 +1274,8 @@ document.getElementById("reset").addEventListener("click",()=>{
  if(computerTurnTimer)clearTimeout(computerTurnTimer);
  computerMovePending=false;
  if(engineBusy)stopAnalysis();
+ stopClock();
+ try{localStorage.removeItem(SAVE_KEY);}catch(error){}
 
  game.reset();
  clearSelection();
@@ -1047,7 +1287,10 @@ document.getElementById("reset").addEventListener("click",()=>{
  statusEl.textContent="Permainan baru dimulai.";
 
  renderBoard();
+ resetClock();
+ if(clockEnabled)startClock();
  updateGameStatus();
+ updateResumeButton();
  scheduleComputerTurn();
 });
 
@@ -1065,6 +1308,8 @@ sideEl.addEventListener("change",()=>{
 modeEl.addEventListener("change",()=>{
  const computerMode=isComputerMode();
  const analysisMode=modeEl.value==="analysis";
+ clockEnabled=!analysisMode;
+ clockPanel.style.display=clockEnabled?"block":"none";
  sideEl.closest(".side-picker").style.display=analysisMode?"flex":"none";
  document.getElementById("analysisControls").style.display=modeEl.value==="two"?"none":"flex";
  document.getElementById("recommendationTitle").style.display=modeEl.value==="two"?"none":"block";
@@ -1076,6 +1321,8 @@ modeEl.addEventListener("change",()=>{
  recommendationsEl.textContent="Pilih Analisis Posisi untuk mendapatkan rekomendasi.";
  statusEl.textContent=computerMode?"Mode Player vs Computer.":(analysisMode?"Mode Analisis. Kamu bisa mengatur kedua warna; analisis hanya untuk warna yang dipilih.":"Mode 2 Players.");
  renderBoard();
+ resetClock();
+ if(clockEnabled)startClock();
  updateGameStatus();
  scheduleComputerTurn();
 });
@@ -1308,7 +1555,9 @@ async function playComputerTurn(){
     if(engineBusy){engine.postMessage("stop");engineBusy=false;analysisResolve=null;reject(new Error("Komputer terlalu lama berpikir."));}
    },movetime+10000);
   });
-  if(!best || best==="(none)" || game.fen()!==fen)return;
+  if(!best || best==="(none)" || game.fen()!==fen || clockFlagged)return;
+  tickClock();
+  if(clockFlagged)return;
   const move=uciToMove(best);
   const result=game.move({from:move.from,to:move.to,promotion:move.promotion||"q"});
   if(result){
@@ -1316,6 +1565,7 @@ async function playComputerTurn(){
    clearSelection();
    renderBoard();
    animatePieceToSquare(move.from,move.to,result);
+   switchClockToTurn();
    updateGameStatus();
    if(!game.game_over())statusEl.textContent="Komputer melangkah: "+result.san+". Giliranmu.";
   }
@@ -1451,6 +1701,8 @@ async function analyzePosition(){
 
   const move=uciToMove(chosenUci);
 
+  tickClock();
+  if(clockFlagged)return;
   const result=game.move({
    from:move.from,
    to:move.to,
@@ -1463,6 +1715,7 @@ async function analyzePosition(){
    clearSelection();
    renderBoard();
    animatePieceToSquare(move.from,move.to,result);
+   switchClockToTurn();
    updateGameStatus();
 
    if(game.in_checkmate()){
@@ -1532,7 +1785,13 @@ document.getElementById("backFromComputerSetup").addEventListener("click",()=>{
 document.getElementById("startComputer").addEventListener("click",()=>{
  openGameMode("computer");
 });
+resumeSavedGameBtn.addEventListener("click",restoreSavedGame);
+try{applyBoardTheme(localStorage.getItem(THEME_KEY)||"classic");}catch(error){applyBoardTheme("classic");}
+updateResumeButton();
+window.addEventListener("pagehide",saveGameState);
 document.getElementById("backToMenu").addEventListener("click",()=>{
+ saveGameState();
+ stopClock();
  if(computerTurnTimer){clearTimeout(computerTurnTimer);computerTurnTimer=null;}
  if(engineBusy)stopAnalysis();
  document.querySelector(".app").classList.remove("active");
