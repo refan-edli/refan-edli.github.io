@@ -139,10 +139,12 @@ select{max-width:125px}
 #board.theme-ocean .dark{background:#426879}
 #board.theme-forest .light{background:#e2e8cf}
 #board.theme-forest .dark{background:#66805b}
-.game-tools{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:9px}
-.game-tools label,.clock-setting label{font-size:10px;color:#bcaeb5;letter-spacing:.25px}
-.game-tools select{max-width:145px;min-width:125px;padding:8px 9px}
+.game-tools{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding:9px 11px;background:linear-gradient(110deg,rgba(49,61,70,.42),rgba(48,38,46,.68));border:1px solid rgba(116,190,224,.18);border-radius:10px}
+.game-tools label,.clock-setting label{font-size:10px;color:#bcaeb5;letter-spacing:.45px;font-weight:700}
+.game-tools select{flex:0 1 155px;width:155px;max-width:60%;min-width:0;padding:8px 28px 8px 10px;border:1px solid rgba(137,190,215,.28);border-radius:8px;background:#24232b;color:#e8edf1;font-size:12px;text-align:center;box-shadow:inset 0 1px 3px rgba(0,0,0,.2)}
 .clock-panel{margin-top:9px;padding:10px;background:linear-gradient(110deg,rgba(49,61,70,.48),rgba(48,38,46,.78));border:1px solid rgba(116,190,224,.22);border-radius:11px}
+.clock-start{width:100%;margin-top:9px;padding:9px 12px;border:1px solid rgba(137,207,239,.42);border-radius:8px;background:linear-gradient(110deg,#294655,#34414c);color:#d9efff;font-size:12px;font-weight:700;letter-spacing:.4px;box-shadow:0 3px 10px rgba(0,0,0,.18)}
+.clock-start:disabled{opacity:.65;cursor:default;box-shadow:none}
 .clock-setting{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
 .clock-setting select{min-width:92px;padding:6px 8px;font-size:11px}
 .clock-readouts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -427,9 +429,10 @@ button:disabled{opacity:.5}
    </select>
   </div>
   <div class="clock-readouts">
-   <div id="clockWhite" class="clock-card active"><span>PUTIH</span><strong>10:00</strong></div>
+   <div id="clockWhite" class="clock-card"><span>PUTIH</span><strong>10:00</strong></div>
    <div id="clockBlack" class="clock-card"><span>HITAM</span><strong>10:00</strong></div>
   </div>
+  <button id="clockStart" class="clock-start" type="button">Mulai</button>
  </div>
 
  <div class="side-picker">
@@ -499,6 +502,7 @@ const clockPanel = document.getElementById("clockPanel");
 const clockPreset = document.getElementById("clockPreset");
 const clockWhite = document.getElementById("clockWhite");
 const clockBlack = document.getElementById("clockBlack");
+const clockStartBtn = document.getElementById("clockStart");
 const boardTheme = document.getElementById("boardTheme");
 const resumeSavedGameBtn = document.getElementById("resumeSavedGame");
 const SAVE_KEY = "aiChessCompanionSavedGameV1";
@@ -699,6 +703,8 @@ function formatClock(ms){
 function renderClock(){
  if(!clockEnabled){clockPanel.style.display="none";return;}
  clockPanel.style.display="block";
+ clockStartBtn.textContent=clockPaused?"Mulai":"Berjalan";
+ clockStartBtn.disabled=!clockPaused||clockFlagged||game.game_over();
  const whiteActive=!clockPaused&&!clockFlagged&&clockActiveColor==="w";
  const blackActive=!clockPaused&&!clockFlagged&&clockActiveColor==="b";
  clockWhite.classList.toggle("active",whiteActive);
@@ -739,8 +745,10 @@ function tickClock(){
 }
 
 function startClock(){
- if(!clockEnabled||game.game_over()||clockFlagged)return;
- if(clockPaused){clockPaused=false;clockActiveColor=game.turn();clockLastTick=Date.now();}
+ if(!clockEnabled||game.game_over()||clockFlagged||!clockPaused)return;
+ clockPaused=false;
+ clockActiveColor=game.turn();
+ clockLastTick=Date.now();
  if(!clockInterval)clockInterval=setInterval(tickClock,200);
  renderClock();
 }
@@ -845,16 +853,15 @@ function restoreSavedGame(){
  clockFlagged=false;
  clockPaused=true;
  renderClock();
- startClock();
  scheduleComputerTurn();
  return true;
 }
 
 boardTheme.addEventListener("change",()=>applyBoardTheme(boardTheme.value));
+clockStartBtn.addEventListener("click",startClock);
 clockPreset.addEventListener("change",()=>{
  if(!clockEnabled)return;
  resetClock();
- startClock();
  saveGameState();
 });
 
@@ -1301,7 +1308,6 @@ document.getElementById("reset").addEventListener("click",()=>{
 
  renderBoard();
  resetClock();
- if(clockEnabled)startClock();
  updateGameStatus();
  updateResumeButton();
  scheduleComputerTurn();
@@ -1335,7 +1341,6 @@ modeEl.addEventListener("change",()=>{
  statusEl.textContent=computerMode?"Mode Player vs Computer.":(analysisMode?"Mode Analisis. Kamu bisa mengatur kedua warna; analisis hanya untuk warna yang dipilih.":"Mode 2 Players.");
  renderBoard();
  resetClock();
- if(clockEnabled)startClock();
  updateGameStatus();
  scheduleComputerTurn();
 });
