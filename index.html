@@ -184,8 +184,9 @@ select{max-width:125px}
  content:"";position:absolute;width:75%;height:75%;
  border-radius:50%;background:#ed2929;
  box-shadow:0 0 9px #ff2020;
- z-index:1;
+ z-index:1;animation:checkPulse 1.15s ease-in-out infinite;
 }
+@keyframes checkPulse{0%,100%{transform:scale(.88);opacity:.78;box-shadow:0 0 6px #ff2020}50%{transform:scale(1.08);opacity:1;box-shadow:0 0 17px #ff3434}}
 .checked-king .piece{z-index:3;color:#fff}
 .coord{
  position:absolute;font-size:9px;font-weight:bold;
@@ -217,16 +218,24 @@ select{max-width:125px}
  border:1px solid #493943;border-radius:12px;
 }
 .panel h2{font-size:15px;margin:0 0 10px}
-.status{font-size:12px;color:#c9b9c0;margin-top:10px;line-height:1.5}
+.status{position:relative;display:flex;align-items:flex-start;gap:8px;margin-top:10px;padding:11px 12px;border:1px solid rgba(116,190,224,.2);border-radius:10px;background:linear-gradient(110deg,rgba(49,61,70,.52),rgba(48,38,46,.78));font-size:12px;color:#d8d1d5;line-height:1.55;box-shadow:inset 0 1px 0 rgba(255,255,255,.035)}
+.status:before{content:"INFO";flex:0 0 auto;margin-top:1px;padding:3px 6px;border-radius:5px;background:rgba(116,190,224,.12);color:#a9d9f1;font-size:8px;font-weight:bold;letter-spacing:1px}
+.status.is-turn:before{content:"GILIRAN";background:rgba(116,190,224,.13);color:#b8e5fb}
+.status.is-check{border-color:rgba(236,91,91,.48);background:linear-gradient(110deg,rgba(105,37,45,.42),rgba(48,38,46,.82));color:#ffe0dc}
+.status.is-check:before{content:"SKAK";background:rgba(239,72,72,.18);color:#ffaaa3}
+.status.is-ended{border-color:rgba(212,163,109,.42);background:linear-gradient(110deg,rgba(104,73,43,.28),rgba(48,38,46,.82));color:#f3dfc6}
+.status.is-ended:before{content:"SELESAI";background:rgba(212,163,109,.16);color:#f2d19e}
 .recommendation{
  background:#332832;padding:10px;border-radius:8px;
  margin-top:7px;font-size:13px;line-height:1.5;
 }
 .recommendation strong{color:#f2d19e}
-.history{
- font-size:12px;color:#d3c5ca;line-height:1.8;
- word-break:break-word;
-}
+.history{font-size:12px;color:#d3c5ca;line-height:1.8;word-break:break-word}
+.history-list{display:flex;flex-direction:column;gap:5px}
+.move-row{display:grid;grid-template-columns:28px minmax(0,1fr) minmax(0,1fr);gap:7px;align-items:center;padding:5px 7px;border-radius:7px;background:rgba(255,255,255,.025)}
+.move-number{color:#8f8188;font-size:10px;text-align:right}
+.move-san{display:block;padding:3px 6px;border-radius:5px;color:#e0d5da}
+.move-san.latest{background:rgba(116,190,224,.14);color:#d9efff;box-shadow:inset 0 0 0 1px rgba(116,190,224,.2)}
 .small{font-size:11px;color:#a99aa1}
 button:active{transform:scale(.98)}
 button:disabled{opacity:.5}
@@ -264,15 +273,22 @@ button:disabled{opacity:.5}
  background:rgba(0,0,0,.35);
 }
 .result-box{
- min-width:190px;
- max-width:85%;
- padding:15px 22px;
- text-align:center;
- background:#30262e;
- border:1px solid #a77a59;
- border-radius:12px;
- box-shadow:0 5px 25px rgba(0,0,0,.45);
+ position:relative;isolation:isolate;overflow:hidden;
+ min-width:210px;max-width:88%;padding:22px 24px 18px;
+ text-align:center;background:linear-gradient(145deg,#39303a,#28212b);
+ border:1px solid #a77a59;border-radius:16px;
+ box-shadow:0 12px 38px rgba(0,0,0,.5),0 0 24px rgba(212,163,109,.12);
+ animation:resultPop .42s cubic-bezier(.2,.85,.25,1.15) both;
 }
+.result-box:before{content:"";position:absolute;z-index:-1;inset:-55%;background:radial-gradient(circle at 50% 42%,rgba(212,163,109,.22),transparent 48%);animation:resultGlow 2.8s ease-in-out infinite}
+.result-box h2,.result-box p,.result-box button{position:relative;z-index:1}
+.result-overlay.is-win .result-box{border-color:#d8ad78;box-shadow:0 12px 38px rgba(0,0,0,.5),0 0 30px rgba(212,163,109,.25)}
+.result-overlay.is-draw .result-box{border-color:rgba(137,190,214,.65);box-shadow:0 12px 38px rgba(0,0,0,.5),0 0 24px rgba(92,170,207,.16)}
+@keyframes resultPop{from{opacity:0;transform:translateY(12px) scale(.94)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes resultGlow{0%,100%{transform:scale(.9);opacity:.55}50%{transform:scale(1.08);opacity:1}}
+@keyframes squareLand{0%{box-shadow:inset 0 0 0 0 rgba(137,207,239,0)}45%{box-shadow:inset 0 0 0 4px rgba(137,207,239,.72)}100%{box-shadow:inset 0 0 0 0 rgba(137,207,239,0)}}
+.square.land-animation{animation:squareLand .58s ease-out}
+@media(prefers-reduced-motion:reduce){.checked-king:before,.result-box,.result-box:before{animation:none!important}.square.land-animation{animation:none!important}}
 .result-box h2{
  margin:0;
  font-size:19px;
@@ -445,12 +461,15 @@ function showGameResult(title,reason){
 
  resultTitle.textContent=title;
  resultReason.textContent=reason;
+ resultOverlay.classList.toggle("is-win",title==="CHECKMATE");
+ resultOverlay.classList.toggle("is-draw",title!=="CHECKMATE");
  resultOverlay.style.display="flex";
  resultShown=true;
 }
 
 function hideGameResult(){
  resultOverlay.style.display="none";
+ resultOverlay.classList.remove("is-win","is-draw");
 }
 
 document.getElementById("closeResult").addEventListener("click",()=>{
@@ -772,11 +791,14 @@ function animatePieceToSquare(from,to,moveResult){
   movingPiece.remove();
   destinationPiece.style.visibility="";
  };
+ toSquare.classList.remove("land-animation");
+ void toSquare.offsetWidth;
+ toSquare.classList.add("land-animation");
  if(typeof movingPiece.animate==="function"){
   const animation=movingPiece.animate([
    {transform:"translate(-50%,-50%)"},
    {transform:"translate(calc(-50% + "+dx+"px),calc(-50% + "+dy+"px))"}
-  ],{duration:300,easing:"cubic-bezier(.2,.75,.25,1)",fill:"forwards"});
+  ],{duration:380,easing:"cubic-bezier(.18,.78,.22,1)",fill:"forwards"});
   animation.onfinish=finish;
   animation.oncancel=finish;
  }else{
@@ -905,30 +927,35 @@ function handleSquareClick(square){
 // =====================================
 
 function updateHistory(){
- const history = game.history();
-
- if(!history.length){
+ const moves=game.history();
+ if(!moves.length){
   historyEl.textContent="Belum ada langkah.";
   return;
  }
-
- let output="";
-
- for(let i=0;i<history.length;i+=2){
-  output+=(Math.floor(i/2)+1)+". "+history[i]+" ";
-
-  if(history[i+1]){
-   output+=history[i+1];
-  }
-
-  output+="  ";
+ const list=document.createElement("div");
+ list.className="history-list";
+ for(let i=0;i<moves.length;i+=2){
+  const row=document.createElement("div");
+  row.className="move-row";
+  const number=document.createElement("span");
+  number.className="move-number";
+  number.textContent=(Math.floor(i/2)+1)+".";
+  const white=document.createElement("span");
+  white.className="move-san"+(i===moves.length-1?" latest":"");
+  white.textContent=moves[i];
+  const black=document.createElement("span");
+  black.className="move-san"+(i+1===moves.length-1?" latest":"");
+  black.textContent=moves[i+1]||"—";
+  row.append(number,white,black);
+  list.appendChild(row);
  }
-
- historyEl.textContent=output;
+ historyEl.replaceChildren(list);
 }
 
 function updateGameStatus(){
+ statusEl.className="status";
  if(game.in_checkmate()){
+  statusEl.classList.add("is-ended");
   const winner=game.turn()==="w"?"Hitam":"Putih";
   statusEl.textContent=
    "PERMAINAN BERAKHIR: CHECKMATE! Raja "+(game.turn()==="w"?"Putih":"Hitam")+
@@ -937,30 +964,35 @@ function updateGameStatus(){
   showGameResult("CHECKMATE",winner.toUpperCase()+" WINS");
 
  }else if(game.in_stalemate()){
+  statusEl.classList.add("is-ended");
   statusEl.textContent=
    "PERMAINAN BERAKHIR: REMIS karena Stalemate. Pemain yang mendapat giliran tidak memiliki langkah legal, tetapi rajanya tidak sedang diskak.";
 
   showGameResult("STALEMATE","DRAW");
 
  }else if(game.insufficient_material()){
+  statusEl.classList.add("is-ended");
   statusEl.textContent=
    "PERMAINAN BERAKHIR: REMIS karena materi bidak tidak cukup untuk melakukan checkmate.";
 
   showGameResult("INSUFFICIENT MATERIAL","DRAW");
 
  }else if(game.in_threefold_repetition()){
+  statusEl.classList.add("is-ended");
   statusEl.textContent=
    "PERMAINAN BERAKHIR: REMIS karena posisi yang sama telah terulang tiga kali.";
 
   showGameResult("THREEFOLD REPETITION","DRAW");
 
  }else if(Number(game.fen().split(" ")[4])>=100){
+  statusEl.classList.add("is-ended");
   statusEl.textContent=
    "PERMAINAN BERAKHIR: REMIS karena aturan 50 langkah tanpa pemindahan pion atau pemakanan bidak.";
 
   showGameResult("50-MOVE RULE","DRAW");
 
  }else if(game.in_draw()){
+  statusEl.classList.add("is-ended");
   statusEl.textContent=
    "PERMAINAN BERAKHIR: REMIS berdasarkan aturan permainan catur.";
 
@@ -971,10 +1003,12 @@ function updateGameStatus(){
   hideGameResult();
 
   if(game.in_check()){
+   statusEl.classList.add("is-check");
    statusEl.textContent="Skak! Raja sedang dalam ancaman.";
    playSound("check");
 
   }else{
+   statusEl.classList.add("is-turn");
    statusEl.textContent=game.turn()==="w"?"Giliran Putih.":"Giliran Hitam.";
   }
  }
