@@ -1283,7 +1283,7 @@ document.getElementById("undo").addEventListener("click",()=>{
 
  game.undo();
  clockFlagged=false;
- if(clockEnabled){clockActiveColor=game.turn();clockLastTick=Date.now();startClock();}
+ if(clockEnabled&&!clockPaused){clockActiveColor=game.turn();clockLastTick=Date.now();renderClock();}
  clearSelection();
  renderBoard();
  updateGameStatus();
