@@ -135,10 +135,17 @@ select{max-width:125px}
  border:3px solid #39252c;border-radius:5px;
  overflow:hidden;user-select:none;
 }
-#board.theme-ocean .light{background:#dcebf0}
-#board.theme-ocean .dark{background:#426879}
-#board.theme-forest .light{background:#e2e8cf}
-#board.theme-forest .dark{background:#66805b}
+/* Tema papan lembut agar bidak putih dan hitam tetap jelas */
+#board.theme-ocean{border-color:#536b7a}
+#board.theme-ocean .light{background:#e6edf1}
+#board.theme-ocean .dark{background:#718696}
+#board.theme-ocean .light .coord{color:#435461}
+#board.theme-ocean .dark .coord{color:#f3f6f7}
+#board.theme-forest{border-color:#66745e}
+#board.theme-forest .light{background:#e8e9df}
+#board.theme-forest .dark{background:#7d8978}
+#board.theme-forest .light .coord{color:#495342}
+#board.theme-forest .dark .coord{color:#f6f5eb}
 .game-tools{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding:9px 11px;background:linear-gradient(110deg,rgba(49,61,70,.42),rgba(48,38,46,.68));border:1px solid rgba(116,190,224,.18);border-radius:10px}
 .game-tools label,.clock-setting label{font-size:10px;color:#bcaeb5;letter-spacing:.45px;font-weight:700}
 .game-tools select{flex:0 1 155px;width:155px;max-width:60%;min-width:0;padding:8px 28px 8px 10px;border:1px solid rgba(137,190,215,.28);border-radius:8px;background:#24232b;color:#e8edf1;font-size:12px;text-align:center;box-shadow:inset 0 1px 3px rgba(0,0,0,.2)}
