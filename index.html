@@ -96,17 +96,25 @@ body{
 @media(hover:hover){.mode-choice:hover{transform:translateY(-2px);border-color:#79b8d4;background:linear-gradient(110deg,#3b3440,#302832);box-shadow:0 9px 23px rgba(0,0,0,.22),0 0 19px rgba(66,171,218,.16)}}
 @media(max-width:650px){#modeMenu{min-height:calc(100vh - 24px);padding:22px 16px;gap:12px}#modeMenu h2{font-size:19px}.mode-choice{min-height:82px;padding:15px 13px 15px 70px}.mode-choice:before{left:15px;width:40px;height:40px}#computerSetup{min-height:calc(100vh - 24px);padding:18px}.app{width:100%}}
 .header{
- display:flex;align-items:center;justify-content:space-between;
- gap:8px;margin-bottom:15px;
+ position:relative;display:flex;align-items:center;justify-content:space-between;
+ gap:8px;min-height:40px;margin-bottom:15px;
 }
 .header-left{display:flex;align-items:center;gap:7px;min-width:0}
 #backToMenu{
+ position:relative;z-index:2;
  width:30px;height:30px;min-width:30px;padding:0;
  display:grid;place-items:center;font-size:17px;line-height:1;
  border-radius:8px;
 }
-h1{font-size:19px;letter-spacing:1px;margin:0}
-.header-right{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+h1{
+ position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+ width:calc(100% - 100px);margin:0;text-align:center;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+ font-size:clamp(13px,4.2vw,17px);font-weight:700;
+ letter-spacing:1.5px;color:#d9efff;
+ text-shadow:0 0 10px rgba(83,181,226,.24),0 1px 2px rgba(0,0,0,.35);
+}
+.header-right{position:relative;z-index:2;display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .header-right #mode{max-width:145px}
 .header-right #side{max-width:82px}
 select,button{
