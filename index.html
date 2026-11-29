@@ -756,10 +756,12 @@ function resetClock(){
 }
 
 function switchClockToTurn(){
- if(!clockEnabled||clockFlagged)return;
- clockActiveColor=game.turn();
- clockLastTick=Date.now();
- renderClock();
+ if(clockFlagged)return;
+ if(clockEnabled){
+  clockActiveColor=game.turn();
+  clockLastTick=Date.now();
+  renderClock();
+ }
  saveGameState();
 }
 
@@ -830,13 +832,18 @@ function restoreSavedGame(){
  clockInitialMs=Number(clockPreset.value)*60000;
  clockRemaining={w:Number(data.clockRemaining&&data.clockRemaining.w)||clockInitialMs,b:Number(data.clockRemaining&&data.clockRemaining.b)||clockInitialMs};
  clockActiveColor=game.turn();
- clockFlagged=false;
- clockPaused=true;
  applyBoardTheme(data.theme||"classic");
  document.getElementById("modeMenu").style.display="none";
  document.getElementById("computerSetup").style.display="none";
  document.querySelector(".app").classList.add("active");
  modeEl.dispatchEvent(new Event("change"));
+ stopClock();
+ clockEnabled=data.mode!=="analysis"&&data.clockEnabled!==false;
+ clockInitialMs=Number(clockPreset.value)*60000;
+ clockRemaining={w:Number(data.clockRemaining&&data.clockRemaining.w)||clockInitialMs,b:Number(data.clockRemaining&&data.clockRemaining.b)||clockInitialMs};
+ clockActiveColor=game.turn();
+ clockFlagged=false;
+ clockPaused=true;
  renderClock();
  startClock();
  scheduleComputerTurn();
@@ -961,6 +968,8 @@ document.addEventListener("pointerup",event=>{
  const to=square ? square.dataset.square : null;
 
  if(drag.moved && to && to!==drag.from){
+  tickClock();
+  if(clockFlagged)return;
   const result=game.move({from:drag.from,to,promotion:"q"});
   suppressNextClick();
   if(result){
@@ -1127,6 +1136,8 @@ function handleSquareClick(square){
   const move = legalMoves.find(m=>m.to===square);
 
   if(move){
+   tickClock();
+   if(clockFlagged)return;
    const result = game.move({
     from:selectedSquare,
     to:square,
@@ -1189,6 +1200,7 @@ function updateHistory(){
 }
 
 function updateGameStatus(){
+ if(game.game_over())stopClock();
  statusEl.className="status";
  if(game.in_checkmate()){
   statusEl.classList.add("is-ended");
@@ -1268,6 +1280,7 @@ document.getElementById("undo").addEventListener("click",()=>{
  clearSelection();
  renderBoard();
  updateGameStatus();
+ saveGameState();
 });
 
 document.getElementById("reset").addEventListener("click",()=>{
@@ -1584,6 +1597,7 @@ async function playComputerTurn(){
 
 async function analyzePosition(){
  unlockAudio();
+ if(clockFlagged)return;
  if(game.game_over()){
   updateGameStatus();
   return;
