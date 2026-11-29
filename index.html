@@ -130,6 +130,8 @@ select{max-width:125px}
  display:grid;place-items:center;
 }
 #sound.off{color:#ff5757}
+.sound-volume{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin:-7px 1px 9px;color:#aebfc8;font-size:9px;letter-spacing:.8px}.sound-volume input{width:112px;height:18px;margin:0;accent-color:#8bcfff;cursor:pointer}.sound-volume output{width:34px;text-align:right;color:#d9efff;font-size:10px;font-variant-numeric:tabular-nums}
+.game-extras{margin-top:9px;padding:10px 11px;border:1px solid rgba(116,190,224,.2);border-radius:10px;background:linear-gradient(110deg,rgba(49,61,70,.35),rgba(48,38,46,.7))}.opening-info{display:flex;flex-direction:column;gap:4px;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,.07)}.opening-info span,.captured-side>span{font-size:8px;letter-spacing:1px;color:#9eb6c4;font-weight:700}.opening-info strong{font-size:11px;color:#f2d19e;font-weight:600}.captured-info{display:grid;grid-template-columns:1fr 1fr;gap:9px;padding-top:8px}.captured-side{min-width:0}.captured-pieces{display:flex;align-items:center;gap:1px;min-height:25px;flex-wrap:wrap;padding-top:3px;color:#d9efff;font-family:"DejaVu Sans",serif;font-size:19px;line-height:1}.captured-pieces .captured-piece{display:inline-block;filter:drop-shadow(0 1px 1px rgba(0,0,0,.4))}.captured-pieces .empty-capture{font-family:Arial,sans-serif;font-size:10px;color:#7f858a}
 .board-wrap{width:100%;margin:auto}
 #board{
  width:100%;aspect-ratio:1;display:grid;
@@ -440,6 +442,7 @@ button:disabled{opacity:.5}
 
   </div>
  </div>
+ <div class="sound-volume" aria-label="Pengaturan volume suara"><span>VOLUME</span><input id="soundVolume" type="range" min="0" max="100" step="1" value="70" aria-label="Volume suara"><output id="soundVolumeValue" for="soundVolume">70%</output></div>
  <div class="player-profile" id="playerProfile" aria-live="polite">
   <span id="playerProfilePrimary">MODE PERMAINAN</span>
   <strong id="playerProfileSecondary">SIAP</strong>
@@ -448,6 +451,13 @@ button:disabled{opacity:.5}
  <div id="computerControls" style="display:none"></div>
  <div class="board-wrap">
   <div id="board"></div>
+ </div>
+ <div class="game-extras" aria-live="polite">
+  <div class="opening-info"><span>PEMBUKAAN</span><strong id="openingName">Menunggu langkah pembukaan</strong></div>
+  <div class="captured-info">
+   <div class="captured-side"><span>DITANGKAP PUTIH</span><div id="capturedByWhite" class="captured-pieces">—</div></div>
+   <div class="captured-side"><span>DITANGKAP HITAM</span><div id="capturedByBlack" class="captured-pieces">—</div></div>
+  </div>
  </div>
  <div class="board-options">
   <div class="game-tools">
@@ -657,7 +667,11 @@ let selectedSquare = null;
 let legalMoves = [];
 
 let soundEnabled = true;
-try{soundEnabled=localStorage.getItem(SOUND_KEY)!=="off";}catch(error){}
+let soundVolume=70;
+try{soundEnabled=localStorage.getItem(SOUND_KEY)!=="off";soundVolume=Math.max(0,Math.min(100,Number(localStorage.getItem("aiChessCompanionVolumeV1")??70)||0));}catch(error){}
+const soundVolumeEl=document.getElementById("soundVolume");
+const soundVolumeValueEl=document.getElementById("soundVolumeValue");
+soundVolumeEl.value=String(soundVolume);soundVolumeValueEl.textContent=soundVolume+"%";
 soundBtn.textContent=soundEnabled?"🔊":"🔇";
 soundBtn.classList.toggle("off",!soundEnabled);
 soundBtn.setAttribute("aria-label",soundEnabled?"Matikan suara":"Hidupkan suara");
@@ -698,7 +712,7 @@ function unlockAudio(){
    masterGain = audioContext.createGain();
 
    // Mengikuti volume media perangkat
-   masterGain.gain.value = 1.0;
+   masterGain.gain.value = soundVolume/100;
    masterGain.connect(audioContext.destination);
   }
 
@@ -1006,6 +1020,13 @@ document.addEventListener("visibilitychange",()=>{
  if(!document.hidden && soundEnabled){unlockAudio();}
 });
 
+soundVolumeEl.addEventListener("input",()=>{
+ soundVolume=Math.max(0,Math.min(100,Number(soundVolumeEl.value)||0));
+ soundVolumeValueEl.textContent=soundVolume+"%";
+ if(masterGain&&audioContext){masterGain.gain.setTargetAtTime(soundVolume/100,audioContext.currentTime,.025);}
+ try{localStorage.setItem("aiChessCompanionVolumeV1",String(soundVolume));}catch(error){}
+});
+
 soundBtn.addEventListener("click",()=>{
  // Jika audio belum aktif, tekan pertama untuk mengaktifkan
  if(!soundEnabled || !audioUnlocked){
@@ -1243,6 +1264,54 @@ function renderBoard(){
  }
 
  updateHistory();
+ updateGameExtras();
+}
+
+const openingPatterns=[
+ {moves:["e4","c5"],name:"Sicilian Defense"},
+ {moves:["e4","e5","Nf3","Nc6","Bb5"],name:"Ruy Lopez"},
+ {moves:["e4","e5","Nf3","Nc6","Bc4"],name:"Italian Game"},
+ {moves:["e4","e5","Nf3","Nc6","d4"],name:"Scotch Game"},
+ {moves:["e4","e5","f4"],name:"King’s Gambit"},
+ {moves:["e4","e6"],name:"French Defense"},
+ {moves:["e4","c6"],name:"Caro-Kann Defense"},
+ {moves:["e4","d5"],name:"Scandinavian Defense"},
+ {moves:["e4","d6"],name:"Pirc Defense"},
+ {moves:["e4","g6"],name:"Modern Defense"},
+ {moves:["d4","d5","c4","c6"],name:"Slav Defense"},
+ {moves:["d4","d5","c4","e6"],name:"Queen’s Gambit Declined"},
+ {moves:["d4","d5","c4"],name:"Queen’s Gambit"},
+ {moves:["d4","Nf6","c4","g6"],name:"King’s Indian Defense"},
+ {moves:["d4","d5","Bf4"],name:"London System"},
+ {moves:["Nf3","d5"],name:"Réti Opening"},
+ {moves:["c4"],name:"English Opening"}
+].sort((a,b)=>b.moves.length-a.moves.length);
+
+function updateGameExtras(){
+ const moves=game.history();
+ const normalized=moves.map(move=>move.replace(/[+#?!]/g,""));
+ const opening=openingPatterns.find(pattern=>pattern.moves.every((move,index)=>normalized[index]===move));
+ document.getElementById("openingName").textContent=opening?opening.name:(moves.length?"Pembukaan belum dikenali":"Menunggu langkah pembukaan");
+ const captures={w:[],b:[]};
+ game.history({verbose:true}).forEach(move=>{
+  if(move.captured){
+   const capturedColor=move.color==="w"?"b":"w";
+   captures[capturedColor].push(move.captured);
+  }
+ });
+ const renderCaptured=(element,color)=>{
+  element.replaceChildren();
+  const pieces=captures[color];
+  if(!pieces.length){const empty=document.createElement("span");empty.className="empty-capture";empty.textContent="Belum ada";element.appendChild(empty);return;}
+  pieces.forEach(type=>{
+   const piece=document.createElement("span");piece.className="captured-piece";
+   piece.textContent=symbols[color==="w"?type.toUpperCase():type];
+   piece.setAttribute("aria-label",type);
+   element.appendChild(piece);
+  });
+ };
+ renderCaptured(document.getElementById("capturedByWhite"),"w");
+ renderCaptured(document.getElementById("capturedByBlack"),"b");
 }
 
 // =====================================
