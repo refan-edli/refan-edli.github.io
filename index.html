@@ -177,6 +177,7 @@ select{max-width:125px}
 .clock-panel{margin-top:9px;padding:10px;background:linear-gradient(110deg,rgba(49,61,70,.48),rgba(48,38,46,.78));border:1px solid rgba(116,190,224,.22);border-radius:11px}
 .clock-start{width:100%;margin-top:9px;padding:9px 12px;border:1px solid rgba(137,207,239,.42);border-radius:8px;background:linear-gradient(110deg,#294655,#34414c);color:#d9efff;font-size:12px;font-weight:700;letter-spacing:.4px;box-shadow:0 3px 10px rgba(0,0,0,.18)}
 .clock-start:disabled{opacity:.65;cursor:default;box-shadow:none}
+.match-stats{margin-top:9px;padding:9px 10px;background:linear-gradient(110deg,rgba(49,61,70,.38),rgba(48,38,46,.68));border:1px solid rgba(116,190,224,.18);border-radius:10px}.match-stats-title{margin:0 0 7px;color:#cbbbc3;font-size:9px;font-weight:700;letter-spacing:1px}.match-stats-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.match-stat{min-width:0;text-align:center}.match-stat strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#f2d19e;font-size:13px;font-variant-numeric:tabular-nums}.match-stat span{display:block;margin-top:3px;color:#bcaeb5;font-size:9px}
 .clock-setting{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
 .clock-setting select{min-width:92px;padding:6px 8px;font-size:11px}
 .clock-readouts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -492,7 +493,14 @@ button:disabled{opacity:.5}
   </div>
   <button id="clockStart" class="clock-start" type="button">Mulai</button>
  </div>
-
+ <div class="match-stats" aria-live="polite">
+  <div class="match-stats-title">STATISTIK PERTANDINGAN</div>
+  <div class="match-stats-grid">
+   <div class="match-stat"><strong id="matchMoveCount">0</strong><span>Langkah</span></div>
+   <div class="match-stat"><strong id="matchDuration">00:00</strong><span>Durasi</span></div>
+   <div class="match-stat"><strong id="matchResult">Belum dimulai</strong><span>Hasil</span></div>
+  </div>
+ </div>
 
  <div class="controls">
   <button id="undo">Undo</button>
@@ -563,6 +571,9 @@ const clockPreset = document.getElementById("clockPreset");
 const clockWhite = document.getElementById("clockWhite");
 const clockBlack = document.getElementById("clockBlack");
 const clockStartBtn = document.getElementById("clockStart");
+const matchMoveCountEl=document.getElementById("matchMoveCount");
+const matchDurationEl=document.getElementById("matchDuration");
+const matchResultEl=document.getElementById("matchResult");
 const boardTheme = document.getElementById("boardTheme");
 const resumeSavedGameBtn = document.getElementById("resumeSavedGame");
 const SAVE_KEY = "aiChessCompanionSavedGameV1";
@@ -580,6 +591,10 @@ let clockFlagged = false;
 let lastClockSave = 0;
 
 let resultShown = false;
+let matchStartedAt=0;
+let matchElapsedMs=0;
+let matchResult="Belum dimulai";
+let matchStatsInterval=null;
 let computerTurnTimer = null;
 let computerMovePending = false;
 const STATS_KEY = "aiChessCompanionStatsV1";
@@ -641,6 +656,10 @@ function updatePlayerProfile(){
 function showGameResult(title,reason){
  if(resultShown)return;
 
+ if(title==="CHECKMATE"||title==="TIME OUT"){
+  matchResult=String(reason).includes("WHITE")?"Putih menang":(String(reason).includes("BLACK")?"Hitam menang":"Menang");
+ }else matchResult="Remis";
+ updateMatchStats();
  resultTitle.textContent=title;
  resultReason.textContent=reason;
  const isWin=title==="CHECKMATE"||title==="TIME OUT";
@@ -931,6 +950,8 @@ function saveGameState(){
    clockRemaining:clockRemaining,
    clockActiveColor:game.turn(),
    theme:boardTheme.value,
+   matchElapsedMs:matchElapsedMs+(matchStartedAt?Date.now()-matchStartedAt:0),
+   matchStarted:!!matchStartedAt,
    savedAt:Date.now()
   };
   localStorage.setItem(SAVE_KEY,JSON.stringify(data));
@@ -961,6 +982,9 @@ function restoreSavedGame(){
   const applied=game.move({from:move.from,to:move.to,promotion:move.promotion||"q"});
   if(!applied){game.reset();return false;}
  }
+ matchElapsedMs=Math.max(0,Number(data.matchElapsedMs)||0);
+ matchStartedAt=data.matchStarted&&data.moves.length?Date.now():0;
+ matchResult="Berlangsung";
  orientation=data.orientation==="b"?"b":"w";
  sideEl.value=data.side==="b"?"b":"w";
  computerLevelEl.value=String(Math.min(10,Math.max(1,Number(data.computerLevel)||1)));
@@ -984,6 +1008,7 @@ function restoreSavedGame(){
  clockFlagged=false;
  clockPaused=true;
  renderClock();
+ updateMatchStats();
  scheduleComputerTurn();
  return true;
 }
@@ -1373,6 +1398,32 @@ function handleSquareClick(square){
 // RIWAYAT DAN STATUS PERMAINAN
 // =====================================
 
+function formatMatchDuration(ms){
+ const total=Math.max(0,Math.floor(ms/1000));
+ const hours=Math.floor(total/3600);
+ const minutes=Math.floor((total%3600)/60);
+ const seconds=total%60;
+ return hours?String(hours).padStart(2,"0")+":"+String(minutes).padStart(2,"0")+":"+String(seconds).padStart(2,"0"):String(minutes).padStart(2,"0")+":"+String(seconds).padStart(2,"0");
+}
+function updateMatchStats(){
+ const moves=game.history().length;
+ if(!moves){
+  if(matchStatsInterval){clearInterval(matchStatsInterval);matchStatsInterval=null;}
+  matchStartedAt=0;matchElapsedMs=0;matchResult="Belum dimulai";
+ }else if(!matchStartedAt){
+  matchStartedAt=Date.now();
+  matchResult="Berlangsung";
+  if(!matchStatsInterval)matchStatsInterval=setInterval(updateMatchStats,1000);
+ }
+ if(game.game_over()||clockFlagged){
+  if(matchStatsInterval){clearInterval(matchStatsInterval);matchStatsInterval=null;}
+  matchStartedAt=0;
+ }
+ matchMoveCountEl.textContent=String(moves);
+ matchDurationEl.textContent=formatMatchDuration(matchElapsedMs+(matchStartedAt?Date.now()-matchStartedAt:0));
+ matchResultEl.textContent=matchResult;
+}
+
 function updateHistory(){
  const verboseMoves=game.history({verbose:true});
  boardEl.querySelectorAll(".square.last-move").forEach(square=>square.classList.remove("last-move"));
@@ -1386,6 +1437,7 @@ function updateHistory(){
  const moves=game.history();
  if(!moves.length){
   historyEl.textContent="Belum ada langkah.";
+  updateMatchStats();
   return;
  }
  const list=document.createElement("div");
@@ -1406,6 +1458,7 @@ function updateHistory(){
   list.appendChild(row);
  }
  historyEl.replaceChildren(list);
+ updateMatchStats();
 }
 
 function updateEvaluation(score,fen){
@@ -1525,6 +1578,8 @@ document.getElementById("reset").addEventListener("click",()=>{
  computerMovePending=false;
  if(engineBusy)stopAnalysis();
  stopClock();
+ if(matchStatsInterval){clearInterval(matchStatsInterval);matchStatsInterval=null;}
+ matchStartedAt=0;matchElapsedMs=0;matchResult="Belum dimulai";
  try{localStorage.removeItem(SAVE_KEY);}catch(error){}
 
  game.reset();
