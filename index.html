@@ -58,9 +58,9 @@ body{
 }
 .app{max-width:520px;margin:auto;display:none}
 .app.active{display:block}
-#modeMenu{max-width:520px;width:100%;min-height:calc(100vh - 40px);margin:0 auto;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:22px;background:#211a22;border:1px solid #493943;border-radius:16px}
-#modeMenu h2{font-size:22px;text-align:center;margin:0 0 5px}
-#modeMenu p{font-size:13px;color:#c9b9c0;text-align:center;margin:0 0 12px}
+#modeMenu{max-width:520px;width:100%;min-height:calc(100vh - 40px);margin:0 auto;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:24px;background:linear-gradient(160deg,#241d25 0%,#1d171f 100%);border:1px solid #51404a;border-radius:18px;box-shadow:0 16px 38px rgba(0,0,0,.20)}
+#modeMenu h2{font-size:21px;letter-spacing:1.2px;text-align:center;margin:0 0 5px;color:#f5e9dc}
+#modeMenu p{font-size:12px;color:#bcaeb5;text-align:center;margin:0 0 16px}
 #computerSetup{max-width:520px;width:100%;min-height:calc(100vh - 40px);margin:0 auto;display:none;flex-direction:column;justify-content:center;gap:14px;padding:22px;background:#211a22;border:1px solid #493943;border-radius:16px}
 #computerSetup h2{font-size:22px;text-align:center;margin:0 0 5px}
 #computerSetup p{font-size:13px;color:#c9b9c0;text-align:center;margin:0 0 12px}
@@ -78,9 +78,15 @@ body{
 .setup-actions{display:flex;gap:9px}
 .setup-actions button{flex:1;padding:12px}
 #startComputer{background:#8e5d3c;border-color:#a77a59;font-weight:bold}
-.mode-choice{width:100%;padding:17px 14px;text-align:left;border:1px solid #66545d;background:#30262e;border-radius:12px}
-.mode-choice strong{display:block;font-size:15px;color:#f2d19e;margin-bottom:5px}
-.mode-choice span{font-size:11px;color:#c9b9c0}
+.mode-choice{position:relative;width:100%;min-height:76px;padding:15px 16px 15px 62px;text-align:left;border:1px solid #594650;background:linear-gradient(110deg,#332831 0%,#2b222b 100%);border-radius:12px;box-shadow:0 3px 9px rgba(0,0,0,.12);transition:border-color .18s ease,background .18s ease,transform .18s ease}
+.mode-choice:before{position:absolute;left:17px;top:50%;transform:translateY(-50%);width:32px;height:32px;display:grid;place-items:center;border:1px solid #705641;border-radius:9px;background:#382b2c;color:#e4bd8c;font-family:Georgia,serif;font-size:21px;line-height:1}
+.mode-choice[data-mode="analysis"]:before{content:"♙"}
+.mode-choice[data-mode="computer"]:before{content:"♟"}
+.mode-choice[data-mode="two"]:before{content:"♞"}
+.mode-choice strong{display:block;font-size:14px;letter-spacing:.2px;color:#f2d19e;margin-bottom:5px}
+.mode-choice span{font-size:11px;line-height:1.45;color:#c9b9c0}
+.mode-choice:active{transform:scale(.99);border-color:#a77a59;background:#3a2d34}
+@media(hover:hover){.mode-choice:hover{border-color:#98704f;background:linear-gradient(110deg,#3a2d34 0%,#302630 100%)}}
 @media(max-width:650px){#modeMenu{min-height:calc(100vh - 24px);padding:18px;gap:12px}#modeMenu h2{font-size:20px}.mode-choice{padding:15px}#computerSetup{min-height:calc(100vh - 24px);padding:18px}.app{width:100%}}
 .header{
  display:flex;align-items:center;justify-content:space-between;
