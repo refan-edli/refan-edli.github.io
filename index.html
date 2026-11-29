@@ -223,16 +223,13 @@ select{max-width:125px}
 .coord.rank{left:3px;top:2px}
 .light .coord{color:#54232e}
 .dark .coord{color:#f2d8bc}
-.side-picker{
- display:flex;align-items:center;justify-content:center;gap:10px;
- margin-top:10px;color:#d3c5ca;font-size:12px;
-}
-.side-picker select{width:112px;min-width:112px;text-align:center;text-align-last:center;padding:11px 4px}
+.side-picker{display:flex;align-items:stretch;justify-content:stretch;gap:0;margin:0;padding:0;color:#d3c5ca;font-size:12px}
+.side-picker select{display:block;width:100%;min-width:0;max-width:none;height:40px;min-height:40px;margin:0;padding:0 24px 0 9px;box-sizing:border-box;text-align:center;text-align-last:center;line-height:normal;vertical-align:top}
 .controls{
  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
  gap:8px;margin-top:10px;
 }
-.controls button{padding:11px 4px}
+.controls button{height:40px;min-height:40px;padding:0 4px;display:grid;place-items:center}
 .board-extra-controls{display:flex;justify-content:flex-end;margin-top:6px}
 .board-extra-controls button{padding:6px 10px;font-size:11px}
 .analysis-controls{
