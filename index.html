@@ -1334,7 +1334,7 @@ function updateEvaluation(score,fen){
  }
  const pawns=score.value/100*(sideToMove==="w"?1:-1);
  const label=Math.abs(pawns)<0.05?"Posisi seimbang":(pawns>0?"Keunggulan Putih +":"Keunggulan Hitam +")+Math.abs(pawns).toFixed(2);
- evaluationTextEl.textContent=label+" (perkiraan mesin)";
+ evaluationTextEl.textContent=label;
  const bounded=Math.max(-6,Math.min(6,pawns));
  evaluationFillEl.style.width=(50+bounded/12*100)+"%";
 }
