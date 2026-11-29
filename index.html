@@ -168,7 +168,7 @@ select{max-width:125px}
 .evaluation-box>span{display:block;font-size:10px;letter-spacing:.5px;color:#bfcbd2;margin-bottom:5px}
 .evaluation-box strong{display:block;font-size:12px;color:#f2d19e;margin-bottom:8px}
 .evaluation-track{height:7px;overflow:hidden;border-radius:8px;background:#eee9e2;border:1px solid rgba(0,0,0,.25)}
-.evaluation-track div{height:100%;width:50%;background:#4a4146;border-radius:8px;transition:width .35s ease}
+.evaluation-track div{position:relative;overflow:hidden;height:100%;width:50%;background:linear-gradient(90deg,#383238,#62535b);border-radius:8px;transition:width .62s cubic-bezier(.22,.75,.25,1);will-change:width}.evaluation-track div:after{content:"";position:absolute;inset:0;width:42%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.24),transparent);transform:translateX(-130%);animation:evaluationShimmer 2.8s ease-in-out infinite}@keyframes evaluationShimmer{0%,35%{transform:translateX(-130%)}85%,100%{transform:translateX(260%)}}
 .player-profile{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 9px;padding:8px 11px;border:1px solid rgba(116,190,224,.2);border-radius:9px;background:linear-gradient(105deg,rgba(49,61,70,.42),rgba(48,38,46,.72));}
 .player-profile span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px;letter-spacing:.55px;color:#c7dce7}
 .player-profile strong{color:#f2d19e;font-size:10px;letter-spacing:.45px;text-align:right}
@@ -317,18 +317,21 @@ button:disabled{opacity:.5}
  align-items:center;
  justify-content:center;
  padding:15px;
- background:rgba(0,0,0,.35);
+ background:rgba(8,10,14,.58);
+ backdrop-filter:blur(5px);
+ -webkit-backdrop-filter:blur(5px);
 }
 .result-box{
  position:relative;isolation:isolate;overflow:hidden;
- min-width:210px;max-width:88%;padding:22px 24px 18px;
+ min-width:230px;max-width:88%;padding:24px 25px 20px;
  text-align:center;background:linear-gradient(145deg,#39303a,#28212b);
  border:1px solid #a77a59;border-radius:16px;
  box-shadow:0 12px 38px rgba(0,0,0,.5),0 0 24px rgba(212,163,109,.12);
  animation:resultPop .42s cubic-bezier(.2,.85,.25,1.15) both;
 }
 .result-box:before{content:"";position:absolute;z-index:-1;inset:-55%;background:radial-gradient(circle at 50% 42%,rgba(212,163,109,.22),transparent 48%);animation:resultGlow 2.8s ease-in-out infinite}
-.result-box h2,.result-box p,.result-box button{position:relative;z-index:1}
+.result-box h2,.result-box p,.result-box button,.result-kicker{position:relative;z-index:1}
+.result-kicker{margin:0 0 10px;color:#b9dced;font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase}
 .result-overlay.is-win .result-box{border-color:#d8ad78;box-shadow:0 12px 38px rgba(0,0,0,.5),0 0 30px rgba(212,163,109,.25)}
 .result-overlay.is-draw .result-box{border-color:rgba(137,190,214,.65);box-shadow:0 12px 38px rgba(0,0,0,.5),0 0 24px rgba(92,170,207,.16)}
 .result-mark{display:none;margin:0 auto 8px;color:#f2d19e;font-family:Georgia,serif;font-size:37px;line-height:1;text-shadow:0 0 10px rgba(242,209,158,.42)}
@@ -339,15 +342,15 @@ button:disabled{opacity:.5}
 @keyframes resultGlow{0%,100%{transform:scale(.9);opacity:.55}50%{transform:scale(1.08);opacity:1}}
 @keyframes squareLand{0%{box-shadow:inset 0 0 0 0 rgba(137,207,239,0)}45%{box-shadow:inset 0 0 0 4px rgba(137,207,239,.72)}100%{box-shadow:inset 0 0 0 0 rgba(137,207,239,0)}}
 .square.land-animation{animation:squareLand .58s ease-out}
-@media(prefers-reduced-motion:reduce){.checked-king:before,.result-box,.result-box:before,.result-mark{animation:none!important}.square.land-animation{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.checked-king:before,.result-box,.result-box:before,.result-mark,.evaluation-track div:after{animation:none!important}.evaluation-track div{transition:none!important}.square.land-animation{animation:none!important}}
 .result-box h2{
  margin:0;
- font-size:19px;
+ font-size:20px;
  letter-spacing:1px;
  color:#f2d19e;
 }
 .result-box p{
- margin:7px 0 12px;
+ margin:8px 0 15px;
  font-size:12px;
  color:#f7f1e9;
 }
@@ -515,6 +518,7 @@ button:disabled{opacity:.5}
 <!-- NOTIFIKASI HASIL -->
 <div id="resultOverlay" class="result-overlay">
  <div class="result-box">
+  <div class="result-kicker">HASIL PERMAINAN</div>
   <div class="result-mark" aria-hidden="true">♛</div>
   <h2 id="resultTitle">CHECKMATE</h2>
   <p id="resultReason">WHITE WINS</p>
@@ -553,6 +557,7 @@ const boardTheme = document.getElementById("boardTheme");
 const resumeSavedGameBtn = document.getElementById("resumeSavedGame");
 const SAVE_KEY = "aiChessCompanionSavedGameV1";
 const THEME_KEY = "aiChessCompanionBoardThemeV1";
+const SOUND_KEY = "aiChessCompanionSoundEnabledV1";
 
 let clockEnabled = false;
 let clockInitialMs = 600000;
@@ -652,6 +657,11 @@ let selectedSquare = null;
 let legalMoves = [];
 
 let soundEnabled = true;
+try{soundEnabled=localStorage.getItem(SOUND_KEY)!=="off";}catch(error){}
+soundBtn.textContent=soundEnabled?"🔊":"🔇";
+soundBtn.classList.toggle("off",!soundEnabled);
+soundBtn.setAttribute("aria-label",soundEnabled?"Matikan suara":"Hidupkan suara");
+soundBtn.setAttribute("aria-pressed",String(soundEnabled));
 let audioContext = null;
 let masterGain = null;
 let audioUnlocked = false;
@@ -1004,6 +1014,7 @@ soundBtn.addEventListener("click",()=>{
   soundBtn.textContent="🔊";
   soundBtn.classList.remove("off");
   soundBtn.setAttribute("aria-label","Matikan suara");
+  soundBtn.setAttribute("aria-pressed","true");
 
   unlockAudio().then(ready=>{
    if(ready && soundEnabled){
@@ -1017,7 +1028,9 @@ soundBtn.addEventListener("click",()=>{
   soundBtn.textContent="🔇";
   soundBtn.classList.add("off");
   soundBtn.setAttribute("aria-label","Hidupkan suara");
+  soundBtn.setAttribute("aria-pressed","false");
  }
+ try{localStorage.setItem(SOUND_KEY,soundEnabled?"on":"off");}catch(error){}
 });
 
 // =====================================
