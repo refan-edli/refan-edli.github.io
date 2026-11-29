@@ -1410,14 +1410,14 @@ function updateMatchStats(){
  if(!moves){
   if(matchStatsInterval){clearInterval(matchStatsInterval);matchStatsInterval=null;}
   matchStartedAt=0;matchElapsedMs=0;matchResult="Belum dimulai";
- }else if(!matchStartedAt){
-  matchStartedAt=Date.now();
+ }else if(!game.game_over()&&!clockFlagged){
+  if(!matchStartedAt)matchStartedAt=Date.now();
   matchResult="Berlangsung";
   if(!matchStatsInterval)matchStatsInterval=setInterval(updateMatchStats,1000);
  }
  if(game.game_over()||clockFlagged){
+  if(matchStartedAt){matchElapsedMs+=Date.now()-matchStartedAt;matchStartedAt=0;}
   if(matchStatsInterval){clearInterval(matchStatsInterval);matchStatsInterval=null;}
-  matchStartedAt=0;
  }
  matchMoveCountEl.textContent=String(moves);
  matchDurationEl.textContent=formatMatchDuration(matchElapsedMs+(matchStartedAt?Date.now()-matchStartedAt:0));
