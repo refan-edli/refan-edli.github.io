@@ -234,6 +234,13 @@ select{max-width:125px}
  -webkit-text-stroke:1.2px #211b19;
  text-shadow:0 1px 2px #e3d1b5;
 }
+#board.pieces-marble .piece.white{color:#f2eadb;-webkit-text-fill-color:#f2eadb;-webkit-text-stroke:2px #fff;text-shadow:0 1px 2px #887d6d,1px 2px 3px #887d6d}
+#board.pieces-marble .piece.black{color:#45413f;-webkit-text-stroke:1.5px #171414;text-shadow:0 1px 2px #c9bca7}
+#board.pieces-neon .piece.white{color:#8be7ff;-webkit-text-fill-color:#8be7ff;-webkit-text-stroke:1.8px #e8fbff;text-shadow:0 0 5px rgba(80,218,255,.8),0 1px 2px #315d70}
+#board.pieces-neon .piece.black{color:#c4a4ff;-webkit-text-stroke:1.5px #271c3d;text-shadow:0 0 5px rgba(170,122,255,.55),0 1px 2px #17121f}
+.piece-theme-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:7px;padding:0 2px}
+.piece-theme-row label{font-size:9px;letter-spacing:.8px;color:#aebfc8;font-weight:700}
+.piece-theme-row select{flex:1;max-width:none;height:34px;padding:5px 9px;font-size:11px;background:#29232b;border-color:rgba(137,207,239,.3)}
 .checked-king:before{
  content:"";position:absolute;width:75%;height:75%;
  border-radius:50%;background:#ed2929;
@@ -394,6 +401,10 @@ button:disabled{opacity:.5}
   <strong>2 Players</strong>
   <span>Bermain bergantian bersama pemain lain.</span>
  </button>
+ <button class="mode-choice" data-mode="puzzle">
+  <strong>Puzzle Harian</strong>
+  <span>Temukan langkah terbaik dalam tantangan catur hari ini.</span>
+ </button>
  <button id="resumeSavedGame" class="mode-choice" type="button" style="display:none">
   <strong>Lanjutkan Permainan</strong>
   <span>Teruskan permainan terakhir yang tersimpan.</span>
@@ -441,6 +452,7 @@ button:disabled{opacity:.5}
     <option value="computer">Player vs Computer</option>
     <option value="two">2 Players</option>
     <option value="analysis">Analisis</option>
+    <option value="puzzle">Puzzle Harian</option>
    </select>
 
   </div>
@@ -475,6 +487,14 @@ button:disabled{opacity:.5}
     <option value="b">Hitam</option>
    </select>
   </div>
+ </div>
+ <div class="piece-theme-row">
+  <label for="pieceTheme">TEMA BIDAK</label>
+  <select id="pieceTheme" aria-label="Pilih tema bidak">
+   <option value="classic">Klasik</option>
+   <option value="marble">Marmer</option>
+   <option value="neon">Neon</option>
+  </select>
  </div>
  <div id="clockPanel" class="clock-panel" style="display:none">
   <div class="clock-setting">
@@ -576,6 +596,8 @@ const boardTheme = document.getElementById("boardTheme");
 const resumeSavedGameBtn = document.getElementById("resumeSavedGame");
 const SAVE_KEY = "aiChessCompanionSavedGameV1";
 const THEME_KEY = "aiChessCompanionBoardThemeV1";
+const PIECE_THEME_KEY = "aiChessCompanionPieceThemeV1";
+const PUZZLE_STATS_KEY = "aiChessCompanionPuzzleStatsV1";
 const SOUND_KEY = "aiChessCompanionSoundEnabledV1";
 
 let clockEnabled = false;
@@ -635,11 +657,22 @@ function recordComputerResult(title,reason){
  updateComputerStats();
 }
 
+function readPuzzleStats(){
+ try{return {solved:Math.max(0,Number(JSON.parse(localStorage.getItem(PUZZLE_STATS_KEY)||"{}").solved)||0)};}catch(error){return {solved:0};}
+}
+function recordPuzzleSolved(){
+ const stats=readPuzzleStats();stats.solved++;
+ try{localStorage.setItem(PUZZLE_STATS_KEY,JSON.stringify(stats));}catch(error){}
+ updatePlayerProfile();
+}
 function updatePlayerProfile(){
  const primary=document.getElementById("playerProfilePrimary");
  const secondary=document.getElementById("playerProfileSecondary");
  if(!primary||!secondary)return;
- if(modeEl.value==="computer"){
+ if(modeEl.value==="puzzle"){
+  primary.textContent="TANTANGAN HARIAN";
+  secondary.textContent="SELESAI: "+readPuzzleStats().solved;
+ }else if(modeEl.value==="computer"){
   primary.textContent="PEMAIN: "+(sideEl.value==="w"?"PUTIH":"HITAM");
   secondary.textContent="LAWAN: AI · "+computerLevelNames[Number(computerLevelEl.value)-1].toUpperCase();
  }else if(modeEl.value==="two"){
@@ -667,7 +700,7 @@ function showGameResult(title,reason){
  resultOverlay.style.display="flex";
  resultShown=true;
  recordComputerResult(title,reason);
- playSound(isWin? "win":"draw");
+ playSound(title==="CHECKMATE"?"checkmate":(isWin?"win":"draw"));
 }
 
 function hideGameResult(){
@@ -810,6 +843,12 @@ function playSound(type){
    tone(392,0.09,0,0.18);
    tone(523,0.11,0.09,0.20);
    tone(659,0.13,0.20,0.20);
+  }else if(type==="checkmate"){
+   tone(392,0.13,0,0.24);
+   tone(523,0.14,0.12,0.27);
+   tone(659,0.16,0.25,0.29);
+   tone(784,0.18,0.40,0.31);
+   tone(1047,0.32,0.58,0.34);
   }else if(type==="win"){
    tone(523,0.13,0,0.25);
    tone(659,0.14,0.13,0.27);
@@ -929,10 +968,19 @@ function applyBoardTheme(theme){
  boardTheme.value=chosen;
  try{localStorage.setItem(THEME_KEY,chosen);}catch(error){}
 }
+function applyPieceTheme(theme){
+ const allowed=["classic","marble","neon"];
+ const chosen=allowed.includes(theme)?theme:"classic";
+ boardEl.classList.remove("pieces-classic","pieces-marble","pieces-neon");
+ boardEl.classList.add("pieces-"+chosen);
+ const selector=document.getElementById("pieceTheme");
+ if(selector)selector.value=chosen;
+ try{localStorage.setItem(PIECE_THEME_KEY,chosen);}catch(error){}
+}
 
 function saveGameState(){
  try{
-  if(!game.history().length||game.game_over()||clockFlagged){
+  if(modeEl.value==="puzzle"||!game.history().length||game.game_over()||clockFlagged){
    localStorage.removeItem(SAVE_KEY);
    updateResumeButton();
    return;
@@ -948,6 +996,7 @@ function saveGameState(){
    clockRemaining:clockRemaining,
    clockActiveColor:game.turn(),
    theme:boardTheme.value,
+   pieceTheme:document.getElementById("pieceTheme").value,
    matchElapsedMs:matchElapsedMs+(matchStartedAt?Date.now()-matchStartedAt:0),
    matchStarted:!!matchStartedAt,
    savedAt:Date.now()
@@ -994,6 +1043,7 @@ function restoreSavedGame(){
  clockRemaining={w:Number(data.clockRemaining&&data.clockRemaining.w)||clockInitialMs,b:Number(data.clockRemaining&&data.clockRemaining.b)||clockInitialMs};
  clockActiveColor=game.turn();
  applyBoardTheme(data.theme||"classic");
+ applyPieceTheme(data.pieceTheme||"classic");
  document.getElementById("modeMenu").style.display="none";
  document.getElementById("computerSetup").style.display="none";
  document.querySelector(".app").classList.add("active");
@@ -1012,6 +1062,7 @@ function restoreSavedGame(){
 }
 
 boardTheme.addEventListener("change",()=>applyBoardTheme(boardTheme.value));
+document.getElementById("pieceTheme").addEventListener("change",()=>applyPieceTheme(document.getElementById("pieceTheme").value));
 copyFenBtn.addEventListener("click",copyCurrentFen);
 clockStartBtn.addEventListener("click",startClock);
 clockPreset.addEventListener("change",()=>{
@@ -1363,6 +1414,10 @@ function handleSquareClick(square){
   const move = legalMoves.find(m=>m.to===square);
 
   if(move){
+   if(modeEl.value==="puzzle"&&activePuzzle){
+    const attempted=selectedSquare+square+(move.promotion||"");
+    if(attempted!==activePuzzle.answer){selectedSquare=null;legalMoves=[];renderBoard();statusEl.textContent="Belum tepat. Coba langkah lain.";return;}
+   }
    tickClock();
    if(clockFlagged)return;
    const result = game.move({
@@ -1378,7 +1433,9 @@ function handleSquareClick(square){
     renderBoard();
     animatePieceToSquare(result.from,result.to,result);
     switchClockToTurn();
+    if(modeEl.value==="puzzle"&&activePuzzle&&!puzzleSolved){puzzleSolved=true;recordPuzzleSolved();}
     updateGameStatus();
+    if(modeEl.value==="puzzle")statusEl.textContent="Tepat! Checkmate berhasil. Tantangan harian selesai.";
     scheduleComputerTurn();
     return;
    }
@@ -1584,14 +1641,14 @@ document.getElementById("reset").addEventListener("click",()=>{
  matchStartedAt=0;matchElapsedMs=0;matchResult="Belum dimulai";
  try{localStorage.removeItem(SAVE_KEY);}catch(error){}
 
- game.reset();
+ if(modeEl.value==="puzzle"&&activePuzzle){game.load(activePuzzle.fen);puzzleSolved=false;}else game.reset();
  clearSelection();
 
  resultShown=false;
  hideGameResult();
 
  recommendationsEl.textContent="Pilih Analisis Posisi untuk mendapatkan rekomendasi.";
- statusEl.textContent="Permainan baru dimulai.";
+ statusEl.textContent=modeEl.value==="puzzle"&&activePuzzle?activePuzzle.prompt:"Permainan baru dimulai.";
 
  renderBoard();
  resetClock();
@@ -1615,20 +1672,21 @@ sideEl.addEventListener("change",()=>{
 modeEl.addEventListener("change",()=>{
  const computerMode=isComputerMode();
  const analysisMode=modeEl.value==="analysis";
+ const puzzleMode=modeEl.value==="puzzle";
  evaluationBoxEl.style.display=analysisMode?"block":"none";
  document.querySelector(".board-options").classList.toggle("single-option",!analysisMode);
- clockEnabled=!analysisMode;
+ clockEnabled=!analysisMode&&!puzzleMode;
  clockPanel.style.display=clockEnabled?"block":"none";
  sideEl.closest(".side-picker").style.display=analysisMode?"flex":"none";
- document.getElementById("analysisControls").style.display=modeEl.value==="two"?"none":"flex";
- document.getElementById("recommendationTitle").style.display=modeEl.value==="two"?"none":"block";
- recommendationsEl.style.display=modeEl.value==="two"?"none":"block";
+ document.getElementById("analysisControls").style.display=(modeEl.value==="two"||puzzleMode)?"none":"flex";
+ document.getElementById("recommendationTitle").style.display=(modeEl.value==="two"||puzzleMode)?"none":"block";
+ recommendationsEl.style.display=(modeEl.value==="two"||puzzleMode)?"none":"block";
  computerControlsEl.style.display="none";
  if(computerTurnTimer)clearTimeout(computerTurnTimer);
  if(engineBusy)stopAnalysis();
  clearSelection();
  recommendationsEl.textContent="Pilih Analisis Posisi untuk mendapatkan rekomendasi.";
- statusEl.textContent=computerMode?"Mode Player vs Computer.":(analysisMode?"Mode Analisis. Kamu bisa mengatur kedua warna; analisis hanya untuk warna yang dipilih.":"Mode 2 Players.");
+ statusEl.textContent=puzzleMode&&activePuzzle?activePuzzle.prompt:(computerMode?"Mode Player vs Computer.":(analysisMode?"Mode Analisis. Kamu bisa mengatur kedua warna; analisis hanya untuk warna yang dipilih.":"Mode 2 Players."));
  renderBoard();
  resetClock();
  updateGameStatus();
@@ -2068,6 +2126,17 @@ updateGameStatus();
 updateComputerStats();
 sideEl.closest(".side-picker").style.display="none";
 computerControlsEl.style.display="none";
+const dailyPuzzles=[
+ {fen:"7k/4QKpp/8/8/8/8/8/8 w - - 0 1",answer:"e7e8",side:"w",prompt:"Putih jalan. Temukan checkmate dalam satu langkah."},
+ {fen:"8/8/8/8/2k5/8/PP1q4/K7 b - - 0 1",answer:"d2d1",side:"b",prompt:"Hitam jalan. Temukan checkmate dalam satu langkah."}
+];
+let activePuzzle=null;
+let puzzleSolved=false;
+function getDailyPuzzle(){
+ const now=new Date();
+ const day=Math.floor(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/86400000);
+ return dailyPuzzles[((day%dailyPuzzles.length)+dailyPuzzles.length)%dailyPuzzles.length];
+}
 function openGameMode(mode){
  document.getElementById("modeMenu").style.display="none";
  document.getElementById("computerSetup").style.display="none";
@@ -2075,11 +2144,13 @@ function openGameMode(mode){
   sideEl.value=selectedComputerSide==="random"?(Math.random()<0.5?"w":"b"):selectedComputerSide;
   orientation=sideEl.value;
  }
+ if(mode==="puzzle"){activePuzzle=getDailyPuzzle();puzzleSolved=false;game.load(activePuzzle.fen);sideEl.value=activePuzzle.side;orientation=activePuzzle.side;}
  modeEl.value=mode;
  document.getElementById("computerSetup").style.display="none";
  document.querySelector(".app").classList.add("active");
  modeEl.dispatchEvent(new Event("change"));
  updatePlayerProfile();
+ if(mode==="puzzle"&&activePuzzle)statusEl.textContent=activePuzzle.prompt;
  playSound("start");
 }
 document.querySelectorAll(".mode-choice").forEach(button=>{
@@ -2102,7 +2173,7 @@ document.getElementById("startComputer").addEventListener("click",()=>{
  openGameMode("computer");
 });
 resumeSavedGameBtn.addEventListener("click",restoreSavedGame);
-try{applyBoardTheme(localStorage.getItem(THEME_KEY)||"classic");}catch(error){applyBoardTheme("classic");}
+try{applyBoardTheme(localStorage.getItem(THEME_KEY)||"classic");applyPieceTheme(localStorage.getItem(PIECE_THEME_KEY)||"classic");}catch(error){applyBoardTheme("classic");applyPieceTheme("classic");}
 updateResumeButton();
 window.addEventListener("pagehide",saveGameState);
 document.getElementById("backToMenu").addEventListener("click",()=>{
