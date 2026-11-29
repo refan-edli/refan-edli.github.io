@@ -513,22 +513,61 @@ function tone(freq,duration,delay=0,volume=0.20){
  }
 }
 
+function marbleTone(freq,duration,delay=0,volume=0.12,wave="sine"){
+ if(!soundEnabled || !audioContext || !masterGain)return;
+
+ try{
+  const start=audioContext.currentTime+delay;
+  const oscillator=audioContext.createOscillator();
+  const gain=audioContext.createGain();
+
+  oscillator.type=wave;
+  oscillator.frequency.setValueAtTime(freq,start);
+  oscillator.frequency.exponentialRampToValueAtTime(
+   Math.max(80,freq*0.91),start+duration
+  );
+
+  gain.gain.setValueAtTime(0.0001,start);
+  gain.gain.exponentialRampToValueAtTime(volume,start+0.006);
+  gain.gain.exponentialRampToValueAtTime(0.0001,start+duration);
+
+  oscillator.connect(gain);
+  gain.connect(masterGain);
+  oscillator.start(start);
+  oscillator.stop(start+duration+0.025);
+ }catch(error){
+  console.warn("Suara marble gagal dimainkan:",error);
+ }
+}
+
+function playMarbleMove(captured=false){
+ if(captured){
+  // Benturan dua bidak: bunyi kaca/batu pendek dengan resonansi berlapis.
+  marbleTone(390,0.12,0,0.17,"triangle");
+  marbleTone(760,0.17,0.008,0.13);
+  marbleTone(1180,0.10,0.018,0.07);
+  marbleTone(245,0.13,0.012,0.10);
+ }else{
+  // Sentuhan bidak marmer: ketukan ringan dan jernih.
+  marbleTone(510,0.10,0,0.15,"triangle");
+  marbleTone(890,0.14,0.008,0.11);
+  marbleTone(1370,0.075,0.016,0.055);
+  marbleTone(235,0.085,0.006,0.065);
+ }
+}
+
 function playSound(type){
  if(!soundEnabled)return;
 
- const play = ()=>{
+ const play=()=>{
   if(!soundEnabled || !audioUnlocked)return;
 
-  if(type==="capture"){
-   tone(350,0.13,0,0.40);
-   tone(250,0.17,0.16,0.40);
-
-  }else if(type==="check"){
+  if(type==="check"){
+   // Suara skak tetap seperti sebelumnya.
    tone(850,0.13,0,0.42);
    tone(1100,0.18,0.16,0.42);
-
   }else{
-   tone(620,0.11,0,0.35);
+   playMarbleMove(type==="capture");
   }
  };
 
