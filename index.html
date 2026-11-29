@@ -519,10 +519,21 @@ function playSound(type){
  const play=()=>{
   if(!soundEnabled || !audioUnlocked)return;
 
-  // Satu karakter suara Standard-style untuk langkah, tangkapan, dan skak.
-  // Parameter sengaja sama untuk semua jenis kejadian.
-  tone(430,0.075,0,0.28);
-  tone(270,0.055,0.012,0.14);
+  // Efek suara orisinal dengan karakter berbeda untuk tiap kejadian.
+  if(type==="capture"){
+   tone(235,0.085,0,0.30);
+   tone(155,0.075,0.018,0.20);
+  }else if(type==="promotion"){
+   tone(520,0.10,0,0.24);
+   tone(660,0.11,0.075,0.25);
+   tone(820,0.14,0.15,0.27);
+  }else if(type==="check"){
+   tone(620,0.09,0,0.27);
+   tone(790,0.12,0.105,0.25);
+  }else{
+   tone(430,0.075,0,0.28);
+   tone(270,0.055,0.012,0.14);
+  }
  };
 
  if(audioContext && audioContext.state==="running"){
@@ -655,7 +666,7 @@ document.addEventListener("pointerup",event=>{
   const result=game.move({from:drag.from,to,promotion:"q"});
   suppressNextClick();
   if(result){
-   playSound(result.captured?"capture":"move");
+   playSound(result.promotion?"promotion":(result.captured?"capture":"move"));
    selectedSquare=null;
    legalMoves=[];
    renderBoard();
@@ -821,7 +832,7 @@ function handleSquareClick(square){
    });
 
    if(result){
-    playSound(result.captured?"capture":"move");
+    playSound(result.promotion?"promotion":(result.captured?"capture":"move"));
     selectedSquare=null;
     legalMoves=[];
     renderBoard();
@@ -1222,7 +1233,7 @@ async function playComputerTurn(){
   const move=uciToMove(best);
   const result=game.move({from:move.from,to:move.to,promotion:move.promotion||"q"});
   if(result){
-   playSound(result.captured?"capture":"move");
+   playSound(result.promotion?"promotion":(result.captured?"capture":"move"));
    clearSelection();
    renderBoard();
    animatePieceToSquare(move.from,move.to,result);
@@ -1368,7 +1379,7 @@ async function analyzePosition(){
   });
 
   if(result){
-   playSound(result.captured?"capture":"move");
+   playSound(result.promotion?"promotion":(result.captured?"capture":"move"));
 
    clearSelection();
    renderBoard();
