@@ -508,16 +508,16 @@ button:disabled{opacity:.5}
  <div class="analysis-controls" id="analysisControls">
   <select id="level">
    <option value="100">Cepat</option>
-   <option value="100" selected>Seimbang</option>
+   <option value="100">Seimbang</option>
    <option value="100">Lebih Teliti</option>
-   <option value="100">Checkmate Cepat</option>
+   <option value="100" selected>Checkmate Cepat</option>
   </select>
   <button id="analyze">Analisis Posisi</button>
  </div>
 
  <div class="panel" id="analysisPanel">
   <div class="evaluation-box" id="evaluationBox" aria-live="polite" style="display:none"><span>Evaluasi posisi</span><strong id="evaluationText">Belum dianalisis</strong><div class="evaluation-track"><div id="evaluationFill"></div></div></div>
-  <h2 id="recommendationTitle">Rekomendasi AI</h2>
+  <h2 id="recommendationTitle">Jalur Checkmate Tercepat</h2>
   <div id="recommendations" class="small">
    Pilih Analisis Posisi untuk mendapatkan rekomendasi.
   </div>
@@ -1995,14 +1995,13 @@ async function analyzePosition(){
   }
   if(mateLines.length){
    recommendationsEl.innerHTML=
-    '<div class="recommendation"><strong>Jalur Checkmate Tercepat</strong><br>'+
+    '<div class="recommendation">'+
     scoreText(selectedLine.score)+
     '<br><span class="small">Langkah awal: '+moveArrow(selectedLine,originalFen)+
     ' — '+selectedLine.pv[0]+'</span></div>';
   }else if(mateMode){
    recommendationsEl.innerHTML=
-    '<div class="recommendation"><strong>Jalur Checkmate Tercepat</strong><br>'+
-    'Belum ditemukan jalur checkmate paksa dari posisi ini.</div>';
+    '<div class="recommendation">Belum ditemukan jalur checkmate paksa dari posisi ini.</div>';
   }else{
    recommendationsEl.innerHTML=recommendationHTML;
   }
