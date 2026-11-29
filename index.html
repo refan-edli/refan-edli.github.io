@@ -497,7 +497,7 @@ button:disabled{opacity:.5}
  </div>
 
  <div class="panel" id="analysisPanel">
-  <div class="evaluation-box" id="evaluationBox" aria-live="polite"><span>Evaluasi posisi</span><strong id="evaluationText">Belum dianalisis</strong><div class="evaluation-track"><div id="evaluationFill"></div></div></div>
+  <div class="evaluation-box" id="evaluationBox" aria-live="polite" style="display:none"><span>Evaluasi posisi</span><strong id="evaluationText">Belum dianalisis</strong><div class="evaluation-track"><div id="evaluationFill"></div></div></div>
   <h2 id="recommendationTitle">Rekomendasi AI</h2>
   <div id="recommendations" class="small">
    Pilih Analisis Posisi untuk mendapatkan rekomendasi.
@@ -536,6 +536,7 @@ const analyzeBtn = document.getElementById("analyze");
 const statusEl = document.getElementById("status");
 const recommendationsEl = document.getElementById("recommendations");
 const historyEl = document.getElementById("history");
+const evaluationBoxEl=document.getElementById("evaluationBox");
 const evaluationTextEl=document.getElementById("evaluationText");
 const evaluationFillEl=document.getElementById("evaluationFill");
 const copyFenBtn=document.getElementById("copyFen");
@@ -1472,6 +1473,7 @@ sideEl.addEventListener("change",()=>{
 modeEl.addEventListener("change",()=>{
  const computerMode=isComputerMode();
  const analysisMode=modeEl.value==="analysis";
+ evaluationBoxEl.style.display=analysisMode?"block":"none";
  document.querySelector(".board-options").classList.toggle("single-option",!analysisMode);
  clockEnabled=!analysisMode;
  clockPanel.style.display=clockEnabled?"block":"none";
