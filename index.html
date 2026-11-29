@@ -1295,8 +1295,7 @@ function updateGameExtras(){
  const captures={w:[],b:[]};
  game.history({verbose:true}).forEach(move=>{
   if(move.captured){
-   const capturedColor=move.color==="w"?"b":"w";
-   captures[capturedColor].push(move.captured);
+   captures[move.color].push(move.captured);
   }
  });
  const renderCaptured=(element,color)=>{
@@ -1305,7 +1304,7 @@ function updateGameExtras(){
   if(!pieces.length){const empty=document.createElement("span");empty.className="empty-capture";empty.textContent="Belum ada";element.appendChild(empty);return;}
   pieces.forEach(type=>{
    const piece=document.createElement("span");piece.className="captured-piece";
-   piece.textContent=symbols[color==="w"?type.toUpperCase():type];
+   piece.textContent=symbols[color==="w"?type:type.toUpperCase()];
    piece.setAttribute("aria-label",type);
    element.appendChild(piece);
   });
