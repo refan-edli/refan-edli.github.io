@@ -134,7 +134,7 @@ select{max-width:125px}
 .sound-volume{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin:-7px 1px 9px;color:#aebfc8;font-size:9px;letter-spacing:.8px}.sound-volume input{width:112px;height:18px;margin:0;accent-color:#8bcfff;cursor:pointer}.sound-volume output{width:34px;text-align:right;color:#d9efff;font-size:10px;font-variant-numeric:tabular-nums}
 .game-extras{margin-top:9px;padding:10px 11px;border:1px solid rgba(116,190,224,.2);border-radius:10px;background:linear-gradient(110deg,rgba(49,61,70,.35),rgba(48,38,46,.7))}.opening-info{display:flex;flex-direction:column;gap:4px;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,.07)}.opening-info span,.captured-side>span{font-size:8px;letter-spacing:1px;color:#9eb6c4;font-weight:700}.opening-info strong{font-size:11px;color:#f2d19e;font-weight:600}.captured-row{display:flex;justify-content:space-between;align-items:center;min-height:19px;margin:2px 5px 5px;width:calc(100% - 10px);pointer-events:none}.captured-side{width:auto;max-width:48%;min-width:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none}.captured-side>span{display:none}.captured-pieces{display:flex;align-items:center;justify-content:flex-start;gap:0;min-height:19px;flex-wrap:nowrap;padding:0;color:#d9efff;font-family:"DejaVu Sans",serif;font-size:17px;line-height:1}.captured-side:last-child .captured-pieces{justify-content:flex-end}.captured-pieces .empty-capture{display:none}.captured-side>span{display:block;text-align:center;font-size:8px;letter-spacing:.7px}.captured-pieces{display:flex;align-items:center;justify-content:center;gap:1px;min-height:21px;flex-wrap:wrap;padding-top:3px;color:#d9efff;font-family:"DejaVu Sans",serif;font-size:17px;line-height:1}.captured-pieces .captured-piece{display:inline-block;filter:drop-shadow(0 1px 1px rgba(0,0,0,.4))}.captured-pieces .empty-capture{font-family:Arial,sans-serif;font-size:9px;color:#7f858a}
 .board-wrap{position:relative;width:100%;margin:auto}
-.fen-copy{position:absolute;right:7px;bottom:7px;z-index:5;width:29px;height:29px;min-height:29px;padding:0;display:grid;place-items:center;border:1px solid rgba(137,207,239,.45);border-radius:8px;background:rgba(23,19,26,.82);color:#d9efff;font-size:18px;line-height:1;box-shadow:0 2px 7px rgba(0,0,0,.28)}
+.fen-tools{display:flex;justify-content:flex-end;align-items:center;margin:0 2px 3px}.fen-copy{position:static;width:29px;height:27px;min-height:27px;padding:0;display:grid;place-items:center;border:1px solid rgba(137,207,239,.38);border-radius:8px;background:#29232b;color:#d9efff;font-size:17px;line-height:1;box-shadow:0 2px 6px rgba(0,0,0,.18)}
 #board{
  width:100%;aspect-ratio:1;display:grid;
  grid-template-columns:repeat(8,1fr);
@@ -179,7 +179,7 @@ select{max-width:125px}
 .clock-panel{margin-top:9px;padding:10px;background:linear-gradient(110deg,rgba(49,61,70,.48),rgba(48,38,46,.78));border:1px solid rgba(116,190,224,.22);border-radius:11px}
 .clock-start{width:100%;margin-top:9px;padding:9px 12px;border:1px solid rgba(137,207,239,.42);border-radius:8px;background:linear-gradient(110deg,#294655,#34414c);color:#d9efff;font-size:12px;font-weight:700;letter-spacing:.4px;box-shadow:0 3px 10px rgba(0,0,0,.18)}
 .clock-start:disabled{opacity:.65;cursor:default;box-shadow:none}
-.match-stats{display:flex;justify-content:center;align-items:center;margin:2px 0 4px;padding:0;background:none;border:0;border-radius:0}.match-stats-title{display:none}.match-stats-grid{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:nowrap}.match-stat{display:flex;align-items:baseline;gap:3px;min-width:0;white-space:nowrap}.match-stat strong{display:inline;color:#f2d19e;font-size:10px;font-weight:700;font-variant-numeric:tabular-nums}.match-stat span{display:inline;margin:0;color:#bcaeb5;font-size:8px;line-height:1}
+.match-stats{display:flex;justify-content:center;align-items:center;width:max-content;max-width:100%;margin:7px auto 5px;padding:8px 12px;background:linear-gradient(110deg,#30262e,#29232b);border:1px solid rgba(137,207,239,.38);border-radius:9px;box-shadow:inset 0 1px 0 rgba(225,246,255,.06),0 2px 7px rgba(0,0,0,.16)}.match-stats-title{display:none}.match-stats-grid{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:nowrap}.match-stat{display:flex;align-items:baseline;gap:3px;min-width:0;white-space:nowrap}.match-stat strong{display:inline;color:#f2d19e;font-size:10px;font-weight:700;font-variant-numeric:tabular-nums}.match-stat span{display:inline;margin:0;color:#bcaeb5;font-size:8px;line-height:1}
 .clock-setting{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
 .clock-setting select{min-width:92px;padding:6px 8px;font-size:11px}
 .clock-readouts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -455,12 +455,12 @@ button:disabled{opacity:.5}
  <div id="computerControls" style="display:none"></div>
  <div class="board-wrap">
   <div id="board"></div>
-  <button id="copyFen" class="fen-copy" type="button" aria-label="Salin posisi FEN" title="Salin posisi FEN">⧉</button>
  </div>
  <div id="capturedBottom" class="captured-row">
   <div class="captured-side" id="capturedByWhiteSide"><span>DITANGKAP PUTIH</span><div id="capturedByWhite" class="captured-pieces">—</div></div>
   <div class="captured-side" id="capturedByBlackSide"><span>DITANGKAP HITAM</span><div id="capturedByBlack" class="captured-pieces">—</div></div>
  </div>
+ <div class="fen-tools"><button id="copyFen" class="fen-copy" type="button" aria-label="Salin posisi FEN" title="Salin posisi FEN">⧉</button></div>
  <div class="board-options">
   <div class="game-tools">
    <select id="boardTheme" aria-label="Tema warna papan">
