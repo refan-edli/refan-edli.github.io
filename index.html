@@ -1124,6 +1124,8 @@ for(let i=0;i<97;i++){
  const hue=(i*137.508+205)%360,family=themeFamilies[Math.floor(i/10)],variant=String((i%10)+1).padStart(2,"0");
  pieceThemeCatalog.push({id:"piece-"+String(i+4).padStart(3,"0"),name:family+" "+variant,white:"hsl("+hue+" 88% 78%)",whiteStroke:"hsl("+hue+" 75% 96%)",black:"hsl("+(hue+68)%360+" 54% 57%)",blackStroke:"hsl("+(hue+68)%360+" 45% 18%)"});
 }
+boardTheme.innerHTML=boardThemeCatalog.map(item=>`<option value="${item.id}">${item.name}</option>`).join("");
+document.getElementById("pieceTheme").innerHTML=pieceThemeCatalog.map(item=>`<option value="${item.id}">${item.name}</option>`).join("");
 function syncBoardThemePreview(theme){
  const item=boardThemeCatalog.find(entry=>entry.id===theme)||boardThemeCatalog[0],preview=document.getElementById("boardThemePreview");
  if(preview){preview.querySelectorAll("span").forEach((square,index)=>square.style.background=(Math.floor(index/4)+index)%2?item.dark:item.light);preview.style.borderColor=item.border;}
