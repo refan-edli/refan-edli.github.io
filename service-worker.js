@@ -1,5 +1,5 @@
 const CACHE_PREFIX = "ai-chess-companion-pwa-";
-const CACHE_NAME = "ai-chess-companion-pwa-v108";
+const CACHE_NAME = "ai-chess-companion-pwa-v109";
 const CORE_FILES = [
   "./",
   "./index.html",
@@ -87,7 +87,13 @@ self.addEventListener("fetch", event => {
   if (!isSameOrigin && !isApprovedExternalAsset) return;
 
   event.respondWith((async () => {
-    const cache = await caches.open(CACHE_NAME);
+    let cache;
+    try {
+      cache = await caches.open(CACHE_NAME);
+    } catch (error) {
+      // If Cache Storage is unavailable, load directly from the network.
+      return fetch(request);
+    }
 
     if (isSameOrigin && request.mode === "navigate") {
       try {
