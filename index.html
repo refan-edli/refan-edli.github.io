@@ -3046,10 +3046,17 @@ document.addEventListener("click",event=>{
    if(!p||typeof p.id!=="string"||!p.id)problems.push("baris "+(index+1)+": ID kosong");
    else if(ids.has(p.id))problems.push("ID puzzle duplikat "+p.id);
    else ids.add(p.id);
-   if(!p||typeof p.fen!=="string"||!p.fen.trim())problems.push("level "+(p&&p.level||index+1)+": FEN kosong");
+   if(!p||typeof p.fen!=="string"||p.fen.trim().split(/\s+/).length!==6)problems.push("level "+(p&&p.level||index+1)+": format FEN tidak lengkap");
    if(!p||!Array.isArray(p.moves)||!p.moves.length)problems.push("level "+(p&&p.level||index+1)+": daftar langkah kosong");
    if(p&&![1,2].includes(Number(p.mate)))problems.push("level "+p.level+": tipe mate tidak dikenal");
+   if(p&&Array.isArray(p.moves)&&p.moves.length!==(Number(p.mate)===1?1:3))problems.push("level "+p.level+": jumlah langkah tidak sesuai tipe mate");
+   if(p&&p.moves&&p.moves.some(move=>typeof move!=="string"||!/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(move)))problems.push("level "+p.level+": format langkah UCI tidak valid");
+   if(p&&p.setup&&!/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(p.setup))problems.push("level "+p.level+": langkah setup tidak valid");
+   if(p&&(!Number.isFinite(Number(p.rating))||Number(p.rating)<0))problems.push("level "+p.level+": rating tidak valid");
+   if(index>0&&p&&Number(p.rating)<Number(bank[index-1].rating))problems.push("urutan rating menurun pada level "+p.level);
+   if(p&&p.themes!==undefined&&!Array.isArray(p.themes))problems.push("level "+p.level+": tema tidak berbentuk daftar");
   });
+  if(bank.length!==500)problems.push("jumlah bank bukan 500");
   for(let n=1;n<=500;n++)if(!levels.has(n))problems.push("level "+n+" tidak ditemukan");
   return {total:bank.length,uniqueLevels:levels.size,uniqueIds:ids.size,problems};
  };
@@ -3070,10 +3077,25 @@ document.addEventListener("click",event=>{
   }catch(error){swState="Tidak dapat diperiksa"}
   const issues=[...dataIssues,...missingIds.map(id=>"Elemen menu hilang: "+id),...puzzle.problems];
   if(puzzleError)issues.push("Bank puzzle: "+puzzleError);
+  let quota=null,usage=null;
+  try{if(navigator.storage&&navigator.storage.estimate){const estimate=await navigator.storage.estimate();quota=Number.isFinite(estimate.quota)?estimate.quota:null;usage=Number.isFinite(estimate.usage)?estimate.usage:null}}catch(error){}
+  let cacheNames=[];
+  try{if("caches" in window)cacheNames=await caches.keys()}catch(error){}
+  const capabilities={
+   localStorage:!!window.localStorage,serviceWorker:"serviceWorker" in navigator,
+   clipboard:!!(navigator.clipboard&&navigator.clipboard.writeText),storageEstimate:!!(navigator.storage&&navigator.storage.estimate),
+   cacheStorage:"caches" in window,fetch:typeof fetch==="function",blob:typeof Blob==="function"
+  };
+  const resources={};
+  for(const path of ["./manifest.webmanifest","./IMG_1208.png","./service-worker.js"]){
+   try{const response=await fetch(path,{method:"HEAD",cache:"no-store"});resources[path]=response.ok?"tersedia":"HTTP "+response.status}
+   catch(error){resources[path]="tidak dapat dijangkau"}
+  }
   const report={
    app:"AI Chess Companion",version:APP_VERSION,checkedAt:new Date().toISOString(),
    device:{online:navigator.onLine,language:navigator.language||"tidak diketahui",screen:window.screen?window.screen.width+"x"+window.screen.height:"tidak tersedia"},
-   storage:{keys:storage.keys,approxBytes:storage.bytes,error:storage.error||null},
+   storage:{keys:storage.keys,approxBytes:storage.bytes,usageBytes:usage,quotaBytes:quota,usagePercent:usage!==null&&quota?Math.round(usage/quota*100):null,error:storage.error||null},
+   capabilities,resources,cacheNames,
    localDataIssues:dataIssues,missingMenuElements:missingIds,
    puzzleBank:{count:puzzle.total,uniqueLevels:puzzle.uniqueLevels,uniqueIds:puzzle.uniqueIds,issues:puzzle.problems,error:puzzleError||null},
    serviceWorker:{state:swState,updateWaiting:swWaiting},
