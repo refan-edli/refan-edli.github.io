@@ -449,6 +449,41 @@ button:disabled{opacity:.5}
 .board-options .side-picker select{width:100%;height:40px;min-height:40px}
 
 </style>
+<style id="menuEnhancementStyles">
+#modeMenu{--menu-text-scale:1}
+#modeMenu .menu-page{font-size:calc(1em * var(--menu-text-scale))}
+#modeMenu.menu-compact .menu-page{gap:7px}
+#modeMenu.menu-compact .mode-choice{min-height:62px;padding-top:10px;padding-bottom:10px}
+#modeMenu.menu-compact .menu-stat-card{padding:11px 7px}
+#modeMenu.menu-reduced-motion *,#modeMenu.menu-reduced-motion *:before,#modeMenu.menu-reduced-motion *:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+#modeMenu .menu-welcome-card{display:flex;align-items:center;justify-content:space-between;gap:9px;padding:11px 12px;border:1px solid rgba(137,190,214,.23);border-radius:12px;background:linear-gradient(110deg,rgba(49,61,70,.5),rgba(48,38,46,.72))}
+#modeMenu .menu-welcome-card>div{display:flex;flex-direction:column;gap:4px;min-width:0}
+#modeMenu .menu-welcome-card strong{font-size:13px;color:#f2d19e}
+#modeMenu .menu-welcome-card small{font-size:10px;color:#bfcbd2}
+#modeMenu .menu-status-pill{font-size:9px;padding:5px 7px;border-radius:20px;background:rgba(116,190,224,.12);color:#bfe8ff;white-space:nowrap}
+#modeMenu .menu-status-pill.offline{color:#ffd0a5;background:rgba(212,163,109,.13)}
+#modeMenu .menu-overview-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#modeMenu .menu-overview-strip>div{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px;border:1px solid rgba(137,190,214,.16);border-radius:9px;background:rgba(25,22,29,.48)}
+#modeMenu .menu-overview-strip strong{font-size:16px;color:#d9efff;font-variant-numeric:tabular-nums}
+#modeMenu .menu-overview-strip span{font-size:9px;color:#bfcbd2}
+#modeMenu .menu-performance{padding:12px;border:1px solid rgba(137,190,214,.2);border-radius:11px;background:rgba(25,22,29,.5)}
+#modeMenu .menu-performance-head{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:10px}
+#modeMenu .menu-performance-head strong{font-size:11px;color:#f2d19e}
+#modeMenu .menu-performance-head small{font-size:9px;color:#aebfc8;text-align:right}
+#modeMenu .menu-bar-row{display:grid;grid-template-columns:76px minmax(0,1fr) 32px;gap:7px;align-items:center;margin:8px 0;font-size:9px;color:#cbd5db}
+#modeMenu .menu-bar-row>div{height:7px;overflow:hidden;border-radius:8px;background:#39313a}
+#modeMenu .menu-bar-row i{display:block;width:0;height:100%;border-radius:8px;background:linear-gradient(90deg,#678fa4,#a9d9f1);transition:width .25s ease}
+#modeMenu .menu-bar-row b{text-align:right;color:#f2d19e;font-size:9px}
+#modeMenu .menu-data-actions{display:flex;gap:7px;margin-top:9px}
+#modeMenu .menu-data-actions button,#modeMenu #menuRunDiagnostics,#modeMenu #menuClearStats{padding:8px 10px;font-size:10px}
+#modeMenu #menuBackupStatus{display:block;min-height:12px;margin-top:7px;color:#a9d9f1}
+#modeMenu .menu-gallery-tools{display:flex;gap:7px;margin:0 0 8px}
+#modeMenu .menu-gallery-tools select{flex:1;min-width:0;max-width:none;padding:9px;background:#24202a}
+#modeMenu .menu-gallery-tools button{padding:8px 10px;font-size:10px}
+#modeMenu button:focus-visible,#modeMenu select:focus-visible,#modeMenu input:focus-visible,#modeMenu summary:focus-visible{outline:2px solid #8bcfff;outline-offset:2px}
+#modeMenu .settings-category summary{touch-action:manipulation}
+@media(max-width:370px){#modeMenu .menu-bar-row{grid-template-columns:66px minmax(0,1fr) 30px}#modeMenu .menu-welcome-card strong{font-size:11px}}
+</style>
 </head>
 
 <body>
@@ -466,6 +501,8 @@ button:disabled{opacity:.5}
   <div class="menu-pages">
    <section id="menuHome" class="menu-page active">
     <p class="menu-kicker">PILIH MODE PERMAINAN</p>
+    <div class="menu-welcome-card" aria-live="polite"><div><strong id="menuGreeting">Selamat datang</strong><small id="menuTodayLabel">AI Chess Companion</small></div><span id="menuConnectionState" class="menu-status-pill">Memeriksa koneksi…</span></div>
+    <div class="menu-overview-strip"><div><strong id="menuHomeGames">0</strong><span>Permainan</span></div><div><strong id="menuHomePuzzles">0</strong><span>Puzzle selesai</span></div><div><strong id="menuHomeWinRate">0%</strong><span>Win rate</span></div></div>
     <button class="mode-choice" data-mode="analysis"><strong>Analisis</strong><span>Atur kedua warna sendiri dan analisis posisi catur.</span></button>
     <button class="mode-choice" data-mode="computer"><strong>Player vs Computer</strong><span>Bermain melawan komputer sesuai level yang dipilih.</span></button>
     <button class="mode-choice" data-mode="two"><strong>2 Players</strong><span>Bermain bergantian bersama pemain lain.</span></button>
@@ -478,12 +515,14 @@ button:disabled{opacity:.5}
    <section id="menuStats" class="menu-page">
     <p class="menu-kicker">RINGKASAN PERFORMA</p>
     <div class="menu-stats-grid">
+     <div class="menu-stat-card"><strong id="menuGamesDrawn">0</strong><span>Seri / hasil lain</span></div>
      <div class="menu-stat-card"><strong id="menuGamesPlayed">0</strong><span>Game dimainkan</span></div>
      <div class="menu-stat-card"><strong id="menuGamesWon">0</strong><span>Menang</span></div>
      <div class="menu-stat-card"><strong id="menuGamesLost">0</strong><span>Kalah</span></div>
      <div class="menu-stat-card"><strong id="menuWinRate">0%</strong><span>Win rate</span></div>
      <div class="menu-stat-card menu-stat-wide"><strong id="menuPuzzlesSolved">0</strong><span>Puzzle diselesaikan</span></div>
     </div>
+    <div class="menu-performance" aria-label="Ringkasan hasil pertandingan"><div class="menu-performance-head"><strong>Ringkasan hasil</strong><small id="menuStatsSummary">Belum ada pertandingan tercatat</small></div><div class="menu-bar-row"><span>Menang</span><div><i id="menuWonBar"></i></div><b id="menuWonPercent">0%</b></div><div class="menu-bar-row"><span>Kalah</span><div><i id="menuLostBar"></i></div><b id="menuLostPercent">0%</b></div><div class="menu-bar-row"><span>Seri/lainnya</span><div><i id="menuDrawBar"></i></div><b id="menuDrawPercent">0%</b></div></div>
     <p class="menu-note">Statistik pertandingan berasal dari mode Player vs Computer.</p>
    </section>
    <section id="menuSettings" class="menu-page">
@@ -519,9 +558,26 @@ button:disabled{opacity:.5}
       <div class="settings-group"><label for="boardOrientation">ORIENTASI PAPAN</label><select id="boardOrientation" aria-label="Orientasi papan"><option value="auto">Otomatis</option><option value="white">Selalu Putih</option><option value="black">Selalu Hitam</option></select></div>
      </div>
     </details>
+    <details class="settings-category">
+     <summary><span><strong>Preferensi aplikasi</strong><small>Atur kenyamanan tampilan halaman menu</small></span></summary>
+     <div class="settings-category-content">
+      <div class="settings-group"><label for="menuTextScale">UKURAN TULISAN MENU</label><select id="menuTextScale"><option value="0.92">Kecil</option><option value="1" selected>Normal</option><option value="1.08">Besar</option><option value="1.16">Ekstra besar</option></select></div>
+      <div class="settings-group settings-sound-row"><div><strong>Tampilan ringkas</strong><span>Kurangi jarak antar kartu di halaman menu</span></div><button id="menuCompactToggle" type="button" aria-pressed="false">Mati</button></div>
+      <div class="settings-group settings-sound-row"><div><strong>Kurangi animasi menu</strong><span>Hanya memengaruhi animasi halaman di luar permainan</span></div><button id="menuMotionToggle" type="button" aria-pressed="false">Mati</button></div>
+     </div>
+    </details>
+    <details class="settings-category">
+     <summary><span><strong>Data dan cadangan</strong><small>Ekspor, pulihkan, dan periksa data aplikasi</small></span></summary>
+     <div class="settings-category-content">
+      <div class="settings-group"><strong>Cadangan data</strong><span>Ekspor pengaturan, statistik, tema, dan permainan tersimpan ke berkas JSON.</span><div class="menu-data-actions"><button id="menuExportData" type="button">Ekspor data</button><button id="menuImportTrigger" type="button">Pulihkan data</button><input id="menuImportFile" type="file" accept="application/json,.json" hidden></div><small id="menuBackupStatus" aria-live="polite"></small></div>
+      <div class="settings-group"><strong>Pemeriksaan aplikasi</strong><span id="menuDiagnosticsText">Informasi penyimpanan dan perangkat.</span><button id="menuRunDiagnostics" type="button">Periksa sekarang</button></div>
+      <div class="settings-group"><strong>Statistik</strong><span>Hapus hanya catatan statistik permainan dan puzzle. Pengaturan serta permainan tersimpan tidak ikut dihapus.</span><button id="menuClearStats" type="button">Hapus statistik</button></div>
+      <div class="settings-group"><strong>Versi aplikasi</strong><span>AI Chess Companion · PWA v81</span></div>
+     </div>
+    </details>
    </section>
-   <section id="menuBoardThemes" class="menu-page theme-gallery-page"><div class="theme-gallery-header"><button class="theme-gallery-back" type="button" aria-label="Kembali ke Pengaturan">‹</button><div><strong>100 Tema Papan</strong><small>Pilih warna papan yang kamu suka</small></div></div><input id="boardThemeSearch" class="theme-gallery-search" type="search" placeholder="Cari tema papan..." aria-label="Cari tema papan"><div id="boardThemeGalleryGrid" class="theme-gallery-grid" aria-label="Daftar 100 tema papan"></div></section>
-   <section id="menuPieceThemes" class="menu-page theme-gallery-page"><div class="theme-gallery-header"><button class="theme-gallery-back" type="button" aria-label="Kembali ke Pengaturan">‹</button><div><strong>100 Tema Bidak</strong><small>Pilih gaya warna bidak catur</small></div></div><input id="pieceThemeSearch" class="theme-gallery-search" type="search" placeholder="Cari tema bidak..." aria-label="Cari tema bidak"><div id="pieceThemeGalleryGrid" class="theme-gallery-grid" aria-label="Daftar 100 tema bidak"></div></section>
+   <section id="menuBoardThemes" class="menu-page theme-gallery-page"><div class="theme-gallery-header"><button class="theme-gallery-back" type="button" aria-label="Kembali ke Pengaturan">‹</button><div><strong>100 Tema Papan</strong><small>Pilih warna papan yang kamu suka</small></div></div><input id="boardThemeSearch" class="theme-gallery-search" type="search" placeholder="Cari tema papan..." aria-label="Cari tema papan"><div class="menu-gallery-tools"><select id="boardThemeSort" aria-label="Urutan tema"><option value="default">Urutan awal</option><option value="az">Nama A–Z</option><option value="za">Nama Z–A</option></select><button id="boardThemeRandom" type="button">Acak tema</button></div><div id="boardThemeGalleryGrid" class="theme-gallery-grid" aria-label="Daftar 100 tema papan"></div></section>
+   <section id="menuPieceThemes" class="menu-page theme-gallery-page"><div class="theme-gallery-header"><button class="theme-gallery-back" type="button" aria-label="Kembali ke Pengaturan">‹</button><div><strong>100 Tema Bidak</strong><small>Pilih gaya warna bidak catur</small></div></div><input id="pieceThemeSearch" class="theme-gallery-search" type="search" placeholder="Cari tema bidak..." aria-label="Cari tema bidak"><div class="menu-gallery-tools"><select id="pieceThemeSort" aria-label="Urutan tema"><option value="default">Urutan awal</option><option value="az">Nama A–Z</option><option value="za">Nama Z–A</option></select><button id="pieceThemeRandom" type="button">Acak tema</button></div><div id="pieceThemeGalleryGrid" class="theme-gallery-grid" aria-label="Daftar 100 tema bidak"></div></section>
   </div>
   <nav class="main-nav" aria-label="Navigasi utama">
    <button class="main-nav-item active" data-menu-tab="menuHome" type="button"><span>⌂</span><small>Home</small></button>
@@ -2611,6 +2667,33 @@ document.addEventListener("click",event=>{
   if(typeof openGameMode==="function")openGameMode("computer");
  }
 },true);
+</script>
+<script id="menuEnhancementPack">
+(()=>{
+ "use strict";
+ const root=document.getElementById("modeMenu");if(!root||root.dataset.enhancementsReady==="true")return;root.dataset.enhancementsReady="true";
+ const $=id=>document.getElementById(id),PREF="aiChessCompanionMenuPrefsV1";
+ const KEYS=["aiChessCompanionSavedGameV1","aiChessCompanionBoardThemeV1","aiChessCompanionPieceThemeV1","aiChessCompanionPuzzleStatsV1","aiChessCompanionSoundEnabledV1","aiChessCompanionSoundCategoriesV1","aiChessCompanionAnimationSpeedV1","aiChessCompanionCoordinatesV1","aiChessCompanionBoardOrientationV1","aiChessCompanionStatsV1",PREF];
+ const readPrefs=()=>{try{const x=JSON.parse(localStorage.getItem(PREF)||"{}");return x&&typeof x==="object"?x:{}}catch(e){return {}}};
+ let prefs=readPrefs();function savePrefs(){try{localStorage.setItem(PREF,JSON.stringify(prefs))}catch(e){}}
+ function applyPrefs(){const scale=["0.92","1","1.08","1.16"].includes(String(prefs.scale))?String(prefs.scale):"1";root.style.setProperty("--menu-text-scale",scale);root.classList.toggle("menu-compact",prefs.compact===true);root.classList.toggle("menu-reduced-motion",prefs.motion===true);if($("menuTextScale"))$("menuTextScale").value=scale;[["menuCompactToggle","compact"],["menuMotionToggle","motion"]].forEach(([id,k])=>{const b=$(id);if(b){const on=prefs[k]===true;b.textContent=on?"Aktif":"Mati";b.setAttribute("aria-pressed",String(on))}})}
+ if($("menuTextScale"))$("menuTextScale").addEventListener("change",e=>{prefs.scale=e.target.value;savePrefs();applyPrefs()});
+ [["menuCompactToggle","compact"],["menuMotionToggle","motion"]].forEach(([id,k])=>{if($(id))$(id).addEventListener("click",()=>{prefs[k]=prefs[k]!==true;savePrefs();applyPrefs()})});applyPrefs();
+ function refresh(){const h=new Date().getHours();if($("menuGreeting"))$("menuGreeting").textContent=h<11?"Selamat pagi":h<15?"Selamat siang":h<18?"Selamat sore":"Selamat malam";if($("menuTodayLabel"))$("menuTodayLabel").textContent=new Intl.DateTimeFormat("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"}).format(new Date());const on=navigator.onLine;if($("menuConnectionState")){$("menuConnectionState").textContent=on?"● Online":"● Offline";$("menuConnectionState").classList.toggle("offline",!on)}const st=typeof readComputerStats==="function"?readComputerStats():{played:0,won:0,lost:0},pu=typeof readPuzzleStats==="function"?readPuzzleStats():{solved:0};if($("menuHomeGames"))$("menuHomeGames").textContent=st.played;if($("menuHomePuzzles"))$("menuHomePuzzles").textContent=pu.solved;if($("menuHomeWinRate"))$("menuHomeWinRate").textContent+(st.played?Math.round(st.won/st.played*100):0)+"%"}
+ window.addEventListener("online",refresh);window.addEventListener("offline",refresh);refresh();
+ function stats(){if(typeof readComputerStats!=="function")return;const st=readComputerStats(),pu=readPuzzleStats(),draw=Math.max(0,st.played-st.won-st.lost),total=st.played||0,vals={menuGamesPlayed:st.played,menuGamesWon:st.won,menuGamesLost:st.lost,menuGamesDrawn:draw,menuWinRate:(total?Math.round(st.won/total*100):0)+"%",menuPuzzlesSolved:pu.solved,menuPuzzleSolved:pu.solved};Object.entries(vals).forEach(([id,v])=>{if($(id))$(id).textContent=v});[["menuWonBar","menuWonPercent",st.won],["menuLostBar","menuLostPercent",st.lost],["menuDrawBar","menuDrawPercent",draw]].forEach(([bar,pct,v])=>{const p=total?Math.round(v/total*100):0;if($(bar))$(bar).style.width=p+"%";if($(pct))$(pct).textContent=p+"%"});if($("menuStatsSummary"))$("menuStatsSummary").textContent?$("menuStatsSummary").textContent=total?total+" pertandingan tercatat · "+pu.solved+" puzzle selesai":"Belum ada pertandingan tercatat":null;refresh()}
+ const original=window.updateMenuStats;window.updateMenuStats=function(){if(typeof original==="function")original();stats()};stats();
+ function gallery(k){const grid=$(k+"ThemeGalleryGrid"),sort=$(k+"ThemeSort"),random=$(k+"ThemeRandom");if(!grid||!sort||!random)return;sort.addEventListener("change",()=>{const cards=[...grid.querySelectorAll(".theme-choice")];cards.sort((a,b)=>{const x=(a.querySelector(".theme-choice-name")?.textContent||"").toLocaleLowerCase(),y=(b.querySelector(".theme-choice-name")?.textContent||"").toLocaleLowerCase();return sort.value==="za"?y.localeCompare(x,"id"):sort.value==="az"?x.localeCompare(y,"id"):Number(a.dataset.originalIndex||0)-Number(b.dataset.originalIndex||0)});cards.forEach((c,i)=>{if(!c.dataset.originalIndex)c.dataset.originalIndex=String(i);grid.appendChild(c)})});random.addEventListener("click",()=>{const cards=[...grid.querySelectorAll(".theme-choice")].filter(c=>!c.hidden);if(!cards.length)return;const current=cards.findIndex(c=>c.classList.contains("selected")),choices=cards.filter((c,i)=>i!==current);(choices[Math.floor(Math.random()*choices.length)]||cards[0]).click()})}
+ gallery("board");gallery("piece");
+ const status=m=>{if($("menuBackupStatus"))$("menuBackupStatus").textContent=m};
+ if($("menuExportData"))$("menuExportData").addEventListener("click",()=>{try{const data={};KEYS.forEach(k=>{const v=localStorage.getItem(k);if(v!==null)data[k]=v});const blob=new Blob([JSON.stringify({app:"AI Chess Companion",format:1,createdAt:new Date().toISOString(),data},null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="ai-chess-companion-backup-"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);status("Cadangan berhasil disiapkan.")}catch(e){status("Ekspor gagal. Periksa ruang penyimpanan perangkat.")}});
+ if($("menuImportTrigger")&&$("menuImportFile"))$("menuImportTrigger").addEventListener("click",()=>$("menuImportFile").click());
+ if($("menuImportFile"))$("menuImportFile").addEventListener("change",async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;try{if(f.size>1048576)throw Error("Berkas terlalu besar.");const p=JSON.parse(await f.text());if(!p||p.app!=="AI Chess Companion"||p.format!==1||!p.data||typeof p.data!=="object")throw Error("Format cadangan tidak dikenali.");const valid=Object.keys(p.data).filter(k=>KEYS.includes(k)&&typeof p.data[k]==="string");if(!valid.length)throw Error("Tidak ada data aplikasi yang cocok.");if(!confirm("Pulihkan "+valid.length+" kelompok data? Data pada perangkat untuk kelompok tersebut akan diganti."))return;valid.forEach(k=>{if(k!==PREF){try{JSON.parse(p.data[k])}catch(e){return}}localStorage.setItem(k,p.data[k])});status("Pemulihan selesai. Muat ulang aplikasi untuk menerapkan data.");e.target.value=""}catch(err){status(err.message||"Berkas cadangan tidak dapat dipulihkan.");e.target.value=""}});
+ if($("menuRunDiagnostics"))$("menuRunDiagnostics").addEventListener("click",()=>{let bytes=0,items=0;try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i),v=localStorage.getItem(k)||"";bytes+=(k.length+v.length)*2;items++}}catch(e){}const size=(bytes/1024).toFixed(1),screen=window.screen?window.screen.width+"×"+window.screen.height:"tidak tersedia";if($("menuDiagnosticsText"))$("menuDiagnosticsText").textContent="Penyimpanan lokal sekitar "+size+" KB · "+items+" item · layar "+screen+" · koneksi "+(navigator.onLine?"online":"offline")+".";
+ });
+ if($("menuClearStats"))$("menuClearStats").addEventListener("click",()=>{if(!confirm("Hapus statistik pertandingan dan puzzle saja? Pengaturan serta permainan tersimpan tetap aman."))return;try{localStorage.removeItem("aiChessCompanionStatsV1");localStorage.removeItem("aiChessCompanionPuzzleStatsV1");stats();if(typeof updateComputerStats==="function")updateComputerStats();status("Statistik berhasil direset.")}catch(e){status("Statistik tidak dapat dihapus.")}});
+ document.querySelectorAll("#modeMenu .menu-page").forEach(p=>{p.setAttribute("tabindex","-1");p.setAttribute("aria-live","polite")});
+})();
 </script>
 </body>
 </html>
