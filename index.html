@@ -1100,7 +1100,7 @@ function syncBoardThemePreview(theme){
  const chosen=palettes[theme]?theme:"classic",colors=palettes[chosen];
  const preview=document.getElementById("boardThemePreview");
  if(!preview)return;
- preview.querySelectorAll("span").forEach((square,index)=>square.style.background=colors[index%2]);
+ preview.querySelectorAll("span").forEach((square,index)=>square.style.background=colors[(Math.floor(index/4)+index)%2]);
  preview.style.borderColor=colors[2];
 }
 function syncPieceThemePreview(theme){
