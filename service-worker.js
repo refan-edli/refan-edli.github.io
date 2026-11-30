@@ -1,4 +1,4 @@
-const CACHE_NAME = "ai-chess-companion-pwa-v105";
+const CACHE_NAME = "ai-chess-companion-pwa-v106";
 const CORE_FILES = [
   "./",
   "./index.html",
@@ -56,7 +56,11 @@ self.addEventListener("fetch", event => {
         fetch(request)
           .then(response => {
             const copy = response.clone();
-            caches.open(CACHE_NAME).then(cache => cache.put("./index.html", copy));
+            event.waitUntil(
+              caches.open(CACHE_NAME)
+                .then(cache => cache.put("./index.html", copy))
+                .catch(() => {})
+            );
             return response;
           })
           .catch(() => caches.match("./index.html"))
@@ -69,7 +73,11 @@ self.addEventListener("fetch", event => {
         return fetch(request).then(response => {
           if (response.ok) {
             const copy = response.clone();
-            caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
+            event.waitUntil(
+              caches.open(CACHE_NAME)
+                .then(cache => cache.put(request, copy))
+                .catch(() => {})
+            );
           }
           return response;
         });
@@ -84,7 +92,11 @@ self.addEventListener("fetch", event => {
       return fetch(request).then(response => {
         if (response.ok || response.type === "opaque") {
           const copy = response.clone();
-          caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
+          event.waitUntil(
+            caches.open(CACHE_NAME)
+              .then(cache => cache.put(request, copy))
+              .catch(() => {})
+          );
         }
         return response;
       });
