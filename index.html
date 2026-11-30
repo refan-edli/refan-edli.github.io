@@ -374,6 +374,46 @@ button:disabled{opacity:.5}
 @media(min-width:500px){
  body{padding:20px}
 }
+
+/* NAVIGASI UTAMA 4 TAB */
+#modeMenu{justify-content:center;min-height:calc(100vh - 24px);padding:14px 12px}
+.menu-shell{width:100%;max-width:460px;min-height:min(760px,calc(100vh - 52px));display:flex;flex-direction:column;gap:14px}
+.menu-shell .mode-brand{margin:4px 0 0}
+.menu-pages{flex:1;display:flex;min-height:0}
+.menu-page{display:none;width:100%;flex-direction:column;gap:11px;animation:modeCardIn .24s ease both}
+.menu-page.active{display:flex}
+.menu-kicker{margin:2px 0 4px!important;color:#9ebdce!important;font-size:10px!important;font-weight:700;letter-spacing:1.5px!important;text-align:left!important}
+.menu-page .mode-choice{min-height:76px}
+.main-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:7px 5px calc(7px + env(safe-area-inset-bottom));border:1px solid rgba(137,190,214,.2);border-radius:14px;background:rgba(17,20,26,.72);box-shadow:inset 0 1px 0 rgba(255,255,255,.035)}
+.main-nav-item{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;padding:7px 2px;border:1px solid transparent;background:transparent;color:#aeb8c1;border-radius:10px}
+.main-nav-item span{font-size:20px;line-height:1.1}
+.main-nav-item small{font-size:9px;letter-spacing:.25px}
+.main-nav-item.active{color:#d9efff;border-color:rgba(117,190,222,.3);background:linear-gradient(145deg,rgba(54,91,110,.42),rgba(57,43,54,.55));box-shadow:0 0 12px rgba(65,158,202,.12)}
+.menu-feature-card{display:flex;flex-direction:column;align-items:center;gap:10px;padding:25px 18px;border:1px solid #594957;border-radius:16px;background:linear-gradient(145deg,rgba(49,65,77,.55),rgba(42,32,43,.92));text-align:center}
+.menu-feature-icon{display:grid;place-items:center;width:54px;height:54px;border:1px solid rgba(137,207,239,.4);border-radius:16px;background:#263c48;color:#e1f3ff;font-size:31px}
+.menu-feature-card h3{margin:0;color:#f2d19e;font-size:17px}
+.menu-feature-card p{margin:0;color:#c4b5bd;font-size:12px;line-height:1.5}
+.menu-feature-meta{font-size:11px;color:#b9c8d1}.menu-feature-meta strong{color:#f2d19e}
+.menu-primary-btn{width:100%;padding:12px;background:linear-gradient(110deg,#31566a,#3a4650);border-color:#78b8d4;color:#e5f5ff;font-weight:700}
+.menu-stats-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.menu-stat-card{display:flex;flex-direction:column;align-items:center;gap:5px;padding:17px 8px;border:1px solid rgba(137,190,214,.2);border-radius:12px;background:rgba(44,39,48,.86)}
+.menu-stat-card strong{color:#f2d19e;font-size:22px;font-variant-numeric:tabular-nums}
+.menu-stat-card span{color:#bfcbd2;font-size:10px}
+.menu-stat-wide{grid-column:1/-1}
+.menu-note{margin:0!important;color:#9daab3!important;font-size:10px!important;text-align:center!important}
+.settings-group{display:flex;flex-direction:column;gap:8px;padding:13px;border:1px solid rgba(137,190,214,.2);border-radius:12px;background:rgba(44,39,48,.86)}
+.settings-group>label{font-size:10px;font-weight:700;letter-spacing:1px;color:#a9c6d5}
+.settings-group select{width:100%;max-width:none;padding:11px;background:#30262e}
+.settings-volume{display:flex;align-items:center;gap:12px}
+.settings-volume input{flex:1;min-width:0;accent-color:#8bcfff}
+.settings-volume output{width:38px;text-align:right;color:#d9efff;font-size:11px;font-variant-numeric:tabular-nums}
+.settings-sound-row{flex-direction:row;align-items:center;justify-content:space-between}
+.settings-sound-row div{display:flex;flex-direction:column;gap:4px}
+.settings-sound-row strong{font-size:12px;color:#f2d19e}
+.settings-sound-row span{font-size:10px;color:#bfcbd2}
+.settings-sound-row button{min-width:82px}
+@media(max-height:720px){.menu-shell{min-height:calc(100vh - 42px);gap:9px}.menu-shell .mode-brand-icon{width:48px;height:48px;font-size:31px}.menu-shell .mode-brand{gap:5px}.menu-page .mode-choice{min-height:66px;padding-top:11px;padding-bottom:11px}.menu-feature-card{padding:14px}.settings-group{padding:10px}}
+
 </style>
 </head>
 
@@ -383,32 +423,50 @@ button:disabled{opacity:.5}
  <div class="splash-title">AI CHESS COMPANION</div>
  <div class="splash-subtitle">READY TO PLAY</div>
 </div>
-<div id="modeMenu" aria-label="Pilih mode permainan">
- <div class="mode-brand">
-  <div class="mode-brand-icon" aria-hidden="true">♛</div>
-  <h2>AI CHESS COMPANION</h2>
+<div id="modeMenu" aria-label="Navigasi utama">
+ <div class="menu-shell">
+  <div class="mode-brand">
+   <div class="mode-brand-icon" aria-hidden="true">♛</div>
+   <h2>AI CHESS COMPANION</h2>
+  </div>
+  <div class="menu-pages">
+   <section id="menuHome" class="menu-page active">
+    <p class="menu-kicker">PILIH MODE PERMAINAN</p>
+    <button class="mode-choice" data-mode="analysis"><strong>Analisis</strong><span>Atur kedua warna sendiri dan analisis posisi catur.</span></button>
+    <button class="mode-choice" data-mode="computer"><strong>Player vs Computer</strong><span>Bermain melawan komputer sesuai level yang dipilih.</span></button>
+    <button class="mode-choice" data-mode="two"><strong>2 Players</strong><span>Bermain bergantian bersama pemain lain.</span></button>
+    <button id="resumeSavedGame" class="mode-choice" type="button" style="display:none"><strong>Lanjutkan Permainan</strong><span>Teruskan permainan terakhir yang tersimpan.</span></button>
+   </section>
+   <section id="menuPuzzle" class="menu-page">
+    <p class="menu-kicker">LATIH KEMAMPUAN CATUR</p>
+    <div class="menu-feature-card"><div class="menu-feature-icon">♞</div><h3>Puzzle Harian</h3><p>Temukan langkah checkmate dalam tantangan hari ini.</p><div class="menu-feature-meta">Terselesaikan: <strong id="menuPuzzleSolved">0</strong></div><button id="startDailyPuzzle" class="menu-primary-btn" type="button">Mulai Puzzle</button></div>
+   </section>
+   <section id="menuStats" class="menu-page">
+    <p class="menu-kicker">RINGKASAN PERFORMA</p>
+    <div class="menu-stats-grid">
+     <div class="menu-stat-card"><strong id="menuGamesPlayed">0</strong><span>Game dimainkan</span></div>
+     <div class="menu-stat-card"><strong id="menuGamesWon">0</strong><span>Menang</span></div>
+     <div class="menu-stat-card"><strong id="menuGamesLost">0</strong><span>Kalah</span></div>
+     <div class="menu-stat-card"><strong id="menuWinRate">0%</strong><span>Win rate</span></div>
+     <div class="menu-stat-card menu-stat-wide"><strong id="menuPuzzlesSolved">0</strong><span>Puzzle diselesaikan</span></div>
+    </div>
+    <p class="menu-note">Statistik pertandingan berasal dari mode Player vs Computer.</p>
+   </section>
+   <section id="menuSettings" class="menu-page">
+    <p class="menu-kicker">PENGATURAN APLIKASI</p>
+    <div class="settings-group"><label for="boardTheme">TEMA PAPAN CATUR</label><select id="boardTheme" aria-label="Tema warna papan"><option value="classic">Klasik</option><option value="ocean">Ocean Blue</option><option value="forest">Forest Green</option><option value="slate">Slate</option><option value="walnut">Walnut</option></select></div>
+    <div class="settings-group"><label for="pieceTheme">TEMA BIDAK</label><select id="pieceTheme" aria-label="Pilih tema bidak"><option value="classic">Klasik</option><option value="marble">Marmer</option><option value="neon">Neon</option></select></div>
+    <div class="settings-group"><label for="soundVolume">VOLUME SUARA</label><div class="settings-volume"><input id="soundVolume" type="range" min="0" max="100" step="1" value="70" aria-label="Volume suara"><output id="soundVolumeValue" for="soundVolume">70%</output></div></div>
+    <div class="settings-group settings-sound-row"><div><strong>Efek suara</strong><span>Suara langkah dan hasil permainan</span></div><button id="settingsSoundToggle" type="button">🔊 Aktif</button></div>
+   </section>
+  </div>
+  <nav class="main-nav" aria-label="Navigasi utama">
+   <button class="main-nav-item active" data-menu-tab="menuHome" type="button"><span>⌂</span><small>Home</small></button>
+   <button class="main-nav-item" data-menu-tab="menuPuzzle" type="button"><span>♞</span><small>Puzzle</small></button>
+   <button class="main-nav-item" data-menu-tab="menuStats" type="button"><span>▥</span><small>Statistik</small></button>
+   <button class="main-nav-item" data-menu-tab="menuSettings" type="button"><span>⚙</span><small>Settings</small></button>
+  </nav>
  </div>
- <p>PILIH MODE PERMAINAN</p>
- <button class="mode-choice" data-mode="analysis">
-  <strong>Analisis</strong>
-  <span>Atur kedua warna sendiri dan analisis posisi catur.</span>
- </button>
- <button class="mode-choice" data-mode="computer">
-  <strong>Player vs Computer</strong>
-  <span>Bermain melawan komputer sesuai level yang dipilih.</span>
- </button>
- <button class="mode-choice" data-mode="two">
-  <strong>2 Players</strong>
-  <span>Bermain bergantian bersama pemain lain.</span>
- </button>
- <button class="mode-choice" data-mode="puzzle">
-  <strong>Puzzle Harian</strong>
-  <span>Temukan langkah terbaik dalam tantangan catur hari ini.</span>
- </button>
- <button id="resumeSavedGame" class="mode-choice" type="button" style="display:none">
-  <strong>Lanjutkan Permainan</strong>
-  <span>Teruskan permainan terakhir yang tersimpan.</span>
- </button>
 </div>
 <div id="computerSetup" aria-label="Pengaturan Player vs Computer">
  <h2>PLAYER VS COMPUTER</h2>
@@ -457,7 +515,7 @@ button:disabled{opacity:.5}
 
   </div>
  </div>
- <div class="sound-volume" aria-label="Pengaturan volume suara"><span id="openingName" class="opening-header-name">Menunggu langkah pembukaan</span><span class="volume-label">VOLUME</span><input id="soundVolume" type="range" min="0" max="100" step="1" value="70" aria-label="Volume suara"><output id="soundVolumeValue" for="soundVolume">70%</output></div>
+ <div class="sound-volume" aria-label="Info pembukaan"><span id="openingName" class="opening-header-name">Menunggu langkah pembukaan</span></div>
  <div class="player-profile" id="playerProfile" aria-live="polite">
   <span id="playerProfilePrimary">MODE PERMAINAN</span>
   <strong id="playerProfileSecondary">SIAP</strong>
@@ -472,15 +530,6 @@ button:disabled{opacity:.5}
   <div class="captured-side" id="capturedByBlackSide"><span>DITANGKAP HITAM</span><div id="capturedByBlack" class="captured-pieces">—</div></div>
  </div>
  <div class="board-options">
-  <div class="game-tools">
-   <select id="boardTheme" aria-label="Tema warna papan">
-    <option value="classic">Tema: Klasik</option>
-    <option value="ocean">Tema: Ocean Blue</option>
-    <option value="forest">Tema: Forest Green</option>
-    <option value="slate">Tema: Slate</option>
-    <option value="walnut">Tema: Walnut</option>
-   </select>
-  </div>
   <div class="side-picker" style="display:none">
    <select id="side" aria-label="Pilih warna analisis atau sisi pemain">
     <option value="w">Putih</option>
@@ -488,15 +537,7 @@ button:disabled{opacity:.5}
    </select>
   </div>
  </div>
- <div class="piece-theme-row">
-  <label for="pieceTheme">TEMA BIDAK</label>
-  <select id="pieceTheme" aria-label="Pilih tema bidak">
-   <option value="classic">Klasik</option>
-   <option value="marble">Marmer</option>
-   <option value="neon">Neon</option>
-  </select>
- </div>
- <div id="clockPanel" class="clock-panel" style="display:none">
+  <div id="clockPanel" class="clock-panel" style="display:none">
   <div class="clock-setting">
    <label for="clockPreset">JAM CATUR</label>
    <select id="clockPreset" aria-label="Durasi jam catur">
@@ -726,6 +767,9 @@ soundBtn.textContent=soundEnabled?"🔊":"🔇";
 soundBtn.classList.toggle("off",!soundEnabled);
 soundBtn.setAttribute("aria-label",soundEnabled?"Matikan suara":"Hidupkan suara");
 soundBtn.setAttribute("aria-pressed",String(soundEnabled));
+const settingsSoundToggle=document.getElementById("settingsSoundToggle");
+function syncSettingsSound(){if(settingsSoundToggle)settingsSoundToggle.textContent=soundEnabled?"🔊 Aktif":"🔇 Mati";}
+syncSettingsSound();
 let audioContext = null;
 let masterGain = null;
 let audioUnlocked = false;
@@ -2155,6 +2199,22 @@ function openGameMode(mode){
  if(mode==="puzzle"&&activePuzzle)statusEl.textContent=activePuzzle.prompt;
  playSound("start");
 }
+
+function showMenuTab(tabId){
+ document.querySelectorAll(".menu-page").forEach(page=>page.classList.toggle("active",page.id===tabId));
+ document.querySelectorAll(".main-nav-item").forEach(button=>button.classList.toggle("active",button.dataset.menuTab===tabId));
+ if(tabId==="menuStats")updateMenuStats();
+ if(tabId==="menuSettings")syncSettingsSound();
+}
+function updateMenuStats(){
+ const stats=readComputerStats(),puzzles=readPuzzleStats();
+ const values={menuGamesPlayed:stats.played,menuGamesWon:stats.won,menuGamesLost:stats.lost,menuWinRate:(stats.played?Math.round(stats.won/stats.played*100):0)+"%",menuPuzzlesSolved:puzzles.solved,menuPuzzleSolved:puzzles.solved};
+ Object.entries(values).forEach(([id,value])=>{const el=document.getElementById(id);if(el)el.textContent=value;});
+}
+document.querySelectorAll(".main-nav-item").forEach(button=>button.addEventListener("click",()=>showMenuTab(button.dataset.menuTab)));
+document.getElementById("startDailyPuzzle").addEventListener("click",()=>openGameMode("puzzle"));
+settingsSoundToggle.addEventListener("click",()=>{soundBtn.click();syncSettingsSound();});
+
 document.querySelectorAll(".mode-choice").forEach(button=>{
  button.addEventListener("click",()=>{
   const mode=button.dataset.mode;
@@ -2170,6 +2230,7 @@ document.querySelectorAll(".mode-choice").forEach(button=>{
 document.getElementById("backFromComputerSetup").addEventListener("click",()=>{
  document.getElementById("computerSetup").style.display="none";
  document.getElementById("modeMenu").style.display="flex";
+ showMenuTab("menuHome");
 });
 document.getElementById("startComputer").addEventListener("click",()=>{
  openGameMode("computer");
@@ -2185,6 +2246,7 @@ document.getElementById("backToMenu").addEventListener("click",()=>{
  if(engineBusy)stopAnalysis();
  document.querySelector(".app").classList.remove("active");
  document.getElementById("modeMenu").style.display="flex";
+ showMenuTab("menuHome");
 });
 
 </script>
