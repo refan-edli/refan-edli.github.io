@@ -568,6 +568,16 @@ button:disabled{opacity:.5}
 #modeMenu.menu-large-targets .menu-page .puzzle-level-btn{min-height:42px}
 #modeMenu.menu-large-targets .main-nav-item{min-height:54px}
 </style>
+<style id="menuPuzzleProgressStatsStyles">
+#menuStats .menu-puzzle-progress-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:12px 0}
+#menuStats .menu-puzzle-progress-stats>div{display:flex;flex-direction:column;gap:4px;min-width:0;padding:10px 7px;border:1px solid rgba(139,207,255,.16);border-radius:9px;background:rgba(48,68,82,.14);text-align:center}
+#menuStats .menu-puzzle-progress-stats strong{font-size:15px;color:#d7efff;font-variant-numeric:tabular-nums}
+#menuStats .menu-puzzle-progress-stats span{font-size:9px;color:#aebbc3;line-height:1.3}
+</style>
+<style id="menuHelpActionsStyles">
+#menuHome .menu-help-actions{display:flex;gap:7px;margin:5px 0 8px}
+#menuHome .menu-help-actions button{flex:1;padding:7px 8px;border:1px solid rgba(139,207,255,.2);border-radius:7px;background:rgba(70,115,145,.1);color:#c5e6fa;font-size:9px}
+</style>
 </head>
 
 <body>
@@ -597,6 +607,7 @@ button:disabled{opacity:.5}
      <label class="menu-help-search-label" for="menuHelpSearch">Cari bantuan</label>
      <input id="menuHelpSearch" type="search" placeholder="Contoh: puzzle, tema, cadangan…" aria-label="Cari topik bantuan">
      <p id="menuHelpCount" role="status" aria-live="polite">8 panduan tersedia</p>
+     <div class="menu-help-actions"><button id="menuHelpOpenAll" type="button">Buka semua</button><button id="menuHelpCloseAll" type="button">Tutup semua</button></div>
      <div id="menuHelpTopics">
       <details class="menu-help-topic"><summary>Bagaimana cara memilih mode permainan?</summary><p>Pilih Analisis untuk mengatur posisi sendiri, Player vs Computer untuk melawan komputer, atau 2 Players untuk bermain bergantian.</p></details>
       <details class="menu-help-topic"><summary>Bagaimana cara memulai puzzle?</summary><p>Buka tab Puzzle, pilih level yang sudah terbuka, lalu tekan Mulai Level Terbuka atau pilih level yang tersedia.</p></details>
@@ -644,6 +655,11 @@ button:disabled{opacity:.5}
     </div>
     <div class="menu-performance" aria-label="Ringkasan hasil pertandingan"><div class="menu-performance-head"><strong>Ringkasan hasil</strong><small id="menuStatsSummary">Belum ada pertandingan tercatat</small></div><div class="menu-bar-row"><span>Menang</span><div><i id="menuWonBar"></i></div><b id="menuWonPercent">0%</b></div><div class="menu-bar-row"><span>Kalah</span><div><i id="menuLostBar"></i></div><b id="menuLostPercent">0%</b></div><div class="menu-bar-row"><span>Seri/lainnya</span><div><i id="menuDrawBar"></i></div><b id="menuDrawPercent">0%</b></div></div>
     <p class="menu-note">Statistik pertandingan berasal dari mode Player vs Computer.</p>
+    <div class="menu-puzzle-progress-stats" aria-label="Ringkasan progres puzzle">
+     <div><strong id="menuPuzzleUnlockedStat">1/500</strong><span>Level terbuka</span></div>
+     <div><strong id="menuPuzzleCompletionStat">0%</strong><span>Progres selesai</span></div>
+     <div><strong id="menuPuzzleRemainingStat">500</strong><span>Belum selesai</span></div>
+    </div>
     <section class="menu-achievements" aria-labelledby="menuAchievementsTitle">
      <div class="menu-achievements-head"><div><strong id="menuAchievementsTitle">Pencapaian</strong><small id="menuAchievementsSummary">Pantau target latihanmu</small></div><span id="menuAchievementsCount">0/14</span></div>
      <div class="menu-achievements-progress"><i id="menuAchievementsFill"></i></div>
@@ -2826,6 +2842,8 @@ document.addEventListener("click",event=>{
  const helpSearch=$("menuHelpSearch"),helpTopics=$("menuHelpTopics"),helpCount=$("menuHelpCount");
  function filterHelp(){if(!helpTopics||!helpSearch)return;const q=helpSearch.value.trim().toLocaleLowerCase("id"),items=[...helpTopics.querySelectorAll(".menu-help-topic")];let visible=0;items.forEach(item=>{const match=!q||item.textContent.toLocaleLowerCase("id").includes(q);item.hidden=!match;if(!match)item.open=false;if(match)visible++});if(helpCount)helpCount.textContent=visible+" dari "+items.length+" panduan ditampilkan";}
  helpSearch?.addEventListener("input",filterHelp);$("menuHelpReset")?.addEventListener("click",()=>{if(helpSearch){helpSearch.value="";filterHelp();helpSearch.focus()}});
+ $("menuHelpOpenAll")?.addEventListener("click",()=>helpTopics?.querySelectorAll(".menu-help-topic:not([hidden])").forEach(item=>item.open=true));
+ $("menuHelpCloseAll")?.addEventListener("click",()=>helpTopics?.querySelectorAll(".menu-help-topic").forEach(item=>item.open=false));
  function refresh(){const h=new Date().getHours();if($("menuGreeting"))$("menuGreeting").textContent=h<11?"Selamat pagi":h<15?"Selamat siang":h<18?"Selamat sore":"Selamat malam";if($("menuTodayLabel"))$("menuTodayLabel").textContent=new Intl.DateTimeFormat("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"}).format(new Date());const on=navigator.onLine;if($("menuConnectionState")){$("menuConnectionState").textContent=on?"● Online":"● Offline";$("menuConnectionState").classList.toggle("offline",!on)}const st=typeof readComputerStats==="function"?readComputerStats():{played:0,won:0,lost:0},pu=typeof readPuzzleStats==="function"?readPuzzleStats():{solved:0};if($("menuHomeGames"))$("menuHomeGames").textContent=st.played;if($("menuHomePuzzles"))$("menuHomePuzzles").textContent=pu.solved;if($("menuHomeWinRate"))$("menuHomeWinRate").textContent=(st.played?Math.round(st.won/st.played*100):0)+"%"}
  window.addEventListener("online",refresh);window.addEventListener("offline",refresh);refresh();
  function stats(){if(typeof readComputerStats!=="function")return;const st=readComputerStats(),pu=readPuzzleStats(),draw=Math.max(0,st.played-st.won-st.lost),total=st.played||0,vals={menuGamesPlayed:st.played,menuGamesWon:st.won,menuGamesLost:st.lost,menuGamesDrawn:draw,menuWinRate:(total?Math.round(st.won/total*100):0)+"%",menuPuzzlesSolved:pu.solved,menuPuzzleSolved:pu.solved};Object.entries(vals).forEach(([id,v])=>{if($(id))$(id).textContent=v});[["menuWonBar","menuWonPercent",st.won],["menuLostBar","menuLostPercent",st.lost],["menuDrawBar","menuDrawPercent",draw]].forEach(([bar,pct,v])=>{const p=total?Math.round(v/total*100):0;if($(bar))$(bar).style.width=p+"%";if($(pct))$(pct).textContent=p+"%"});if($("menuStatsSummary"))$("menuStatsSummary").textContent=total?total+" pertandingan tercatat · "+pu.solved+" puzzle selesai":"Belum ada pertandingan tercatat";refresh()}
@@ -2836,6 +2854,9 @@ document.addEventListener("click",event=>{
   if($("menuAchievementsCount"))$("menuAchievementsCount").textContent=unlocked+"/"+targets.length;
   if($("menuAchievementsFill"))$("menuAchievementsFill").style.width=(unlocked/targets.length*100)+"%";
   if($("menuAchievementsSummary"))$("menuAchievementsSummary").textContent=puzzleCount+" puzzle selesai · level terbuka "+progress.unlocked+"/500";
+  if($("menuPuzzleUnlockedStat"))$("menuPuzzleUnlockedStat").textContent=progress.unlocked+"/500";
+  if($("menuPuzzleCompletionStat"))$("menuPuzzleCompletionStat").textContent=Math.round(puzzleCount/500*100)+"%";
+  if($("menuPuzzleRemainingStat"))$("menuPuzzleRemainingStat").textContent=Math.max(0,500-puzzleCount);
  }
  window.updateMenuAchievements=updateAchievements;const original=window.updateMenuStats;window.updateMenuStats=function(){if(typeof original==="function")original();stats();updateAchievements()};stats();updateAchievements();
  function gallery(k){const grid=$(k+"ThemeGalleryGrid"),sort=$(k+"ThemeSort"),random=$(k+"ThemeRandom");if(!grid||!sort||!random)return;sort.addEventListener("change",()=>{const cards=[...grid.querySelectorAll(".theme-choice")];cards.forEach((c,i)=>{if(!c.dataset.originalIndex)c.dataset.originalIndex=String(i)});cards.sort((a,b)=>{const x=(a.querySelector(".theme-choice-name")?.textContent||"").toLocaleLowerCase(),y=(b.querySelector(".theme-choice-name")?.textContent||"").toLocaleLowerCase();return sort.value==="za"?y.localeCompare(x,"id"):sort.value==="az"?x.localeCompare(y,"id"):Number(a.dataset.originalIndex||0)-Number(b.dataset.originalIndex||0)});cards.forEach((c,i)=>{if(!c.dataset.originalIndex)c.dataset.originalIndex=String(i);grid.appendChild(c)})});random.addEventListener("click",()=>{const cards=[...grid.querySelectorAll(".theme-choice")].filter(c=>!c.hidden);if(!cards.length)return;const current=cards.findIndex(c=>c.classList.contains("selected")),choices=cards.filter((c,i)=>i!==current);(choices[Math.floor(Math.random()*choices.length)]||cards[0]).click()})}
