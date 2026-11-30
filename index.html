@@ -581,7 +581,7 @@ button:disabled{opacity:.5}
 <style id="settingsCategoryToolsStyles">
 #menuSettings .settings-category-tools{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:0 0 12px}
 #menuSettings .settings-category-tools button{min-height:36px;padding:8px;border:1px solid rgba(139,207,255,.22);border-radius:8px;background:rgba(70,115,145,.12);color:#c9e7f8;font-size:10px}
-#menuSettings .settings-category-tools small{grid-column:1/-1;color:#9eabb4;font-size:9px;text-align:right}
+#menuSettings .settings-category-tools small{grid-column:1/-1;color:#9eabb4;font-size:9px;text-align:right}#menuSettings #settingsResetCategories{grid-column:1/-1;justify-self:end;min-height:30px;padding:6px 9px;font-size:9px}
 </style>
 <style id="settingsSearchStyles">
 #menuSettings .settings-search-tools{margin:0 0 10px}
@@ -716,6 +716,7 @@ button:disabled{opacity:.5}
      <button id="settingsExpandAll" type="button" aria-controls="menuSettings">Buka semua kategori</button>
      <button id="settingsCollapseAll" type="button" aria-controls="menuSettings">Tutup semua kategori</button>
      <small id="settingsCategoryStatus" role="status" aria-live="polite">Kategori pengaturan</small>
+     <button id="settingsResetCategories" type="button">Reset susunan</button>
     </div>
     <details class="settings-category">
      <summary><span><strong>Suara</strong><small>Volume dan efek suara permainan</small></span></summary>
@@ -788,7 +789,7 @@ button:disabled{opacity:.5}
       <div class="settings-group"><strong>Cadangan data</strong><span>Ekspor pengaturan, statistik, tema, dan permainan tersimpan ke berkas JSON.</span><div class="menu-data-actions"><button id="menuExportData" type="button">Ekspor data</button><button id="menuImportTrigger" type="button">Pulihkan data</button><input id="menuImportFile" type="file" accept="application/json,.json" hidden></div><small id="menuBackupStatus" aria-live="polite"></small></div>
       <div class="settings-group"><strong>Pemeriksaan aplikasi</strong><span id="menuDiagnosticsText">Informasi penyimpanan dan perangkat.</span><button id="menuRunDiagnostics" type="button">Periksa sekarang</button></div>
       <div class="settings-group"><strong>Statistik</strong><span>Hapus hanya catatan statistik permainan dan puzzle. Pengaturan serta permainan tersimpan tidak ikut dihapus.</span><button id="menuClearStats" type="button">Hapus statistik</button></div>
-      <div class="settings-group"><strong>Versi aplikasi</strong><span>AI Chess Companion · PWA v107</span></div>
+      <div class="settings-group"><strong>Versi aplikasi</strong><span>AI Chess Companion · PWA v108</span></div>
      </div>
     </details>
     <details class="settings-category">
@@ -2896,8 +2897,8 @@ document.addEventListener("click",event=>{
 (()=>{
  "use strict";
  const root=document.getElementById("modeMenu");if(!root||root.dataset.enhancementsReady==="true")return;root.dataset.enhancementsReady="true";
- const $=id=>document.getElementById(id),PREF="aiChessCompanionMenuPrefsV1";
- const KEYS=["aiChessCompanionSavedGameV1","aiChessCompanionBoardThemeV1","aiChessCompanionPieceThemeV1","aiChessCompanionPuzzleStatsV1","aiChessCompanionPuzzleProgressV2","aiChessCompanionPuzzleProgressV3","aiChessCompanionSoundEnabledV1","aiChessCompanionSoundCategoriesV1","aiChessCompanionVolumeV1","aiChessCompanionAnimationSpeedV1","aiChessCompanionCoordinatesV1","aiChessCompanionBoardOrientationV1","aiChessCompanionStatsV1",PREF];
+ const $=id=>document.getElementById(id),PREF="aiChessCompanionMenuPrefsV1",CATEGORY_PREF="aiChessCompanionSettingsCategoriesV1";
+ const KEYS=["aiChessCompanionSavedGameV1","aiChessCompanionBoardThemeV1","aiChessCompanionPieceThemeV1","aiChessCompanionPuzzleStatsV1","aiChessCompanionPuzzleProgressV2","aiChessCompanionPuzzleProgressV3","aiChessCompanionSoundEnabledV1","aiChessCompanionSoundCategoriesV1","aiChessCompanionVolumeV1","aiChessCompanionAnimationSpeedV1","aiChessCompanionCoordinatesV1","aiChessCompanionBoardOrientationV1","aiChessCompanionStatsV1",PREF,CATEGORY_PREF];
  const readPrefs=()=>{try{const x=JSON.parse(localStorage.getItem(PREF)||"{}");return x&&typeof x==="object"?x:{}}catch(e){return {}}};
  let prefs=readPrefs();function savePrefs(){try{localStorage.setItem(PREF,JSON.stringify(prefs))}catch(e){}}
  function applyPrefs(){const scale=["0.92","1","1.08","1.16"].includes(String(prefs.scale))?String(prefs.scale):"1";root.style.setProperty("--menu-text-scale",scale);root.classList.toggle("menu-compact",prefs.compact===true);root.classList.toggle("menu-reduced-motion",prefs.motion===true);root.classList.toggle("menu-high-contrast",prefs.contrast===true);root.classList.toggle("menu-large-targets",prefs.largeTargets===true);if($("menuTextScale"))$("menuTextScale").value=scale;[["menuCompactToggle","compact"],["menuMotionToggle","motion"],["menuContrastToggle","contrast"],["menuLargeTargetsToggle","largeTargets"]].forEach(([id,k])=>{const b=$(id);if(b){const on=prefs[k]===true;b.textContent=on?"Aktif":"Mati";b.setAttribute("aria-pressed",String(on))}})}
@@ -2905,8 +2906,8 @@ document.addEventListener("click",event=>{
  [["menuCompactToggle","compact"],["menuMotionToggle","motion"],["menuContrastToggle","contrast"],["menuLargeTargetsToggle","largeTargets"]].forEach(([id,k])=>{if($(id))$(id).addEventListener("click",()=>{prefs[k]=prefs[k]!==true;savePrefs();applyPrefs()})});$("menuPrefsReset")?.addEventListener("click",()=>{prefs={};savePrefs();applyPrefs()});applyPrefs();
  const settingsCategories=[...document.querySelectorAll("#menuSettings details.settings-category")],settingsStatus=$("settingsCategoryStatus");
  function updateSettingsCategoryStatus(){if(settingsStatus){const opened=settingsCategories.filter(item=>item.open).length;settingsStatus.textContent=opened+" dari "+settingsCategories.length+" kategori dibuka"}}
- $("settingsExpandAll")?.addEventListener("click",()=>{settingsCategories.forEach(item=>item.open=true);updateSettingsCategoryStatus()});
- $("settingsCollapseAll")?.addEventListener("click",()=>{settingsCategories.forEach(item=>item.open=false);updateSettingsCategoryStatus()});
+ $("settingsExpandAll")?.addEventListener("click",()=>{settingsCategories.filter(item=>!item.hidden).forEach(item=>item.open=true);updateSettingsCategoryStatus()});
+ $("settingsCollapseAll")?.addEventListener("click",()=>{settingsCategories.filter(item=>!item.hidden).forEach(item=>item.open=false);updateSettingsCategoryStatus()});
  settingsCategories.forEach(item=>item.addEventListener("toggle",updateSettingsCategoryStatus));updateSettingsCategoryStatus();
  const helpSearch=$("menuHelpSearch"),helpTopics=$("menuHelpTopics"),helpCount=$("menuHelpCount");
  function filterHelp(){if(!helpTopics||!helpSearch)return;const q=helpSearch.value.trim().toLocaleLowerCase("id"),items=[...helpTopics.querySelectorAll(".menu-help-topic")];let visible=0;items.forEach(item=>{const match=!q||item.textContent.toLocaleLowerCase("id").includes(q);item.hidden=!match;if(!match)item.open=false;if(match)visible++});if(helpCount)helpCount.textContent=visible+" dari "+items.length+" panduan ditampilkan";}
@@ -2939,8 +2940,8 @@ document.addEventListener("click",event=>{
  enhanceThemeSearch("board");enhanceThemeSearch("piece");
 
  const status=m=>{if($("menuBackupStatus"))$("menuBackupStatus").textContent=m};
- if($("menuExportData"))$("menuExportData").addEventListener("click",()=>{try{const data={};KEYS.forEach(k=>{const v=localStorage.getItem(k);if(v!==null)data[k]=v});const blob=new Blob([JSON.stringify({app:"AI Chess Companion",appVersion:"107",format:2,createdAt:new Date().toISOString(),summary:{groups:Object.keys(data).length,characters:Object.values(data).reduce((sum,value)=>sum+value.length,0)},data},null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="ai-chess-companion-backup-"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);status("Cadangan lengkap berhasil disiapkan ("+Object.keys(data).length+" kelompok data).")}catch(e){status("Ekspor gagal. Periksa ruang penyimpanan perangkat.")}});
- const JSON_KEYS=new Set(["aiChessCompanionSavedGameV1","aiChessCompanionPuzzleStatsV1","aiChessCompanionPuzzleProgressV2","aiChessCompanionPuzzleProgressV3","aiChessCompanionSoundCategoriesV1","aiChessCompanionStatsV1",PREF]);
+ if($("menuExportData"))$("menuExportData").addEventListener("click",()=>{try{const data={};KEYS.forEach(k=>{const v=localStorage.getItem(k);if(v!==null)data[k]=v});const blob=new Blob([JSON.stringify({app:"AI Chess Companion",appVersion:"108",format:2,createdAt:new Date().toISOString(),summary:{groups:Object.keys(data).length,characters:Object.values(data).reduce((sum,value)=>sum+value.length,0)},data},null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="ai-chess-companion-backup-"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);status("Cadangan lengkap berhasil disiapkan ("+Object.keys(data).length+" kelompok data).")}catch(e){status("Ekspor gagal. Periksa ruang penyimpanan perangkat.")}});
+ const JSON_KEYS=new Set(["aiChessCompanionSavedGameV1","aiChessCompanionPuzzleStatsV1","aiChessCompanionPuzzleProgressV2","aiChessCompanionPuzzleProgressV3","aiChessCompanionSoundCategoriesV1","aiChessCompanionStatsV1",PREF,"aiChessCompanionSettingsCategoriesV1"]);
  function validateBackupValue(key,value){if(typeof value!=="string")throw Error("Data cadangan tidak valid: "+key);if(!JSON_KEYS.has(key))return value;let parsed;try{parsed=JSON.parse(value)}catch(e){throw Error("Data cadangan rusak: "+key)}if(!parsed||typeof parsed!=="object"||Array.isArray(parsed))throw Error("Struktur data tidak valid: "+key);if(key.includes("PuzzleProgress")&&(!Number.isFinite(Number(parsed.unlocked))||!Array.isArray(parsed.solved)))throw Error("Progres puzzle tidak valid.");if(key==="aiChessCompanionPuzzleStatsV1"&&parsed.solved!==undefined&&!Number.isFinite(Number(parsed.solved)))throw Error("Statistik puzzle tidak valid.");if(key==="aiChessCompanionStatsV1"&&["played","won","lost"].some(k=>parsed[k]!==undefined&&!Number.isFinite(Number(parsed[k]))))throw Error("Statistik permainan tidak valid.");return value}
  if($("menuImportTrigger")&&$("menuImportFile"))$("menuImportTrigger").addEventListener("click",()=>$("menuImportFile").click());
  if($("menuImportFile"))$("menuImportFile").addEventListener("change",async e=>{const file=e.target.files&&e.target.files[0];if(!file)return;try{if(file.size>1048576)throw Error("Berkas terlalu besar (maksimal 1 MB).");const pack=JSON.parse(await file.text());if(!pack||pack.app!=="AI Chess Companion"||![1,2].includes(pack.format)||!pack.data||typeof pack.data!=="object"||Array.isArray(pack.data))throw Error("Format cadangan tidak dikenali.");const prepared={};Object.keys(pack.data).forEach(k=>{if(KEYS.includes(k))prepared[k]=validateBackupValue(k,pack.data[k])});const valid=Object.keys(prepared);if(!valid.length)throw Error("Tidak ada data aplikasi yang cocok.");const backupDate=pack.createdAt&&Number.isFinite(Date.parse(pack.createdAt))?new Date(pack.createdAt).toLocaleString("id-ID"):"tanggal tidak tercatat",backupVersion=pack.appVersion?" · versi v"+String(pack.appVersion):"",fileSize=(file.size/1024).toFixed(1);if(!confirm("PRATINJAU CADANGAN\n\nBerkas: "+file.name+"\nTanggal: "+backupDate+backupVersion+"\nUkuran: "+fileSize+" KB\nKelompok data cocok: "+valid.length+"\n\nData pada perangkat untuk kelompok tersebut akan diganti. Lanjutkan pemulihan?")){e.target.value="";return}const before={};valid.forEach(k=>before[k]=localStorage.getItem(k));try{valid.forEach(k=>localStorage.setItem(k,prepared[k]))}catch(writeError){valid.forEach(k=>{try{if(before[k]===null)localStorage.removeItem(k);else localStorage.setItem(k,before[k])}catch(rollbackError){}});throw Error("Pemulihan gagal. Ruang penyimpanan tidak cukup; data lama dipertahankan sebisa mungkin.")}status("Pemulihan berhasil: "+valid.length+" kelompok data dari "+file.name+". Muat ulang aplikasi untuk menerapkan semuanya.");if(typeof updateResumeButton==="function")updateResumeButton();stats();if(typeof updateComputerStats==="function")updateComputerStats();e.target.value=""}catch(err){status(err.message||"Berkas cadangan tidak dapat dipulihkan.");e.target.value=""}});
@@ -2959,9 +2960,38 @@ document.addEventListener("click",event=>{
  if(!root||root.dataset.healthPackReady==="true")return;
  root.dataset.healthPackReady="true";
  const $=id=>document.getElementById(id);
- const APP_VERSION="107";
+ const APP_VERSION="108";
  const categorySearch=$("settingsCategorySearch"),categoryClear=$("settingsSearchClear"),categoryCount=$("settingsSearchCount");
  const settingsCategories=[...root.querySelectorAll("details.settings-category")];
+ const categoryStateKey="aiChessCompanionSettingsCategoriesV1";
+ const saveCategoryState=()=>{
+  const state={};
+  settingsCategories.forEach(item=>{const label=item.querySelector("summary strong")?.textContent||"";if(label)state[label]=item.open});
+  try{localStorage.setItem(categoryStateKey,JSON.stringify(state))}catch(error){}
+ };
+ try{
+  const saved=JSON.parse(localStorage.getItem(categoryStateKey)||"{}");
+  if(saved&&typeof saved==="object"&&!Array.isArray(saved))settingsCategories.forEach(item=>{
+   const label=item.querySelector("summary strong")?.textContent||"";
+   if(label&&typeof saved[label]==="boolean")item.open=saved[label];
+  });
+ }catch(error){}
+ settingsCategories.forEach(item=>item.addEventListener("toggle",saveCategoryState));
+ $("settingsResetCategories")?.addEventListener("click",()=>{
+  settingsCategories.forEach(item=>item.open=false);
+  try{localStorage.removeItem(categoryStateKey)}catch(error){}
+  filterSettings();saveCategoryState();
+ });
+ document.addEventListener("keydown",event=>{
+  const active=document.activeElement,tag=active&&active.tagName;
+  const typing=tag==="INPUT"||tag==="TEXTAREA"||tag==="SELECT"||active?.isContentEditable;
+  if(event.key==="/"&&!typing&&!root.hidden&&getComputedStyle(root).display!=="none"){
+   event.preventDefault();categorySearch?.focus();
+  }
+  if(event.key==="Escape"&&active===categorySearch&&categorySearch.value){
+   categorySearch.value="";filterSettings();event.preventDefault();
+  }
+ });
  const filterSettings=()=>{
   const query=(categorySearch&&categorySearch.value||"").trim().toLocaleLowerCase("id");
   let visible=0;
