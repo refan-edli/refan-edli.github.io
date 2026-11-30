@@ -2802,7 +2802,13 @@ document.addEventListener("click",event=>{
   if($("puzzleLevelHint"))$("puzzleLevelHint").textContent="Level "+currentLevel+" selesai. Level berikutnya sudah terbuka.";
  }
  function wrongMove(){
-  selectedSquare=null;legalMoves=[];renderBoard();statusEl.textContent="Belum tepat. Cari langkah checkmate yang benar.";
+  selectedSquare=null;legalMoves=[];renderBoard();statusEl.textContent="Langkah tidak dapat dimainkan. Pilih langkah legal.";
+ }
+ function failLevel(){
+  if(puzzleSolved)return;
+  puzzleSolved=true;selectedSquare=null;legalMoves=[];renderBoard();updateGameStatus();
+  statusEl.textContent="Kamu gagal dalam menyelesaikan puzzle ini.";
+  if($("puzzleLevelHint"))$("puzzleLevelHint").textContent="Percobaan selesai. Kamu bisa mengulang level ini atau memilih level lain.";
  }
  function scheduleReply(){
   if(replyTimer)clearTimeout(replyTimer);
@@ -2810,13 +2816,14 @@ document.addEventListener("click",event=>{
    replyTimer=null;
    if(modeEl.value!=="puzzle"||!activePuzzle||puzzleSolved)return;
    const legalReplies=game.moves({verbose:true});
-   if(!legalReplies.length){statusEl.textContent="Tidak ada balasan komputer yang tersedia.";return;}
+   if(!legalReplies.length){failLevel();return;}
    const preferred=activePuzzle.solution[1];
    const reply=legalReplies.find(m=>moveToUci(m)===preferred)||legalReplies[0];
    const result=game.move({from:reply.from,to:reply.to,promotion:reply.promotion||"q"});
    if(!result){statusEl.textContent="Balasan komputer tidak valid. Silakan ulangi level.";return;}
    solutionPly=2;playSound(result.captured?"capture":"move");clearSelection();renderBoard();animatePieceToSquare(result.from,result.to,result);updateGameStatus();
-   statusEl.textContent="Komputer membalas. Sekarang pilih sendiri langkah yang menghasilkan checkmate.";
+   if(game.game_over()){failLevel();return;}
+   statusEl.textContent="Komputer sudah membalas. Sekarang mainkan langkah keduamu sendiri.";
   },420);
  }
  function moveToUci(move){return move.from+move.to+(move.promotion||"");}
@@ -2832,18 +2839,6 @@ document.addEventListener("click",event=>{
    return next&&next.in_checkmate();
   });
  }
- function firstMoveWins(position,move){
-  const afterFirst=moveOn(position,move);
-  if(!afterFirst)return false;
-  if(afterFirst.in_checkmate())return true;
-  if(activePuzzle.mate===1)return false;
-  const replies=afterFirst.moves({verbose:true});
-  if(!replies.length)return false;
-  return replies.every(reply=>{
-   const afterReply=moveOn(afterFirst,reply);
-   return !!afterReply&&matingMoves(afterReply).length>0;
-  });
- }
  function puzzleClick(square){
   if(!activePuzzle||puzzleSolved||replyTimer||game.game_over())return;
   unlockAudio();
@@ -2852,20 +2847,19 @@ document.addEventListener("click",event=>{
    const legal=legalMoves.find(m=>m.to===square);
    if(legal){
     const candidate={from:selectedSquare,to:square,promotion:legal.promotion||"q"};
-    const trial=moveOn(game,candidate);
     const isFirstPlayerMove=solutionPly===0;
-    const correct=isFirstPlayerMove?firstMoveWins(game,candidate):!!trial&&trial.in_checkmate();
-    if(!correct){wrongMove();return;}
+    const isSecondPlayerMove=solutionPly===2;
     const result=game.move(candidate);
     if(!result){wrongMove();return;}
     playSound(result.promotion?"promotion":(result.captured?"capture":"move"));
     selectedSquare=null;legalMoves=[];renderBoard();animatePieceToSquare(result.from,result.to,result);
     if(game.in_checkmate()){finishLevel();return;}
+    if(activePuzzle.mate===1){failLevel();return;}
     if(isFirstPlayerMove){
      solutionPly=1;switchClockToTurn();
-     statusEl.textContent="Langkahmu benar! Komputer sedang membalas…";scheduleReply();
-    }else{
-     statusEl.textContent="Langkah selesai, tetapi checkmate belum terjadi. Coba lagi.";
+     statusEl.textContent="Langkah pertama dimainkan. Komputer sedang membalas…";scheduleReply();
+    }else if(isSecondPlayerMove){
+     failLevel();
     }
     return;
    }
