@@ -3113,7 +3113,7 @@ document.addEventListener("click",event=>{
   if(event.target.closest&&event.target.closest("#reset")&&modeEl.value==="puzzle"){event.preventDefault();event.stopImmediatePropagation();startLevel(currentLevel);return;}
  },true);
  const originalShow=window.showMenuTab;
- window.showMenuTab=function(tab){if(tab!=="menuPuzzle")startRequestId++;originalShow.call(this,tab);if(tab==="menuPuzzle"){renderLevels();loadBank().catch(e=>{if($("puzzleLevelHint"))$("puzzleLevelHint").textContent=e.message;});}};
+ window.showMenuTab=function(tab){startRequestId++;originalShow.call(this,tab);if(tab==="menuPuzzle"){renderLevels();loadBank().catch(e=>{if($("puzzleLevelHint"))$("puzzleLevelHint").textContent=e.message;});}};
  window.addEventListener("pagehide",()=>{if(replyTimer)clearTimeout(replyTimer);});
  // Muat daftar 500 level hanya saat tab Puzzle dibuka agar startup lebih ringan.
 })();
