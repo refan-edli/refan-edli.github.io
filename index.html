@@ -22,8 +22,13 @@
  gap:18px;background:#17131a;
  opacity:1;visibility:visible;
  transition:opacity .45s ease,visibility .45s ease;pointer-events:none;
+ animation:splashFailsafe 6s linear forwards;
 }
-#splashScreen.hide{opacity:0;visibility:hidden;pointer-events:none}
+#splashScreen.hide{opacity:0;visibility:hidden;pointer-events:none;animation:none}
+@keyframes splashFailsafe{
+ 0%,90%{opacity:1;visibility:visible}
+ 100%{opacity:0;visibility:hidden}
+}
 #splashScreen img{
  width:116px;height:116px;object-fit:contain;
  border-radius:25%;overflow:hidden;
