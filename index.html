@@ -598,6 +598,16 @@ button:disabled{opacity:.5}
 #menuSettings #menuHealthCheck,#menuSettings #menuCheckUpdate{margin-top:8px}
 #menuSettings .settings-category-content .menu-data-actions{margin-top:8px}
 </style>
+<style id="menuAchievementToolsStyles">
+#menuStats .menu-achievement-tools{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:10px 0}
+#menuStats .menu-achievement-tools input{grid-column:1/-1;min-width:0;width:100%;min-height:38px;padding:8px 10px;border:1px solid rgba(139,207,255,.22);border-radius:8px;background:rgba(20,25,31,.72);color:#f4f7f9;font-size:11px}
+#menuStats .menu-achievement-tools select{width:100%;max-width:none;min-width:0;padding:7px;font-size:10px}
+#menuStats .menu-achievement-tools>div{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:8px}
+#menuStats .menu-achievement-tools small{color:#aebbc3;font-size:9px}
+#menuStats .menu-achievement-tools button{padding:6px 8px;border:1px solid rgba(139,207,255,.2);border-radius:7px;background:rgba(70,115,145,.1);color:#c5e6fa;font-size:9px}
+#menuStats .menu-achievement-tools button:disabled{opacity:.45}
+#menuStats .menu-achievement[hidden]{display:none!important}
+</style>
 </head>
 
 <body>
@@ -670,7 +680,13 @@ button:disabled{opacity:.5}
     <section class="menu-achievements" aria-labelledby="menuAchievementsTitle">
      <div class="menu-achievements-head"><div><strong id="menuAchievementsTitle">Pencapaian</strong><small id="menuAchievementsSummary">Pantau target latihanmu</small></div><span id="menuAchievementsCount">0/14</span></div>
      <div class="menu-achievements-progress"><i id="menuAchievementsFill"></i></div>
-     <div id="menuAchievementsGrid" class="menu-achievements-grid" aria-live="polite">
+     <div class="menu-achievement-tools">
+     <input id="menuAchievementSearch" type="search" placeholder="Cari pencapaian…" aria-label="Cari pencapaian">
+     <select id="menuAchievementFilter" aria-label="Filter pencapaian"><option value="all">Semua pencapaian</option><option value="unlocked">Sudah terbuka</option><option value="locked">Belum terbuka</option></select>
+     <select id="menuAchievementSort" aria-label="Urutkan pencapaian"><option value="default">Urutan awal</option><option value="unlocked">Terbuka lebih dulu</option><option value="locked">Belum terbuka dulu</option><option value="az">Nama A–Z</option></select>
+     <div><small id="menuAchievementResultCount" role="status" aria-live="polite">14 pencapaian</small><button id="menuAchievementClear" type="button" disabled>Hapus filter</button></div>
+    </div>
+    <div id="menuAchievementsGrid" class="menu-achievements-grid" aria-live="polite">
       <article class="menu-achievement locked" data-achievement="p1"><span aria-hidden="true">♟</span><div><strong>Langkah Pertama</strong><small>Selesaikan 1 puzzle</small></div><b>🔒</b></article>
       <article class="menu-achievement locked" data-achievement="p5"><span aria-hidden="true">✦</span><div><strong>Mulai Terasah</strong><small>Selesaikan 5 puzzle</small></div><b>🔒</b></article>
       <article class="menu-achievement locked" data-achievement="p10"><span aria-hidden="true">◆</span><div><strong>Konsisten</strong><small>Selesaikan 10 puzzle</small></div><b>🔒</b></article>
@@ -772,7 +788,7 @@ button:disabled{opacity:.5}
       <div class="settings-group"><strong>Cadangan data</strong><span>Ekspor pengaturan, statistik, tema, dan permainan tersimpan ke berkas JSON.</span><div class="menu-data-actions"><button id="menuExportData" type="button">Ekspor data</button><button id="menuImportTrigger" type="button">Pulihkan data</button><input id="menuImportFile" type="file" accept="application/json,.json" hidden></div><small id="menuBackupStatus" aria-live="polite"></small></div>
       <div class="settings-group"><strong>Pemeriksaan aplikasi</strong><span id="menuDiagnosticsText">Informasi penyimpanan dan perangkat.</span><button id="menuRunDiagnostics" type="button">Periksa sekarang</button></div>
       <div class="settings-group"><strong>Statistik</strong><span>Hapus hanya catatan statistik permainan dan puzzle. Pengaturan serta permainan tersimpan tidak ikut dihapus.</span><button id="menuClearStats" type="button">Hapus statistik</button></div>
-      <div class="settings-group"><strong>Versi aplikasi</strong><span>AI Chess Companion · PWA v106</span></div>
+      <div class="settings-group"><strong>Versi aplikasi</strong><span>AI Chess Companion · PWA v107</span></div>
      </div>
     </details>
     <details class="settings-category">
@@ -2923,7 +2939,7 @@ document.addEventListener("click",event=>{
  enhanceThemeSearch("board");enhanceThemeSearch("piece");
 
  const status=m=>{if($("menuBackupStatus"))$("menuBackupStatus").textContent=m};
- if($("menuExportData"))$("menuExportData").addEventListener("click",()=>{try{const data={};KEYS.forEach(k=>{const v=localStorage.getItem(k);if(v!==null)data[k]=v});const blob=new Blob([JSON.stringify({app:"AI Chess Companion",appVersion:"106",format:2,createdAt:new Date().toISOString(),summary:{groups:Object.keys(data).length,characters:Object.values(data).reduce((sum,value)=>sum+value.length,0)},data},null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="ai-chess-companion-backup-"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);status("Cadangan lengkap berhasil disiapkan ("+Object.keys(data).length+" kelompok data).")}catch(e){status("Ekspor gagal. Periksa ruang penyimpanan perangkat.")}});
+ if($("menuExportData"))$("menuExportData").addEventListener("click",()=>{try{const data={};KEYS.forEach(k=>{const v=localStorage.getItem(k);if(v!==null)data[k]=v});const blob=new Blob([JSON.stringify({app:"AI Chess Companion",appVersion:"107",format:2,createdAt:new Date().toISOString(),summary:{groups:Object.keys(data).length,characters:Object.values(data).reduce((sum,value)=>sum+value.length,0)},data},null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="ai-chess-companion-backup-"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);status("Cadangan lengkap berhasil disiapkan ("+Object.keys(data).length+" kelompok data).")}catch(e){status("Ekspor gagal. Periksa ruang penyimpanan perangkat.")}});
  const JSON_KEYS=new Set(["aiChessCompanionSavedGameV1","aiChessCompanionPuzzleStatsV1","aiChessCompanionPuzzleProgressV2","aiChessCompanionPuzzleProgressV3","aiChessCompanionSoundCategoriesV1","aiChessCompanionStatsV1",PREF]);
  function validateBackupValue(key,value){if(typeof value!=="string")throw Error("Data cadangan tidak valid: "+key);if(!JSON_KEYS.has(key))return value;let parsed;try{parsed=JSON.parse(value)}catch(e){throw Error("Data cadangan rusak: "+key)}if(!parsed||typeof parsed!=="object"||Array.isArray(parsed))throw Error("Struktur data tidak valid: "+key);if(key.includes("PuzzleProgress")&&(!Number.isFinite(Number(parsed.unlocked))||!Array.isArray(parsed.solved)))throw Error("Progres puzzle tidak valid.");if(key==="aiChessCompanionPuzzleStatsV1"&&parsed.solved!==undefined&&!Number.isFinite(Number(parsed.solved)))throw Error("Statistik puzzle tidak valid.");if(key==="aiChessCompanionStatsV1"&&["played","won","lost"].some(k=>parsed[k]!==undefined&&!Number.isFinite(Number(parsed[k]))))throw Error("Statistik permainan tidak valid.");return value}
  if($("menuImportTrigger")&&$("menuImportFile"))$("menuImportTrigger").addEventListener("click",()=>$("menuImportFile").click());
@@ -2943,7 +2959,7 @@ document.addEventListener("click",event=>{
  if(!root||root.dataset.healthPackReady==="true")return;
  root.dataset.healthPackReady="true";
  const $=id=>document.getElementById(id);
- const APP_VERSION="106";
+ const APP_VERSION="107";
  const categorySearch=$("settingsCategorySearch"),categoryClear=$("settingsSearchClear"),categoryCount=$("settingsSearchCount");
  const settingsCategories=[...root.querySelectorAll("details.settings-category")];
  const filterSettings=()=>{
@@ -3080,6 +3096,44 @@ document.addEventListener("click",event=>{
    set("menuHealthReportStatus","Laporan berhasil disiapkan untuk diunduh.");
   }catch(error){set("menuHealthReportStatus","Laporan tidak dapat dibuat.")}
  });
+})();
+</script>
+<script id="menuAchievementTools">
+(()=>{
+ "use strict";
+ const grid=document.getElementById("menuAchievementsGrid");
+ if(!grid||grid.dataset.filterToolsReady==="true")return;
+ grid.dataset.filterToolsReady="true";
+ const $=id=>document.getElementById(id),search=$("menuAchievementSearch"),filter=$("menuAchievementFilter"),sort=$("menuAchievementSort"),clear=$("menuAchievementClear"),count=$("menuAchievementResultCount");
+ const cards=()=>[...grid.querySelectorAll(".menu-achievement")];
+ cards().forEach((card,index)=>{card.dataset.originalIndex=String(index)});
+ const apply=()=>{
+  const q=(search&&search.value||"").trim().toLocaleLowerCase("id"),mode=filter&&filter.value||"all";
+  let visible=0,earned=0;
+  cards().forEach(card=>{
+   const unlocked=card.classList.contains("unlocked"),matchText=!q||card.textContent.toLocaleLowerCase("id").includes(q);
+   const matchState=mode==="all"||(mode==="unlocked"&&unlocked)||(mode==="locked"&&!unlocked);
+   card.hidden=!(matchText&&matchState);
+   if(!card.hidden){visible++;if(unlocked)earned++}
+  });
+  if(count)count.textContent=visible+" ditampilkan · "+earned+" sudah terbuka";
+  if(clear)clear.disabled=!q&&mode==="all"&&(!sort||sort.value==="default");
+ };
+ const reorder=()=>{
+  const mode=sort&&sort.value||"default",items=cards();
+  items.sort((a,b)=>{
+   const au=a.classList.contains("unlocked"),bu=b.classList.contains("unlocked");
+   if(mode==="unlocked"&&au!==bu)return au?-1:1;
+   if(mode==="locked"&&au!==bu)return au?1:-1;
+   if(mode==="az")return (a.querySelector("strong")?.textContent||"").localeCompare(b.querySelector("strong")?.textContent||"","id");
+   return Number(a.dataset.originalIndex||0)-Number(b.dataset.originalIndex||0);
+  });
+  items.forEach(item=>grid.appendChild(item));apply();
+ };
+ search?.addEventListener("input",apply);filter?.addEventListener("change",apply);sort?.addEventListener("change",reorder);
+ clear?.addEventListener("click",()=>{if(search)search.value="";if(filter)filter.value="all";if(sort)sort.value="default";reorder();search?.focus()});
+ const observer=new MutationObserver(apply);observer.observe(grid,{subtree:true,attributes:true,attributeFilter:["class"]});
+ apply();
 })();
 </script>
 <script id="puzzle500System">
