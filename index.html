@@ -3505,7 +3505,7 @@ document.addEventListener("click",event=>{
    const difficultyMatch=levelDifficulty==="all"||(levelDifficulty==="easy"&&rating>0&&rating<1300)||(levelDifficulty==="medium"&&rating>=1300&&rating<1600)||(levelDifficulty==="hard"&&rating>=1600&&rating<1900)||(levelDifficulty==="expert"&&rating>=1900);
    btn.hidden=!(textMatch&&stateMatch&&difficultyMatch);
    if(!btn.hidden){shown++;if(solved)solvedCount++;if(!locked)openCount++;if(rating>0){ratingTotal+=rating;ratingMin=Math.min(ratingMin,rating);ratingMax=Math.max(ratingMax,rating)}}
-   if(sub)sub.textContent="Mate "+(mate||"—")+(showRating&&rating?" · "+rating:"");
+   if(sub){const nextText="Mate "+(mate||"—")+(showRating&&rating?" · "+rating:"");if(sub.textContent!==nextText)sub.textContent=nextText;}
    btn.setAttribute("aria-label","Level "+n+", Mate "+mate+", rating "+(rating||"belum dimuat")+", "+(solved?"selesai":locked?"terkunci":"terbuka"));
   });
   const count=$("puzzleLevelResults"),average=shown?Math.round(ratingTotal/shown):0;
@@ -3538,7 +3538,7 @@ document.addEventListener("click",event=>{
   if(event.key==="/"&&!typing&&puzzleVisible){event.preventDefault();search.focus()}
   if(event.key==="Escape"&&active===search&&search.value){search.value="";apply();event.preventDefault()}
  });
- const observer=new MutationObserver(apply);observer.observe(grid,{childList:true,subtree:true,attributes:true,attributeFilter:["disabled","class","data-rating","data-mate"]});
+ const observer=new MutationObserver(apply);observer.observe(grid,{childList:true,attributes:true,attributeFilter:["disabled","class","data-rating","data-mate"]});
  apply();
 })();
 </script>
