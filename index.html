@@ -1870,6 +1870,7 @@ function startEngine(){
 
    if(line.startsWith("bestmove")){
     clearTimeout(analysisTimer);
+    analysisTimer=null;
 
     engineBusy=false;
     analyzeBtn.disabled=false;
@@ -1885,17 +1886,21 @@ function startEngine(){
   };
 
   worker.onerror=()=>{
+   if(engine!==worker)return;
    clearTimeout(timeout);
    if(analysisTimer){clearTimeout(analysisTimer);analysisTimer=null;}
+   const wasStarting=engineStarting;
    engineReady=false;
    engineStarting=false;
    engineBusy=false;
    try{worker.terminate();}catch(error){}
-   if(engine===worker)engine=null;
+   engine=null;
    analyzeBtn.disabled=false;
    const done=analysisResolve;
    analysisResolve=null;
    if(done)done("(none)");
+   else if(wasStarting)reject(new Error("Tidak dapat memuat mesin Stockfish."));
+   statusEl.textContent="Mesin Stockfish terputus. Silakan coba lagi.";
   };
 
   try{
