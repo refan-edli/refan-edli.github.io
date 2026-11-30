@@ -607,24 +607,7 @@ button:disabled{opacity:.5}
     <button class="mode-choice" data-mode="two"><strong>2 Players</strong><span>Bermain bergantian bersama pemain lain.</span></button>
     <button id="resumeSavedGame" class="mode-choice" type="button" style="display:none"><strong>Lanjutkan Permainan</strong><span>Teruskan permainan terakhir yang tersimpan.</span></button>
    
-    <section class="menu-help-card" aria-labelledby="menuHelpTitle">
-     <div class="menu-help-head"><div><strong id="menuHelpTitle">Pusat Bantuan</strong><small>Panduan singkat AI Chess Companion</small></div><span aria-hidden="true">?</span></div>
-     <label class="menu-help-search-label" for="menuHelpSearch">Cari bantuan</label>
-     <input id="menuHelpSearch" type="search" placeholder="Contoh: puzzle, tema, cadangan…" aria-label="Cari topik bantuan">
-     <p id="menuHelpCount" role="status" aria-live="polite">8 panduan tersedia</p>
-     <div class="menu-help-actions"><button id="menuHelpOpenAll" type="button">Buka semua</button><button id="menuHelpCloseAll" type="button">Tutup semua</button></div>
-     <div id="menuHelpTopics">
-      <details class="menu-help-topic"><summary>Bagaimana cara memilih mode permainan?</summary><p>Pilih Analisis untuk mengatur posisi sendiri, Player vs Computer untuk melawan komputer, atau 2 Players untuk bermain bergantian.</p></details>
-      <details class="menu-help-topic"><summary>Bagaimana cara memulai puzzle?</summary><p>Buka tab Puzzle, pilih level yang sudah terbuka, lalu tekan Mulai Level Terbuka atau pilih level yang tersedia.</p></details>
-      <details class="menu-help-topic"><summary>Kenapa level berikutnya masih terkunci?</summary><p>Level dibuka berurutan. Selesaikan puzzle saat ini untuk membuka level berikutnya.</p></details>
-      <details class="menu-help-topic"><summary>Apakah saya harus mengikuti satu langkah jawaban?</summary><p>Dalam mode puzzle, kamu dapat mencoba langkah legal sendiri. Hasil ditentukan dari apakah posisi benar-benar mencapai checkmate sesuai tantangan.</p></details>
-      <details class="menu-help-topic"><summary>Bagaimana cara mengganti tema papan atau bidak?</summary><p>Buka Settings, pilih kategori Tampilan Papan atau Bidak, lalu buka galeri tema untuk melihat pilihan yang tersedia.</p></details>
-      <details class="menu-help-topic"><summary>Bagaimana cara mencadangkan data?</summary><p>Buka Settings → Data dan cadangan → Ekspor data. Simpan berkas JSON di tempat yang aman. Pulihkan data melalui menu yang sama.</p></details>
-      <details class="menu-help-topic"><summary>Apakah progres tersimpan otomatis?</summary><p>Progres puzzle dan pengaturan disimpan di penyimpanan browser pada perangkat ini. Menghapus data situs atau browser dapat menghapusnya, jadi buat cadangan secara berkala.</p></details>
-      <details class="menu-help-topic"><summary>Kenapa aplikasi kadang perlu internet?</summary><p>Beberapa berkas aplikasi disiapkan untuk penggunaan offline setelah tersimpan di cache. Pembaruan aplikasi dan berkas yang belum tersimpan mungkin tetap memerlukan koneksi.</p></details>
-     </div>
-     <button id="menuHelpReset" type="button">Bersihkan pencarian bantuan</button>
-    </section></section>
+    </section>
    <section id="menuPuzzle" class="menu-page">
     <p class="menu-kicker">LATIH KEMAMPUAN CATUR</p>
     <div class="puzzle-ladder-card">
@@ -734,6 +717,29 @@ button:disabled{opacity:.5}
       <div class="settings-group settings-sound-row"><div><strong>Kontras tinggi menu</strong><span>Perjelas batas dan teks halaman menu saja</span></div><button id="menuContrastToggle" type="button" aria-pressed="false">Mati</button></div>
       <div class="settings-group settings-sound-row"><div><strong>Tombol menu besar</strong><span>Perluas area sentuh kontrol halaman menu</span></div><button id="menuLargeTargetsToggle" type="button" aria-pressed="false">Mati</button></div>
       <div class="settings-group"><strong>Preferensi menu</strong><span>Kembalikan ukuran tulisan, jarak, animasi, dan aksesibilitas menu ke setelan awal.</span><button id="menuPrefsReset" type="button">Reset preferensi menu</button></div>
+     </div>
+    </details>
+    <details class="settings-category">
+     <summary><span><strong>Pusat Bantuan</strong><small>Panduan penggunaan dan jawaban pertanyaan umum</small></span></summary>
+     <div class="settings-category-content">
+      <section class="menu-help-card" aria-labelledby="menuHelpTitle">
+           <div class="menu-help-head"><div><strong id="menuHelpTitle">Pusat Bantuan</strong><small>Panduan singkat AI Chess Companion</small></div><span aria-hidden="true">?</span></div>
+           <label class="menu-help-search-label" for="menuHelpSearch">Cari bantuan</label>
+           <input id="menuHelpSearch" type="search" placeholder="Contoh: puzzle, tema, cadangan…" aria-label="Cari topik bantuan">
+           <p id="menuHelpCount" role="status" aria-live="polite">8 panduan tersedia</p>
+           <div class="menu-help-actions"><button id="menuHelpOpenAll" type="button">Buka semua</button><button id="menuHelpCloseAll" type="button">Tutup semua</button></div>
+           <div id="menuHelpTopics">
+            <details class="menu-help-topic"><summary>Bagaimana cara memilih mode permainan?</summary><p>Pilih Analisis untuk mengatur posisi sendiri, Player vs Computer untuk melawan komputer, atau 2 Players untuk bermain bergantian.</p></details>
+            <details class="menu-help-topic"><summary>Bagaimana cara memulai puzzle?</summary><p>Buka tab Puzzle, pilih level yang sudah terbuka, lalu tekan Mulai Level Terbuka atau pilih level yang tersedia.</p></details>
+            <details class="menu-help-topic"><summary>Kenapa level berikutnya masih terkunci?</summary><p>Level dibuka berurutan. Selesaikan puzzle saat ini untuk membuka level berikutnya.</p></details>
+            <details class="menu-help-topic"><summary>Apakah saya harus mengikuti satu langkah jawaban?</summary><p>Dalam mode puzzle, kamu dapat mencoba langkah legal sendiri. Hasil ditentukan dari apakah posisi benar-benar mencapai checkmate sesuai tantangan.</p></details>
+            <details class="menu-help-topic"><summary>Bagaimana cara mengganti tema papan atau bidak?</summary><p>Buka Settings, pilih kategori Tampilan Papan atau Bidak, lalu buka galeri tema untuk melihat pilihan yang tersedia.</p></details>
+            <details class="menu-help-topic"><summary>Bagaimana cara mencadangkan data?</summary><p>Buka Settings → Data dan cadangan → Ekspor data. Simpan berkas JSON di tempat yang aman. Pulihkan data melalui menu yang sama.</p></details>
+            <details class="menu-help-topic"><summary>Apakah progres tersimpan otomatis?</summary><p>Progres puzzle dan pengaturan disimpan di penyimpanan browser pada perangkat ini. Menghapus data situs atau browser dapat menghapusnya, jadi buat cadangan secara berkala.</p></details>
+            <details class="menu-help-topic"><summary>Kenapa aplikasi kadang perlu internet?</summary><p>Beberapa berkas aplikasi disiapkan untuk penggunaan offline setelah tersimpan di cache. Pembaruan aplikasi dan berkas yang belum tersimpan mungkin tetap memerlukan koneksi.</p></details>
+           </div>
+           <button id="menuHelpReset" type="button">Bersihkan pencarian bantuan</button>
+          </section>
      </div>
     </details>
     <details class="settings-category">
