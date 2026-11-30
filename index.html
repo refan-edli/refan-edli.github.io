@@ -553,7 +553,9 @@ button:disabled{opacity:.5}
       <select id="puzzleLevelFilter" aria-label="Filter level puzzle">
        <option value="all">Semua level</option><option value="open">Level terbuka</option><option value="solved">Sudah selesai</option><option value="locked">Masih terkunci</option><option value="mate1">Mate in 1</option><option value="mate2">Mate in 2</option>
       </select>
+      <select id="puzzleLevelSort" aria-label="Urutkan level"><option value="asc">Urutan level naik</option><option value="desc">Urutan level turun</option><option value="ratingAsc">Rating terendah</option><option value="ratingDesc">Rating tertinggi</option></select>
       <button id="puzzleJumpCurrent" type="button">Ke level terbuka</button>
+      <button id="puzzleResetTools" type="button">Atur ulang pencarian</button>
       <p id="puzzleLevelResults" role="status" aria-live="polite">Menampilkan level puzzle.</p>
      </div>
      <div id="puzzleLevelsGrid" class="puzzle-levels-grid" aria-label="Pilih level puzzle"></div>
@@ -2931,7 +2933,7 @@ document.addEventListener("click",event=>{
 </script>
 <script id="puzzleLevelToolsEnhancements">
 (()=>{"use strict";
- const $=id=>document.getElementById(id),grid=$("puzzleLevelsGrid"),search=$("puzzleLevelSearch"),filter=$("puzzleLevelFilter"),count=$("puzzleLevelResults");
+ const $=id=>document.getElementById(id),grid=$("puzzleLevelsGrid"),search=$("puzzleLevelSearch"),filter=$("puzzleLevelFilter"),sort=$("puzzleLevelSort"),reset=$("puzzleResetTools"),count=$("puzzleLevelResults");
  if(!grid||!search||!filter||grid.dataset.toolsReady==="true")return;
  grid.dataset.toolsReady="true";
  function apply(){
@@ -2948,6 +2950,13 @@ document.addEventListener("click",event=>{
   if(count)count.textContent="Menampilkan "+shown+" dari "+total+" level.";
  }
  search.addEventListener("input",apply);filter.addEventListener("change",apply);
+ function sortLevels(){
+  const buttons=[...grid.querySelectorAll(".puzzle-level-btn")],mode=sort?.value||"asc";
+  buttons.sort((a,b)=>{const an=Number(a.dataset.level||0),bn=Number(b.dataset.level||0),ar=Number(a.dataset.rating||0),br=Number(b.dataset.rating||0);return mode==="desc"?bn-an:mode==="ratingAsc"?ar-br:mode==="ratingDesc"?br-ar:an-bn});
+  buttons.forEach(btn=>grid.appendChild(btn));apply();
+ }
+ sort?.addEventListener("change",sortLevels);
+ reset?.addEventListener("click",()=>{search.value="";filter.value="all";if(sort)sort.value="asc";sortLevels();search.focus()});
  $("puzzleJumpCurrent")?.addEventListener("click",()=>{
   const label=$("puzzleProgressLabel")?.textContent||"",m=label.match(/(\d+)/),n=m?Number(m[1]):1;
   const target=grid.querySelector('.puzzle-level-btn[data-level="'+n+'"]')||grid.querySelector(".puzzle-level-btn:not(:disabled)");
