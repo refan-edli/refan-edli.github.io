@@ -426,6 +426,16 @@ button:disabled{opacity:.5}
 .settings-sound-row strong{font-size:12px;color:#f2d19e}
 .settings-sound-row span{font-size:10px;color:#bfcbd2}
 .settings-sound-row button{min-width:82px}
+.settings-theme-preview{display:grid;grid-template-columns:repeat(4,23px);grid-template-rows:repeat(2,23px);width:max-content;overflow:hidden;border:2px solid #39252c;border-radius:6px}
+.settings-theme-preview span{display:block;width:23px;height:23px}
+.settings-piece-preview{display:flex;align-items:center;gap:12px;width:max-content;padding:5px 10px;border:1px solid rgba(137,190,214,.2);border-radius:8px;background:#211a22}
+.settings-piece-preview span{font-family:"DejaVu Sans",serif;font-size:30px;line-height:1}
+.settings-piece-preview .piece-preview-white{color:#bfe8ff;-webkit-text-stroke:1.4px #fff;text-shadow:0 1px 1px #52758c}
+.settings-piece-preview .piece-preview-black{color:#77716e;-webkit-text-stroke:1px #211b19;text-shadow:0 1px 2px #e3d1b5}
+.settings-piece-preview.pieces-marble .piece-preview-white{color:#f2eadb;-webkit-text-stroke:1.4px #fff;text-shadow:0 1px 2px #887d6d}
+.settings-piece-preview.pieces-marble .piece-preview-black{color:#45413f;-webkit-text-stroke:1.2px #171414;text-shadow:0 1px 2px #c9bca7}
+.settings-piece-preview.pieces-neon .piece-preview-white{color:#8be7ff;-webkit-text-stroke:1.4px #e8fbff;text-shadow:0 0 5px rgba(80,218,255,.8)}
+.settings-piece-preview.pieces-neon .piece-preview-black{color:#c4a4ff;-webkit-text-stroke:1.2px #271c3d;text-shadow:0 0 5px rgba(170,122,255,.55)}
 @media(max-height:720px){.menu-shell{min-height:calc(100vh - 42px);gap:9px}.menu-shell .mode-brand-icon{width:48px;height:48px;font-size:31px}.menu-shell .mode-brand{gap:5px}.menu-page .mode-choice{min-height:66px;padding-top:11px;padding-bottom:11px}.menu-feature-card{padding:14px}.settings-group{padding:10px}}
 
 
@@ -488,14 +498,14 @@ button:disabled{opacity:.5}
     <details class="settings-category">
      <summary><span><strong>Tampilan papan</strong><small>Tema warna dan koordinat papan</small></span></summary>
      <div class="settings-category-content">
-      <div class="settings-group"><label for="boardTheme">TEMA PAPAN CATUR</label><select id="boardTheme" aria-label="Tema warna papan"><option value="classic">Klasik</option><option value="ocean">Ocean Blue</option><option value="forest">Forest Green</option><option value="slate">Slate</option><option value="walnut">Walnut</option></select></div>
+      <div class="settings-group"><label for="boardTheme">TEMA PAPAN CATUR</label><select id="boardTheme" aria-label="Tema warna papan"><option value="classic">Klasik</option><option value="ocean">Ocean Blue</option><option value="forest">Forest Green</option><option value="slate">Slate</option><option value="walnut">Walnut</option></select><div id="boardThemePreview" class="settings-theme-preview" aria-label="Pratinjau tema papan"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div></div>
       <div class="settings-group settings-sound-row"><div><strong>Koordinat papan</strong><span>Tampilkan huruf dan angka di tepi papan</span></div><button id="coordinatesToggle" type="button" aria-pressed="true">Aktif</button></div>
      </div>
     </details>
     <details class="settings-category">
      <summary><span><strong>Bidak</strong><small>Pilihan tampilan bidak catur</small></span></summary>
      <div class="settings-category-content">
-      <div class="settings-group"><label for="pieceTheme">TEMA BIDAK</label><select id="pieceTheme" aria-label="Pilih tema bidak"><option value="classic">Klasik</option><option value="marble">Marmer</option><option value="neon">Neon</option></select></div>
+      <div class="settings-group"><label for="pieceTheme">TEMA BIDAK</label><select id="pieceTheme" aria-label="Pilih tema bidak"><option value="classic">Klasik</option><option value="marble">Marmer</option><option value="neon">Neon</option></select><div id="pieceThemePreview" class="settings-piece-preview pieces-classic" aria-label="Pratinjau tema bidak"><span class="piece-preview-white">♔</span><span class="piece-preview-black">♚</span></div></div>
      </div>
     </details>
     <details class="settings-category">
@@ -835,7 +845,14 @@ soundBtn.setAttribute("aria-pressed",String(soundEnabled));
 const settingsSoundToggle=document.getElementById("settingsSoundToggle");
 function syncSettingsSound(){if(settingsSoundToggle)settingsSoundToggle.textContent=soundEnabled?"🔊 Aktif":"🔇 Mati";}
 function syncSoundCategoryButtons(){document.querySelectorAll(".sound-category-toggle").forEach(button=>{const enabled=soundCategories[button.dataset.soundType]!==false;button.textContent=enabled?"Aktif":"Mati";button.setAttribute("aria-pressed",String(enabled));button.classList.toggle("off",!enabled);});}
-function setSoundCategory(type,enabled){if(!Object.prototype.hasOwnProperty.call(soundCategories,type))return;soundCategories[type]=enabled;try{localStorage.setItem(SOUND_CATEGORIES_KEY,JSON.stringify(soundCategories));}catch(error){}syncSoundCategoryButtons();}
+function setSoundCategory(type,enabled){
+ if(!Object.prototype.hasOwnProperty.call(soundCategories,type))return;
+ soundCategories[type]=enabled;
+ try{localStorage.setItem(SOUND_CATEGORIES_KEY,JSON.stringify(soundCategories));}catch(error){}
+ syncSoundCategoryButtons();
+ // Saat sebuah efek diaktifkan, putar contoh suaranya langsung dari tombol pengaturan.
+ if(enabled&&soundEnabled)playSound(type);
+}
 syncSettingsSound();
 let audioContext = null;
 let masterGain = null;
@@ -1072,12 +1089,31 @@ function switchClockToTurn(){
  saveGameState();
 }
 
+function syncBoardThemePreview(theme){
+ const palettes={
+  classic:["#e8c69b","#54232e","#39252c"],
+  ocean:["#e6edf1","#718696","#536b7a"],
+  forest:["#e8e9df","#7d8978","#66745e"],
+  slate:["#dce3e8","#526574","#64717e"],
+  walnut:["#e8d4b7","#79533d","#8a6548"]
+ };
+ const chosen=palettes[theme]?theme:"classic",colors=palettes[chosen];
+ const preview=document.getElementById("boardThemePreview");
+ if(!preview)return;
+ preview.querySelectorAll("span").forEach((square,index)=>square.style.background=colors[index%2]);
+ preview.style.borderColor=colors[2];
+}
+function syncPieceThemePreview(theme){
+ const preview=document.getElementById("pieceThemePreview");
+ if(preview)preview.className="settings-piece-preview pieces-"+(["classic","marble","neon"].includes(theme)?theme:"classic");
+}
 function applyBoardTheme(theme){
  const allowed=["classic","ocean","forest","slate","walnut"];
  const chosen=allowed.includes(theme)?theme:"classic";
  boardEl.classList.remove("theme-classic","theme-ocean","theme-forest","theme-slate","theme-walnut");
  boardEl.classList.add("theme-"+chosen);
  boardTheme.value=chosen;
+ syncBoardThemePreview(chosen);
  try{localStorage.setItem(THEME_KEY,chosen);}catch(error){}
 }
 function applyPieceTheme(theme){
@@ -1087,6 +1123,7 @@ function applyPieceTheme(theme){
  boardEl.classList.add("pieces-"+chosen);
  const selector=document.getElementById("pieceTheme");
  if(selector)selector.value=chosen;
+ syncPieceThemePreview(chosen);
  try{localStorage.setItem(PIECE_THEME_KEY,chosen);}catch(error){}
 }
 function applyAnimationSpeed(speed){
