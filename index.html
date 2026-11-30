@@ -485,6 +485,26 @@ button:disabled{opacity:.5}
 #modeMenu .settings-category summary{touch-action:manipulation}
 @media(max-width:370px){#modeMenu .menu-bar-row{grid-template-columns:66px minmax(0,1fr) 30px}#modeMenu .menu-welcome-card strong{font-size:11px}}
 </style>
+<style id="puzzleLadderStyles">
+#menuPuzzle .puzzle-ladder-card{padding:15px;border:1px solid rgba(117,190,224,.25);border-radius:15px;background:linear-gradient(145deg,rgba(43,57,67,.72),rgba(37,29,38,.94));}
+#menuPuzzle .puzzle-ladder-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#menuPuzzle .puzzle-ladder-head h3{margin:0;color:#f2d19e;font-size:16px;letter-spacing:.8px}
+#menuPuzzle .puzzle-ladder-head p{margin:6px 0 0;color:#c7bbc2;font-size:11px;line-height:1.5}
+#menuPuzzle .puzzle-ladder-count{text-align:right;white-space:nowrap;color:#b8dff3}
+#menuPuzzle .puzzle-ladder-count strong{font-size:24px;color:#f2d19e}
+#menuPuzzle .puzzle-ladder-count span{font-size:11px;color:#bcaeb5}
+#menuPuzzle .puzzle-ladder-track{height:8px;margin:14px 0 7px;border-radius:20px;background:#17151a;overflow:hidden}
+#menuPuzzle .puzzle-ladder-track i{display:block;width:0;height:100%;border-radius:20px;background:linear-gradient(90deg,#438ab7,#8bcfff);transition:width .25s ease}
+#menuPuzzle .puzzle-ladder-meta{display:flex;justify-content:space-between;gap:8px;color:#bcaeb5;font-size:9px}
+#menuPuzzle .puzzle-levels-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin-top:14px;max-height:48vh;overflow:auto;padding:2px 3px 5px;overscroll-behavior:contain}
+#menuPuzzle .puzzle-level-btn{position:relative;min-width:0;min-height:47px;padding:5px 2px;border:1px solid rgba(132,185,211,.28);border-radius:9px;background:#29252d;color:#e7edf0;font-size:12px;font-weight:700}
+#menuPuzzle .puzzle-level-btn small{display:block;margin-top:3px;color:#a9bdc9;font-size:8px;font-weight:500}
+#menuPuzzle .puzzle-level-btn.is-solved{border-color:#568e78;background:#20362f;color:#c6f0d7}
+#menuPuzzle .puzzle-level-btn.is-current{border-color:#8bcfff;box-shadow:0 0 0 1px rgba(139,207,255,.22),0 0 12px rgba(73,160,210,.18)}
+#menuPuzzle .puzzle-level-btn:disabled{opacity:.43;background:#211e24;border-style:dashed;color:#929096}
+#menuPuzzle .puzzle-level-hint{margin:10px 0 0;color:#bcaeb5;font-size:10px;line-height:1.5;text-align:center}
+@media(max-width:380px){#menuPuzzle .puzzle-levels-grid{gap:5px}#menuPuzzle .puzzle-level-btn{min-height:43px;font-size:11px}}
+</style>
 </head>
 
 <body>
@@ -511,7 +531,13 @@ button:disabled{opacity:.5}
    </section>
    <section id="menuPuzzle" class="menu-page">
     <p class="menu-kicker">LATIH KEMAMPUAN CATUR</p>
-    <div class="menu-feature-card"><div class="menu-feature-icon">♞</div><h3>Puzzle Harian</h3><p>Temukan langkah checkmate dalam tantangan hari ini.</p><div class="menu-feature-meta">Terselesaikan: <strong id="menuPuzzleSolved">0</strong></div><button id="startDailyPuzzle" class="menu-primary-btn" type="button">Mulai Puzzle</button></div>
+    <div class="puzzle-ladder-card">
+     <div class="puzzle-ladder-head"><div><h3>500 LEVEL CHECKMATE</h3><p>Mate in 1 dan Mate in 2 · Selesaikan level untuk membuka berikutnya.</p></div><div class="puzzle-ladder-count"><strong id="puzzleSolvedCount">0</strong><span>/ 500</span></div></div>
+     <div class="puzzle-ladder-track"><i id="puzzleProgressFill"></i></div>
+     <div class="puzzle-ladder-meta"><span id="puzzleProgressLabel">Level terbuka: 1</span><span>205 Mate in 1 · 295 Mate in 2</span></div>
+     <div id="puzzleLevelsGrid" class="puzzle-levels-grid" aria-label="Pilih level puzzle"></div>
+     <p id="puzzleLevelHint" class="puzzle-level-hint">Pilih level yang terbuka. Level berikutnya terkunci sampai puzzle selesai.</p>
+    </div>
    </section>
    <section id="menuStats" class="menu-page">
     <p class="menu-kicker">RINGKASAN PERFORMA</p>
@@ -2694,6 +2720,148 @@ document.addEventListener("click",event=>{
  });
  if($("menuClearStats"))$("menuClearStats").addEventListener("click",()=>{if(!confirm("Hapus statistik pertandingan dan puzzle saja? Pengaturan serta permainan tersimpan tetap aman."))return;try{localStorage.removeItem("aiChessCompanionStatsV1");localStorage.removeItem("aiChessCompanionPuzzleStatsV1");stats();if(typeof updateComputerStats==="function")updateComputerStats();status("Statistik berhasil direset.")}catch(e){status("Statistik tidak dapat dihapus.")}});
  document.querySelectorAll("#modeMenu .menu-page").forEach(p=>{p.setAttribute("tabindex","-1");p.setAttribute("aria-live","polite")});
+})();
+</script>
+<script id="puzzle500System">
+(()=>{
+ "use strict";
+ const TOTAL=500,PROGRESS_KEY="aiChessCompanionPuzzleProgressV2";
+ const $=id=>document.getElementById(id);
+ let bank=null,bankPromise=null,currentLevel=1,solutionPly=0,replyTimer=null;
+ let progress={unlocked:1,solved:[]};
+ try{const saved=JSON.parse(localStorage.getItem(PROGRESS_KEY)||"{}");if(saved&&typeof saved==="object"){progress.unlocked=Math.max(1,Math.min(TOTAL,Number(saved.unlocked)||1));progress.solved=Array.isArray(saved.solved)?[...new Set(saved.solved.filter(n=>Number.isInteger(n)&&n>=1&&n<=TOTAL))]:[];}}catch(e){}
+ const save=()=>{try{localStorage.setItem(PROGRESS_KEY,JSON.stringify(progress));}catch(e){}};
+ const isSolved=n=>progress.solved.includes(n);
+ function renderLevels(){
+  const grid=$("puzzleLevelsGrid");if(!grid)return;
+  const fragment=document.createDocumentFragment();
+  for(let n=1;n<=TOTAL;n++){
+   const p=bank&&bank[n-1],solved=isSolved(n),unlocked=n<=progress.unlocked;
+   const btn=document.createElement("button");btn.type="button";btn.className="puzzle-level-btn"+(solved?" is-solved":"")+(n===currentLevel?" is-current":"");
+   btn.disabled=!unlocked;btn.dataset.level=String(n);
+   const title=document.createElement("span");title.textContent=(solved?"✓ ":(!unlocked?"🔒 ":"")+n);
+   const sub=document.createElement("small");sub.textContent=p?(p.mate===1?"Mate 1":"Mate 2"):"Level";
+   btn.append(title,sub);fragment.appendChild(btn);
+  }
+  grid.replaceChildren(fragment);
+  const done=progress.solved.length;
+  if($("puzzleSolvedCount"))$("puzzleSolvedCount").textContent=done;
+  if($("puzzleProgressFill"))$("puzzleProgressFill").style.width=(done/TOTAL*100)+"%";
+  if($("puzzleProgressLabel"))$("puzzleProgressLabel").textContent="Level terbuka: "+progress.unlocked+" / "+TOTAL;
+ }
+ function loadBank(){
+  if(bank)return Promise.resolve(bank);
+  if(!bankPromise)bankPromise=fetch("./puzzle-levels.json").then(r=>{if(!r.ok)throw Error("Paket puzzle tidak dapat dimuat.");return r.json();}).then(data=>{if(!Array.isArray(data)||data.length!==TOTAL)throw Error("Paket puzzle tidak lengkap.");bank=data;renderLevels();return bank;}).catch(e=>{bankPromise=null;throw e;});
+  return bankPromise;
+ }
+ function uciMove(uci){
+  return {from:uci.slice(0,2),to:uci.slice(2,4),promotion:uci.length>4?uci[4]:"q"};
+ }
+ function setPuzzleProfile(p){
+  const a=$("playerProfilePrimary"),b=$("playerProfileSecondary");
+  if(a)a.textContent="PUZZLE LEVEL "+currentLevel;
+  if(b)b.textContent="MATE IN "+p.mate+" · RATING "+p.rating;
+ }
+ async function startLevel(level){
+  currentLevel=Math.max(1,Math.min(TOTAL,Number(level)||1));
+  if(currentLevel>progress.unlocked){if($("puzzleLevelHint"))$("puzzleLevelHint").textContent="Level "+currentLevel+" masih terkunci. Selesaikan level "+progress.unlocked+" terlebih dahulu.";return;}
+  if($("puzzleLevelHint"))$("puzzleLevelHint").textContent="Memuat level "+currentLevel+"…";
+  try{
+   const data=await loadBank(),p=data[currentLevel-1];
+   if(!p||!Array.isArray(p.moves)||![1,3].includes(p.moves.length))throw Error("Data level tidak sesuai.");
+   if(replyTimer){clearTimeout(replyTimer);replyTimer=null;}
+   if(typeof computerTurnTimer!=="undefined"&&computerTurnTimer){clearTimeout(computerTurnTimer);computerTurnTimer=null;}
+   if(typeof engineBusy!=="undefined"&&engineBusy)stopAnalysis();
+   stopClock();game.load(p.fen);
+   if(p.setup){
+    const setup=uciMove(p.setup),played=game.move(setup);
+    if(!played)throw Error("Langkah pembuka puzzle tidak valid.");
+   }
+   if(game.turn()!==(p.fen.split(" ")[1]||"w")&&!p.setup)throw Error("Giliran puzzle tidak valid.");
+   const playerColor=game.turn();
+   activePuzzle={...p,solution:p.moves.slice(),side:playerColor,prompt:"Temukan checkmate dalam "+p.mate+" langkah."};
+   puzzleSolved=false;solutionPly=0;sideEl.value=playerColor;orientation=playerColor;
+   modeEl.value="puzzle";document.querySelector(".app").classList.add("active");
+   $("modeMenu").style.display="none";$("computerSetup").style.display="none";
+   modeEl.dispatchEvent(new Event("change"));
+   clearSelection();resultShown=false;hideGameResult();renderBoard();updateGameStatus();
+   setPuzzleProfile(p);statusEl.textContent="Level "+currentLevel+" · "+activePuzzle.prompt;
+   if($("puzzleLevelHint"))$("puzzleLevelHint").textContent="Level "+currentLevel+" dimulai. Pilih langkah checkmate yang tepat.";
+   playSound("start");
+  }catch(e){statusEl.textContent=e.message||"Puzzle gagal dimuat.";if($("puzzleLevelHint"))$("puzzleLevelHint").textContent=e.message||"Puzzle gagal dimuat.";}
+ }
+ function finishLevel(){
+  if(puzzleSolved)return;
+  puzzleSolved=true;recordPuzzleSolved();
+  if(!isSolved(currentLevel))progress.solved.push(currentLevel);
+  progress.unlocked=Math.max(progress.unlocked,Math.min(TOTAL,currentLevel+1));save();renderLevels();
+  updateGameStatus();
+  statusEl.textContent=currentLevel===TOTAL?"Luar biasa! Semua 500 level telah diselesaikan.":"Level "+currentLevel+" selesai! Level "+(currentLevel+1)+" sekarang terbuka. Kembali ke Puzzle untuk memilihnya.";
+  setPuzzleProfile(activePuzzle);
+  if($("puzzleLevelHint"))$("puzzleLevelHint").textContent="Level "+currentLevel+" selesai. Level berikutnya sudah terbuka.";
+ }
+ function wrongMove(){
+  selectedSquare=null;legalMoves=[];renderBoard();statusEl.textContent="Belum tepat. Cari langkah checkmate yang benar.";
+ }
+ function scheduleReply(){
+  if(replyTimer)clearTimeout(replyTimer);
+  replyTimer=setTimeout(()=>{
+   replyTimer=null;
+   if(modeEl.value!=="puzzle"||!activePuzzle||puzzleSolved)return;
+   const uci=activePuzzle.solution[solutionPly];
+   if(!uci){statusEl.textContent="Jalur puzzle tidak lengkap. Silakan ulangi level.";return;}
+   const move=uciMove(uci),result=game.move(move);
+   if(!result){statusEl.textContent="Balasan komputer tidak valid. Silakan ulangi level.";return;}
+   solutionPly++;playSound(result.captured?"capture":"move");clearSelection();renderBoard();animatePieceToSquare(result.from,result.to,result);updateGameStatus();
+   statusEl.textContent="Komputer membalas. Sekarang giliranmu menyelesaikan checkmate.";
+  },420);
+ }
+ function puzzleClick(square){
+  if(!activePuzzle||puzzleSolved||replyTimer||game.game_over())return;
+  unlockAudio();
+  const piece=game.get(square);
+  if(selectedSquare){
+   const legal=legalMoves.find(m=>m.to===square);
+   if(legal){
+    const attempted=selectedSquare+square+(legal.promotion||"");
+    const expected=activePuzzle.solution[solutionPly];
+    if(attempted!==expected&&activePuzzle.mate!==1){wrongMove();return;}
+    const result=game.move({from:selectedSquare,to:square,promotion:legal.promotion||"q"});
+    if(!result){wrongMove();return;}
+    if(activePuzzle.mate===1&&!game.in_checkmate()){game.undo();wrongMove();return;}
+    playSound(result.promotion?"promotion":(result.captured?"capture":"move"));
+    selectedSquare=null;legalMoves=[];renderBoard();animatePieceToSquare(result.from,result.to,result);
+    if(game.in_checkmate()){finishLevel();return;}
+    solutionPly++;switchClockToTurn();
+    if(solutionPly<activePuzzle.solution.length){statusEl.textContent="Bagus! Komputer sedang membalas…";scheduleReply();}
+    else statusEl.textContent="Langkah selesai, tetapi belum checkmate. Ulangi level untuk mencoba lagi.";
+    return;
+   }
+  }
+  if(piece&&piece.color===game.turn()){selectedSquare=square;legalMoves=game.moves({square,verbose:true});}
+  else{selectedSquare=null;legalMoves=[];}
+  renderBoard();
+ }
+ const originalHandle=window.handleSquareClick;
+ window.handleSquareClick=function(square){if(modeEl.value==="puzzle"){puzzleClick(square);return;}return originalHandle.call(this,square);};
+ function backToPuzzleMenu(){
+  if(replyTimer){clearTimeout(replyTimer);replyTimer=null;}
+  if(typeof computerTurnTimer!=="undefined"&&computerTurnTimer){clearTimeout(computerTurnTimer);computerTurnTimer=null;}
+  stopClock();document.querySelector(".app").classList.remove("active");$("modeMenu").style.display="flex";
+  showMenuTab("menuPuzzle");renderLevels();
+ }
+ document.addEventListener("click",event=>{
+  const levelBtn=event.target.closest&&event.target.closest("#puzzleLevelsGrid [data-level]");
+  if(levelBtn&&!levelBtn.disabled){event.preventDefault();event.stopImmediatePropagation();startLevel(Number(levelBtn.dataset.level));return;}
+  if(event.target.closest&&event.target.closest("#startDailyPuzzle")){event.preventDefault();event.stopImmediatePropagation();startLevel(progress.unlocked);return;}
+  if(event.target.closest&&event.target.closest("#backToMenu")&&modeEl.value==="puzzle"){event.preventDefault();event.stopImmediatePropagation();backToPuzzleMenu();return;}
+  if(event.target.closest&&event.target.closest("#reset")&&modeEl.value==="puzzle"){event.preventDefault();event.stopImmediatePropagation();startLevel(currentLevel);return;}
+ },true);
+ const originalShow=window.showMenuTab;
+ window.showMenuTab=function(tab){originalShow.call(this,tab);if(tab==="menuPuzzle"){renderLevels();loadBank().catch(e=>{if($("puzzleLevelHint"))$("puzzleLevelHint").textContent=e.message;});}};
+ window.addEventListener("pagehide",()=>{if(replyTimer)clearTimeout(replyTimer);});
+ renderLevels();
+ loadBank().catch(e=>{if($("puzzleLevelHint"))$("puzzleLevelHint").textContent=e.message;});
 })();
 </script>
 </body>
