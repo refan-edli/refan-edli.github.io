@@ -539,6 +539,22 @@ button:disabled{opacity:.5}
 @media(max-width:340px){#menuStats .menu-achievements-grid{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){#menuStats .menu-achievements-progress i{transition:none}}
 </style>
+<style id="menuHelpStyles">
+#menuHome .menu-help-card{margin:14px 0 8px;padding:13px;border:1px solid rgba(139,207,255,.16);border-radius:13px;background:rgba(32,35,43,.72)}
+#menuHome .menu-help-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+#menuHome .menu-help-head>div{display:flex;flex-direction:column;gap:3px}
+#menuHome .menu-help-head strong{font-size:13px;color:#e9eff3}
+#menuHome .menu-help-head small{font-size:10px;color:#aebbc3}
+#menuHome .menu-help-head>span{display:grid;place-items:center;width:25px;height:25px;border:1px solid rgba(139,207,255,.35);border-radius:50%;color:#b9e2fb;font-weight:700}
+#menuHome .menu-help-search-label{display:block;margin:0 0 5px;font-size:10px;color:#b8c5cd}
+#menuHome #menuHelpSearch{width:100%;min-height:37px;padding:8px 10px;border:1px solid rgba(139,207,255,.25);border-radius:8px;background:#211f27;color:#f1f4f6;font:inherit;font-size:11px}
+#menuHome #menuHelpCount{margin:6px 0;font-size:9px;color:#91a4b1;text-align:right}
+#menuHome .menu-help-topic{border-top:1px solid rgba(255,255,255,.07);padding:9px 1px}
+#menuHome .menu-help-topic summary{cursor:pointer;font-size:11px;font-weight:650;color:#dce6ec;line-height:1.45}
+#menuHome .menu-help-topic p{margin:7px 0 1px;font-size:10px;line-height:1.55;color:#aebbc3}
+#menuHome .menu-help-topic[hidden]{display:none!important}
+#menuHome #menuHelpReset{margin-top:8px;padding:8px 10px;border:1px solid rgba(139,207,255,.24);border-radius:8px;background:rgba(70,115,145,.13);color:#c5e6fa;font-size:10px}
+</style>
 </head>
 
 <body>
@@ -562,7 +578,24 @@ button:disabled{opacity:.5}
     <button class="mode-choice" data-mode="computer"><strong>Player vs Computer</strong><span>Bermain melawan komputer sesuai level yang dipilih.</span></button>
     <button class="mode-choice" data-mode="two"><strong>2 Players</strong><span>Bermain bergantian bersama pemain lain.</span></button>
     <button id="resumeSavedGame" class="mode-choice" type="button" style="display:none"><strong>Lanjutkan Permainan</strong><span>Teruskan permainan terakhir yang tersimpan.</span></button>
-   </section>
+   
+    <section class="menu-help-card" aria-labelledby="menuHelpTitle">
+     <div class="menu-help-head"><div><strong id="menuHelpTitle">Pusat Bantuan</strong><small>Panduan singkat AI Chess Companion</small></div><span aria-hidden="true">?</span></div>
+     <label class="menu-help-search-label" for="menuHelpSearch">Cari bantuan</label>
+     <input id="menuHelpSearch" type="search" placeholder="Contoh: puzzle, tema, cadangan…" aria-label="Cari topik bantuan">
+     <p id="menuHelpCount" role="status" aria-live="polite">8 panduan tersedia</p>
+     <div id="menuHelpTopics">
+      <details class="menu-help-topic"><summary>Bagaimana cara memilih mode permainan?</summary><p>Pilih Analisis untuk mengatur posisi sendiri, Player vs Computer untuk melawan komputer, atau 2 Players untuk bermain bergantian.</p></details>
+      <details class="menu-help-topic"><summary>Bagaimana cara memulai puzzle?</summary><p>Buka tab Puzzle, pilih level yang sudah terbuka, lalu tekan Mulai Level Terbuka atau pilih level yang tersedia.</p></details>
+      <details class="menu-help-topic"><summary>Kenapa level berikutnya masih terkunci?</summary><p>Level dibuka berurutan. Selesaikan puzzle saat ini untuk membuka level berikutnya.</p></details>
+      <details class="menu-help-topic"><summary>Apakah saya harus mengikuti satu langkah jawaban?</summary><p>Dalam mode puzzle, kamu dapat mencoba langkah legal sendiri. Hasil ditentukan dari apakah posisi benar-benar mencapai checkmate sesuai tantangan.</p></details>
+      <details class="menu-help-topic"><summary>Bagaimana cara mengganti tema papan atau bidak?</summary><p>Buka Settings, pilih kategori Tampilan Papan atau Bidak, lalu buka galeri tema untuk melihat pilihan yang tersedia.</p></details>
+      <details class="menu-help-topic"><summary>Bagaimana cara mencadangkan data?</summary><p>Buka Settings → Data dan cadangan → Ekspor data. Simpan berkas JSON di tempat yang aman. Pulihkan data melalui menu yang sama.</p></details>
+      <details class="menu-help-topic"><summary>Apakah progres tersimpan otomatis?</summary><p>Progres puzzle dan pengaturan disimpan di penyimpanan browser pada perangkat ini. Menghapus data situs atau browser dapat menghapusnya, jadi buat cadangan secara berkala.</p></details>
+      <details class="menu-help-topic"><summary>Kenapa aplikasi kadang perlu internet?</summary><p>Beberapa berkas aplikasi disiapkan untuk penggunaan offline setelah tersimpan di cache. Pembaruan aplikasi dan berkas yang belum tersimpan mungkin tetap memerlukan koneksi.</p></details>
+     </div>
+     <button id="menuHelpReset" type="button">Bersihkan pencarian bantuan</button>
+    </section></section>
    <section id="menuPuzzle" class="menu-page">
     <p class="menu-kicker">LATIH KEMAMPUAN CATUR</p>
     <div class="puzzle-ladder-card">
@@ -2774,6 +2807,9 @@ document.addEventListener("click",event=>{
  function applyPrefs(){const scale=["0.92","1","1.08","1.16"].includes(String(prefs.scale))?String(prefs.scale):"1";root.style.setProperty("--menu-text-scale",scale);root.classList.toggle("menu-compact",prefs.compact===true);root.classList.toggle("menu-reduced-motion",prefs.motion===true);if($("menuTextScale"))$("menuTextScale").value=scale;[["menuCompactToggle","compact"],["menuMotionToggle","motion"]].forEach(([id,k])=>{const b=$(id);if(b){const on=prefs[k]===true;b.textContent=on?"Aktif":"Mati";b.setAttribute("aria-pressed",String(on))}})}
  if($("menuTextScale"))$("menuTextScale").addEventListener("change",e=>{prefs.scale=e.target.value;savePrefs();applyPrefs()});
  [["menuCompactToggle","compact"],["menuMotionToggle","motion"]].forEach(([id,k])=>{if($(id))$(id).addEventListener("click",()=>{prefs[k]=prefs[k]!==true;savePrefs();applyPrefs()})});applyPrefs();
+ const helpSearch=$("menuHelpSearch"),helpTopics=$("menuHelpTopics"),helpCount=$("menuHelpCount");
+ function filterHelp(){if(!helpTopics||!helpSearch)return;const q=helpSearch.value.trim().toLocaleLowerCase("id"),items=[...helpTopics.querySelectorAll(".menu-help-topic")];let visible=0;items.forEach(item=>{const match=!q||item.textContent.toLocaleLowerCase("id").includes(q);item.hidden=!match;if(!match)item.open=false;if(match)visible++});if(helpCount)helpCount.textContent=visible+" dari "+items.length+" panduan ditampilkan";}
+ helpSearch?.addEventListener("input",filterHelp);$("menuHelpReset")?.addEventListener("click",()=>{if(helpSearch){helpSearch.value="";filterHelp();helpSearch.focus()}});
  function refresh(){const h=new Date().getHours();if($("menuGreeting"))$("menuGreeting").textContent=h<11?"Selamat pagi":h<15?"Selamat siang":h<18?"Selamat sore":"Selamat malam";if($("menuTodayLabel"))$("menuTodayLabel").textContent=new Intl.DateTimeFormat("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"}).format(new Date());const on=navigator.onLine;if($("menuConnectionState")){$("menuConnectionState").textContent=on?"● Online":"● Offline";$("menuConnectionState").classList.toggle("offline",!on)}const st=typeof readComputerStats==="function"?readComputerStats():{played:0,won:0,lost:0},pu=typeof readPuzzleStats==="function"?readPuzzleStats():{solved:0};if($("menuHomeGames"))$("menuHomeGames").textContent=st.played;if($("menuHomePuzzles"))$("menuHomePuzzles").textContent=pu.solved;if($("menuHomeWinRate"))$("menuHomeWinRate").textContent=(st.played?Math.round(st.won/st.played*100):0)+"%"}
  window.addEventListener("online",refresh);window.addEventListener("offline",refresh);refresh();
  function stats(){if(typeof readComputerStats!=="function")return;const st=readComputerStats(),pu=readPuzzleStats(),draw=Math.max(0,st.played-st.won-st.lost),total=st.played||0,vals={menuGamesPlayed:st.played,menuGamesWon:st.won,menuGamesLost:st.lost,menuGamesDrawn:draw,menuWinRate:(total?Math.round(st.won/total*100):0)+"%",menuPuzzlesSolved:pu.solved,menuPuzzleSolved:pu.solved};Object.entries(vals).forEach(([id,v])=>{if($(id))$(id).textContent=v});[["menuWonBar","menuWonPercent",st.won],["menuLostBar","menuLostPercent",st.lost],["menuDrawBar","menuDrawPercent",draw]].forEach(([bar,pct,v])=>{const p=total?Math.round(v/total*100):0;if($(bar))$(bar).style.width=p+"%";if($(pct))$(pct).textContent=p+"%"});if($("menuStatsSummary"))$("menuStatsSummary").textContent=total?total+" pertandingan tercatat · "+pu.solved+" puzzle selesai":"Belum ada pertandingan tercatat";refresh()}
