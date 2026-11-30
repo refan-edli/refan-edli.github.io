@@ -465,6 +465,10 @@ button:disabled{opacity:.5}
     <div class="settings-group"><label for="pieceTheme">TEMA BIDAK</label><select id="pieceTheme" aria-label="Pilih tema bidak"><option value="classic">Klasik</option><option value="marble">Marmer</option><option value="neon">Neon</option></select></div>
     <div class="settings-group"><label for="soundVolume">VOLUME SUARA</label><div class="settings-volume"><input id="soundVolume" type="range" min="0" max="100" step="1" value="70" aria-label="Volume suara"><output id="soundVolumeValue" for="soundVolume">70%</output></div></div>
     <div class="settings-group settings-sound-row"><div><strong>Efek suara</strong><span>Suara langkah dan hasil permainan</span></div><button id="settingsSoundToggle" type="button">🔊 Aktif</button></div>
+    <div class="settings-group settings-sound-row"><div><strong>Suara langkah</strong><span>Efek saat bidak berpindah</span></div><button class="sound-category-toggle" data-sound-type="move" type="button" aria-pressed="true">Aktif</button></div>
+    <div class="settings-group settings-sound-row"><div><strong>Suara penangkapan</strong><span>Efek saat bidak ditangkap</span></div><button class="sound-category-toggle" data-sound-type="capture" type="button" aria-pressed="true">Aktif</button></div>
+    <div class="settings-group settings-sound-row"><div><strong>Suara skak</strong><span>Efek saat raja terkena skak</span></div><button class="sound-category-toggle" data-sound-type="check" type="button" aria-pressed="true">Aktif</button></div>
+    <div class="settings-group settings-sound-row"><div><strong>Suara checkmate</strong><span>Efek saat permainan berakhir checkmate</span></div><button class="sound-category-toggle" data-sound-type="checkmate" type="button" aria-pressed="true">Aktif</button></div>
     <div class="settings-group"><label for="animationSpeed">KECEPATAN ANIMASI BIDAK</label><select id="animationSpeed" aria-label="Kecepatan animasi bidak"><option value="slow">Lambat</option><option value="normal" selected>Normal</option><option value="fast">Cepat</option></select></div>
     <div class="settings-group settings-sound-row"><div><strong>Koordinat papan</strong><span>Tampilkan huruf dan angka di tepi papan</span></div><button id="coordinatesToggle" type="button" aria-pressed="true">Aktif</button></div>
     <div class="settings-group"><label for="boardOrientation">ORIENTASI PAPAN</label><select id="boardOrientation" aria-label="Orientasi papan"><option value="auto">Otomatis</option><option value="white">Selalu Putih</option><option value="black">Selalu Hitam</option></select></div>
@@ -650,6 +654,7 @@ const THEME_KEY = "aiChessCompanionBoardThemeV1";
 const PIECE_THEME_KEY = "aiChessCompanionPieceThemeV1";
 const PUZZLE_STATS_KEY = "aiChessCompanionPuzzleStatsV1";
 const SOUND_KEY = "aiChessCompanionSoundEnabledV1";
+const SOUND_CATEGORIES_KEY = "aiChessCompanionSoundCategoriesV1";
 const ANIMATION_SPEED_KEY = "aiChessCompanionAnimationSpeedV1";
 const COORDINATES_KEY = "aiChessCompanionCoordinatesV1";
 const BOARD_ORIENTATION_KEY = "aiChessCompanionBoardOrientationV1";
@@ -772,6 +777,8 @@ let legalMoves = [];
 
 let soundEnabled = true;
 let soundVolume=70;
+let soundCategories={move:true,capture:true,check:true,checkmate:true};
+try{const saved=JSON.parse(localStorage.getItem(SOUND_CATEGORIES_KEY)||"{}");for(const key of Object.keys(soundCategories)){if(typeof saved[key]==="boolean")soundCategories[key]=saved[key];}}catch(error){}
 const animationSpeedEl=document.getElementById("animationSpeed");
 const coordinatesToggle=document.getElementById("coordinatesToggle");
 const boardOrientationEl=document.getElementById("boardOrientation");
@@ -786,6 +793,8 @@ soundBtn.setAttribute("aria-label",soundEnabled?"Matikan suara":"Hidupkan suara"
 soundBtn.setAttribute("aria-pressed",String(soundEnabled));
 const settingsSoundToggle=document.getElementById("settingsSoundToggle");
 function syncSettingsSound(){if(settingsSoundToggle)settingsSoundToggle.textContent=soundEnabled?"🔊 Aktif":"🔇 Mati";}
+function syncSoundCategoryButtons(){document.querySelectorAll(".sound-category-toggle").forEach(button=>{const enabled=soundCategories[button.dataset.soundType]!==false;button.textContent=enabled?"Aktif":"Mati";button.setAttribute("aria-pressed",String(enabled));button.classList.toggle("off",!enabled);});}
+function setSoundCategory(type,enabled){if(!Object.prototype.hasOwnProperty.call(soundCategories,type))return;soundCategories[type]=enabled;try{localStorage.setItem(SOUND_CATEGORIES_KEY,JSON.stringify(soundCategories));}catch(error){}syncSoundCategoryButtons();}
 syncSettingsSound();
 let audioContext = null;
 let masterGain = null;
@@ -885,6 +894,7 @@ function tone(freq,duration,delay=0,volume=0.20){
 
 function playSound(type){
  if(!soundEnabled)return;
+ if(Object.prototype.hasOwnProperty.call(soundCategories,type)&&!soundCategories[type])return;
 
  const play=()=>{
   if(!soundEnabled || !audioUnlocked)return;
@@ -2339,6 +2349,7 @@ function updateMenuStats(){
 document.querySelectorAll(".main-nav-item").forEach(button=>button.addEventListener("click",()=>showMenuTab(button.dataset.menuTab)));
 document.getElementById("startDailyPuzzle").addEventListener("click",()=>openGameMode("puzzle"));
 settingsSoundToggle.addEventListener("click",()=>{soundBtn.click();syncSettingsSound();});
+document.querySelectorAll(".sound-category-toggle").forEach(button=>button.addEventListener("click",()=>setSoundCategory(button.dataset.soundType,soundCategories[button.dataset.soundType]===false)));
 
 document.querySelectorAll(".mode-choice").forEach(button=>{
  button.addEventListener("click",()=>{
@@ -2361,6 +2372,7 @@ document.getElementById("startComputer").addEventListener("click",()=>{
  openGameMode("computer");
 });
 resumeSavedGameBtn.addEventListener("click",restoreSavedGame);
+syncSoundCategoryButtons();
 try{applyBoardTheme(localStorage.getItem(THEME_KEY)||"classic");applyPieceTheme(localStorage.getItem(PIECE_THEME_KEY)||"classic");applyAnimationSpeed(localStorage.getItem(ANIMATION_SPEED_KEY)||"normal");applyCoordinates(localStorage.getItem(COORDINATES_KEY)!=="off");boardOrientationEl.value=["auto","white","black"].includes(localStorage.getItem(BOARD_ORIENTATION_KEY))?localStorage.getItem(BOARD_ORIENTATION_KEY):"auto";}catch(error){applyBoardTheme("classic");applyPieceTheme("classic");applyAnimationSpeed("normal");applyCoordinates(true);boardOrientationEl.value="auto";}
 updateResumeButton();
 window.addEventListener("pagehide",()=>{
