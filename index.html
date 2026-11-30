@@ -1824,12 +1824,19 @@ function startEngine(){
    return;
   }
 
+  const worker=engine;
   let timeout=setTimeout(()=>{
+   if(engine===worker){
+    try{worker.terminate();}catch(error){}
+    engine=null;
+    engineReady=false;
+   }
    engineStarting=false;
    reject(new Error("Mesin catur terlalu lama dimulai. Periksa file Stockfish."));
   },20000);
 
-  engine.onmessage=(event)=>{
+  worker.onmessage=(event)=>{
+   if(engine!==worker)return;
    const line=String(event.data||"");
 
    if(line==="uciok"){
@@ -1877,15 +1884,18 @@ function startEngine(){
    }
   };
 
-  engine.onerror=()=>{
+  worker.onerror=()=>{
    clearTimeout(timeout);
-
+   if(analysisTimer){clearTimeout(analysisTimer);analysisTimer=null;}
    engineReady=false;
    engineStarting=false;
    engineBusy=false;
+   try{worker.terminate();}catch(error){}
+   if(engine===worker)engine=null;
    analyzeBtn.disabled=false;
-
-   reject(new Error("Tidak dapat memuat mesin Stockfish."));
+   const done=analysisResolve;
+   analysisResolve=null;
+   if(done)done("(none)");
   };
 
   try{
@@ -1971,18 +1981,25 @@ function moveArrow(line,fen){
  return pieceNameAt(fen,move.from);
 }
 
-function stopAnalysis(){
- if(engine && engineBusy){
-  engine.postMessage("stop");
- }
+function discardEngineWorker(){
+ const worker=engine;
+ engine=null;
+ engineReady=false;
+ engineStarting=false;
+ engineBusy=false;
+ if(worker){try{worker.terminate();}catch(error){}}
+}
 
+function stopAnalysis(){
  if(analysisTimer){
   clearTimeout(analysisTimer);
+  analysisTimer=null;
  }
-
- engineBusy=false;
- analyzeBtn.disabled=false;
+ const done=analysisResolve;
  analysisResolve=null;
+ discardEngineWorker();
+ if(done)done("(none)");
+ analyzeBtn.disabled=false;
 }
 
 // =====================================
@@ -1992,26 +2009,34 @@ function stopAnalysis(){
 async function playComputerTurn(){
  if(!isComputerMode() || game.game_over() || isHumanTurn() || engineBusy || computerMovePending)return;
  computerMovePending=true;
+ const requestedMode=modeEl.value;
+ let requestedFen=null;
  statusEl.textContent="Komputer sedang berpikir...";
  try{
   await startEngine();
-  if(!isComputerMode() || game.game_over() || isHumanTurn())return;
+  if(!isComputerMode() || modeEl.value!==requestedMode || game.game_over() || isHumanTurn())return;
   engineBusy=true;
   analyzeBtn.disabled=true;
   const level=Number(computerLevelEl.value);
   const skill=Math.max(0,Math.min(20,(level-1)*2));
   const movetime=250+level*150;
   const fen=game.fen();
+  requestedFen=fen;
   engine.postMessage("setoption name Skill Level value "+skill);
   engine.postMessage("position fen "+fen);
   engine.postMessage("go movetime "+movetime);
   const best=await new Promise((resolve,reject)=>{
    analysisResolve=resolve;
    analysisTimer=setTimeout(()=>{
-    if(engineBusy){engine.postMessage("stop");engineBusy=false;analysisResolve=null;reject(new Error("Komputer terlalu lama berpikir."));}
+    if(engineBusy){
+     analysisTimer=null;
+     analysisResolve=null;
+     discardEngineWorker();
+     reject(new Error("Komputer terlalu lama berpikir."));
+    }
    },movetime+10000);
   });
-  if(!best || best==="(none)" || game.fen()!==fen || clockFlagged)return;
+  if(!best || best==="(none)" || !isComputerMode() || modeEl.value!==requestedMode || isHumanTurn() || game.fen()!==fen || clockFlagged)return;
   tickClock();
   if(clockFlagged)return;
   const move=uciToMove(best);
@@ -2026,7 +2051,9 @@ async function playComputerTurn(){
    if(!game.game_over())statusEl.textContent="Komputer melangkah: "+result.san+". Giliranmu.";
   }
  }catch(error){
-  statusEl.textContent="Komputer tidak dapat bergerak: "+(error.message||"kesalahan mesin.");
+  if(modeEl.value===requestedMode && (!requestedFen || game.fen()===requestedFen)){
+   statusEl.textContent="Komputer tidak dapat bergerak: "+(error.message||"kesalahan mesin.");
+  }
  }finally{
   engineBusy=false;
   computerMovePending=false;
@@ -2064,9 +2091,11 @@ async function analyzePosition(){
  analysisLines={};
 
  const originalFen=game.fen();
+ const originalMode=modeEl.value;
 
  try{
   await startEngine();
+  if(modeEl.value!==originalMode || game.fen()!==originalFen)return;
 
   engineBusy=true;
 
@@ -2087,16 +2116,16 @@ async function analyzePosition(){
 
    analysisTimer=setTimeout(()=>{
     if(engineBusy){
-     engine.postMessage("stop");
-     engineBusy=false;
-     analyzeBtn.disabled=false;
+     analysisTimer=null;
      analysisResolve=null;
-
+     discardEngineWorker();
+     analyzeBtn.disabled=false;
      reject(new Error("Analisis melewati batas waktu."));
     }
    },movetime+12000);
   });
 
+  if(modeEl.value!==originalMode || game.fen()!==originalFen)return;
   if(!bestMove || bestMove==="(none)"){
    throw new Error("Tidak ada langkah yang tersedia.");
   }
@@ -2189,11 +2218,13 @@ async function analyzePosition(){
   }
 
  }catch(error){
-  statusEl.textContent=
-   error.message||"Terjadi kesalahan saat analisis.";
+  if(modeEl.value===originalMode && game.fen()===originalFen){
+   statusEl.textContent=
+    error.message||"Terjadi kesalahan saat analisis.";
 
-  recommendationsEl.textContent=
-   "Analisis gagal. Periksa file Stockfish dan koneksi internet.";
+   recommendationsEl.textContent=
+    "Analisis gagal. Periksa file Stockfish dan koneksi internet.";
+  }
 
  }finally{
   engineBusy=false;
