@@ -1,5 +1,5 @@
 const CACHE_PREFIX = "ai-chess-companion-pwa-";
-const CACHE_NAME = "ai-chess-companion-pwa-v110";
+const CACHE_NAME = "ai-chess-companion-pwa-v111";
 const CORE_FILES = [
   "./",
   "./index.html",
@@ -68,11 +68,15 @@ self.addEventListener("install", event => {
 self.addEventListener("activate", event => {
   event.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(
+      .then(keys => Promise.allSettled(
         keys.filter(key => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME)
           .map(key => caches.delete(key))
       ))
-      .then(() => self.clients.claim())
+      .then(results => {
+        const failed = results.filter(result => result.status === "rejected").length;
+        if (failed) console.warn("Sebagian cache lama belum terhapus:", failed);
+        return self.clients.claim();
+      })
   );
 });
 
