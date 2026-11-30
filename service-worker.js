@@ -1,9 +1,9 @@
-const CACHE_NAME = "ai-chess-companion-pwa-v81";
+const CACHE_NAME = "ai-chess-companion-pwa-v82";
 const APP_FILES = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
-  "./icon.svg",
+  "./IMG_1208.png",
   "./queen-white.svg",
   "./queen-black.svg",
   "./stockfish-19-lite-single.js",
