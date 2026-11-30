@@ -1,5 +1,5 @@
 const CACHE_PREFIX = "ai-chess-companion-pwa-";
-const CACHE_NAME = "ai-chess-companion-pwa-v112";
+const CACHE_NAME = "ai-chess-companion-pwa-v113";
 const CORE_FILES = [
   "./",
   "./index.html",
@@ -111,8 +111,12 @@ self.addEventListener("fetch", event => {
         }
         return response;
       } catch (error) {
-        const offlinePage = await cache.match("./index.html");
-        if (offlinePage) return offlinePage;
+        try {
+          const offlinePage = await cache.match("./index.html");
+          if (offlinePage) return offlinePage;
+        } catch (cacheError) {
+          console.warn("Halaman offline dari cache tidak tersedia:", cacheError);
+        }
         return new Response("Aplikasi sedang offline. Hubungkan internet lalu coba lagi.", {
           status: 503,
           headers: { "Content-Type": "text/plain; charset=utf-8" }
