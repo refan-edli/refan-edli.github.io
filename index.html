@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="./IMG_1208.png">
 <title>AI Chess Companion</title>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+<script src="./chess.js"></script>
 
 <style>
 /* ANIMASI PEMBUKA */
@@ -22,7 +22,7 @@
  gap:18px;background:#17131a;
  opacity:1;visibility:visible;
  transition:opacity .45s ease,visibility .45s ease;pointer-events:none;
- animation:splashFailsafe 6s linear forwards;
+ animation:splashFailsafe 4s linear forwards;
 }
 #splashScreen.hide{opacity:0;visibility:hidden;pointer-events:none;animation:none}
 @keyframes splashFailsafe{
@@ -35,6 +35,8 @@
  filter:drop-shadow(0 0 16px rgba(35,180,255,.55));
  animation:splashLogo 1.25s ease-in-out infinite alternate;
 }
+ #splashScreen .splash-logo-fallback{width:116px;height:116px;place-items:center;border:1px solid rgba(128,202,235,.48);border-radius:25%;background:linear-gradient(145deg,#263c48,#342b32);color:#d9efff;font:72px/1 Georgia,serif;text-shadow:0 0 18px rgba(76,190,245,.75);box-shadow:0 0 24px rgba(50,164,215,.24)}
+#splashScreen .splash-logo-fallback:not([hidden]){display:grid}
 #splashScreen .splash-title{
  color:#f7f1e9;font-size:17px;font-weight:bold;
  letter-spacing:2.5px;text-align:center;
@@ -92,6 +94,8 @@ body{
 .setup-actions{display:flex;gap:9px}
 .setup-actions button{flex:1;padding:12px}
 #startComputer{background:#8e5d3c;border-color:#a77a59;font-weight:bold}
+.mode-choice:not(:disabled){opacity:1;filter:none}
+.mode-choice:disabled{opacity:.5;cursor:not-allowed}
 .mode-choice{position:relative;width:100%;min-height:84px;padding:17px 17px 17px 76px;text-align:left;border:1px solid #66505a;background:linear-gradient(112deg,rgba(58,47,57,.96),rgba(39,32,41,.98));border-radius:15px;box-shadow:0 7px 18px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.045);transition:border-color .22s ease,background .22s ease,transform .22s ease,box-shadow .22s ease;animation:modeCardIn .45s ease both}
 .mode-choice:nth-of-type(2){animation-delay:.06s}.mode-choice:nth-of-type(3){animation-delay:.13s}.mode-choice:nth-of-type(4){animation-delay:.20s}
 .mode-choice:before{position:absolute;left:19px;top:50%;transform:translateY(-50%);width:42px;height:42px;display:grid;place-items:center;border:1px solid rgba(130,193,221,.42);border-radius:12px;background:linear-gradient(145deg,#263d49,#3a2d35);color:#e1f3ff;font-family:Georgia,serif;font-size:27px;line-height:1;text-shadow:0 0 12px rgba(77,184,230,.45);box-shadow:0 0 15px rgba(51,154,201,.12)}
@@ -626,7 +630,8 @@ button:disabled{opacity:.5}
 
 <body>
 <div id="splashScreen" aria-label="AI Chess Companion sedang dibuka">
- <img src="./IMG_1208.png" alt="Logo AI Chess Companion">
+ <img src="./IMG_1208.png" alt="Logo AI Chess Companion" onerror="this.hidden=true;this.nextElementSibling.hidden=false">
+ <div class="splash-logo-fallback" hidden aria-hidden="true">♛</div>
  <div class="splash-title">AI CHESS COMPANION</div>
  <div class="splash-subtitle">READY TO PLAY</div>
 </div>
@@ -2870,13 +2875,22 @@ if ("serviceWorker" in navigator) {
   });
 }
 
-// ANIMASI PEMBUKA: tampil singkat setiap aplikasi dibuka
-window.addEventListener("load",()=>{
+// ANIMASI PEMBUKA: tidak menunggu seluruh aset eksternal selesai dimuat
+(()=>{
  const splash=document.getElementById("splashScreen");
  if(!splash)return;
- setTimeout(()=>splash.classList.add("hide"),1550);
- setTimeout(()=>splash.remove(),2000);
-});
+ let closed=false;
+ const closeSplash=()=>{
+  if(closed)return;
+  closed=true;
+  splash.classList.add("hide");
+  setTimeout(()=>splash.remove(),500);
+ };
+ window.addEventListener("DOMContentLoaded",()=>setTimeout(closeSplash,900),{once:true});
+ window.addEventListener("load",()=>setTimeout(closeSplash,1200),{once:true});
+ // Pengaman terakhir jika event pemuatan tertunda atau tidak terpanggil
+ setTimeout(closeSplash,2800);
+})();
 </script>
 <script>
 // PENANGANAN KLIK MODE — jalur cadangan agar menu tetap merespons
