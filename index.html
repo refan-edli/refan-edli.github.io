@@ -608,6 +608,15 @@ button:disabled{opacity:.5}
 #menuStats .menu-achievement-tools button:disabled{opacity:.45}
 #menuStats .menu-achievement[hidden]{display:none!important}
 </style>
+<style id="menuStatsExportStyles">
+#menuStats .menu-stats-export{margin-top:12px;padding:11px;border:1px solid rgba(139,207,255,.18);border-radius:10px;background:rgba(38,51,62,.2)}
+#menuStats .menu-stats-export>strong,#menuStats .menu-stats-export>span{display:block}
+#menuStats .menu-stats-export>strong{font-size:11px;color:#e2edf4}
+#menuStats .menu-stats-export>span{margin-top:4px;font-size:9px;line-height:1.45;color:#aebbc3}
+#menuStats .menu-stats-export>div{display:flex;gap:7px;margin-top:9px}
+#menuStats .menu-stats-export button{flex:1;padding:8px 6px;font-size:10px}
+#menuStats .menu-stats-export small{display:block;margin-top:7px;color:#aebbc3;font-size:9px}
+</style>
 </head>
 
 <body>
@@ -703,6 +712,12 @@ button:disabled{opacity:.5}
       <article class="menu-achievement locked" data-achievement="g50"><span aria-hidden="true">🎖</span><div><strong>Pengalaman Bertambah</strong><small>Mainkan 50 pertandingan</small></div><b>🔒</b></article>
      </div>
     </section>
+    <div class="menu-stats-export">
+     <strong>Ringkasan statistik</strong>
+     <span>Salin ringkasan atau simpan angka statistik dalam format CSV.</span>
+     <div><button id="menuCopyStatsSummary" type="button">Salin ringkasan</button><button id="menuExportStatsCsv" type="button">Unduh CSV</button></div>
+     <small id="menuStatsExportStatus" role="status" aria-live="polite">Data diambil dari statistik yang tersimpan.</small>
+    </div>
 
    </section>
    <section id="menuSettings" class="menu-page">
@@ -3186,6 +3201,42 @@ document.addEventListener("click",event=>{
  clear?.addEventListener("click",()=>{if(search)search.value="";if(filter)filter.value="all";if(sort)sort.value="default";reorder();search?.focus()});
  const observer=new MutationObserver(apply);observer.observe(grid,{subtree:true,attributes:true,attributeFilter:["class"]});
  apply();
+})();
+</script>
+<script id="menuStatsExport">
+(()=>{
+ "use strict";
+ const $=id=>document.getElementById(id);
+ const summary=()=>{
+  const games=typeof readComputerStats==="function"?readComputerStats():{played:0,won:0,lost:0};
+  const puzzles=typeof readPuzzleStats==="function"?readPuzzleStats():{solved:0};
+  let progress={unlocked:1,solved:[]};
+  try{const raw=JSON.parse(localStorage.getItem("aiChessCompanionPuzzleProgressV3")||"{}");if(raw&&typeof raw==="object"){progress.unlocked=Math.max(1,Math.min(500,Number(raw.unlocked)||1));progress.solved=Array.isArray(raw.solved)?raw.solved:[]}}catch(error){}
+  const solved=new Set(progress.solved).size,draw=Math.max(0,games.played-games.won-games.lost);
+  return {gamesPlayed:Number(games.played)||0,wins:Number(games.won)||0,losses:Number(games.lost)||0,draws:draw,winRate:games.played?Math.round(games.won/games.played*100):0,puzzlesSolved:Math.max(Number(puzzles.solved)||0,solved),levelsUnlocked:progress.unlocked,puzzlesRemaining:Math.max(0,500-solved),achievementsUnlocked:($("menuAchievementsCount")?.textContent||"0/14").split("/")[0]};
+ };
+ const textSummary=()=>{
+  const s=summary();
+  return ["AI Chess Companion — Ringkasan Statistik","Game dimainkan: "+s.gamesPlayed,"Menang: "+s.wins,"Kalah: "+s.losses,"Seri/hasil lain: "+s.draws,"Win rate: "+s.winRate+"%","Puzzle selesai: "+s.puzzlesSolved,"Level terbuka: "+s.levelsUnlocked+"/500","Puzzle tersisa: "+s.puzzlesRemaining,"Pencapaian terbuka: "+s.achievementsUnlocked+"/14"].join("\n");
+ };
+ const csvCell=value=>'"'+String(value??"").replace(/"/g,'""')+'"';
+ $("menuCopyStatsSummary")?.addEventListener("click",async()=>{
+  try{
+   if(!navigator.clipboard?.writeText)throw Error("Clipboard tidak tersedia");
+   await navigator.clipboard.writeText(textSummary());
+   if($("menuStatsExportStatus"))$("menuStatsExportStatus").textContent="Ringkasan statistik berhasil disalin.";
+  }catch(error){if($("menuStatsExportStatus"))$("menuStatsExportStatus").textContent="Tidak dapat menyalin. Coba unduh CSV."}
+ });
+ $("menuExportStatsCsv")?.addEventListener("click",()=>{
+  try{
+   const s=summary(),rows=[["Metrik","Nilai"],["Game dimainkan",s.gamesPlayed],["Menang",s.wins],["Kalah",s.losses],["Seri atau hasil lain",s.draws],["Win rate (%)",s.winRate],["Puzzle selesai",s.puzzlesSolved],["Level terbuka",s.levelsUnlocked],["Puzzle tersisa",s.puzzlesRemaining],["Pencapaian terbuka",s.achievementsUnlocked]];
+   const csv="\uFEFF"+rows.map(row=>row.map(csvCell).join(",")).join("\r\n");
+   const blob=new Blob([csv],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");
+   a.href=url;a.download="ai-chess-statistik-"+new Date().toISOString().slice(0,10)+".csv";
+   document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+   if($("menuStatsExportStatus"))$("menuStatsExportStatus").textContent="File CSV statistik berhasil disiapkan.";
+  }catch(error){if($("menuStatsExportStatus"))$("menuStatsExportStatus").textContent="Ekspor CSV gagal."}
+ });
 })();
 </script>
 <script id="puzzle500System">
