@@ -789,7 +789,7 @@ button:disabled{opacity:.5}
       <div class="settings-group"><strong>Cadangan data</strong><span>Ekspor pengaturan, statistik, tema, dan permainan tersimpan ke berkas JSON.</span><div class="menu-data-actions"><button id="menuExportData" type="button">Ekspor data</button><button id="menuImportTrigger" type="button">Pulihkan data</button><input id="menuImportFile" type="file" accept="application/json,.json" hidden></div><small id="menuBackupStatus" aria-live="polite"></small></div>
       <div class="settings-group"><strong>Pemeriksaan aplikasi</strong><span id="menuDiagnosticsText">Informasi penyimpanan dan perangkat.</span><button id="menuRunDiagnostics" type="button">Periksa sekarang</button></div>
       <div class="settings-group"><strong>Statistik</strong><span>Hapus hanya catatan statistik permainan dan puzzle. Pengaturan serta permainan tersimpan tidak ikut dihapus.</span><button id="menuClearStats" type="button">Hapus statistik</button></div>
-      <div class="settings-group"><strong>Versi aplikasi</strong><span>AI Chess Companion · PWA v108</span></div>
+      <div class="settings-group"><strong>Versi aplikasi</strong><span>AI Chess Companion · PWA v109</span></div>
      </div>
     </details>
     <details class="settings-category">
@@ -2940,7 +2940,7 @@ document.addEventListener("click",event=>{
  enhanceThemeSearch("board");enhanceThemeSearch("piece");
 
  const status=m=>{if($("menuBackupStatus"))$("menuBackupStatus").textContent=m};
- if($("menuExportData"))$("menuExportData").addEventListener("click",()=>{try{const data={};KEYS.forEach(k=>{const v=localStorage.getItem(k);if(v!==null)data[k]=v});const blob=new Blob([JSON.stringify({app:"AI Chess Companion",appVersion:"108",format:2,createdAt:new Date().toISOString(),summary:{groups:Object.keys(data).length,characters:Object.values(data).reduce((sum,value)=>sum+value.length,0)},data},null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="ai-chess-companion-backup-"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);status("Cadangan lengkap berhasil disiapkan ("+Object.keys(data).length+" kelompok data).")}catch(e){status("Ekspor gagal. Periksa ruang penyimpanan perangkat.")}});
+ if($("menuExportData"))$("menuExportData").addEventListener("click",()=>{try{const data={};KEYS.forEach(k=>{const v=localStorage.getItem(k);if(v!==null)data[k]=v});const blob=new Blob([JSON.stringify({app:"AI Chess Companion",appVersion:"109",format:2,createdAt:new Date().toISOString(),summary:{groups:Object.keys(data).length,characters:Object.values(data).reduce((sum,value)=>sum+value.length,0)},data},null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="ai-chess-companion-backup-"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);status("Cadangan lengkap berhasil disiapkan ("+Object.keys(data).length+" kelompok data).")}catch(e){status("Ekspor gagal. Periksa ruang penyimpanan perangkat.")}});
  const JSON_KEYS=new Set(["aiChessCompanionSavedGameV1","aiChessCompanionPuzzleStatsV1","aiChessCompanionPuzzleProgressV2","aiChessCompanionPuzzleProgressV3","aiChessCompanionSoundCategoriesV1","aiChessCompanionStatsV1",PREF,"aiChessCompanionSettingsCategoriesV1"]);
  function validateBackupValue(key,value){if(typeof value!=="string")throw Error("Data cadangan tidak valid: "+key);if(!JSON_KEYS.has(key))return value;let parsed;try{parsed=JSON.parse(value)}catch(e){throw Error("Data cadangan rusak: "+key)}if(!parsed||typeof parsed!=="object"||Array.isArray(parsed))throw Error("Struktur data tidak valid: "+key);if(key.includes("PuzzleProgress")&&(!Number.isFinite(Number(parsed.unlocked))||!Array.isArray(parsed.solved)))throw Error("Progres puzzle tidak valid.");if(key==="aiChessCompanionPuzzleStatsV1"&&parsed.solved!==undefined&&!Number.isFinite(Number(parsed.solved)))throw Error("Statistik puzzle tidak valid.");if(key==="aiChessCompanionStatsV1"&&["played","won","lost"].some(k=>parsed[k]!==undefined&&!Number.isFinite(Number(parsed[k]))))throw Error("Statistik permainan tidak valid.");return value}
  if($("menuImportTrigger")&&$("menuImportFile"))$("menuImportTrigger").addEventListener("click",()=>$("menuImportFile").click());
@@ -2960,7 +2960,7 @@ document.addEventListener("click",event=>{
  if(!root||root.dataset.healthPackReady==="true")return;
  root.dataset.healthPackReady="true";
  const $=id=>document.getElementById(id);
- const APP_VERSION="108";
+ const APP_VERSION="109";
  const categorySearch=$("settingsCategorySearch"),categoryClear=$("settingsSearchClear"),categoryCount=$("settingsSearchCount");
  const settingsCategories=[...root.querySelectorAll("details.settings-category")];
  const categoryStateKey="aiChessCompanionSettingsCategoriesV1";
