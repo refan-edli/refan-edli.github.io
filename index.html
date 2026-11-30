@@ -2739,7 +2739,12 @@ function openGameMode(mode){
 function showMenuTab(tabId){
  if(tabId!=="menuBoardThemes"&&tabId!=="menuPieceThemes")document.body.classList.remove("theme-gallery-open");
  document.querySelectorAll(".menu-page").forEach(page=>page.classList.toggle("active",page.id===tabId));
- document.querySelectorAll(".main-nav-item").forEach(button=>button.classList.toggle("active",button.dataset.menuTab===tabId));
+ document.querySelectorAll(".main-nav-item").forEach(button=>{
+  const active=button.dataset.menuTab===tabId;
+  button.classList.toggle("active",active);
+  if(active)button.setAttribute("aria-current","page");
+  else button.removeAttribute("aria-current");
+ });
  if(tabId==="menuStats")updateMenuStats();
  if(tabId==="menuSettings")syncSettingsSound();
 }
