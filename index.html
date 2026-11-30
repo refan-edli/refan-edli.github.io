@@ -579,6 +579,8 @@ button:disabled{opacity:.5}
 #menuHome .menu-help-actions button{flex:1;padding:7px 8px;border:1px solid rgba(139,207,255,.2);border-radius:7px;background:rgba(70,115,145,.1);color:#c5e6fa;font-size:9px}
 </style>
 <style id="settingsCategoryToolsStyles">
+#menuSettings .settings-search-label{display:block;margin:0 0 5px;color:#b8c5cd;font-size:10px}
+#menuSettings .settings-category-search{width:100%;min-height:40px;margin:0 0 10px;padding:9px 11px;border:1px solid rgba(139,207,255,.28);border-radius:9px;background:#211f27;color:#f1f4f6;font:inherit;font-size:12px}
 #menuSettings .settings-category-tools{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:0 0 12px}
 #menuSettings .settings-category-tools button{min-height:36px;padding:8px;border:1px solid rgba(139,207,255,.22);border-radius:8px;background:rgba(70,115,145,.12);color:#c9e7f8;font-size:10px}
 #menuSettings .settings-category-tools small{grid-column:1/-1;color:#9eabb4;font-size:9px;text-align:right}
@@ -672,6 +674,8 @@ button:disabled{opacity:.5}
    </section>
    <section id="menuSettings" class="menu-page">
     <p class="menu-kicker">PENGATURAN APLIKASI</p>
+    <label class="settings-search-label" for="settingsCategorySearch">Cari pengaturan</label>
+    <input id="settingsCategorySearch" class="settings-category-search" type="search" placeholder="Cari suara, tema, cadangan…" autocomplete="off">
     <div class="settings-category-tools" role="group" aria-label="Kontrol kategori pengaturan">
      <button id="settingsExpandAll" type="button" aria-controls="menuSettings">Buka semua kategori</button>
      <button id="settingsCollapseAll" type="button" aria-controls="menuSettings">Tutup semua kategori</button>
@@ -2861,8 +2865,10 @@ document.addEventListener("click",event=>{
  function applyPrefs(){const scale=["0.92","1","1.08","1.16"].includes(String(prefs.scale))?String(prefs.scale):"1";root.style.setProperty("--menu-text-scale",scale);root.classList.toggle("menu-compact",prefs.compact===true);root.classList.toggle("menu-reduced-motion",prefs.motion===true);root.classList.toggle("menu-high-contrast",prefs.contrast===true);root.classList.toggle("menu-large-targets",prefs.largeTargets===true);if($("menuTextScale"))$("menuTextScale").value=scale;[["menuCompactToggle","compact"],["menuMotionToggle","motion"],["menuContrastToggle","contrast"],["menuLargeTargetsToggle","largeTargets"]].forEach(([id,k])=>{const b=$(id);if(b){const on=prefs[k]===true;b.textContent=on?"Aktif":"Mati";b.setAttribute("aria-pressed",String(on))}})}
  if($("menuTextScale"))$("menuTextScale").addEventListener("change",e=>{prefs.scale=e.target.value;savePrefs();applyPrefs()});
  [["menuCompactToggle","compact"],["menuMotionToggle","motion"],["menuContrastToggle","contrast"],["menuLargeTargetsToggle","largeTargets"]].forEach(([id,k])=>{if($(id))$(id).addEventListener("click",()=>{prefs[k]=prefs[k]!==true;savePrefs();applyPrefs()})});$("menuPrefsReset")?.addEventListener("click",()=>{prefs={};savePrefs();applyPrefs()});applyPrefs();
- const settingsCategories=[...document.querySelectorAll("#menuSettings details.settings-category")],settingsStatus=$("settingsCategoryStatus");
- function updateSettingsCategoryStatus(){if(settingsStatus){const opened=settingsCategories.filter(item=>item.open).length;settingsStatus.textContent=opened+" dari "+settingsCategories.length+" kategori dibuka"}}
+ const settingsCategories=[...document.querySelectorAll("#menuSettings details.settings-category")],settingsStatus=$("settingsCategoryStatus"),settingsSearch=$("settingsCategorySearch");
+ function updateSettingsCategoryStatus(){if(settingsStatus){const visible=settingsCategories.filter(item=>!item.hidden).length,opened=settingsCategories.filter(item=>!item.hidden&&item.open).length;settingsStatus.textContent=settingsSearch&&settingsSearch.value.trim()?visible+" dari "+settingsCategories.length+" kategori cocok · "+opened+" dibuka":opened+" dari "+settingsCategories.length+" kategori dibuka"}}
+ function filterSettingsCategories(){const query=(settingsSearch?.value||"").trim().toLocaleLowerCase("id");settingsCategories.forEach(item=>{const match=!query||item.textContent.toLocaleLowerCase("id").includes(query);item.hidden=!match;if(query&&match)item.open=true;});updateSettingsCategoryStatus()}
+ settingsSearch?.addEventListener("input",filterSettingsCategories);
  $("settingsExpandAll")?.addEventListener("click",()=>{settingsCategories.forEach(item=>item.open=true);updateSettingsCategoryStatus()});
  $("settingsCollapseAll")?.addEventListener("click",()=>{settingsCategories.forEach(item=>item.open=false);updateSettingsCategoryStatus()});
  settingsCategories.forEach(item=>item.addEventListener("toggle",updateSettingsCategoryStatus));updateSettingsCategoryStatus();
