@@ -1,4 +1,5 @@
-const CACHE_NAME = "ai-chess-companion-pwa-v107";
+const CACHE_PREFIX = "ai-chess-companion-pwa-";
+const CACHE_NAME = "ai-chess-companion-pwa-v108";
 const CORE_FILES = [
   "./",
   "./index.html",
@@ -14,14 +15,44 @@ const OPTIONAL_FILES = [
   "./stockfish-19-lite-single.wasm"
 ];
 
+const EXTERNAL_ASSETS = [
+  "https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"
+];
+
+function isCacheableResponse(response, allowOpaque = false) {
+  if (!response) return false;
+  if (response.status !== 200 && !(allowOpaque && response.type === "opaque")) return false;
+  if (response.headers && /no-store|private/i.test(response.headers.get("cache-control") || "")) return false;
+  return true;
+}
+
+function canCacheRequest(request) {
+  return request.method === "GET" &&
+    !request.headers.has("range") &&
+    !request.headers.has("authorization");
+}
+
+async function putInCache(cache, request, response, allowOpaque = false) {
+  if (!isCacheableResponse(response, allowOpaque)) return;
+  try {
+    await cache.put(request, response.clone());
+  } catch (error) {
+    // Cache failure must never prevent the requested resource from loading.
+    console.warn("Cache write skipped:", error);
+  }
+}
+
 self.addEventListener("install", event => {
   event.waitUntil(
     caches.open(CACHE_NAME)
       .then(async cache => {
-        // Install gagal dengan aman jika app shell inti tidak tersedia.
-        // Aset tambahan tetap dicoba satu per satu agar kegagalannya
-        // tidak membatalkan seluruh instalasi.
-        await cache.addAll(CORE_FILES);
+        try {
+          await cache.addAll(CORE_FILES);
+        } catch (error) {
+          await caches.delete(CACHE_NAME);
+          throw error;
+        }
+
         const results = await Promise.allSettled(
           OPTIONAL_FILES.map(file => cache.add(file))
         );
@@ -38,7 +69,7 @@ self.addEventListener("activate", event => {
   event.waitUntil(
     caches.keys()
       .then(keys => Promise.all(
-        keys.filter(key => key.startsWith("ai-chess-companion-pwa-") && key !== CACHE_NAME)
+        keys.filter(key => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME)
           .map(key => caches.delete(key))
       ))
       .then(() => self.clients.claim())
@@ -47,61 +78,44 @@ self.addEventListener("activate", event => {
 
 self.addEventListener("fetch", event => {
   const request = event.request;
-  if (request.method !== "GET") return;
+  if (!canCacheRequest(request)) return;
+
   const url = new URL(request.url);
+  const isSameOrigin = url.origin === self.location.origin;
+  const isApprovedExternalAsset = EXTERNAL_ASSETS.includes(url.href);
 
-  if (url.origin === self.location.origin) {
-    if (request.mode === "navigate") {
-      event.respondWith(
-        fetch(request)
-          .then(response => {
-            if (response.ok) {
-              const copy = response.clone();
-              event.waitUntil(
-                caches.open(CACHE_NAME)
-                  .then(cache => cache.put("./index.html", copy))
-                  .catch(() => {})
-              );
-            }
-            return response;
-          })
-          .catch(() => caches.match("./index.html"))
-      );
-      return;
-    }
-    event.respondWith(
-      caches.match(request).then(cached => {
-        if (cached) return cached;
-        return fetch(request).then(response => {
-          if (response.ok) {
-            const copy = response.clone();
-            event.waitUntil(
-              caches.open(CACHE_NAME)
-                .then(cache => cache.put(request, copy))
-                .catch(() => {})
-            );
-          }
-          return response;
-        });
-      })
-    );
-    return;
-  }
+  if (!isSameOrigin && !isApprovedExternalAsset) return;
 
-  event.respondWith(
-    caches.match(request).then(cached => {
-      if (cached) return cached;
-      return fetch(request).then(response => {
-        if (response.ok || response.type === "opaque") {
-          const copy = response.clone();
-          event.waitUntil(
-            caches.open(CACHE_NAME)
-              .then(cache => cache.put(request, copy))
-              .catch(() => {})
-          );
+  event.respondWith((async () => {
+    const cache = await caches.open(CACHE_NAME);
+
+    if (isSameOrigin && request.mode === "navigate") {
+      try {
+        const response = await fetch(request);
+        const contentType = response.headers.get("content-type") || "";
+        if (response.ok && contentType.includes("text/html")) {
+          await putInCache(cache, "./index.html", response);
         }
         return response;
-      });
-    })
-  );
+      } catch (error) {
+        const offlinePage = await cache.match("./index.html");
+        if (offlinePage) return offlinePage;
+        return new Response("Aplikasi sedang offline. Hubungkan internet lalu coba lagi.", {
+          status: 503,
+          headers: { "Content-Type": "text/plain; charset=utf-8" }
+        });
+      }
+    }
+
+    const cached = await cache.match(request);
+    if (cached) return cached;
+
+    try {
+      const response = await fetch(request);
+      await putInCache(cache, request, response, !isSameOrigin);
+      return response;
+    } catch (error) {
+      throw error;
+    }
+  })());
 });
