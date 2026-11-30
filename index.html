@@ -21,7 +21,7 @@
  display:flex;flex-direction:column;align-items:center;justify-content:center;
  gap:18px;background:#17131a;
  opacity:1;visibility:visible;
- transition:opacity .45s ease,visibility .45s ease;
+ transition:opacity .45s ease,visibility .45s ease;pointer-events:none;
 }
 #splashScreen.hide{opacity:0;visibility:hidden;pointer-events:none}
 #splashScreen img{
@@ -2575,6 +2575,41 @@ window.addEventListener("load",()=>{
  setTimeout(()=>splash.classList.add("hide"),1550);
  setTimeout(()=>splash.remove(),2000);
 });
+</script>
+<script>
+// PENANGANAN KLIK MODE — jalur cadangan agar menu tetap merespons
+document.addEventListener("click",event=>{
+ const button=event.target.closest&&event.target.closest("#modeMenu .mode-choice[data-mode]");
+ if(!button)return;
+ event.preventDefault();
+ event.stopImmediatePropagation();
+ const mode=button.dataset.mode;
+ if(mode==="computer"){
+  if(typeof updateComputerStats==="function")updateComputerStats();
+  document.getElementById("modeMenu").style.display="none";
+  document.getElementById("computerSetup").style.display="flex";
+  return;
+ }
+ if(typeof openGameMode==="function")openGameMode(mode);
+},true);
+
+document.addEventListener("click",event=>{
+ const back=event.target.closest&&event.target.closest("#backFromComputerSetup");
+ if(back){
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  document.getElementById("computerSetup").style.display="none";
+  document.getElementById("modeMenu").style.display="flex";
+  if(typeof showMenuTab==="function")showMenuTab("menuHome");
+  return;
+ }
+ const start=event.target.closest&&event.target.closest("#startComputer");
+ if(start){
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  if(typeof openGameMode==="function")openGameMode("computer");
+ }
+},true);
 </script>
 </body>
 </html>
