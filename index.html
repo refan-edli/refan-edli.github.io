@@ -1454,7 +1454,7 @@ function updateGameExtras(){
  const whiteMaterial=captures.w.reduce((sum,type)=>sum+values[type],0);
  const blackMaterial=captures.b.reduce((sum,type)=>sum+values[type],0);
  const difference=whiteMaterial-blackMaterial;
- document.getElementById("materialAdvantage").textContent=Math.abs(difference)<0.01?"Materi seimbang":(difference>0?"Keunggulan materi Putih +":"Keunggulan materi Hitam +")+Math.abs(difference).toFixed(1);
+ document.getElementById("materialAdvantage").textContent=Math.abs(difference)<0.01?"Materi seimbang":(difference>0?"Keunggulan materi Putih +"+Math.abs(difference).toFixed(1):"");
  previousCaptureCounts={w:captures.w.length,b:captures.b.length};
 }
 
