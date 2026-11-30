@@ -636,8 +636,12 @@ button:disabled{opacity:.5}
       <select id="puzzleLevelFilter" aria-label="Filter level puzzle">
        <option value="all">Semua level</option><option value="open">Level terbuka</option><option value="solved">Sudah selesai</option><option value="locked">Masih terkunci</option><option value="mate1">Mate in 1</option><option value="mate2">Mate in 2</option>
       </select>
+      <select id="puzzleDifficultyFilter" aria-label="Filter tingkat kesulitan"><option value="all">Semua tingkat kesulitan</option><option value="easy">Dasar · rating di bawah 1300</option><option value="medium">Menengah · 1300–1599</option><option value="hard">Sulit · 1600–1899</option><option value="expert">Ahli · 1900 ke atas</option></select>
       <select id="puzzleLevelSort" aria-label="Urutkan level"><option value="asc">Urutan level naik</option><option value="desc">Urutan level turun</option><option value="ratingAsc">Rating terendah</option><option value="ratingDesc">Rating tertinggi</option></select>
       <button id="puzzleJumpCurrent" type="button">Ke level terbuka</button>
+      <button id="puzzleJumpNextUnsolved" type="button">Level belum selesai</button>
+      <button id="puzzleRandomOpen" type="button">Level acak terbuka</button>
+      <button id="puzzleRatingToggle" type="button" aria-pressed="false">Tampilkan rating</button>
       <button id="puzzleResetTools" type="button">Atur ulang pencarian</button>
       <p id="puzzleLevelResults" role="status" aria-live="polite">Menampilkan level puzzle.</p>
      </div>
@@ -768,7 +772,7 @@ button:disabled{opacity:.5}
       <div class="settings-group"><strong>Cadangan data</strong><span>Ekspor pengaturan, statistik, tema, dan permainan tersimpan ke berkas JSON.</span><div class="menu-data-actions"><button id="menuExportData" type="button">Ekspor data</button><button id="menuImportTrigger" type="button">Pulihkan data</button><input id="menuImportFile" type="file" accept="application/json,.json" hidden></div><small id="menuBackupStatus" aria-live="polite"></small></div>
       <div class="settings-group"><strong>Pemeriksaan aplikasi</strong><span id="menuDiagnosticsText">Informasi penyimpanan dan perangkat.</span><button id="menuRunDiagnostics" type="button">Periksa sekarang</button></div>
       <div class="settings-group"><strong>Statistik</strong><span>Hapus hanya catatan statistik permainan dan puzzle. Pengaturan serta permainan tersimpan tidak ikut dihapus.</span><button id="menuClearStats" type="button">Hapus statistik</button></div>
-      <div class="settings-group"><strong>Versi aplikasi</strong><span>AI Chess Companion · PWA v105</span></div>
+      <div class="settings-group"><strong>Versi aplikasi</strong><span>AI Chess Companion · PWA v106</span></div>
      </div>
     </details>
     <details class="settings-category">
@@ -2919,7 +2923,7 @@ document.addEventListener("click",event=>{
  enhanceThemeSearch("board");enhanceThemeSearch("piece");
 
  const status=m=>{if($("menuBackupStatus"))$("menuBackupStatus").textContent=m};
- if($("menuExportData"))$("menuExportData").addEventListener("click",()=>{try{const data={};KEYS.forEach(k=>{const v=localStorage.getItem(k);if(v!==null)data[k]=v});const blob=new Blob([JSON.stringify({app:"AI Chess Companion",appVersion:"105",format:2,createdAt:new Date().toISOString(),summary:{groups:Object.keys(data).length,characters:Object.values(data).reduce((sum,value)=>sum+value.length,0)},data},null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="ai-chess-companion-backup-"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);status("Cadangan lengkap berhasil disiapkan ("+Object.keys(data).length+" kelompok data).")}catch(e){status("Ekspor gagal. Periksa ruang penyimpanan perangkat.")}});
+ if($("menuExportData"))$("menuExportData").addEventListener("click",()=>{try{const data={};KEYS.forEach(k=>{const v=localStorage.getItem(k);if(v!==null)data[k]=v});const blob=new Blob([JSON.stringify({app:"AI Chess Companion",appVersion:"106",format:2,createdAt:new Date().toISOString(),summary:{groups:Object.keys(data).length,characters:Object.values(data).reduce((sum,value)=>sum+value.length,0)},data},null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="ai-chess-companion-backup-"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);status("Cadangan lengkap berhasil disiapkan ("+Object.keys(data).length+" kelompok data).")}catch(e){status("Ekspor gagal. Periksa ruang penyimpanan perangkat.")}});
  const JSON_KEYS=new Set(["aiChessCompanionSavedGameV1","aiChessCompanionPuzzleStatsV1","aiChessCompanionPuzzleProgressV2","aiChessCompanionPuzzleProgressV3","aiChessCompanionSoundCategoriesV1","aiChessCompanionStatsV1",PREF]);
  function validateBackupValue(key,value){if(typeof value!=="string")throw Error("Data cadangan tidak valid: "+key);if(!JSON_KEYS.has(key))return value;let parsed;try{parsed=JSON.parse(value)}catch(e){throw Error("Data cadangan rusak: "+key)}if(!parsed||typeof parsed!=="object"||Array.isArray(parsed))throw Error("Struktur data tidak valid: "+key);if(key.includes("PuzzleProgress")&&(!Number.isFinite(Number(parsed.unlocked))||!Array.isArray(parsed.solved)))throw Error("Progres puzzle tidak valid.");if(key==="aiChessCompanionPuzzleStatsV1"&&parsed.solved!==undefined&&!Number.isFinite(Number(parsed.solved)))throw Error("Statistik puzzle tidak valid.");if(key==="aiChessCompanionStatsV1"&&["played","won","lost"].some(k=>parsed[k]!==undefined&&!Number.isFinite(Number(parsed[k]))))throw Error("Statistik permainan tidak valid.");return value}
  if($("menuImportTrigger")&&$("menuImportFile"))$("menuImportTrigger").addEventListener("click",()=>$("menuImportFile").click());
@@ -2939,7 +2943,7 @@ document.addEventListener("click",event=>{
  if(!root||root.dataset.healthPackReady==="true")return;
  root.dataset.healthPackReady="true";
  const $=id=>document.getElementById(id);
- const APP_VERSION="105";
+ const APP_VERSION="106";
  const categorySearch=$("settingsCategorySearch"),categoryClear=$("settingsSearchClear"),categoryCount=$("settingsSearchCount");
  const settingsCategories=[...root.querySelectorAll("details.settings-category")];
  const filterSettings=()=>{
@@ -3292,6 +3296,55 @@ document.addEventListener("click",event=>{
  });
  function rootMotion(){return window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"}
  const observer=new MutationObserver(apply);observer.observe(grid,{childList:true});
+ apply();
+})();
+</script>
+<script id="puzzleBatchTools">
+(()=>{
+ "use strict";
+ const $=id=>document.getElementById(id);
+ const grid=$("puzzleLevelsGrid"),search=$("puzzleLevelSearch"),filter=$("puzzleLevelFilter"),sort=$("puzzleLevelSort"),difficulty=$("puzzleDifficultyFilter");
+ if(!grid||!search||!filter||!difficulty||grid.dataset.batchToolsReady==="true")return;
+ grid.dataset.batchToolsReady="true";
+ let showRating=false;
+ const buttons=()=>[...grid.querySelectorAll(".puzzle-level-btn")];
+ const apply=()=>{
+  const q=search.value.trim(),mode=filter.value,levelDifficulty=difficulty.value;
+  let shown=0,solvedCount=0,openCount=0;
+  buttons().forEach(btn=>{
+   const n=Number(btn.dataset.level||0),rating=Number(btn.dataset.rating||0),solved=btn.classList.contains("is-solved"),locked=btn.disabled,sub=btn.querySelector("small");
+   const mate=Number(btn.dataset.mate||0);
+   const textMatch=!q||String(n).includes(q)||String(rating).includes(q);
+   const stateMatch=mode==="all"||(mode==="open"&&!locked)||(mode==="solved"&&solved)||(mode==="locked"&&locked)||(mode==="mate1"&&mate===1)||(mode==="mate2"&&mate===2);
+   const difficultyMatch=levelDifficulty==="all"||(levelDifficulty==="easy"&&rating>0&&rating<1300)||(levelDifficulty==="medium"&&rating>=1300&&rating<1600)||(levelDifficulty==="hard"&&rating>=1600&&rating<1900)||(levelDifficulty==="expert"&&rating>=1900);
+   btn.hidden=!(textMatch&&stateMatch&&difficultyMatch);
+   if(!btn.hidden){shown++;if(solved)solvedCount++;if(!locked)openCount++}
+   if(sub)sub.textContent="Mate "+(mate||"—")+(showRating&&rating?" · "+rating:"");
+   btn.setAttribute("aria-label","Level "+n+", Mate "+mate+", rating "+(rating||"belum dimuat")+", "+(solved?"selesai":locked?"terkunci":"terbuka"));
+  });
+  const count=$("puzzleLevelResults");
+  if(count)count.textContent="Menampilkan "+shown+" level · "+solvedCount+" selesai · "+openCount+" terbuka.";
+ };
+ [search,filter,difficulty,sort].forEach(el=>el&&el.addEventListener("input",apply));
+ difficulty.addEventListener("change",apply);
+ $("puzzleRatingToggle")?.addEventListener("click",()=>{
+  showRating=!showRating;
+  const button=$("puzzleRatingToggle");button.setAttribute("aria-pressed",String(showRating));button.textContent=showRating?"Sembunyikan rating":"Tampilkan rating";apply();
+ });
+ $("puzzleJumpNextUnsolved")?.addEventListener("click",()=>{
+  const target=buttons().find(btn=>!btn.disabled&&!btn.classList.contains("is-solved"));
+  if(target){target.hidden=false;target.scrollIntoView({behavior:"smooth",block:"center"});target.focus({preventScroll:true})}
+  else if($("puzzleLevelHint"))$("puzzleLevelHint").textContent="Tidak ada level terbuka yang belum selesai.";
+ });
+ $("puzzleRandomOpen")?.addEventListener("click",()=>{
+  const choices=buttons().filter(btn=>!btn.disabled&&!btn.classList.contains("is-current"));
+  const pool=choices.length?choices:buttons().filter(btn=>!btn.disabled);
+  if(!pool.length){if($("puzzleLevelHint"))$("puzzleLevelHint").textContent="Belum ada level yang terbuka.";return}
+  const chosen=pool[Math.floor(Math.random()*pool.length)];
+  if(chosen){chosen.hidden=false;chosen.scrollIntoView({behavior:"smooth",block:"center"});chosen.focus({preventScroll:true})}
+ });
+ $("puzzleResetTools")?.addEventListener("click",()=>{difficulty.value="all";showRating=false;const ratingButton=$("puzzleRatingToggle");if(ratingButton){ratingButton.setAttribute("aria-pressed","false");ratingButton.textContent="Tampilkan rating"};apply()});
+ const observer=new MutationObserver(apply);observer.observe(grid,{childList:true,subtree:true,attributes:true,attributeFilter:["disabled","class","data-rating","data-mate"]});
  apply();
 })();
 </script>
