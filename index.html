@@ -507,6 +507,15 @@ button:disabled{opacity:.5}
 #menuPuzzle .puzzle-level-hint{margin:10px 0 0;color:#bcaeb5;font-size:10px;line-height:1.5;text-align:center}
 @media(max-width:380px){#menuPuzzle .puzzle-levels-grid{gap:5px}#menuPuzzle .puzzle-level-btn{min-height:43px;font-size:11px}}
 </style>
+<style id="puzzleLevelToolsStyles">
+#menuPuzzle .puzzle-level-tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:7px;margin:12px 0 2px;align-items:center}
+#menuPuzzle .puzzle-level-tools label{font-size:10px;color:#c7bbc2}
+#menuPuzzle .puzzle-level-tools input,#menuPuzzle .puzzle-level-tools select{width:100%;min-width:0;min-height:38px;padding:8px 10px;border:1px solid rgba(132,185,211,.3);border-radius:9px;background:#211e24;color:#f1edf0;font:inherit;font-size:12px}
+#menuPuzzle #puzzleJumpCurrent{min-height:36px;border:1px solid rgba(139,207,255,.4);border-radius:9px;background:rgba(55,105,139,.2);color:#cbeaff;font-size:11px}
+#menuPuzzle #puzzleLevelResults{grid-column:1/-1;margin:0;color:#aebbc3;font-size:10px;text-align:right}
+#menuPuzzle .puzzle-level-btn[hidden]{display:none!important}
+@media(max-width:350px){#menuPuzzle .puzzle-level-tools{grid-template-columns:1fr}}
+</style>
 </head>
 
 <body>
@@ -537,6 +546,16 @@ button:disabled{opacity:.5}
      <div class="puzzle-ladder-head"><div><h3>500 LEVEL CHECKMATE</h3><p>Mate in 1 dan Mate in 2 · Selesaikan level untuk membuka berikutnya.</p></div><div class="puzzle-ladder-count"><strong id="puzzleSolvedCount">0</strong><span>/ 500</span></div></div>
      <div class="puzzle-ladder-track"><i id="puzzleProgressFill"></i></div>
      <div class="puzzle-ladder-meta"><span id="puzzleProgressLabel">Level terbuka: 1</span><span>205 Mate in 1 · 295 Mate in 2</span></div>
+     <div class="puzzle-level-tools" aria-label="Pencarian dan penyaringan level">
+      <label class="puzzle-level-search-label" for="puzzleLevelSearch">Cari level</label>
+      <input id="puzzleLevelSearch" type="search" inputmode="numeric" autocomplete="off" placeholder="Ketik nomor level…" aria-label="Cari nomor level puzzle">
+      <label class="puzzle-level-filter-label" for="puzzleLevelFilter">Tampilkan</label>
+      <select id="puzzleLevelFilter" aria-label="Filter level puzzle">
+       <option value="all">Semua level</option><option value="open">Level terbuka</option><option value="solved">Sudah selesai</option><option value="locked">Masih terkunci</option><option value="mate1">Mate in 1</option><option value="mate2">Mate in 2</option>
+      </select>
+      <button id="puzzleJumpCurrent" type="button">Ke level terbuka</button>
+      <p id="puzzleLevelResults" role="status" aria-live="polite">Menampilkan level puzzle.</p>
+     </div>
      <div id="puzzleLevelsGrid" class="puzzle-levels-grid" aria-label="Pilih level puzzle"></div>
      <p id="puzzleLevelHint" class="puzzle-level-hint">Pilih level yang terbuka. Level berikutnya terkunci sampai puzzle selesai.</p>
      <button id="startDailyPuzzle" class="menu-primary-btn" type="button">Mulai Level Terbuka</button>
@@ -2747,7 +2766,7 @@ document.addEventListener("click",event=>{
    const btn=document.createElement("button");btn.type="button";btn.className="puzzle-level-btn"+(solved?" is-solved":"")+(n===currentLevel?" is-current":"");
    btn.disabled=!unlocked;btn.dataset.level=String(n);
    const title=document.createElement("span");title.textContent=(solved?"✓ ":(!unlocked?"🔒 ":"")+n);
-   const sub=document.createElement("small");sub.textContent=p?(p.mate===1?"Mate 1":"Mate 2"):"Level";
+   const sub=document.createElement("small");sub.textContent=p?(p.mate===1?"Mate 1":"Mate 2"):"Level";btn.dataset.rating=p?String(p.rating||0):"0";btn.dataset.mate=p?String(p.mate||0):"0";
    btn.append(title,sub);fragment.appendChild(btn);
   }
   grid.replaceChildren(fragment);
@@ -2908,6 +2927,35 @@ document.addEventListener("click",event=>{
  window.addEventListener("pagehide",()=>{if(replyTimer)clearTimeout(replyTimer);});
  renderLevels();
  loadBank().catch(e=>{if($("puzzleLevelHint"))$("puzzleLevelHint").textContent=e.message;});
+})();
+</script>
+<script id="puzzleLevelToolsEnhancements">
+(()=>{"use strict";
+ const $=id=>document.getElementById(id),grid=$("puzzleLevelsGrid"),search=$("puzzleLevelSearch"),filter=$("puzzleLevelFilter"),count=$("puzzleLevelResults");
+ if(!grid||!search||!filter||grid.dataset.toolsReady==="true")return;
+ grid.dataset.toolsReady="true";
+ function apply(){
+  const q=search.value.trim(),mode=filter.value;
+  let shown=0,total=0;
+  grid.querySelectorAll(".puzzle-level-btn").forEach(btn=>{
+   total++;
+   const n=Number(btn.dataset.level||0),label=(btn.textContent||"").replace(/[^0-9]/g,""),solved=btn.classList.contains("is-solved"),locked=btn.disabled,sub=(btn.querySelector("small")?.textContent||"").toLowerCase();
+   const matchText=!q||String(n).includes(q),matchMode=mode==="all"||(mode==="open"&&!locked)||(mode==="solved"&&solved)||(mode==="locked"&&locked)||(mode==="mate1"&&sub.includes("mate 1"))||(mode==="mate2"&&sub.includes("mate 2"));
+   btn.hidden=!(matchText&&matchMode);if(!btn.hidden)shown++;
+   btn.setAttribute("aria-label","Level "+n+", "+(sub||"jenis puzzle")+", "+(solved?"selesai":locked?"terkunci":"terbuka"));
+   btn.title="Level "+n+" · "+(sub||"puzzle")+(solved?" · Selesai":locked?" · Terkunci":" · Terbuka");
+  });
+  if(count)count.textContent="Menampilkan "+shown+" dari "+total+" level.";
+ }
+ search.addEventListener("input",apply);filter.addEventListener("change",apply);
+ $("puzzleJumpCurrent")?.addEventListener("click",()=>{
+  const label=$("puzzleProgressLabel")?.textContent||"",m=label.match(/(\d+)/),n=m?Number(m[1]):1;
+  const target=grid.querySelector('.puzzle-level-btn[data-level="'+n+'"]')||grid.querySelector(".puzzle-level-btn:not(:disabled)");
+  if(target){target.hidden=false;target.scrollIntoView({behavior:rootMotion(),block:"center"});target.focus({preventScroll:true});}
+ });
+ function rootMotion(){return window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"}
+ const observer=new MutationObserver(apply);observer.observe(grid,{childList:true});
+ apply();
 })();
 </script>
 </body>
