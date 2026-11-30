@@ -1,4 +1,4 @@
-const CACHE_NAME = "ai-chess-companion-pwa-v103";
+const CACHE_NAME = "ai-chess-companion-pwa-v104";
 const APP_FILES = [
   "./",
   "./index.html",
@@ -14,7 +14,17 @@ const APP_FILES = [
 self.addEventListener("install", event => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then(cache => cache.addAll(APP_FILES))
+      .then(async cache => {
+        // Cache aset secara terpisah agar satu aset opsional yang gagal
+        // tidak membatalkan seluruh instalasi Service Worker.
+        const results = await Promise.allSettled(
+          APP_FILES.map(file => cache.add(file))
+        );
+        const failed = results.filter(result => result.status === "rejected").length;
+        if (failed) {
+          console.warn("Beberapa aset belum berhasil disimpan ke cache:", failed);
+        }
+      })
       .then(() => self.skipWaiting())
   );
 });
