@@ -3110,8 +3110,7 @@ document.addEventListener("click",event=>{
  const originalShow=window.showMenuTab;
  window.showMenuTab=function(tab){originalShow.call(this,tab);if(tab==="menuPuzzle"){renderLevels();loadBank().catch(e=>{if($("puzzleLevelHint"))$("puzzleLevelHint").textContent=e.message;});}};
  window.addEventListener("pagehide",()=>{if(replyTimer)clearTimeout(replyTimer);});
- renderLevels();
- loadBank().catch(e=>{if($("puzzleLevelHint"))$("puzzleLevelHint").textContent=e.message;});
+ // Muat daftar 500 level hanya saat tab Puzzle dibuka agar startup lebih ringan.
 })();
 </script>
 <script id="puzzleLevelToolsEnhancements">
