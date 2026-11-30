@@ -2933,7 +2933,17 @@ document.addEventListener("click",event=>{
  }
  function loadBank(){
   if(bank)return Promise.resolve(bank);
-  if(!bankPromise)bankPromise=fetch("./puzzle-levels.json").then(r=>{if(!r.ok)throw Error("Paket puzzle tidak dapat dimuat.");return r.json();}).then(data=>{if(!Array.isArray(data)||data.length!==TOTAL)throw Error("Paket puzzle tidak lengkap.");bank=data;renderLevels();return bank;}).catch(e=>{bankPromise=null;throw e;});
+  if(!bankPromise)bankPromise=fetch("./puzzle-levels.json").then(r=>{if(!r.ok)throw Error("Paket puzzle tidak dapat dimuat.");return r.json();}).then(data=>{
+   const uci=/^[a-h][1-8][a-h][1-8][qrbn]?$/;
+   if(!Array.isArray(data)||data.length!==TOTAL)throw Error("Paket puzzle tidak lengkap.");
+   const ids=new Set();
+   for(let i=0;i<data.length;i++){
+    const p=data[i];
+    if(!p||p.level!==i+1||typeof p.id!=="string"||!p.id||ids.has(p.id)||typeof p.fen!=="string"||!p.fen.trim()||(p.setup!==undefined&&!uci.test(p.setup))||!Array.isArray(p.moves)||p.moves.length!==(p.mate===1?1:p.mate===2?3:0)||!p.moves.every(move=>typeof move==="string"&&uci.test(move))||!Number.isFinite(p.rating)||!Array.isArray(p.themes))throw Error("Data puzzle level "+(i+1)+" tidak valid.");
+    ids.add(p.id);
+   }
+   bank=data;renderLevels();return bank;
+  }).catch(e=>{bankPromise=null;throw e;});
   return bankPromise;
  }
  function uciMove(uci){
