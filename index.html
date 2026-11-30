@@ -1043,6 +1043,7 @@ function saveGameState(){
    computerLevel:computerLevelEl.value,
    clockPreset:clockPreset.value,
    clockEnabled:clockEnabled,
+   clockRunning:clockEnabled&&!clockPaused,
    clockRemaining:clockRemaining,
    clockActiveColor:game.turn(),
    theme:boardTheme.value,
@@ -1062,6 +1063,16 @@ function readSavedGame(){
   if(!raw)return null;
   const data=JSON.parse(raw);
   if(!data||!Array.isArray(data.moves)||!data.moves.length||!["analysis","computer","two"].includes(data.mode))return null;
+  const validMoves=data.moves.every(move=>
+   move&&
+   typeof move.from==="string"&&/^[a-h][1-8]$/.test(move.from)&&
+   typeof move.to==="string"&&/^[a-h][1-8]$/.test(move.to)&&
+   (move.promotion===undefined||["q","r","b","n"].includes(move.promotion))
+  );
+  if(!validMoves){
+   localStorage.removeItem(SAVE_KEY);
+   return null;
+  }
   return data;
  }catch(error){return null;}
 }
@@ -1090,7 +1101,10 @@ function restoreSavedGame(){
  clockPreset.value=["3","5","10","15"].includes(String(data.clockPreset))?String(data.clockPreset):"10";
  clockEnabled=data.mode!=="analysis"&&data.clockEnabled!==false;
  clockInitialMs=Number(clockPreset.value)*60000;
- clockRemaining={w:Number(data.clockRemaining&&data.clockRemaining.w)||clockInitialMs,b:Number(data.clockRemaining&&data.clockRemaining.b)||clockInitialMs};
+ clockRemaining={
+  w:Number.isFinite(Number(data.clockRemaining&&data.clockRemaining.w))?Math.max(0,Number(data.clockRemaining.w)):clockInitialMs,
+  b:Number.isFinite(Number(data.clockRemaining&&data.clockRemaining.b))?Math.max(0,Number(data.clockRemaining.b)):clockInitialMs
+ };
  clockActiveColor=game.turn();
  applyBoardTheme(data.theme||"classic");
  applyPieceTheme(data.pieceTheme||localStorage.getItem(PIECE_THEME_KEY)||"classic");
@@ -1101,7 +1115,10 @@ function restoreSavedGame(){
  stopClock();
  clockEnabled=data.mode!=="analysis"&&data.clockEnabled!==false;
  clockInitialMs=Number(clockPreset.value)*60000;
- clockRemaining={w:Number(data.clockRemaining&&data.clockRemaining.w)||clockInitialMs,b:Number(data.clockRemaining&&data.clockRemaining.b)||clockInitialMs};
+ clockRemaining={
+  w:Number.isFinite(Number(data.clockRemaining&&data.clockRemaining.w))?Math.max(0,Number(data.clockRemaining.w)):clockInitialMs,
+  b:Number.isFinite(Number(data.clockRemaining&&data.clockRemaining.b))?Math.max(0,Number(data.clockRemaining.b)):clockInitialMs
+ };
  clockActiveColor=game.turn();
  clockFlagged=false;
  clockPaused=true;
@@ -1140,7 +1157,10 @@ document.addEventListener(
 );
 
 document.addEventListener("visibilitychange",()=>{
- if(document.hidden){saveGameState();}
+ if(document.hidden){
+  if(clockEnabled&&!clockPaused&&!clockFlagged)tickClock();
+  saveGameState();
+ }
  if(!document.hidden && soundEnabled){unlockAudio();}
 });
 
@@ -1789,6 +1809,11 @@ function startEngine(){
    return;
   }
 
+  if(typeof Worker==="undefined"){
+   reject(new Error("Browser ini tidak mendukung Web Worker untuk Stockfish."));
+   return;
+  }
+
   engineStarting=true;
 
   try{
@@ -1863,7 +1888,15 @@ function startEngine(){
    reject(new Error("Tidak dapat memuat mesin Stockfish."));
   };
 
-  engine.postMessage("uci");
+  try{
+   engine.postMessage("uci");
+  }catch(error){
+   clearTimeout(timeout);
+   engineStarting=false;
+   engineReady=false;
+   engine=null;
+   reject(new Error("Stockfish gagal menerima perintah awal."));
+  }
  });
 }
 
@@ -2176,6 +2209,13 @@ analyzeBtn.addEventListener("click",analyzePosition);
 // MULAI APLIKASI
 // =====================================
 
+window.addEventListener("error",event=>{
+ console.error("Kesalahan aplikasi tertangkap:",event.message||"Kesalahan JavaScript.");
+});
+window.addEventListener("unhandledrejection",event=>{
+ console.error("Proses aplikasi gagal:",event.reason||"Promise ditolak.");
+});
+
 renderBoard();
 updateGameStatus();
 updateComputerStats();
@@ -2247,7 +2287,10 @@ document.getElementById("startComputer").addEventListener("click",()=>{
 resumeSavedGameBtn.addEventListener("click",restoreSavedGame);
 try{applyBoardTheme(localStorage.getItem(THEME_KEY)||"classic");applyPieceTheme(localStorage.getItem(PIECE_THEME_KEY)||"classic");}catch(error){applyBoardTheme("classic");applyPieceTheme("classic");}
 updateResumeButton();
-window.addEventListener("pagehide",saveGameState);
+window.addEventListener("pagehide",()=>{
+ if(clockEnabled&&!clockPaused&&!clockFlagged)tickClock();
+ saveGameState();
+});
 document.getElementById("backToMenu").addEventListener("click",()=>{
  saveGameState();
  stopClock();
