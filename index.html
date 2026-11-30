@@ -560,6 +560,14 @@ button:disabled{opacity:.5}
 .theme-gallery-search-meta small{font-size:10px;color:#aebbc3}
 .theme-gallery-search-meta button{padding:6px 8px;border:1px solid rgba(139,207,255,.22);border-radius:7px;background:rgba(70,115,145,.12);color:#c5e6fa;font-size:9px}
 </style>
+<style id="menuAccessibilityStyles">
+#modeMenu.menu-high-contrast .menu-page{color:#fff}
+#modeMenu.menu-high-contrast .menu-page small,#modeMenu.menu-high-contrast .menu-page p,#modeMenu.menu-high-contrast .menu-page label{color:#e0e8ee}
+#modeMenu.menu-high-contrast .settings-category,#modeMenu.menu-high-contrast .menu-stat-card,#modeMenu.menu-high-contrast .menu-achievement,#modeMenu.menu-high-contrast .menu-help-topic{border-color:rgba(210,235,255,.45)}
+#modeMenu.menu-large-targets .menu-page button,#modeMenu.menu-large-targets .menu-page select,#modeMenu.menu-large-targets .menu-page input{min-height:44px}
+#modeMenu.menu-large-targets .menu-page .puzzle-level-btn{min-height:42px}
+#modeMenu.menu-large-targets .main-nav-item{min-height:54px}
+</style>
 </head>
 
 <body>
@@ -697,6 +705,9 @@ button:disabled{opacity:.5}
       <div class="settings-group"><label for="menuTextScale">UKURAN TULISAN MENU</label><select id="menuTextScale"><option value="0.92">Kecil</option><option value="1" selected>Normal</option><option value="1.08">Besar</option><option value="1.16">Ekstra besar</option></select></div>
       <div class="settings-group settings-sound-row"><div><strong>Tampilan ringkas</strong><span>Kurangi jarak antar kartu di halaman menu</span></div><button id="menuCompactToggle" type="button" aria-pressed="false">Mati</button></div>
       <div class="settings-group settings-sound-row"><div><strong>Kurangi animasi menu</strong><span>Hanya memengaruhi animasi halaman di luar permainan</span></div><button id="menuMotionToggle" type="button" aria-pressed="false">Mati</button></div>
+      <div class="settings-group settings-sound-row"><div><strong>Kontras tinggi menu</strong><span>Perjelas batas dan teks halaman menu saja</span></div><button id="menuContrastToggle" type="button" aria-pressed="false">Mati</button></div>
+      <div class="settings-group settings-sound-row"><div><strong>Tombol menu besar</strong><span>Perluas area sentuh kontrol halaman menu</span></div><button id="menuLargeTargetsToggle" type="button" aria-pressed="false">Mati</button></div>
+      <div class="settings-group"><strong>Preferensi menu</strong><span>Kembalikan ukuran tulisan, jarak, animasi, dan aksesibilitas menu ke setelan awal.</span><button id="menuPrefsReset" type="button">Reset preferensi menu</button></div>
      </div>
     </details>
     <details class="settings-category">
@@ -2809,9 +2820,9 @@ document.addEventListener("click",event=>{
  const KEYS=["aiChessCompanionSavedGameV1","aiChessCompanionBoardThemeV1","aiChessCompanionPieceThemeV1","aiChessCompanionPuzzleStatsV1","aiChessCompanionPuzzleProgressV2","aiChessCompanionPuzzleProgressV3","aiChessCompanionSoundEnabledV1","aiChessCompanionSoundCategoriesV1","aiChessCompanionVolumeV1","aiChessCompanionAnimationSpeedV1","aiChessCompanionCoordinatesV1","aiChessCompanionBoardOrientationV1","aiChessCompanionStatsV1",PREF];
  const readPrefs=()=>{try{const x=JSON.parse(localStorage.getItem(PREF)||"{}");return x&&typeof x==="object"?x:{}}catch(e){return {}}};
  let prefs=readPrefs();function savePrefs(){try{localStorage.setItem(PREF,JSON.stringify(prefs))}catch(e){}}
- function applyPrefs(){const scale=["0.92","1","1.08","1.16"].includes(String(prefs.scale))?String(prefs.scale):"1";root.style.setProperty("--menu-text-scale",scale);root.classList.toggle("menu-compact",prefs.compact===true);root.classList.toggle("menu-reduced-motion",prefs.motion===true);if($("menuTextScale"))$("menuTextScale").value=scale;[["menuCompactToggle","compact"],["menuMotionToggle","motion"]].forEach(([id,k])=>{const b=$(id);if(b){const on=prefs[k]===true;b.textContent=on?"Aktif":"Mati";b.setAttribute("aria-pressed",String(on))}})}
+ function applyPrefs(){const scale=["0.92","1","1.08","1.16"].includes(String(prefs.scale))?String(prefs.scale):"1";root.style.setProperty("--menu-text-scale",scale);root.classList.toggle("menu-compact",prefs.compact===true);root.classList.toggle("menu-reduced-motion",prefs.motion===true);root.classList.toggle("menu-high-contrast",prefs.contrast===true);root.classList.toggle("menu-large-targets",prefs.largeTargets===true);if($("menuTextScale"))$("menuTextScale").value=scale;[["menuCompactToggle","compact"],["menuMotionToggle","motion"],["menuContrastToggle","contrast"],["menuLargeTargetsToggle","largeTargets"]].forEach(([id,k])=>{const b=$(id);if(b){const on=prefs[k]===true;b.textContent=on?"Aktif":"Mati";b.setAttribute("aria-pressed",String(on))}})}
  if($("menuTextScale"))$("menuTextScale").addEventListener("change",e=>{prefs.scale=e.target.value;savePrefs();applyPrefs()});
- [["menuCompactToggle","compact"],["menuMotionToggle","motion"]].forEach(([id,k])=>{if($(id))$(id).addEventListener("click",()=>{prefs[k]=prefs[k]!==true;savePrefs();applyPrefs()})});applyPrefs();
+ [["menuCompactToggle","compact"],["menuMotionToggle","motion"],["menuContrastToggle","contrast"],["menuLargeTargetsToggle","largeTargets"]].forEach(([id,k])=>{if($(id))$(id).addEventListener("click",()=>{prefs[k]=prefs[k]!==true;savePrefs();applyPrefs()})});$("menuPrefsReset")?.addEventListener("click",()=>{prefs={};savePrefs();applyPrefs()});applyPrefs();
  const helpSearch=$("menuHelpSearch"),helpTopics=$("menuHelpTopics"),helpCount=$("menuHelpCount");
  function filterHelp(){if(!helpTopics||!helpSearch)return;const q=helpSearch.value.trim().toLocaleLowerCase("id"),items=[...helpTopics.querySelectorAll(".menu-help-topic")];let visible=0;items.forEach(item=>{const match=!q||item.textContent.toLocaleLowerCase("id").includes(q);item.hidden=!match;if(!match)item.open=false;if(match)visible++});if(helpCount)helpCount.textContent=visible+" dari "+items.length+" panduan ditampilkan";}
  helpSearch?.addEventListener("input",filterHelp);$("menuHelpReset")?.addEventListener("click",()=>{if(helpSearch){helpSearch.value="";filterHelp();helpSearch.focus()}});
