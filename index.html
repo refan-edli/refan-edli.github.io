@@ -467,6 +467,7 @@ button:disabled{opacity:.5}
     <div class="settings-group settings-sound-row"><div><strong>Efek suara</strong><span>Suara langkah dan hasil permainan</span></div><button id="settingsSoundToggle" type="button">🔊 Aktif</button></div>
     <div class="settings-group"><label for="animationSpeed">KECEPATAN ANIMASI BIDAK</label><select id="animationSpeed" aria-label="Kecepatan animasi bidak"><option value="slow">Lambat</option><option value="normal" selected>Normal</option><option value="fast">Cepat</option></select></div>
     <div class="settings-group settings-sound-row"><div><strong>Koordinat papan</strong><span>Tampilkan huruf dan angka di tepi papan</span></div><button id="coordinatesToggle" type="button" aria-pressed="true">Aktif</button></div>
+    <div class="settings-group"><label for="boardOrientation">ORIENTASI PAPAN</label><select id="boardOrientation" aria-label="Orientasi papan"><option value="auto">Otomatis</option><option value="white">Selalu Putih</option><option value="black">Selalu Hitam</option></select></div>
    </section>
   </div>
   <nav class="main-nav" aria-label="Navigasi utama">
@@ -651,6 +652,7 @@ const PUZZLE_STATS_KEY = "aiChessCompanionPuzzleStatsV1";
 const SOUND_KEY = "aiChessCompanionSoundEnabledV1";
 const ANIMATION_SPEED_KEY = "aiChessCompanionAnimationSpeedV1";
 const COORDINATES_KEY = "aiChessCompanionCoordinatesV1";
+const BOARD_ORIENTATION_KEY = "aiChessCompanionBoardOrientationV1";
 
 let clockEnabled = false;
 let clockInitialMs = 600000;
@@ -772,6 +774,7 @@ let soundEnabled = true;
 let soundVolume=70;
 const animationSpeedEl=document.getElementById("animationSpeed");
 const coordinatesToggle=document.getElementById("coordinatesToggle");
+const boardOrientationEl=document.getElementById("boardOrientation");
 const animationDurations={slow:570,normal:380,fast:240};
 try{soundEnabled=localStorage.getItem(SOUND_KEY)!=="off";soundVolume=Math.max(0,Math.min(100,Number(localStorage.getItem("aiChessCompanionVolumeV1")??70)||0));}catch(error){}
 const soundVolumeEl=document.getElementById("soundVolume");
@@ -1049,6 +1052,14 @@ function applyCoordinates(enabled){
  coordinatesToggle.setAttribute("aria-pressed",String(visible));
  try{localStorage.setItem(COORDINATES_KEY,visible?"on":"off");}catch(error){}
 }
+function applyBoardOrientation(){
+ const setting=boardOrientationEl.value;
+ if(setting==="white")orientation="w";
+ else if(setting==="black")orientation="b";
+ else if(modeEl.value==="computer"||modeEl.value==="analysis"||modeEl.value==="puzzle")orientation=sideEl.value;
+ else orientation="w";
+ try{localStorage.setItem(BOARD_ORIENTATION_KEY,setting);}catch(error){}
+}
 
 function saveGameState(){
  try{
@@ -1154,6 +1165,10 @@ boardTheme.addEventListener("change",()=>applyBoardTheme(boardTheme.value));
 document.getElementById("pieceTheme").addEventListener("change",()=>applyPieceTheme(document.getElementById("pieceTheme").value));
 animationSpeedEl.addEventListener("change",()=>applyAnimationSpeed(animationSpeedEl.value));
 coordinatesToggle.addEventListener("click",()=>applyCoordinates(coordinatesToggle.getAttribute("aria-pressed")!=="true"));
+boardOrientationEl.addEventListener("change",()=>{
+ applyBoardOrientation();
+ if(document.querySelector(".app").classList.contains("active"))renderBoard();
+});
 copyFenBtn.addEventListener("click",copyCurrentFen);
 clockStartBtn.addEventListener("click",startClock);
 clockPreset.addEventListener("change",()=>{
@@ -1757,7 +1772,7 @@ document.getElementById("reset").addEventListener("click",()=>{
 });
 
 sideEl.addEventListener("change",()=>{
- orientation=sideEl.value;
+ applyBoardOrientation();
  clearSelection();
  renderBoard();
 
@@ -1770,6 +1785,7 @@ sideEl.addEventListener("change",()=>{
 
 modeEl.addEventListener("change",()=>{
  const computerMode=isComputerMode();
+ applyBoardOrientation();
  const analysisMode=modeEl.value==="analysis";
  const puzzleMode=modeEl.value==="puzzle";
  evaluationBoxEl.style.display=analysisMode?"block":"none";
@@ -2345,7 +2361,7 @@ document.getElementById("startComputer").addEventListener("click",()=>{
  openGameMode("computer");
 });
 resumeSavedGameBtn.addEventListener("click",restoreSavedGame);
-try{applyBoardTheme(localStorage.getItem(THEME_KEY)||"classic");applyPieceTheme(localStorage.getItem(PIECE_THEME_KEY)||"classic");applyAnimationSpeed(localStorage.getItem(ANIMATION_SPEED_KEY)||"normal");applyCoordinates(localStorage.getItem(COORDINATES_KEY)!=="off");}catch(error){applyBoardTheme("classic");applyPieceTheme("classic");applyAnimationSpeed("normal");applyCoordinates(true);}
+try{applyBoardTheme(localStorage.getItem(THEME_KEY)||"classic");applyPieceTheme(localStorage.getItem(PIECE_THEME_KEY)||"classic");applyAnimationSpeed(localStorage.getItem(ANIMATION_SPEED_KEY)||"normal");applyCoordinates(localStorage.getItem(COORDINATES_KEY)!=="off");boardOrientationEl.value=["auto","white","black"].includes(localStorage.getItem(BOARD_ORIENTATION_KEY))?localStorage.getItem(BOARD_ORIENTATION_KEY):"auto";}catch(error){applyBoardTheme("classic");applyPieceTheme("classic");applyAnimationSpeed("normal");applyCoordinates(true);boardOrientationEl.value="auto";}
 updateResumeButton();
 window.addEventListener("pagehide",()=>{
  if(clockEnabled&&!clockPaused&&!clockFlagged)tickClock();
