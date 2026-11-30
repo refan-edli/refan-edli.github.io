@@ -1418,7 +1418,7 @@ function buildThemeGallery(kind){
 }
 function openThemeGallery(kind){
  buildThemeGallery(kind);showMenuTab(kind==="board"?"menuBoardThemes":"menuPieceThemes");document.body.classList.add("theme-gallery-open");
- document.querySelectorAll(".main-nav-item").forEach(button=>button.classList.toggle("active",button.dataset.menuTab==="menuSettings"));
+
 }
 function closeThemeGallery(){document.body.classList.remove("theme-gallery-open");showMenuTab("menuSettings");}
 function applyAnimationSpeed(speed){
@@ -2739,8 +2739,9 @@ function openGameMode(mode){
 function showMenuTab(tabId){
  if(tabId!=="menuBoardThemes"&&tabId!=="menuPieceThemes")document.body.classList.remove("theme-gallery-open");
  document.querySelectorAll(".menu-page").forEach(page=>page.classList.toggle("active",page.id===tabId));
+ const navTabId=tabId==="menuBoardThemes"||tabId==="menuPieceThemes"?"menuSettings":tabId;
  document.querySelectorAll(".main-nav-item").forEach(button=>{
-  const active=button.dataset.menuTab===tabId;
+  const active=button.dataset.menuTab===navTabId;
   button.classList.toggle("active",active);
   if(active)button.setAttribute("aria-current","page");
   else button.removeAttribute("aria-current");
