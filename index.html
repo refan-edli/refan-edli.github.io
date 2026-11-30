@@ -1102,8 +1102,8 @@ function restoreSavedGame(){
  clockEnabled=data.mode!=="analysis"&&data.clockEnabled!==false;
  clockInitialMs=Number(clockPreset.value)*60000;
  clockRemaining={
-  w:Number.isFinite(Number(data.clockRemaining&&data.clockRemaining.w))?Math.max(0,Number(data.clockRemaining.w)):clockInitialMs,
-  b:Number.isFinite(Number(data.clockRemaining&&data.clockRemaining.b))?Math.max(0,Number(data.clockRemaining.b)):clockInitialMs
+  w:data.clockRemaining&&Number.isFinite(Number(data.clockRemaining.w))?Math.max(0,Number(data.clockRemaining.w)):clockInitialMs,
+  b:data.clockRemaining&&Number.isFinite(Number(data.clockRemaining.b))?Math.max(0,Number(data.clockRemaining.b)):clockInitialMs
  };
  clockActiveColor=game.turn();
  applyBoardTheme(data.theme||"classic");
@@ -1116,8 +1116,8 @@ function restoreSavedGame(){
  clockEnabled=data.mode!=="analysis"&&data.clockEnabled!==false;
  clockInitialMs=Number(clockPreset.value)*60000;
  clockRemaining={
-  w:Number.isFinite(Number(data.clockRemaining&&data.clockRemaining.w))?Math.max(0,Number(data.clockRemaining.w)):clockInitialMs,
-  b:Number.isFinite(Number(data.clockRemaining&&data.clockRemaining.b))?Math.max(0,Number(data.clockRemaining.b)):clockInitialMs
+  w:data.clockRemaining&&Number.isFinite(Number(data.clockRemaining.w))?Math.max(0,Number(data.clockRemaining.w)):clockInitialMs,
+  b:data.clockRemaining&&Number.isFinite(Number(data.clockRemaining.b))?Math.max(0,Number(data.clockRemaining.b)):clockInitialMs
  };
  clockActiveColor=game.turn();
  clockFlagged=false;
