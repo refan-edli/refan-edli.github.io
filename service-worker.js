@@ -1,5 +1,5 @@
 const CACHE_PREFIX = "ai-chess-companion-pwa-";
-const CACHE_NAME = "ai-chess-companion-pwa-v109";
+const CACHE_NAME = "ai-chess-companion-pwa-v110";
 const CORE_FILES = [
   "./",
   "./index.html",
@@ -113,7 +113,13 @@ self.addEventListener("fetch", event => {
       }
     }
 
-    const cached = await cache.match(request);
+    let cached = null;
+    try {
+      cached = await cache.match(request);
+    } catch (error) {
+      // A cache lookup failure should fall through to the network.
+      console.warn("Cache lookup skipped:", error);
+    }
     if (cached) return cached;
 
     try {
