@@ -1,4 +1,4 @@
-const CACHE_NAME = "ai-chess-companion-pwa-v106";
+const CACHE_NAME = "ai-chess-companion-pwa-v107";
 const CORE_FILES = [
   "./",
   "./index.html",
@@ -55,12 +55,14 @@ self.addEventListener("fetch", event => {
       event.respondWith(
         fetch(request)
           .then(response => {
-            const copy = response.clone();
-            event.waitUntil(
-              caches.open(CACHE_NAME)
-                .then(cache => cache.put("./index.html", copy))
-                .catch(() => {})
-            );
+            if (response.ok) {
+              const copy = response.clone();
+              event.waitUntil(
+                caches.open(CACHE_NAME)
+                  .then(cache => cache.put("./index.html", copy))
+                  .catch(() => {})
+              );
+            }
             return response;
           })
           .catch(() => caches.match("./index.html"))
