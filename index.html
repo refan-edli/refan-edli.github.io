@@ -1248,8 +1248,8 @@ function readSavedGame(){
   if(data.computerLevel!==undefined&&(!Number.isInteger(Number(data.computerLevel))||Number(data.computerLevel)<1||Number(data.computerLevel)>10))return discard();
   if(data.clockPreset!==undefined&&! ["3","5","10","15"].includes(String(data.clockPreset)))return discard();
   if(data.clockEnabled!==undefined&&typeof data.clockEnabled!=="boolean")return discard();
-  if(data.theme!==undefined&&! ["classic","ocean","forest","slate","walnut"].includes(data.theme))return discard();
-  if(data.pieceTheme!==undefined&&! ["classic","marble","neon"].includes(data.pieceTheme))return discard();
+  if(data.theme!==undefined&&!boardThemeCatalog.some(item=>item.id===data.theme))return discard();
+  if(data.pieceTheme!==undefined&&!pieceThemeCatalog.some(item=>item.id===data.pieceTheme))return discard();
   if(data.clockRemaining!==undefined){
    const remaining=data.clockRemaining;
    if(!remaining||!Number.isFinite(Number(remaining.w))||!Number.isFinite(Number(remaining.b))||Number(remaining.w)<0||Number(remaining.b)<0)return discard();
