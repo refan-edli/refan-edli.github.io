@@ -549,10 +549,10 @@ button:disabled{opacity:.5}
 #menuHome .menu-help-search-label{display:block;margin:0 0 5px;font-size:10px;color:#b8c5cd}
 #menuHome #menuHelpSearch{width:100%;min-height:37px;padding:8px 10px;border:1px solid rgba(139,207,255,.25);border-radius:8px;background:#211f27;color:#f1f4f6;font:inherit;font-size:11px}
 #menuHome #menuHelpCount{margin:6px 0;font-size:9px;color:#91a4b1;text-align:right}
-#menuHome .menu-help-topic{border-top:1px solid rgba(255,255,255,.07);padding:9px 1px}
-#menuHome .menu-help-topic summary{cursor:pointer;font-size:11px;font-weight:650;color:#dce6ec;line-height:1.45}
-#menuHome .menu-help-topic p{margin:7px 0 1px;font-size:10px;line-height:1.55;color:#aebbc3}
-#menuHome .menu-help-topic[hidden]{display:none!important}
+#menuSettings .menu-help-topic{border-top:1px solid rgba(255,255,255,.07);padding:9px 1px}
+#menuSettings .menu-help-topic summary{cursor:pointer;font-size:11px;font-weight:650;color:#dce6ec;line-height:1.45}
+#menuSettings .menu-help-topic p{margin:7px 0 1px;font-size:10px;line-height:1.55;color:#aebbc3}
+#menuSettings .menu-help-topic[hidden]{display:none!important}
 #menuHome #menuHelpReset{margin-top:8px;padding:8px 10px;border:1px solid rgba(139,207,255,.24);border-radius:8px;background:rgba(70,115,145,.13);color:#c5e6fa;font-size:10px}
 </style>
 <style id="themeGallerySearchMetaStyles">
@@ -575,13 +575,23 @@ button:disabled{opacity:.5}
 #menuStats .menu-puzzle-progress-stats span{font-size:9px;color:#aebbc3;line-height:1.3}
 </style>
 <style id="menuHelpActionsStyles">
-#menuHome .menu-help-actions{display:flex;gap:7px;margin:5px 0 8px}
-#menuHome .menu-help-actions button{flex:1;padding:7px 8px;border:1px solid rgba(139,207,255,.2);border-radius:7px;background:rgba(70,115,145,.1);color:#c5e6fa;font-size:9px}
+#menuSettings .menu-help-actions{display:flex;gap:7px;margin:5px 0 8px}
+#menuSettings .menu-help-actions button{flex:1;padding:7px 8px;border:1px solid rgba(139,207,255,.2);border-radius:7px;background:rgba(70,115,145,.1);color:#c5e6fa;font-size:9px}
 </style>
 <style id="settingsCategoryToolsStyles">
 #menuSettings .settings-category-tools{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:0 0 12px}
 #menuSettings .settings-category-tools button{min-height:36px;padding:8px;border:1px solid rgba(139,207,255,.22);border-radius:8px;background:rgba(70,115,145,.12);color:#c9e7f8;font-size:10px}
 #menuSettings .settings-category-tools small{grid-column:1/-1;color:#9eabb4;font-size:9px;text-align:right}
+</style>
+<style id="settingsSearchStyles">
+#menuSettings .settings-search-tools{margin:0 0 10px}
+#menuSettings .settings-search-tools>label{display:block;margin:0 0 6px;color:#c8d7df;font-size:10px;font-weight:700}
+#menuSettings .settings-search-tools>input{width:100%;min-height:40px;padding:9px 11px;border:1px solid rgba(139,207,255,.28);border-radius:9px;background:rgba(20,25,31,.72);color:#f4f7f9;font-size:12px}
+#menuSettings .settings-search-tools>div{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px}
+#menuSettings .settings-search-tools small{color:#aebbc3;font-size:9px}
+#menuSettings .settings-search-tools button{padding:6px 8px;border:1px solid rgba(139,207,255,.2);border-radius:7px;background:rgba(70,115,145,.1);color:#c5e6fa;font-size:9px}
+#menuSettings .settings-search-tools button:disabled{opacity:.45}
+#menuSettings details.settings-category[hidden]{display:none!important}
 </style>
 <style id="menuHealthStyles">
 #menuSettings #menuHealthStatus,#menuSettings #menuUpdateStatus,#menuSettings #menuHealthReportStatus{display:block;margin-top:8px;padding:8px 9px;border:1px solid rgba(139,207,255,.16);border-radius:8px;background:rgba(30,44,54,.24);color:#b9d4e3;font-size:10px;line-height:1.5;overflow-wrap:anywhere}
@@ -677,6 +687,11 @@ button:disabled{opacity:.5}
    </section>
    <section id="menuSettings" class="menu-page">
     <p class="menu-kicker">PENGATURAN APLIKASI</p>
+    <div class="settings-search-tools">
+     <label for="settingsCategorySearch">Cari pengaturan</label>
+     <input id="settingsCategorySearch" type="search" placeholder="Contoh: suara, tema, cadangan…" autocomplete="off" aria-label="Cari kategori pengaturan">
+     <div><small id="settingsSearchCount" role="status" aria-live="polite">Semua kategori ditampilkan</small><button id="settingsSearchClear" type="button" disabled>Hapus pencarian</button></div>
+    </div>
     <div class="settings-category-tools" role="group" aria-label="Kontrol kategori pengaturan">
      <button id="settingsExpandAll" type="button" aria-controls="menuSettings">Buka semua kategori</button>
      <button id="settingsCollapseAll" type="button" aria-controls="menuSettings">Tutup semua kategori</button>
@@ -753,7 +768,7 @@ button:disabled{opacity:.5}
       <div class="settings-group"><strong>Cadangan data</strong><span>Ekspor pengaturan, statistik, tema, dan permainan tersimpan ke berkas JSON.</span><div class="menu-data-actions"><button id="menuExportData" type="button">Ekspor data</button><button id="menuImportTrigger" type="button">Pulihkan data</button><input id="menuImportFile" type="file" accept="application/json,.json" hidden></div><small id="menuBackupStatus" aria-live="polite"></small></div>
       <div class="settings-group"><strong>Pemeriksaan aplikasi</strong><span id="menuDiagnosticsText">Informasi penyimpanan dan perangkat.</span><button id="menuRunDiagnostics" type="button">Periksa sekarang</button></div>
       <div class="settings-group"><strong>Statistik</strong><span>Hapus hanya catatan statistik permainan dan puzzle. Pengaturan serta permainan tersimpan tidak ikut dihapus.</span><button id="menuClearStats" type="button">Hapus statistik</button></div>
-      <div class="settings-group"><strong>Versi aplikasi</strong><span>AI Chess Companion · PWA v104</span></div>
+      <div class="settings-group"><strong>Versi aplikasi</strong><span>AI Chess Companion · PWA v105</span></div>
      </div>
     </details>
     <details class="settings-category">
@@ -2904,7 +2919,7 @@ document.addEventListener("click",event=>{
  enhanceThemeSearch("board");enhanceThemeSearch("piece");
 
  const status=m=>{if($("menuBackupStatus"))$("menuBackupStatus").textContent=m};
- if($("menuExportData"))$("menuExportData").addEventListener("click",()=>{try{const data={};KEYS.forEach(k=>{const v=localStorage.getItem(k);if(v!==null)data[k]=v});const blob=new Blob([JSON.stringify({app:"AI Chess Companion",appVersion:"104",format:2,createdAt:new Date().toISOString(),summary:{groups:Object.keys(data).length,characters:Object.values(data).reduce((sum,value)=>sum+value.length,0)},data},null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="ai-chess-companion-backup-"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);status("Cadangan lengkap berhasil disiapkan ("+Object.keys(data).length+" kelompok data).")}catch(e){status("Ekspor gagal. Periksa ruang penyimpanan perangkat.")}});
+ if($("menuExportData"))$("menuExportData").addEventListener("click",()=>{try{const data={};KEYS.forEach(k=>{const v=localStorage.getItem(k);if(v!==null)data[k]=v});const blob=new Blob([JSON.stringify({app:"AI Chess Companion",appVersion:"105",format:2,createdAt:new Date().toISOString(),summary:{groups:Object.keys(data).length,characters:Object.values(data).reduce((sum,value)=>sum+value.length,0)},data},null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="ai-chess-companion-backup-"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);status("Cadangan lengkap berhasil disiapkan ("+Object.keys(data).length+" kelompok data).")}catch(e){status("Ekspor gagal. Periksa ruang penyimpanan perangkat.")}});
  const JSON_KEYS=new Set(["aiChessCompanionSavedGameV1","aiChessCompanionPuzzleStatsV1","aiChessCompanionPuzzleProgressV2","aiChessCompanionPuzzleProgressV3","aiChessCompanionSoundCategoriesV1","aiChessCompanionStatsV1",PREF]);
  function validateBackupValue(key,value){if(typeof value!=="string")throw Error("Data cadangan tidak valid: "+key);if(!JSON_KEYS.has(key))return value;let parsed;try{parsed=JSON.parse(value)}catch(e){throw Error("Data cadangan rusak: "+key)}if(!parsed||typeof parsed!=="object"||Array.isArray(parsed))throw Error("Struktur data tidak valid: "+key);if(key.includes("PuzzleProgress")&&(!Number.isFinite(Number(parsed.unlocked))||!Array.isArray(parsed.solved)))throw Error("Progres puzzle tidak valid.");if(key==="aiChessCompanionPuzzleStatsV1"&&parsed.solved!==undefined&&!Number.isFinite(Number(parsed.solved)))throw Error("Statistik puzzle tidak valid.");if(key==="aiChessCompanionStatsV1"&&["played","won","lost"].some(k=>parsed[k]!==undefined&&!Number.isFinite(Number(parsed[k]))))throw Error("Statistik permainan tidak valid.");return value}
  if($("menuImportTrigger")&&$("menuImportFile"))$("menuImportTrigger").addEventListener("click",()=>$("menuImportFile").click());
@@ -2924,7 +2939,23 @@ document.addEventListener("click",event=>{
  if(!root||root.dataset.healthPackReady==="true")return;
  root.dataset.healthPackReady="true";
  const $=id=>document.getElementById(id);
- const APP_VERSION="104";
+ const APP_VERSION="105";
+ const categorySearch=$("settingsCategorySearch"),categoryClear=$("settingsSearchClear"),categoryCount=$("settingsSearchCount");
+ const settingsCategories=[...root.querySelectorAll("details.settings-category")];
+ const filterSettings=()=>{
+  const query=(categorySearch&&categorySearch.value||"").trim().toLocaleLowerCase("id");
+  let visible=0;
+  settingsCategories.forEach(category=>{
+   const match=!query||category.textContent.toLocaleLowerCase("id").includes(query);
+   category.hidden=!match;
+   if(match){visible++;if(query)category.open=true}
+  });
+  if(categoryCount)categoryCount.textContent=query?visible+" dari "+settingsCategories.length+" kategori cocok":settingsCategories.length+" kategori tersedia";
+  if(categoryClear)categoryClear.disabled=!query;
+ };
+ categorySearch?.addEventListener("input",filterSettings);
+ categoryClear?.addEventListener("click",()=>{if(categorySearch){categorySearch.value="";filterSettings();categorySearch.focus()}});
+ filterSettings();
  const REQUIRED_MENU_IDS=["menuHome","menuPuzzle","menuStats","menuSettings","puzzleLevelsGrid","menuAchievementsGrid","menuHelpSearch","menuExportData","menuImportFile","menuHealthCheck","menuCheckUpdate"];
  const JSON_KEYS=["aiChessCompanionSavedGameV1","aiChessCompanionPuzzleStatsV1","aiChessCompanionPuzzleProgressV2","aiChessCompanionPuzzleProgressV3","aiChessCompanionSoundCategoriesV1","aiChessCompanionStatsV1","aiChessCompanionMenuPrefsV1"];
  let lastReport=null;
