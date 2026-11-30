@@ -3538,7 +3538,7 @@ document.addEventListener("click",event=>{
   if(event.key==="/"&&!typing&&puzzleVisible){event.preventDefault();search.focus()}
   if(event.key==="Escape"&&active===search&&search.value){search.value="";apply();event.preventDefault()}
  });
- const observer=new MutationObserver(apply);observer.observe(grid,{childList:true,attributes:true,attributeFilter:["disabled","class","data-rating","data-mate"]});
+ const observer=new MutationObserver(apply);observer.observe(grid,{childList:true});
  apply();
 })();
 </script>
