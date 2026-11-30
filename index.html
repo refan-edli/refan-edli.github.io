@@ -2808,6 +2808,13 @@ document.addEventListener("click",event=>{
   if(puzzleSolved)return;
   puzzleSolved=true;selectedSquare=null;legalMoves=[];renderBoard();updateGameStatus();
   statusEl.textContent="Kamu gagal dalam menyelesaikan puzzle ini.";
+  resultTitle.textContent="PUZZLE GAGAL";
+  resultReason.textContent="Kamu gagal dalam menyelesaikan puzzle ini.";
+  resultOverlay.classList.remove("is-win","is-checkmate");
+  resultOverlay.classList.add("is-draw");
+  resultOverlay.style.display="flex";
+  resultShown=true;
+  playSound("draw");
   if($("puzzleLevelHint"))$("puzzleLevelHint").textContent="Percobaan selesai. Kamu bisa mengulang level ini atau memilih level lain.";
  }
  function scheduleReply(){
