@@ -1,4 +1,4 @@
-const CACHE_NAME = "ai-chess-companion-pwa-v63";
+const CACHE_NAME = "ai-chess-companion-pwa-v64";
 const APP_FILES = [
   "./",
   "./index.html",
