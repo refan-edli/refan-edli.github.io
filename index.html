@@ -403,6 +403,19 @@ button:disabled{opacity:.5}
 .menu-stat-wide{grid-column:1/-1}
 .menu-note{margin:0!important;color:#9daab3!important;font-size:10px!important;text-align:center!important}
 .settings-group{display:flex;flex-direction:column;gap:8px;padding:13px;border:1px solid rgba(137,190,214,.2);border-radius:12px;background:rgba(44,39,48,.86)}
+.settings-category{display:block;overflow:hidden;border:1px solid rgba(137,190,214,.24);border-radius:12px;background:rgba(44,39,48,.86)}
+.settings-category+ .settings-category{margin-top:9px}
+.settings-category>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:58px;padding:11px 13px;cursor:pointer;list-style:none}
+.settings-category>summary::-webkit-details-marker{display:none}
+.settings-category>summary:after{content:"＋";flex:0 0 auto;color:#a9c6d5;font-size:18px;font-weight:400}
+.settings-category[open]>summary:after{content:"−"}
+.settings-category>summary span{display:flex;flex-direction:column;gap:4px}
+.settings-category>summary strong{font-size:13px;color:#f2d19e}
+.settings-category>summary small{font-size:10px;color:#bfcbd2}
+.settings-category-content{display:flex;flex-direction:column;gap:8px;padding:0 10px 10px}
+.settings-category-content>.settings-group{margin:0}
+.settings-category-content .settings-group{background:rgba(25,22,29,.55)}
+
 .settings-group>label{font-size:10px;font-weight:700;letter-spacing:1px;color:#a9c6d5}
 .settings-group select{width:100%;max-width:none;padding:11px;background:#30262e}
 .settings-volume{display:flex;align-items:center;gap:12px}
@@ -461,17 +474,37 @@ button:disabled{opacity:.5}
    </section>
    <section id="menuSettings" class="menu-page">
     <p class="menu-kicker">PENGATURAN APLIKASI</p>
-    <div class="settings-group"><label for="boardTheme">TEMA PAPAN CATUR</label><select id="boardTheme" aria-label="Tema warna papan"><option value="classic">Klasik</option><option value="ocean">Ocean Blue</option><option value="forest">Forest Green</option><option value="slate">Slate</option><option value="walnut">Walnut</option></select></div>
-    <div class="settings-group"><label for="pieceTheme">TEMA BIDAK</label><select id="pieceTheme" aria-label="Pilih tema bidak"><option value="classic">Klasik</option><option value="marble">Marmer</option><option value="neon">Neon</option></select></div>
-    <div class="settings-group"><label for="soundVolume">VOLUME SUARA</label><div class="settings-volume"><input id="soundVolume" type="range" min="0" max="100" step="1" value="70" aria-label="Volume suara"><output id="soundVolumeValue" for="soundVolume">70%</output></div></div>
-    <div class="settings-group settings-sound-row"><div><strong>Efek suara</strong><span>Suara langkah dan hasil permainan</span></div><button id="settingsSoundToggle" type="button">🔊 Aktif</button></div>
-    <div class="settings-group settings-sound-row"><div><strong>Suara langkah</strong><span>Efek saat bidak berpindah</span></div><button class="sound-category-toggle" data-sound-type="move" type="button" aria-pressed="true">Aktif</button></div>
-    <div class="settings-group settings-sound-row"><div><strong>Suara penangkapan</strong><span>Efek saat bidak ditangkap</span></div><button class="sound-category-toggle" data-sound-type="capture" type="button" aria-pressed="true">Aktif</button></div>
-    <div class="settings-group settings-sound-row"><div><strong>Suara skak</strong><span>Efek saat raja terkena skak</span></div><button class="sound-category-toggle" data-sound-type="check" type="button" aria-pressed="true">Aktif</button></div>
-    <div class="settings-group settings-sound-row"><div><strong>Suara checkmate</strong><span>Efek saat permainan berakhir checkmate</span></div><button class="sound-category-toggle" data-sound-type="checkmate" type="button" aria-pressed="true">Aktif</button></div>
-    <div class="settings-group"><label for="animationSpeed">KECEPATAN ANIMASI BIDAK</label><select id="animationSpeed" aria-label="Kecepatan animasi bidak"><option value="slow">Lambat</option><option value="normal" selected>Normal</option><option value="fast">Cepat</option></select></div>
-    <div class="settings-group settings-sound-row"><div><strong>Koordinat papan</strong><span>Tampilkan huruf dan angka di tepi papan</span></div><button id="coordinatesToggle" type="button" aria-pressed="true">Aktif</button></div>
-    <div class="settings-group"><label for="boardOrientation">ORIENTASI PAPAN</label><select id="boardOrientation" aria-label="Orientasi papan"><option value="auto">Otomatis</option><option value="white">Selalu Putih</option><option value="black">Selalu Hitam</option></select></div>
+    <details class="settings-category">
+     <summary><span><strong>Suara</strong><small>Volume dan efek suara permainan</small></span></summary>
+     <div class="settings-category-content">
+      <div class="settings-group"><label for="soundVolume">VOLUME SUARA</label><div class="settings-volume"><input id="soundVolume" type="range" min="0" max="100" step="1" value="70" aria-label="Volume suara"><output id="soundVolumeValue" for="soundVolume">70%</output></div></div>
+      <div class="settings-group settings-sound-row"><div><strong>Efek suara</strong><span>Suara langkah dan hasil permainan</span></div><button id="settingsSoundToggle" type="button">🔊 Aktif</button></div>
+      <div class="settings-group settings-sound-row"><div><strong>Suara langkah</strong><span>Efek saat bidak berpindah</span></div><button class="sound-category-toggle" data-sound-type="move" type="button" aria-pressed="true">Aktif</button></div>
+      <div class="settings-group settings-sound-row"><div><strong>Suara penangkapan</strong><span>Efek saat bidak ditangkap</span></div><button class="sound-category-toggle" data-sound-type="capture" type="button" aria-pressed="true">Aktif</button></div>
+      <div class="settings-group settings-sound-row"><div><strong>Suara skak</strong><span>Efek saat raja terkena skak</span></div><button class="sound-category-toggle" data-sound-type="check" type="button" aria-pressed="true">Aktif</button></div>
+      <div class="settings-group settings-sound-row"><div><strong>Suara checkmate</strong><span>Efek saat permainan berakhir checkmate</span></div><button class="sound-category-toggle" data-sound-type="checkmate" type="button" aria-pressed="true">Aktif</button></div>
+     </div>
+    </details>
+    <details class="settings-category">
+     <summary><span><strong>Tampilan papan</strong><small>Tema warna dan koordinat papan</small></span></summary>
+     <div class="settings-category-content">
+      <div class="settings-group"><label for="boardTheme">TEMA PAPAN CATUR</label><select id="boardTheme" aria-label="Tema warna papan"><option value="classic">Klasik</option><option value="ocean">Ocean Blue</option><option value="forest">Forest Green</option><option value="slate">Slate</option><option value="walnut">Walnut</option></select></div>
+      <div class="settings-group settings-sound-row"><div><strong>Koordinat papan</strong><span>Tampilkan huruf dan angka di tepi papan</span></div><button id="coordinatesToggle" type="button" aria-pressed="true">Aktif</button></div>
+     </div>
+    </details>
+    <details class="settings-category">
+     <summary><span><strong>Bidak</strong><small>Pilihan tampilan bidak catur</small></span></summary>
+     <div class="settings-category-content">
+      <div class="settings-group"><label for="pieceTheme">TEMA BIDAK</label><select id="pieceTheme" aria-label="Pilih tema bidak"><option value="classic">Klasik</option><option value="marble">Marmer</option><option value="neon">Neon</option></select></div>
+     </div>
+    </details>
+    <details class="settings-category">
+     <summary><span><strong>Permainan</strong><small>Animasi dan orientasi papan</small></span></summary>
+     <div class="settings-category-content">
+      <div class="settings-group"><label for="animationSpeed">KECEPATAN ANIMASI BIDAK</label><select id="animationSpeed" aria-label="Kecepatan animasi bidak"><option value="slow">Lambat</option><option value="normal" selected>Normal</option><option value="fast">Cepat</option></select></div>
+      <div class="settings-group"><label for="boardOrientation">ORIENTASI PAPAN</label><select id="boardOrientation" aria-label="Orientasi papan"><option value="auto">Otomatis</option><option value="white">Selalu Putih</option><option value="black">Selalu Hitam</option></select></div>
+     </div>
+    </details>
    </section>
   </div>
   <nav class="main-nav" aria-label="Navigasi utama">
