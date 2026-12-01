@@ -3202,7 +3202,7 @@ document.addEventListener("click",event=>{
  const $=id=>document.getElementById(id);
  let bank=null,bankPromise=null,currentLevel=1,solutionPly=0,replyTimer=null,startRequestId=0;
  let progress={unlocked:1,solved:[]};
- try{const saved=JSON.parse(localStorage.getItem(PROGRESS_KEY)||"{}");if(saved&&typeof saved==="object"){progress.unlocked=Math.max(1,Math.min(TOTAL,Number(saved.unlocked)||1));progress.solved=Array.isArray(saved.solved)?[...new Set(saved.solved.filter(n=>Number.isInteger(n)&&n>=1&&n<=TOTAL))]:[];}}catch(e){}
+ try{const saved=JSON.parse(localStorage.getItem(PROGRESS_KEY)||"{}");if(saved&&typeof saved==="object"){progress.unlocked=Math.max(1,Math.min(TOTAL,Number(saved.unlocked)||1));progress.solved=Array.isArray(saved.solved)?[...new Set(saved.solved.filter(n=>Number.isInteger(n)&&n>=1&&n<=TOTAL))]:[];progress.solvedAt=saved.solvedAt&&typeof saved.solvedAt==="object"?saved.solvedAt:{};}}catch(e){}
  const save=()=>{try{localStorage.setItem(PROGRESS_KEY,JSON.stringify(progress));}catch(e){}};
  const isSolved=n=>progress.solved.includes(n);
  function renderLevels(){
