@@ -1489,7 +1489,7 @@ function renderClock(){
  if(!clockEnabled){clockPanel.style.display="none";return;}
  clockPanel.style.display="block";
  clockStartBtn.textContent=clockPaused?"Mulai":"Berjalan";
- clockStartBtn.disabled=!clockPaused||clockFlagged||game.game_over();
+ clockStartBtn.disabled=!clockPaused||clockFlagged||game.game_over()||(window.onlineCanControlClock&&!window.onlineCanControlClock());
  const whiteActive=!clockPaused&&!clockFlagged&&clockActiveColor==="w";
  const blackActive=!clockPaused&&!clockFlagged&&clockActiveColor==="b";
  clockWhite.classList.toggle("active",whiteActive);
@@ -1523,6 +1523,7 @@ function tickClock(){
   statusEl.className="status is-ended";
   statusEl.textContent="Waktu "+loser+" habis. "+winner+" menang berdasarkan waktu.";
   showGameResult("TIME OUT",winner.toUpperCase()+" WINS");
+  if(window.onlineFinishOnTime)window.onlineFinishOnTime(clockActiveColor);
   saveGameState();
   return;
  }
@@ -1531,6 +1532,7 @@ function tickClock(){
 
 function startClock(){
  if(!clockEnabled||game.game_over()||clockFlagged||!clockPaused)return;
+ if(window.onlineStartClock){window.onlineStartClock();return;}
  clockPaused=false;
  clockActiveColor=game.turn();
  clockLastTick=Date.now();
@@ -1815,6 +1817,7 @@ copyFenBtn.addEventListener("click",copyCurrentFen);
 clockStartBtn.addEventListener("click",startClock);
 clockPreset.addEventListener("change",()=>{
  if(!clockEnabled)return;
+ if(window.onlineSetClockPreset){window.onlineSetClockPreset(clockPreset.value);return;}
  resetClock();
  saveGameState();
 });
@@ -3711,6 +3714,52 @@ document.addEventListener("click",event=>{
  const codeInput=document.getElementById("onlineRoomCode");
  const copyBtn=document.getElementById("onlineCopyCode");
  let auth=null,db=null,currentRoomRef=null,activeOnlineRoom=null,onlineColor=null,onlineGameStarted=false;
+ window.onlineCanControlClock=()=>!activeOnlineRoom||onlineColor==="w";
+ window.onlineStartClock=()=>{
+  if(!activeOnlineRoom||onlineColor!=="w"||!currentRoomRef||!clockPaused||clockFlagged)return;
+  const minutes=Number(clockPreset.value)||10,initialMs=minutes*60000;
+  currentRoomRef.update({clock:{enabled:true,initialMs,remaining:{w:initialMs,b:initialMs},active:"w",running:true,startedAt:firebase.database.ServerValue.TIMESTAMP,updatedAt:firebase.database.ServerValue.TIMESTAMP,loser:null}})
+   .catch(error=>{statusEl.textContent="Jam belum dapat dimulai: "+error.message;});
+ };
+ window.onlineSetClockPreset=value=>{
+  if(!activeOnlineRoom||onlineColor!=="w"||!currentRoomRef)return;
+  const minutes=Number(value);
+  if(![3,5,10,15].includes(minutes))return;
+  if(!clockPaused||clockFlagged){applyOnlineClock(activeOnlineRoom.data.clock);return;}
+  resetClock();
+  const initialMs=minutes*60000;
+  currentRoomRef.update({clock:{enabled:true,initialMs,remaining:{w:initialMs,b:initialMs},active:"w",running:false,startedAt:0,updatedAt:firebase.database.ServerValue.TIMESTAMP,loser:null}})
+   .catch(error=>{statusEl.textContent="Pengaturan waktu gagal disimpan: "+error.message;});
+ };
+ window.onlineFinishOnTime=loser=>{
+  if(!activeOnlineRoom||!currentRoomRef)return;
+  const winner=loser==="w"?"b":"w";
+  currentRoomRef.update({status:"finished",clock:{enabled:true,initialMs:clockInitialMs,remaining:{w:clockRemaining.w,b:clockRemaining.b},active:loser,running:false,startedAt:0,updatedAt:firebase.database.ServerValue.TIMESTAMP,loser,winner,reason:"timeout"},updatedAt:firebase.database.ServerValue.TIMESTAMP})
+   .catch(error=>{statusEl.textContent="Hasil waktu habis belum tersinkron: "+error.message;});
+ };
+ function applyOnlineClock(clockData){
+  if(!activeOnlineRoom)return;
+  const data=clockData||{};
+  const initial=Number(data.initialMs)||Number(clockPreset.value||10)*60000;
+  clockEnabled=true;clockInitialMs=initial;
+  clockPreset.value=String(Math.round(initial/60000));
+  clockPreset.disabled=onlineColor!=="w"||!!data.running||!!data.loser;
+  if(data.remaining&&Number.isFinite(Number(data.remaining.w))&&Number.isFinite(Number(data.remaining.b))){
+   clockRemaining={w:Math.max(0,Number(data.remaining.w)),b:Math.max(0,Number(data.remaining.b))};
+  }else{
+   clockRemaining={w:initial,b:initial};
+  }
+  clockActiveColor=data.active==="b"?"b":"w";
+  clockFlagged=!!data.loser;
+  if(data.running&&!clockFlagged){
+   clockPaused=false;
+   clockLastTick=Number(data.startedAt)||Date.now();
+   if(!clockInterval)clockInterval=setInterval(tickClock,200);
+  }else{
+   stopClock();
+  }
+  renderClock();
+ }
  window.onlineIsHumanTurn=function(){
   return !activeOnlineRoom || game.turn()===onlineColor;
  };
@@ -3752,6 +3801,9 @@ document.addEventListener("click",event=>{
   game.load(roomData.fen||new Chess().fen());
   selectedSquare=null;legalMoves=[];
   modeEl.dispatchEvent(new Event("change"));
+  clockEnabled=true;
+  clockPreset.disabled=color!=="w";
+  applyOnlineClock(roomData.clock);
   statusEl.textContent="Online Multiplayer · Room "+roomCode+" · Kamu bermain sebagai "+(color==="w"?"Putih":"Hitam")+".";
   renderBoard();updateHistory();
  }
@@ -3768,10 +3820,20 @@ document.addEventListener("click",event=>{
    }
    if(data.status==="playing"||data.status==="finished"){
     if(!onlineGameStarted)startOnlineGame(roomCode,color,data);
+    if(activeOnlineRoom)activeOnlineRoom.data=data;
+    if(data.clock)applyOnlineClock(data.clock);
+    if(data.clock&&data.clock.loser){
+     const loser=data.clock.loser==="w"?"Putih":"Hitam";
+     const winner=data.clock.winner==="w"?"Putih":"Hitam";
+     clockFlagged=true;stopClock();
+     statusEl.className="status is-ended";
+     statusEl.textContent="Waktu "+loser+" habis. "+winner+" menang berdasarkan waktu.";
+     showGameResult("TIME OUT",winner.toUpperCase()+" WINS");
+    }
     if(data.fen&&game.fen()!==data.fen){
      game.load(data.fen);selectedSquare=null;legalMoves=[];renderBoard();updateHistory();updateGameStatus();
     }
-    if(data.status==="finished")statusEl.textContent="Permainan online selesai.";
+    if(data.status==="finished"&&!(data.clock&&data.clock.loser))statusEl.textContent="Permainan online selesai.";
     else if(activeOnlineRoom)statusEl.textContent="Online Multiplayer · "+(game.turn()===onlineColor?"Giliranmu.":"Menunggu langkah lawan.")+" Room "+roomCode+".";
    }
   },error=>setInfo("Tidak dapat membaca room: "+error.message));
@@ -3784,7 +3846,8 @@ document.addEventListener("click",event=>{
    while(snap.exists()&&attempts++<5){code=makeCode();ref=db.ref("rooms/"+code);snap=await ref.once("value");}
    if(snap.exists())throw new Error("Tidak berhasil membuat kode unik. Coba lagi.");
    const initialFen=new Chess().fen();
-   const room={hostUid:user.uid,guestUid:null,status:"waiting",fen:initialFen,turn:"w",lastMove:"",createdAt:Date.now(),updatedAt:Date.now()};
+   const initialClockMs=Number(clockPreset.value||10)*60000;
+   const room={hostUid:user.uid,guestUid:null,status:"waiting",fen:initialFen,turn:"w",lastMove:"",clock:{enabled:true,initialMs:initialClockMs,remaining:{w:initialClockMs,b:initialClockMs},active:"w",running:false,startedAt:0,updatedAt:Date.now(),loser:null},createdAt:Date.now(),updatedAt:Date.now()};
    await ref.set(room);
    codeInput.value=code;watchRoom(code,"w");
   }catch(error){setInfo("Room gagal dibuat: "+error.message);}
@@ -3828,7 +3891,8 @@ document.addEventListener("click",event=>{
   if(!activeOnlineRoom||!currentRoomRef)return;
   if(game.turn()!== (onlineColor==="w"?"b":"w"))return;
   const finished=game.game_over();
-  currentRoomRef.update({fen:game.fen(),turn:game.turn(),lastMove:move.san||"",status:finished?"finished":"playing",updatedAt:Date.now()})
+  const clockUpdate=clockEnabled?{clock:{enabled:true,initialMs:clockInitialMs,remaining:{w:clockRemaining.w,b:clockRemaining.b},active:game.turn(),running:!finished&&!clockPaused,startedAt:firebase.database.ServerValue.TIMESTAMP,updatedAt:firebase.database.ServerValue.TIMESTAMP,loser:null}}:{};
+  currentRoomRef.update({fen:game.fen(),turn:game.turn(),lastMove:move.san||"",status:finished?"finished":"playing",...clockUpdate,updatedAt:Date.now()})
    .catch(error=>{statusEl.textContent="Langkah belum tersinkron: "+error.message;});
  };
  document.getElementById("openOnlineMenu").addEventListener("click",showOnlineMenu);
