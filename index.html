@@ -3833,8 +3833,9 @@ document.addEventListener("click",event=>{
     if(data.fen&&game.fen()!==data.fen){
      game.load(data.fen);selectedSquare=null;legalMoves=[];renderBoard();updateHistory();updateGameStatus();
     }
-    if(data.status==="finished"&&!(data.clock&&data.clock.loser))statusEl.textContent="Permainan online selesai.";
-    else if(activeOnlineRoom)statusEl.textContent="Online Multiplayer · "+(game.turn()===onlineColor?"Giliranmu.":"Menunggu langkah lawan.")+" Room "+roomCode+".";
+    if(data.status==="finished"){
+     if(!(data.clock&&data.clock.loser))statusEl.textContent="Permainan online selesai.";
+    }else if(activeOnlineRoom)statusEl.textContent="Online Multiplayer · "+(game.turn()===onlineColor?"Giliranmu.":"Menunggu langkah lawan.")+" Room "+roomCode+".";
    }
   },error=>setInfo("Tidak dapat membaca room: "+error.message));
  }
