@@ -2025,7 +2025,7 @@ function animatePieceToSquare(from,to,moveResult){
 }
 
 function isComputerMode(){ return modeEl.value==="computer"; }
-function isHumanTurn(){ return !isComputerMode() || game.turn()===sideEl.value; }
+function isHumanTurn(){ if(typeof window.onlineIsHumanTurn==="function"&&!window.onlineIsHumanTurn())return false; return !isComputerMode() || game.turn()===sideEl.value; }
 function scheduleComputerTurn(){
  if(!isComputerMode() || game.game_over() || clockFlagged || isHumanTurn())return;
  if(computerTurnTimer)clearTimeout(computerTurnTimer);
@@ -3710,10 +3710,8 @@ document.addEventListener("click",event=>{
  const codeInput=document.getElementById("onlineRoomCode");
  const copyBtn=document.getElementById("onlineCopyCode");
  let auth=null,db=null,currentRoomRef=null,activeOnlineRoom=null,onlineColor=null,onlineGameStarted=false;
- const previousHumanTurn=window.isHumanTurn;
- window.isHumanTurn=function(){
-  if(activeOnlineRoom)return game.turn()===onlineColor;
-  return typeof previousHumanTurn==="function"?previousHumanTurn():true;
+ window.onlineIsHumanTurn=function(){
+  return !activeOnlineRoom || game.turn()===onlineColor;
  };
  const setInfo=(message)=>{if(info)info.textContent=message;};
  const makeCode=()=>{const chars="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";let value="";for(let i=0;i<6;i++)value+=chars[Math.floor(Math.random()*chars.length)];return value;};
