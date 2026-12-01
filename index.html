@@ -3392,14 +3392,25 @@ document.addEventListener("click",event=>{
   showMenuTab("menuPuzzle");renderLevels();
  }
  const levelGrid=$("puzzleLevelsGrid");
- if(levelGrid)levelGrid.addEventListener("click",event=>{
-  const levelBtn=event.target.closest&&event.target.closest("button.puzzle-level-btn[data-level]");
-  if(!levelBtn||!levelGrid.contains(levelBtn)||levelBtn.disabled)return;
-  event.preventDefault();event.stopPropagation();
+ function activatePuzzleLevel(event){
+  const levelBtn=event.target&&event.target.closest&&event.target.closest("button.puzzle-level-btn[data-level]");
+  if(!levelBtn||!levelGrid||!levelGrid.contains(levelBtn)||levelBtn.disabled)return false;
   const level=Number(levelBtn.dataset.level);
-  if(!Number.isInteger(level)||level<1||level>TOTAL)return;
+  if(!Number.isInteger(level)||level<1||level>TOTAL)return false;
+  event.preventDefault();
+  event.stopPropagation();
   startLevel(level);
- },true);
+  return true;
+ }
+ if(levelGrid){
+  // iOS Safari: mulai dari pointerup agar tap tidak bergantung pada click delegation.
+  levelGrid.addEventListener("pointerup",event=>{activatePuzzleLevel(event);},true);
+  // Tetap dukung aktivasi keyboard/aksesibilitas; click dari tap sudah ditangani pointerup.
+  levelGrid.addEventListener("click",event=>{
+   if(event.detail!==0)return;
+   activatePuzzleLevel(event);
+  },true);
+ }
  document.addEventListener("click",event=>{
   if(event.target.closest&&event.target.closest("#startDailyPuzzle")){event.preventDefault();event.stopImmediatePropagation();startLevel(progress.unlocked);return;}
   if(event.target.closest&&event.target.closest("#backToMenu")&&modeEl.value==="puzzle"){event.preventDefault();event.stopImmediatePropagation();backToPuzzleMenu();return;}
