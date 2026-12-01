@@ -77,6 +77,15 @@ body{
 .setup-card label{display:block;font-size:12px;color:#c9b9c0;margin-bottom:9px}
 .setup-card select{width:100%;max-width:none;padding:13px}
 .setup-card input[type=range]{width:100%;accent-color:#d4a36d}
+.computer-level-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.computer-level-choice{position:relative;min-width:0;min-height:54px;padding:8px 3px;border:1px solid #66545d;border-radius:10px;background:#30262e;color:#e9dce2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;font-weight:700}
+.computer-level-choice small{font-size:9px;font-weight:400;color:#c9b9c0}
+.computer-level-choice.active{border-color:#8bcfff;background:linear-gradient(145deg,#294655,#34414c);color:#e4f6ff;box-shadow:0 0 12px rgba(72,166,211,.2)}
+.computer-level-choice.completed:after{content:"✓";position:absolute;right:5px;top:3px;color:#9de0b0;font-size:10px}
+.computer-level-choice:disabled{opacity:.48;cursor:not-allowed;background:#211d23}
+.computer-level-choice:disabled small{color:#9c9298}
+.computer-level-progress{margin:8px 0 0!important;font-size:10px!important;color:#a9cfe0!important;text-align:center}
+@media(max-width:360px){.computer-level-grid{gap:5px}.computer-level-choice{min-height:49px;font-size:11px}}
 .play-as{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
 .play-as button{padding:10px 4px}
 .play-as button.active{background:#8e5d3c;border-color:#d6a875}
@@ -780,8 +789,10 @@ button:disabled{opacity:.5}
   </div>
  </div>
  <div class="setup-card">
-  <label for="computerLevel">Difficulty level · <strong id="computerLevelName">Pemula</strong></label>
-  <input id="computerLevel" type="range" min="1" max="10" step="1" value="1" aria-label="Level komputer">
+  <label>Level komputer · <strong id="computerLevelName">Pemula</strong></label>
+  <input id="computerLevel" type="hidden" value="1">
+  <div id="computerLevelGrid" class="computer-level-grid" role="group" aria-label="Pilih level komputer"></div>
+  <p id="computerLevelProgress" class="computer-level-progress" role="status" aria-live="polite"></p>
  </div>
  <div class="setup-card">
   <div class="stats-row">
@@ -1005,6 +1016,7 @@ function recordComputerResult(title,reason){
  }
  try{localStorage.setItem(STATS_KEY,JSON.stringify(stats));}catch(error){}
  updateComputerStats();
+ completeComputerLevel();
 }
 
 function readPuzzleStats(){
@@ -2225,6 +2237,51 @@ modeEl.addEventListener("change",()=>{
  scheduleComputerTurn();
 });
 const computerLevelNames=["Pemula","Mudah","Santai","Menengah","Cukup Kuat","Kuat","Sangat Kuat","Ahli","Master","Champion"];
+const COMPUTER_PROGRESS_KEY="aiChessCompanionComputerProgressV1";
+let computerProgress={unlocked:1,completed:[]};
+function readComputerProgress(){
+ try{
+  const saved=JSON.parse(localStorage.getItem(COMPUTER_PROGRESS_KEY)||"null");
+  if(!saved||typeof saved!=="object"||Array.isArray(saved))return {unlocked:1,completed:[]};
+  const completed=Array.isArray(saved.completed)?[...new Set(saved.completed.filter(n=>Number.isInteger(n)&&n>=1&&n<=10))].sort((a,b)=>a-b):[];
+  const contiguous=completed.every((n,index)=>n===index+1);
+  const unlocked=Math.min(10,Math.max(1,Number(saved.unlocked)||1));
+  if(!contiguous||unlocked!==Math.min(10,completed.length+1))return {unlocked:1,completed:[]};
+  return {unlocked,completed};
+ }catch(error){return {unlocked:1,completed:[]};}
+}
+computerProgress=readComputerProgress();
+function saveComputerProgress(){try{localStorage.setItem(COMPUTER_PROGRESS_KEY,JSON.stringify(computerProgress));}catch(error){}}
+function isComputerLevelUnlocked(level){return Number.isInteger(level)&&level>=1&&level<=computerProgress.unlocked;}
+function renderComputerLevels(){
+ const grid=document.getElementById("computerLevelGrid");if(!grid)return;
+ const fragment=document.createDocumentFragment(),selected=Number(computerLevelEl.value)||1;
+ for(let n=1;n<=10;n++){
+  const unlocked=isComputerLevelUnlocked(n),completed=computerProgress.completed.includes(n);
+  const button=document.createElement("button");button.type="button";button.className="computer-level-choice"+(selected===n?" active":"")+(completed?" completed":"");
+  button.dataset.computerLevel=String(n);button.disabled=!unlocked;
+  button.setAttribute("aria-pressed",String(selected===n));
+  button.setAttribute("aria-label","Level "+n+" "+computerLevelNames[n-1]+(completed?", selesai":unlocked?", terbuka":", terkunci"));
+  const name=document.createElement("span");name.textContent=unlocked?(completed?"✓ ":"")+n:"🔒";
+  const label=document.createElement("small");label.textContent=unlocked?computerLevelNames[n-1]:"Terkunci";
+  button.append(name,label);fragment.appendChild(button);
+ }
+ grid.replaceChildren(fragment);
+ const progress=document.getElementById("computerLevelProgress");
+ if(progress)progress.textContent=computerProgress.unlocked>=10?"Semua 10 level telah terbuka.":computerProgress.completed.length+" dari 10 level selesai · Selesaikan satu pertandingan untuk membuka level "+computerProgress.unlocked+".";
+}
+function selectComputerLevel(level){
+ if(!isComputerLevelUnlocked(level))return false;
+ computerLevelEl.value=String(level);document.getElementById("computerLevelName").textContent=computerLevelNames[level-1];
+ renderComputerLevels();updatePlayerProfile();return true;
+}
+function completeComputerLevel(){
+ if(modeEl.value!=="computer")return;
+ const level=Math.max(1,Math.min(10,Number(computerLevelEl.value)||1));
+ if(!computerProgress.completed.includes(level)){computerProgress.completed.push(level);computerProgress.completed.sort((a,b)=>a-b);}
+ computerProgress.unlocked=Math.min(10,Math.max(computerProgress.unlocked,level+1));
+ saveComputerProgress();renderComputerLevels();
+}
 let selectedComputerSide="w";
 document.querySelectorAll("[data-play-as]").forEach(button=>{
  button.addEventListener("click",()=>{
@@ -2233,9 +2290,9 @@ document.querySelectorAll("[data-play-as]").forEach(button=>{
   selectedComputerSide=button.dataset.playAs;
  });
 });
-computerLevelEl.addEventListener("input",()=>{
- document.getElementById("computerLevelName").textContent=computerLevelNames[Number(computerLevelEl.value)-1];
- updatePlayerProfile();
+document.getElementById("computerLevelGrid").addEventListener("click",event=>{
+ const button=event.target.closest("button[data-computer-level]");if(!button||button.disabled)return;
+ selectComputerLevel(Number(button.dataset.computerLevel));
 });
 
 // =====================================
@@ -2725,6 +2782,9 @@ function getDailyPuzzle(){
  return dailyPuzzles[((day%dailyPuzzles.length)+dailyPuzzles.length)%dailyPuzzles.length];
 }
 function openGameMode(mode){
+ if(mode==="computer"&&!isComputerLevelUnlocked(Number(computerLevelEl.value)||1)){
+  renderComputerLevels();document.getElementById("computerSetup").style.display="flex";document.getElementById("modeMenu").style.display="none";return;
+ }
  document.getElementById("modeMenu").style.display="none";
  document.getElementById("computerSetup").style.display="none";
  if(mode==="computer"){
@@ -2770,7 +2830,7 @@ document.querySelectorAll(".mode-choice").forEach(button=>{
  button.addEventListener("click",()=>{
   const mode=button.dataset.mode;
   if(mode==="computer"){
-   updateComputerStats();
+   updateComputerStats();renderComputerLevels();
    document.getElementById("modeMenu").style.display="none";
    document.getElementById("computerSetup").style.display="flex";
    return;
@@ -2784,6 +2844,7 @@ document.getElementById("backFromComputerSetup").addEventListener("click",()=>{
  showMenuTab("menuHome");
 });
 document.getElementById("startComputer").addEventListener("click",()=>{
+ if(!isComputerLevelUnlocked(Number(computerLevelEl.value)||1)){renderComputerLevels();return;}
  openGameMode("computer");
 });
 resumeSavedGameBtn.addEventListener("click",restoreSavedGame);
@@ -2868,7 +2929,7 @@ document.addEventListener("click",event=>{
  "use strict";
  const root=document.getElementById("modeMenu");if(!root||root.dataset.enhancementsReady==="true")return;root.dataset.enhancementsReady="true";
  const $=id=>document.getElementById(id),PREF="aiChessCompanionMenuPrefsV1";
- const KEYS=["aiChessCompanionSavedGameV1","aiChessCompanionBoardThemeV1","aiChessCompanionPieceThemeV1","aiChessCompanionPuzzleStatsV1","aiChessCompanionPuzzleProgressV2","aiChessCompanionPuzzleProgressV3","aiChessCompanionSoundEnabledV1","aiChessCompanionSoundCategoriesV1","aiChessCompanionVolumeV1","aiChessCompanionAnimationSpeedV1","aiChessCompanionCoordinatesV1","aiChessCompanionBoardOrientationV1","aiChessCompanionStatsV1","aiChessMenuSettingsOpenV1",PREF];
+ const KEYS=["aiChessCompanionSavedGameV1","aiChessCompanionBoardThemeV1","aiChessCompanionPieceThemeV1","aiChessCompanionPuzzleStatsV1","aiChessCompanionPuzzleProgressV2","aiChessCompanionPuzzleProgressV3","aiChessCompanionSoundEnabledV1","aiChessCompanionSoundCategoriesV1","aiChessCompanionVolumeV1","aiChessCompanionAnimationSpeedV1","aiChessCompanionCoordinatesV1","aiChessCompanionBoardOrientationV1","aiChessCompanionStatsV1","aiChessCompanionComputerProgressV1","aiChessMenuSettingsOpenV1",PREF];
  const readPrefs=()=>{try{const x=JSON.parse(localStorage.getItem(PREF)||"{}");return x&&typeof x==="object"?x:{}}catch(e){return {}}};
  let prefs=readPrefs();function savePrefs(){try{localStorage.setItem(PREF,JSON.stringify(prefs))}catch(e){}}
  function applyPrefs(){const scale=["0.92","1","1.08","1.16"].includes(String(prefs.scale))?String(prefs.scale):"1";root.style.setProperty("--menu-text-scale",scale);root.classList.toggle("menu-compact",prefs.compact===true);root.classList.toggle("menu-reduced-motion",prefs.motion===true);root.classList.toggle("menu-high-contrast",prefs.contrast===true);root.classList.toggle("menu-large-targets",prefs.largeTargets===true);if($("menuTextScale"))$("menuTextScale").value=scale;[["menuCompactToggle","compact"],["menuMotionToggle","motion"],["menuContrastToggle","contrast"],["menuLargeTargetsToggle","largeTargets"]].forEach(([id,k])=>{const b=$(id);if(b){const on=prefs[k]===true;b.textContent=on?"Aktif":"Mati";b.setAttribute("aria-pressed",String(on))}})}
@@ -2916,7 +2977,7 @@ document.addEventListener("click",event=>{
 
  const status=m=>{const el=$("menuBackupStatus");if(el){el.textContent=m;el.setAttribute("role","status");el.setAttribute("aria-live","polite");el.setAttribute("aria-atomic","true");}};
  if($("menuExportData"))$("menuExportData").addEventListener("click",()=>{try{const data={};KEYS.forEach(k=>{const v=localStorage.getItem(k);if(v!==null)data[k]=v});const blob=new Blob([JSON.stringify({app:"AI Chess Companion",appVersion:"140",format:2,createdAt:new Date().toISOString(),summary:{groups:Object.keys(data).length,characters:Object.values(data).reduce((sum,value)=>sum+value.length,0)},data},null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="ai-chess-companion-backup-"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);status("Cadangan lengkap berhasil disiapkan ("+Object.keys(data).length+" kelompok data).")}catch(e){status("Ekspor gagal. Periksa ruang penyimpanan perangkat.")}});
- const JSON_KEYS=new Set(["aiChessCompanionSavedGameV1","aiChessCompanionPuzzleStatsV1","aiChessCompanionPuzzleProgressV2","aiChessCompanionPuzzleProgressV3","aiChessCompanionSoundCategoriesV1","aiChessCompanionStatsV1","aiChessMenuSettingsOpenV1",PREF]);
+ const JSON_KEYS=new Set(["aiChessCompanionSavedGameV1","aiChessCompanionPuzzleStatsV1","aiChessCompanionPuzzleProgressV2","aiChessCompanionPuzzleProgressV3","aiChessCompanionSoundCategoriesV1","aiChessCompanionStatsV1","aiChessCompanionComputerProgressV1","aiChessMenuSettingsOpenV1",PREF]);
  function validateBackupValue(key,value){if(typeof value!=="string")throw Error("Data cadangan tidak valid: "+key);
   if(key==="aiChessCompanionBoardThemeV1"&&!boardThemeCatalog.some(item=>item.id===value))throw Error("Tema papan dalam cadangan tidak dikenal.");
   if(key==="aiChessCompanionPieceThemeV1"&&!pieceThemeCatalog.some(item=>item.id===value))throw Error("Tema bidak dalam cadangan tidak dikenal.");
@@ -2927,6 +2988,7 @@ document.addEventListener("click",event=>{
   if(key==="aiChessCompanionVolumeV1"&&(!Number.isInteger(Number(value))||Number(value)<0||Number(value)>100))throw Error("Volume suara dalam cadangan tidak valid.");
   if(!JSON_KEYS.has(key))return value;let parsed;try{parsed=JSON.parse(value)}catch(e){throw Error("Data cadangan rusak: "+key)}if(!parsed||typeof parsed!=="object"||Array.isArray(parsed))throw Error("Struktur data tidak valid: "+key);if(key==="aiChessCompanionSavedGameV1"){if(!Array.isArray(parsed.moves)||!parsed.moves.length||parsed.moves.length>5000||!["analysis","computer","two"].includes(parsed.mode))throw Error("Permainan tersimpan dalam cadangan tidak valid.");if(parsed.side!==undefined&&!["w","b"].includes(parsed.side))throw Error("Sisi permainan dalam cadangan tidak valid.");if(parsed.orientation!==undefined&&!["w","b"].includes(parsed.orientation))throw Error("Orientasi papan dalam cadangan tidak valid.");if(parsed.computerLevel!==undefined&&(!Number.isInteger(Number(parsed.computerLevel))||Number(parsed.computerLevel)<1||Number(parsed.computerLevel)>10))throw Error("Level komputer dalam cadangan tidak valid.");if(parsed.clockPreset!==undefined&&!["3","5","10","15"].includes(String(parsed.clockPreset)))throw Error("Pengaturan jam dalam cadangan tidak valid.");if(parsed.clockEnabled!==undefined&&typeof parsed.clockEnabled!=="boolean")throw Error("Status jam dalam cadangan tidak valid.");if(parsed.theme!==undefined&&!boardThemeCatalog.some(item=>item.id===parsed.theme))throw Error("Tema papan dalam cadangan tidak valid.");if(parsed.pieceTheme!==undefined&&!pieceThemeCatalog.some(item=>item.id===parsed.pieceTheme))throw Error("Tema bidak dalam cadangan tidak valid.");if(parsed.clockRemaining!==undefined){const remaining=parsed.clockRemaining,maxMs=Number(parsed.clockPreset||10)*60000;if(!remaining||typeof remaining!=="object"||Array.isArray(remaining)||!Object.prototype.hasOwnProperty.call(remaining,"w")||!Object.prototype.hasOwnProperty.call(remaining,"b")||!Number.isFinite(Number(remaining.w))||!Number.isFinite(Number(remaining.b))||Number(remaining.w)<0||Number(remaining.b)<0||Number(remaining.w)>maxMs||Number(remaining.b)>maxMs)throw Error("Sisa waktu dalam cadangan tidak valid.");}if(parsed.matchElapsedMs!==undefined&&(!Number.isFinite(Number(parsed.matchElapsedMs))||Number(parsed.matchElapsedMs)<0))throw Error("Durasi permainan dalam cadangan tidak valid.");const verifier=new Chess();for(const move of parsed.moves){if(!move||typeof move.from!=="string"||!/^[a-h][1-8]$/.test(move.from)||typeof move.to!=="string"||!/^[a-h][1-8]$/.test(move.to)||(move.promotion!==undefined&&!["q","r","b","n"].includes(move.promotion)))throw Error("Riwayat langkah dalam cadangan tidak valid.");if(!verifier.move({from:move.from,to:move.to,promotion:move.promotion||"q"}))throw Error("Riwayat permainan dalam cadangan tidak legal.");}if(verifier.game_over())throw Error("Permainan dalam cadangan sudah berakhir dan tidak dapat dilanjutkan.");}if(key.includes("PuzzleProgress")&&(!Number.isFinite(Number(parsed.unlocked))||!Array.isArray(parsed.solved)))throw Error("Progres puzzle tidak valid.");if(key==="aiChessCompanionPuzzleStatsV1"&&parsed.solved!==undefined&&!Number.isFinite(Number(parsed.solved)))throw Error("Statistik puzzle tidak valid.");if(key==="aiChessCompanionStatsV1"){const values=["played","won","lost"].map(k=>parsed[k]===undefined?0:Number(parsed[k]));if(values.some(n=>!Number.isSafeInteger(n)||n<0)||values[1]>values[0]||values[2]>values[0]||values[1]+values[2]>values[0])throw Error("Statistik permainan tidak valid.");}
   if(key==="aiChessCompanionPuzzleStatsV1"&&parsed.solved!==undefined&&(!Number.isSafeInteger(Number(parsed.solved))||Number(parsed.solved)<0))throw Error("Statistik puzzle tidak valid.");
+  if(key==="aiChessCompanionComputerProgressV1"){const completed=parsed.completed,unlocked=Number(parsed.unlocked);if(!Array.isArray(completed)||completed.length>10||completed.some(n=>!Number.isInteger(n)||n<1||n>10)||new Set(completed).size!==completed.length||completed.some((n,i)=>n!==i+1)||!Number.isInteger(unlocked)||unlocked<1||unlocked>10||unlocked!==Math.min(10,completed.length+1))throw Error("Progres level komputer tidak valid.");}
   if(key.includes("PuzzleProgress")){const solved=parsed.solved,unlocked=Number(parsed.unlocked);if(!Number.isInteger(unlocked)||unlocked<1||unlocked>500||!Array.isArray(solved)||solved.length>500||solved.some(n=>!Number.isInteger(n)||n<1||n>500)||new Set(solved).size!==solved.length||solved.some(n=>n>unlocked)||unlocked!==Math.min(500,solved.length+1))throw Error("Progres puzzle tidak valid.");}
   if(key==="aiChessCompanionSoundCategoriesV1"&&(Object.keys(parsed).some(k=>!["move","capture","check","checkmate"].includes(k))||Object.values(parsed).some(v=>typeof v!=="boolean")))throw Error("Pengaturan kategori suara tidak valid.");
   if(key==="aiChessMenuSettingsOpenV1"&&(!Array.isArray(parsed)||parsed.length>12||parsed.some(v=>typeof v!=="boolean")))throw Error("Tampilan kategori pengaturan tidak valid.");
