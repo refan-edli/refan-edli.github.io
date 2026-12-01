@@ -784,6 +784,23 @@ button:disabled{opacity:.5}
 .online-room-code{display:block;margin:8px 0;color:#a9ddff;font-size:27px;font-weight:800;letter-spacing:5px}
 @media(max-width:650px){.online-panel{padding:17px 13px}}
 </style>
+<style id="accountPageStyles">
+.main-nav{grid-template-columns:repeat(5,minmax(0,1fr))}
+.account-panel{width:100%;padding:19px 16px;border:1px solid rgba(111,177,207,.4);border-radius:16px;background:linear-gradient(145deg,rgba(43,57,68,.94),rgba(43,34,46,.98));box-shadow:0 0 22px rgba(54,158,205,.13)}
+.account-avatar{display:grid;place-items:center;width:58px;height:58px;margin:0 auto 10px;border:1px solid rgba(130,193,221,.6);border-radius:17px;background:linear-gradient(145deg,#263f4d,#3a2d3b);color:#e1f3ff;font-size:34px;text-shadow:0 0 13px rgba(77,184,230,.6);box-shadow:0 0 18px rgba(51,154,201,.22)}
+.account-panel h3{margin:0;text-align:center;color:#e8f5ff;font-size:18px}.account-panel>p{margin:8px 0 16px!important;color:#c9c0c8!important;text-align:center;line-height:1.5}
+.account-panel label{display:block;margin:11px 0 6px;color:#d5c8cf;font-size:11px}
+.account-panel input{width:100%;min-height:43px;padding:11px 12px;border:1px solid rgba(139,190,214,.35);border-radius:10px;background:#17141a;color:#f7f1e9;font:inherit;font-size:13px;outline:none}
+.account-panel input:focus{border-color:#83c8e8;box-shadow:0 0 0 2px rgba(66,171,218,.15)}
+.account-action{width:100%;min-height:45px;margin-top:11px;border:1px solid #83c9ed;border-radius:10px;background:linear-gradient(110deg,#416c85,#31516b);color:#f3f9ff;font-weight:700;box-shadow:0 0 14px rgba(75,177,225,.16)}
+.account-secondary{background:linear-gradient(110deg,#51424f,#352d3a);border-color:rgba(176,157,177,.48);color:#eee5ed;box-shadow:none}
+.account-google{background:#f7f7f7;color:#303030;border-color:#ddd;box-shadow:none}.account-google span{display:inline-grid;place-items:center;width:22px;height:22px;margin-right:7px;border-radius:50%;background:#fff;color:#4285f4;font-size:16px;font-weight:800}
+.account-or{display:flex;align-items:center;gap:10px;margin:15px 0 2px;color:#9eabb4;font-size:9px}.account-or:before,.account-or:after{content:"";height:1px;flex:1;background:rgba(180,200,214,.2)}
+.account-profile-line{display:flex;flex-direction:column;gap:4px;margin-top:10px;padding:11px;border:1px solid rgba(139,207,255,.16);border-radius:9px;background:rgba(12,16,21,.28)}.account-profile-line small{color:#9eb9c9;font-size:10px}.account-profile-line strong{color:#f2d19e;font-size:13px;overflow-wrap:anywhere}
+.account-sync-state{margin-top:12px;padding:10px;border:1px solid rgba(139,207,255,.2);border-radius:9px;background:rgba(37,62,76,.32);color:#cdeaff;font-size:11px;line-height:1.5;text-align:center}
+.account-message{min-height:24px;margin:12px 0 0!important;color:#aebbc3!important;font-size:10px!important;line-height:1.5;text-align:center}
+@media(max-width:370px){.main-nav{gap:2px;padding-left:3px;padding-right:3px}.main-nav-item small{font-size:8px}.account-panel{padding:16px 12px}}
+</style>
 
 </head>
 
@@ -982,6 +999,29 @@ button:disabled{opacity:.5}
      </div>
     </details>
    </section>
+   <section id="menuAccount" class="menu-page">
+    <p class="menu-kicker">AKUN AI CHESS COMPANION</p>
+    <div class="account-panel">
+     <div class="account-avatar" aria-hidden="true">♙</div><h3 id="accountHeading">Akun Pemain</h3>
+     <p id="accountDescription">Masuk agar progres permainan tersimpan dan bisa dibuka di perangkat lain.</p>
+     <div id="accountSignedOut">
+      <label for="accountUsername">Nama pengguna unik</label><input id="accountUsername" type="text" maxlength="20" autocomplete="nickname" placeholder="Contoh: RajaCatur27">
+      <label for="accountEmail">Email</label><input id="accountEmail" type="email" maxlength="160" autocomplete="email" placeholder="nama@email.com">
+      <label for="accountPassword">Kata sandi</label><input id="accountPassword" type="password" minlength="6" autocomplete="current-password" placeholder="Minimal 6 karakter">
+      <button id="accountEmailRegister" class="account-action" type="button">Buat Akun dengan Email</button>
+      <button id="accountEmailLogin" class="account-action account-secondary" type="button">Masuk dengan Email</button>
+      <div class="account-or"><span>ATAU</span></div>
+      <button id="accountGoogleLogin" class="account-action account-google" type="button"><span aria-hidden="true">G</span> Lanjutkan dengan Google</button>
+     </div>
+     <div id="accountSignedIn" hidden>
+      <div class="account-profile-line"><small>Nama pengguna</small><strong id="accountProfileName">—</strong></div>
+      <div class="account-profile-line"><small>Email</small><strong id="accountProfileEmail">—</strong></div>
+      <div class="account-sync-state" id="accountSyncState" role="status" aria-live="polite">Menyiapkan sinkronisasi progres…</div>
+      <button id="accountLogout" class="account-action account-secondary" type="button">Keluar dari Akun</button>
+     </div>
+     <p id="accountMessage" class="account-message" role="status" aria-live="polite">Progres puzzle, level komputer, statistik, dan pengaturan akan disimpan ke akun.</p>
+    </div>
+   </section>
    <section id="menuBoardThemes" class="menu-page theme-gallery-page"><div class="theme-gallery-header"><button class="theme-gallery-back" type="button" aria-label="Kembali ke Pengaturan">‹</button><div><strong>100 Tema Papan</strong><small>Pilih warna papan yang kamu suka</small></div></div><input id="boardThemeSearch" class="theme-gallery-search" type="search" placeholder="Cari tema papan..." aria-label="Cari tema papan"><div class="theme-gallery-search-meta"><small id="boardThemeResultCount" role="status" aria-live="polite">Memuat tema…</small><button id="boardThemeClearSearch" type="button">Hapus pencarian</button></div><div class="menu-gallery-tools"><select id="boardThemeSort" aria-label="Urutan tema"><option value="default">Urutan awal</option><option value="az">Nama A–Z</option><option value="za">Nama Z–A</option></select><button id="boardThemeRandom" type="button">Acak tema</button></div><div id="boardThemeGalleryGrid" class="theme-gallery-grid" aria-label="Daftar 100 tema papan"></div></section>
    <section id="menuPieceThemes" class="menu-page theme-gallery-page"><div class="theme-gallery-header"><button class="theme-gallery-back" type="button" aria-label="Kembali ke Pengaturan">‹</button><div><strong>100 Tema Bidak</strong><small>Pilih gaya warna bidak catur</small></div></div><input id="pieceThemeSearch" class="theme-gallery-search" type="search" placeholder="Cari tema bidak..." aria-label="Cari tema bidak"><div class="theme-gallery-search-meta"><small id="pieceThemeResultCount" role="status" aria-live="polite">Memuat tema…</small><button id="pieceThemeClearSearch" type="button">Hapus pencarian</button></div><div class="menu-gallery-tools"><select id="pieceThemeSort" aria-label="Urutan tema"><option value="default">Urutan awal</option><option value="az">Nama A–Z</option><option value="za">Nama Z–A</option></select><button id="pieceThemeRandom" type="button">Acak tema</button></div><div id="pieceThemeGalleryGrid" class="theme-gallery-grid" aria-label="Daftar 100 tema bidak"></div></section>
   </div>
@@ -990,6 +1030,7 @@ button:disabled{opacity:.5}
    <button class="main-nav-item" data-menu-tab="menuPuzzle" type="button"><span>♞</span><small>Puzzle</small></button>
    <button class="main-nav-item" data-menu-tab="menuStats" type="button"><span>▥</span><small>Statistik</small></button>
    <button class="main-nav-item" data-menu-tab="menuSettings" type="button"><span>⚙</span><small>Settings</small></button>
+   <button class="main-nav-item" data-menu-tab="menuAccount" type="button"><span>♙</span><small>Akun</small></button>
   </nav>
  </div>
 </div>
@@ -3936,5 +3977,29 @@ document.addEventListener("click",event=>{
 })();
 </script>
 
+<script id="accountAuthFeature">
+(function(){
+ "use strict";
+ const $=id=>document.getElementById(id);
+ const config={apiKey:"AIzaSyBWDqciR6_8MosxbXWiAZkaD51qq-gwoCA",authDomain:"ai-chess-companion-18b6d.firebaseapp.com",databaseURL:"https://ai-chess-companion-18b6d-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"ai-chess-companion-18b6d",storageBucket:"ai-chess-companion-18b6d.firebasestorage.app",messagingSenderId:"722727707662",appId:"1:722727707662:web:51a7ddce16f5b16f40c85f"};
+ const KEYS=["aiChessCompanionSavedGameV1","aiChessCompanionBoardThemeV1","aiChessCompanionPieceThemeV1","aiChessCompanionPuzzleStatsV1","aiChessCompanionPuzzleProgressV2","aiChessCompanionPuzzleProgressV3","aiChessCompanionSoundEnabledV1","aiChessCompanionSoundCategoriesV1","aiChessCompanionVolumeV1","aiChessCompanionAnimationSpeedV1","aiChessCompanionCoordinatesV1","aiChessCompanionBoardOrientationV1","aiChessCompanionStatsV1","aiChessCompanionComputerProgressV1","aiChessMenuSettingsOpenV1","aiChessMenuHapticsV1","aiChessMenuConfirmResetV1","aiChessCompanionMenuPrefsV1","aiChessCompanionPuzzleRecentV1"];
+ let auth,db,currentUid=null,syncBusy=false,lastSnapshot="";
+ const message=t=>{if($("accountMessage"))$("accountMessage").textContent=t;},syncMessage=t=>{if($("accountSyncState"))$("accountSyncState").textContent=t;};
+ function init(){if(!window.firebase)return false;if(!firebase.apps.length)firebase.initializeApp(config);auth=firebase.auth();db=firebase.database();return true;}
+ function readLocal(){const d={};KEYS.forEach(k=>{try{const v=localStorage.getItem(k);if(v!==null)d[k]=v;}catch(e){}});return d;}
+ function writeLocal(d){if(!d||typeof d!=="object")return;KEYS.forEach(k=>{if(typeof d[k]==="string")try{localStorage.setItem(k,d[k]);}catch(e){}});}
+ function showOut(){$("accountSignedOut").hidden=false;$("accountSignedIn").hidden=true;$("accountHeading").textContent="Akun Pemain";$("accountDescription").textContent="Masuk agar progres permainan tersimpan dan bisa dibuka di perangkat lain.";}
+ function showIn(user,p){$("accountSignedOut").hidden=true;$("accountSignedIn").hidden=false;$("accountHeading").textContent="Akun Terhubung";$("accountDescription").textContent="Akunmu aktif. Progres akan disinkronkan otomatis.";$("accountProfileName").textContent=p.username;$("accountProfileEmail").textContent=user.email||"Email tidak tersedia";}
+ async function claimName(user){const raw=($("accountUsername").value||user.displayName||"").trim();if(!/^[A-Za-z0-9_]{3,20}$/.test(raw))throw Error("Nama pengguna harus 3–20 karakter, hanya huruf, angka, dan garis bawah.");const key=raw.toLowerCase(),ref=db.ref("usernames/"+key),tx=await ref.transaction(v=>v===null||v===user.uid?user.uid:undefined);if(!tx.committed)throw Error("Nama pengguna sudah dipakai. Pilih nama lain.");const p={username:raw,usernameKey:key,updatedAt:firebase.database.ServerValue.TIMESTAMP};await db.ref("users/"+user.uid+"/profile").update(p);return p;}
+ async function sync(user){if(syncBusy)return;syncBusy=true;currentUid=user.uid;try{const ref=db.ref("users/"+user.uid+"/progress"),snap=await ref.once("value"),cloud=snap.val(),local=readLocal();if(cloud&&cloud.data){writeLocal(cloud.data);lastSnapshot=JSON.stringify(readLocal());syncMessage("Progres akun berhasil dipulihkan dan sinkronisasi aktif.");if(typeof updateResumeButton==="function")updateResumeButton();if(typeof updateMenuStats==="function")updateMenuStats();}else{await ref.set({data:local,updatedAt:firebase.database.ServerValue.TIMESTAMP});lastSnapshot=JSON.stringify(local);syncMessage("Progres perangkat berhasil disimpan ke akun.");}}catch(e){syncMessage("Akun aktif, sinkronisasi gagal: "+(e.message||"periksa aturan Firebase."));}finally{syncBusy=false;}}
+ async function persist(){const u=auth&&auth.currentUser;if(!u||u.isAnonymous||!currentUid||syncBusy)return;const local=readLocal(),str=JSON.stringify(local);if(str===lastSnapshot)return;syncBusy=true;try{await db.ref("users/"+u.uid+"/progress").set({data:local,updatedAt:firebase.database.ServerValue.TIMESTAMP});lastSnapshot=str;syncMessage("Progres tersimpan otomatis.");}catch(e){syncMessage("Gagal menyimpan progres: "+(e.message||"periksa koneksi."));}finally{syncBusy=false;}}
+ async function signedIn(user){if(!user||user.isAnonymous){currentUid=null;showOut();return;}try{const snap=await db.ref("users/"+user.uid+"/profile").once("value");let p=snap.val();if(!p||!p.username){$("accountSignedOut").hidden=false;$("accountSignedIn").hidden=true;$("accountHeading").textContent="Pilih Nama Pengguna";$("accountDescription").textContent="Tentukan nama unik yang akan terlihat oleh pemain lain.";$("accountUsername").value=user.displayName||"";message("Akun sudah masuk. Pilih nama pengguna yang belum dipakai.");let btn=$("accountSaveUsername");if(!btn){btn=document.createElement("button");btn.id="accountSaveUsername";btn.className="account-action";btn.type="button";btn.textContent="Simpan Nama Pengguna";$("accountSignedOut").appendChild(btn);}btn.hidden=false;btn.onclick=async()=>{try{btn.disabled=true;const profile=await claimName(user);btn.hidden=true;showIn(user,profile);await sync(user);message("Nama pengguna berhasil disimpan.");}catch(e){message(e.message||"Gagal menyimpan nama.");}finally{btn.disabled=false;}};return;}showIn(user,p);await sync(user);message("Kamu sudah masuk. Progres tersimpan otomatis.");}catch(e){message("Gagal memuat profil: "+(e.message||"periksa koneksi."));}}
+ async function register(){try{if(!init())throw Error("Firebase belum termuat.");const name=$("accountUsername").value.trim(),email=$("accountEmail").value.trim(),pw=$("accountPassword").value;if(!/^[A-Za-z0-9_]{3,20}$/.test(name))throw Error("Nama pengguna harus 3–20 karakter, huruf, angka, atau garis bawah.");if(pw.length<6)throw Error("Kata sandi minimal 6 karakter.");const c=await auth.createUserWithEmailAndPassword(email,pw);await claimName(c.user);await signedIn(c.user);}catch(e){message(e.message||"Pendaftaran gagal.");}}
+ async function login(){try{if(!init())throw Error("Firebase belum termuat.");const c=await auth.signInWithEmailAndPassword($("accountEmail").value.trim(),$("accountPassword").value);await signedIn(c.user);}catch(e){message(e.message||"Login gagal.");}}
+ async function google(){try{if(!init())throw Error("Firebase belum termuat.");const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:"select_account"});const c=await auth.signInWithPopup(p);await signedIn(c.user);}catch(e){message(e.message||"Login Google gagal. Periksa metode Google di Firebase Authentication.");}}
+ function start(){if(!init()){message("Firebase belum termuat. Periksa koneksi.");return;}auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(()=>{});$("accountEmailRegister").addEventListener("click",register);$("accountEmailLogin").addEventListener("click",login);$("accountGoogleLogin").addEventListener("click",google);$("accountLogout").addEventListener("click",async()=>{try{await auth.signOut();currentUid=null;lastSnapshot="";showOut();message("Kamu sudah keluar dari akun.");}catch(e){message("Tidak dapat keluar: "+e.message);}});auth.onAuthStateChanged(u=>{if(u&&!u.isAnonymous)signedIn(u);else{currentUid=null;showOut();}});setInterval(persist,8000);}
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
+})();
+</script>
 </body>
 </html>
