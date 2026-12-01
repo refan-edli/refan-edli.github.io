@@ -274,6 +274,7 @@ select{max-width:125px}
 .dark .coord{color:#f2d8bc}
 .side-picker{display:flex;align-items:stretch;justify-content:stretch;gap:0;margin:0;padding:0;color:#d3c5ca;font-size:12px}
 .side-picker select{display:block;width:100%;min-width:0;max-width:none;height:40px;min-height:40px;margin:0;padding:0 24px 0 9px;box-sizing:border-box;text-align:center;text-align-last:center;line-height:normal;vertical-align:top}
+.app.online-match .controls{display:none!important}
 .controls{
  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
  gap:8px;margin-top:10px;
@@ -3001,6 +3002,9 @@ function getDailyPuzzle(){
  return dailyPuzzles[((day%dailyPuzzles.length)+dailyPuzzles.length)%dailyPuzzles.length];
 }
 function openGameMode(mode){
+ document.querySelector(".app").classList.remove("online-match");
+ document.getElementById("undo").disabled=false;
+ document.getElementById("reset").disabled=false;
  if(mode==="computer"&&!isComputerLevelUnlocked(Number(computerLevelEl.value)||1)){
   renderComputerLevels();document.getElementById("computerSetup").style.display="flex";document.getElementById("modeMenu").style.display="none";return;
  }
@@ -3796,7 +3800,9 @@ document.addEventListener("click",event=>{
   onlineColor=color;onlineGameStarted=true;
   document.getElementById("modeMenu").style.display="none";
   document.getElementById("computerSetup").style.display="none";
-  document.querySelector(".app").classList.add("active");
+  document.querySelector(".app").classList.add("active","online-match");
+  document.getElementById("undo").disabled=true;
+  document.getElementById("reset").disabled=true;
   modeEl.value="two";sideEl.value=color;orientation=color;
   game.load(roomData.fen||new Chess().fen());
   selectedSquare=null;legalMoves=[];
