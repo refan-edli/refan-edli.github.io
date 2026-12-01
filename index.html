@@ -878,6 +878,8 @@ button:disabled{opacity:.5}
       <div class="settings-group settings-sound-row"><div><strong>Kontras tinggi menu</strong><span>Perjelas batas dan teks halaman menu saja</span></div><button id="menuContrastToggle" type="button" aria-pressed="false">Mati</button></div>
       <div class="settings-group settings-sound-row"><div><strong>Tombol menu besar</strong><span>Perluas area sentuh kontrol halaman menu</span></div><button id="menuLargeTargetsToggle" type="button" aria-pressed="false">Mati</button></div>
       <div class="settings-group"><strong>Preferensi menu</strong><span>Kembalikan ukuran tulisan, jarak, animasi, dan aksesibilitas menu ke setelan awal.</span><button id="menuPrefsReset" type="button">Reset preferensi menu</button></div>
+      <div class="settings-group settings-sound-row"><div><strong>Getaran notifikasi</strong><span>Getaran singkat saat puzzle berhasil, jika perangkat mendukungnya.</span></div><button id="menuHapticsToggle" type="button" aria-pressed="false">Mati</button></div>
+      <div class="settings-group settings-sound-row"><div><strong>Konfirmasi hapus statistik</strong><span>Minta konfirmasi sebelum catatan statistik dihapus.</span></div><button id="menuConfirmResetToggle" type="button" aria-pressed="true">Aktif</button></div>
      </div>
     </details>
     <details class="settings-category">
@@ -3079,7 +3081,7 @@ document.addEventListener("click",event=>{
  "use strict";
  const root=document.getElementById("modeMenu");if(!root||root.dataset.enhancementsReady==="true")return;root.dataset.enhancementsReady="true";
  const $=id=>document.getElementById(id),PREF="aiChessCompanionMenuPrefsV1";
- const KEYS=["aiChessCompanionSavedGameV1","aiChessCompanionBoardThemeV1","aiChessCompanionPieceThemeV1","aiChessCompanionPuzzleStatsV1","aiChessCompanionPuzzleProgressV2","aiChessCompanionPuzzleProgressV3","aiChessCompanionSoundEnabledV1","aiChessCompanionSoundCategoriesV1","aiChessCompanionVolumeV1","aiChessCompanionAnimationSpeedV1","aiChessCompanionCoordinatesV1","aiChessCompanionBoardOrientationV1","aiChessCompanionStatsV1","aiChessCompanionComputerProgressV1","aiChessMenuSettingsOpenV1",PREF];
+ const KEYS=["aiChessCompanionSavedGameV1","aiChessCompanionBoardThemeV1","aiChessCompanionPieceThemeV1","aiChessCompanionPuzzleStatsV1","aiChessCompanionPuzzleProgressV2","aiChessCompanionPuzzleProgressV3","aiChessCompanionSoundEnabledV1","aiChessCompanionSoundCategoriesV1","aiChessCompanionVolumeV1","aiChessCompanionAnimationSpeedV1","aiChessCompanionCoordinatesV1","aiChessCompanionBoardOrientationV1","aiChessCompanionStatsV1","aiChessCompanionComputerProgressV1","aiChessMenuSettingsOpenV1","aiChessMenuHapticsV1","aiChessMenuConfirmResetV1",PREF];
  const readPrefs=()=>{try{const x=JSON.parse(localStorage.getItem(PREF)||"{}");return x&&typeof x==="object"?x:{}}catch(e){return {}}};
  let prefs=readPrefs();function savePrefs(){try{localStorage.setItem(PREF,JSON.stringify(prefs))}catch(e){}}
  function applyPrefs(){const scale=["0.92","1","1.08","1.16"].includes(String(prefs.scale))?String(prefs.scale):"1";root.style.setProperty("--menu-text-scale",scale);root.classList.toggle("menu-compact",prefs.compact===true);root.classList.toggle("menu-reduced-motion",prefs.motion===true);root.classList.toggle("menu-high-contrast",prefs.contrast===true);root.classList.toggle("menu-large-targets",prefs.largeTargets===true);if($("menuTextScale"))$("menuTextScale").value=scale;[["menuCompactToggle","compact"],["menuMotionToggle","motion"],["menuContrastToggle","contrast"],["menuLargeTargetsToggle","largeTargets"]].forEach(([id,k])=>{const b=$(id);if(b){const on=prefs[k]===true;b.textContent=on?"Aktif":"Mati";b.setAttribute("aria-pressed",String(on))}})}
@@ -3483,6 +3485,35 @@ document.addEventListener("click",event=>{
  const themeBack=[...root.querySelectorAll(".theme-gallery-back")];themeBack.forEach(button=>button.setAttribute("aria-keyshortcuts","Alt+ArrowLeft"));
  root.addEventListener("keydown",event=>{if(event.altKey&&event.key==="ArrowLeft"&&root.querySelector(".theme-gallery-page.active")){event.preventDefault();root.querySelector(".theme-gallery-back")?.click();}});
  updateHelpCount();
+})();
+</script>
+<script id="menuExtraSafetyPrefs">
+(()=>{"use strict";
+ const $=id=>document.getElementById(id);
+ const HAPTIC_KEY="aiChessMenuHapticsV1",CONFIRM_KEY="aiChessMenuConfirmResetV1";
+ const read=(key,fallback)=>{try{const v=localStorage.getItem(key);return v===null?fallback:v==="true"}catch(e){return fallback}};
+ const write=(key,value)=>{try{localStorage.setItem(key,String(value))}catch(e){}};
+ let haptics=read(HAPTIC_KEY,false),confirmReset=read(CONFIRM_KEY,true);
+ const paint=(id,value,on,off)=>{const b=$(id);if(!b)return;b.textContent=value?on:off;b.setAttribute("aria-pressed",String(value));};
+ paint("menuHapticsToggle",haptics,"Aktif","Mati");
+ paint("menuConfirmResetToggle",confirmReset,"Aktif","Mati");
+ $("menuHapticsToggle")?.addEventListener("click",()=>{haptics=!haptics;write(HAPTIC_KEY,haptics);paint("menuHapticsToggle",haptics,"Aktif","Mati");});
+ $("menuConfirmResetToggle")?.addEventListener("click",()=>{confirmReset=!confirmReset;write(CONFIRM_KEY,confirmReset);paint("menuConfirmResetToggle",confirmReset,"Aktif","Mati");});
+ const result=$("resultOverlay");
+ if(result&&window.MutationObserver){
+  let previous=false;
+  const observer=new MutationObserver(()=>{
+   const won=result.classList.contains("is-win")&&result.style.display!=="none";
+   if(won&&!previous&&haptics&&navigator.vibrate){try{navigator.vibrate(35)}catch(e){}}
+   previous=won;
+  });
+  observer.observe(result,{attributes:true,attributeFilter:["class","style"]});
+ }
+ $("menuClearStats")?.addEventListener("click",event=>{
+  if(!confirmReset)return;
+  const ok=window.confirm("Hapus statistik permainan dan puzzle? Progres level dan pengaturan tidak ikut dihapus.");
+  if(!ok){event.preventDefault();event.stopImmediatePropagation();}
+ },true);
 })();
 </script>
 </body>
