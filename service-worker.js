@@ -1,5 +1,5 @@
 const CACHE_PREFIX = "ai-chess-companion-pwa-";
-const CACHE_NAME = "ai-chess-companion-pwa-v148";
+const CACHE_NAME = "ai-chess-companion-pwa-v149";
 const CORE_FILES = [
   "./",
   "./index.html",
@@ -7,7 +7,7 @@ const CORE_FILES = [
 ];
 
 const OPTIONAL_FILES = [
-  "./IMG_1208.png",
+  "./IMG_1220.png",
   "./puzzle-levels.json",
   "./queen-white.svg",
   "./queen-black.svg",
