@@ -3815,7 +3815,6 @@ document.addEventListener("click",event=>{
  document.getElementById("onlineCreateRoom").addEventListener("click",createRoom);
  document.getElementById("onlineJoinRoom").addEventListener("click",joinRoom);
  document.getElementById("onlineBackHome").addEventListener("click",()=>{detachRoom();showMenuTab("menuHome");});
- copyBtn.addEventListener("click,()=>{}");
  copyBtn.addEventListener("click",()=>{
   const code=codeInput.value;
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(code).then(()=>setInfo("Kode room berhasil disalin: "+code)).catch(()=>setInfo("Kode room kamu: "+code));
