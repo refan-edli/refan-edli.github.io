@@ -819,7 +819,7 @@ button:disabled{opacity:.5}
      <div class="online-code-box"><label for="onlineRoomCode">Kode Room</label><input id="onlineRoomCode" type="text" maxlength="6" autocomplete="off" autocapitalize="characters" placeholder="CONTOH: A7K2QX"></div>
      <button id="onlineJoinRoom" class="menu-primary-btn online-secondary-btn" type="button">Gabung Room</button>
      <div id="onlineRoomInfo" class="online-room-info" role="status" aria-live="polite">Menghubungkan ke layanan online…</div>
-     <button id="onlineCopyCode" class="online-small-btn" type="button" style="display:none">Salin Kode Room</button>
+     <button id="onlineCopyCode" class="online-small-btn" type="button" style="display:none">Salin Link Undangan</button>
      <button id="onlineBackHome" class="online-back-btn" type="button">Kembali</button>
     </div>
    </section>
@@ -3907,12 +3907,29 @@ document.addEventListener("click",event=>{
  document.getElementById("onlineJoinRoom").addEventListener("click",joinRoom);
  document.getElementById("onlineBackHome").addEventListener("click",()=>{detachRoom();showMenuTab("menuHome");});
  copyBtn.addEventListener("click",()=>{
-  const code=codeInput.value;
-  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(code).then(()=>setInfo("Kode room berhasil disalin: "+code)).catch(()=>setInfo("Kode room kamu: "+code));
-  else setInfo("Kode room kamu: "+code);
+  const code=codeInput.value||activeOnlineRoom&&activeOnlineRoom.code;
+  if(!code)return;
+  const inviteUrl=new URL(window.location.href);
+  inviteUrl.searchParams.set("room",code);
+  inviteUrl.hash="";
+  const link=inviteUrl.toString();
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+   navigator.clipboard.writeText(link).then(()=>setInfo("Link undangan berhasil disalin. Kirim link ini kepada temanmu.")).catch(()=>setInfo("Salin link ini secara manual: "+link));
+  }else{
+   setInfo("Salin link ini secara manual: "+link);
+  }
  });
  document.getElementById("backToMenu").addEventListener("click",()=>{if(activeOnlineRoom)detachRoom();});
  codeInput.addEventListener("input",()=>{codeInput.value=codeInput.value.toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,6);});
+ // Link undangan membuka Online Multiplayer dan mengisi kode room otomatis.
+ try{
+  const invitedRoom=new URLSearchParams(window.location.search).get("room");
+  if(invitedRoom&&/^[A-Z0-9]{6}$/i.test(invitedRoom)){
+   codeInput.value=invitedRoom.toUpperCase();
+   document.getElementById("openOnlineMenu").click();
+   setInfo("Kamu mendapat undangan bermain. Tekan Gabung Room untuk masuk ke pertandingan.");
+  }
+ }catch(error){}
 })();
 </script>
 
