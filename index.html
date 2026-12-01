@@ -3155,5 +3155,80 @@ document.addEventListener("click",event=>{
  apply();
 })();
 </script>
+
+<style id="menuBatch100PolishStyles">
+#modeMenu :is(button,input,select,summary,[tabindex]):focus-visible{outline:2px solid #9bd8ff;outline-offset:3px}
+#modeMenu .theme-gallery-page :is(input,select,button){scroll-margin-top:62px}
+#modeMenu .menu-page[hidden],#modeMenu [hidden]{display:none!important}
+#modeMenu .menu-help-topic summary:focus-visible,#modeMenu .settings-category>summary:focus-visible{border-radius:6px}
+@media(prefers-reduced-motion:reduce){#modeMenu *,#modeMenu *::before,#modeMenu *::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+@media(max-width:360px){#modeMenu .settings-category-tools{grid-template-columns:1fr}#modeMenu .settings-category-tools small{text-align:left}}
+</style>
+<script id="menuBatch100Polish">
+(()=>{"use strict";
+ const root=document.getElementById("modeMenu");if(!root||root.dataset.batch100Ready==="true")return;root.dataset.batch100Ready="true";
+ const $=id=>document.getElementById(id),safeStore=(key,value)=>{try{localStorage.setItem(key,value)}catch(e){}},safeRead=key=>{try{return localStorage.getItem(key)}catch(e){return null}};
+ const searchIds=["settingsCategorySearch","menuHelpSearch","puzzleLevelSearch","boardThemeSearch","pieceThemeSearch"];
+ searchIds.forEach(id=>{const el=$(id);if(!el)return;el.setAttribute("autocomplete","off");el.setAttribute("autocapitalize","off");el.setAttribute("spellcheck","false");el.setAttribute("enterkeyhint","search");});
+ const clearSearch=id=>{const el=$(id);if(!el)return;el.value="";el.dispatchEvent(new Event("input",{bubbles:true}));el.focus({preventScroll:true});};
+ ["puzzleLevelSearch","boardThemeSearch","pieceThemeSearch"].forEach(id=>$(id)?.addEventListener("keydown",event=>{if(event.key==="Escape"&&event.currentTarget.value){event.preventDefault();clearSearch(id);}}));
+ const shortcuts=event=>{
+  if(!(event.ctrlKey||event.metaKey)||event.key.toLowerCase()!=="k"||event.altKey)return;
+  const target=event.target;if(target&&(/INPUT|TEXTAREA|SELECT/.test(target.tagName)||target.isContentEditable))return;
+  const active=root.querySelector(".menu-page.active");if(!active)return;
+  const candidates={menuSettings:"settingsCategorySearch",menuHome:"menuHelpSearch",menuPuzzle:"puzzleLevelSearch",menuBoardThemes:"boardThemeSearch",menuPieceThemes:"pieceThemeSearch"};
+  const field=$(candidates[active.id]||"");if(field){event.preventDefault();field.focus({preventScroll:true});}
+ };
+ root.addEventListener("keydown",shortcuts);
+ const nav=[...root.querySelectorAll(".main-nav-item")];
+ nav.forEach((button,index)=>{button.setAttribute("aria-label",(button.querySelector("small")?.textContent||"Menu")+" tab");button.setAttribute("aria-controls",button.dataset.menuTab||"");button.setAttribute("title",button.querySelector("small")?.textContent||"Menu");});
+ root.querySelector(".main-nav")?.addEventListener("keydown",event=>{
+  const current=event.target.closest(".main-nav-item");if(!current)return;
+  const keys=["ArrowRight","ArrowDown","ArrowLeft","ArrowUp","Home","End"];if(!keys.includes(event.key))return;
+  event.preventDefault();const index=nav.indexOf(current);const next=event.key==="Home"?0:event.key==="End"?nav.length-1:(index+(event.key==="ArrowRight"||event.key==="ArrowDown"?1:-1)+nav.length)%nav.length;nav[next]?.focus();
+ });
+ const settings=[...root.querySelectorAll("#menuSettings details.settings-category")],settingsKey="aiChessMenuSettingsOpenV1";
+ const saveOpen=()=>safeStore(settingsKey,JSON.stringify(settings.map(item=>item.open)));
+ try{const saved=JSON.parse(safeRead(settingsKey)||"null");if(Array.isArray(saved)&&saved.length===settings.length)settings.forEach((item,i)=>item.open=saved[i]===true);}catch(e){}
+ settings.forEach(item=>item.addEventListener("toggle",saveOpen));
+ $("settingsExpandAll")?.addEventListener("click",()=>{settings.forEach(item=>item.open=true);saveOpen();});
+ $("settingsCollapseAll")?.addEventListener("click",()=>{settings.forEach(item=>item.open=false);saveOpen();});
+ $("menuPrefsReset")?.addEventListener("click",()=>{try{localStorage.removeItem(settingsKey)}catch(e){}});
+ const helpRoot=$("menuHelpTopics"),helpCount=$("menuHelpCount");
+ const updateHelpCount=()=>{if(!helpRoot||!helpCount)return;const items=[...helpRoot.querySelectorAll(".menu-help-topic:not([hidden])")],opened=items.filter(item=>item.open).length;helpCount.textContent=items.length+" panduan ditampilkan · "+opened+" dibuka";};
+ helpRoot?.querySelectorAll(".menu-help-topic").forEach(item=>item.addEventListener("toggle",updateHelpCount));
+ $("menuHelpOpenAll")?.addEventListener("click",()=>requestAnimationFrame(updateHelpCount));
+ $("menuHelpCloseAll")?.addEventListener("click",()=>requestAnimationFrame(updateHelpCount));
+ $("menuHelpSearch")?.addEventListener("input",()=>requestAnimationFrame(updateHelpCount));
+ const onlineState=()=>{
+  const el=$("menuConnectionState");if(!el)return;
+  const online=navigator.onLine;el.textContent=online?"● Online":"● Offline";el.classList.toggle("offline",!online);el.setAttribute("role","status");el.setAttribute("aria-live","polite");el.setAttribute("aria-label",online?"Koneksi internet tersedia":"Tidak ada koneksi internet");
+ };
+ window.addEventListener("online",onlineState);window.addEventListener("offline",onlineState);
+ window.addEventListener("pageshow",onlineState);window.addEventListener("focus",onlineState);onlineState();
+ const refreshDate=()=>{const el=$("menuTodayLabel");if(el)el.textContent=new Intl.DateTimeFormat("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"}).format(new Date());};
+ window.addEventListener("pageshow",refreshDate);window.addEventListener("focus",refreshDate);refreshDate();
+ const refreshStats=()=>{if(typeof window.updateMenuStats==="function")try{window.updateMenuStats()}catch(e){}};
+ window.addEventListener("pageshow",refreshStats);window.addEventListener("focus",refreshStats);
+ ["boardThemeClearSearch","pieceThemeClearSearch"].forEach((id,index)=>$(id)?.addEventListener("click",()=>clearSearch(index===0?"boardThemeSearch":"pieceThemeSearch")));
+ ["boardThemeSearch","pieceThemeSearch"].forEach(id=>$(id)?.addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();event.currentTarget.blur();}}));
+ const setButtonState=(id,label)=>{const el=$(id);if(!el)return;el.setAttribute("aria-controls",id==="settingsExpandAll"||id==="settingsCollapseAll"?"menuSettings":"");el.setAttribute("title",label);};
+ setButtonState("settingsExpandAll","Buka seluruh kategori pengaturan");setButtonState("settingsCollapseAll","Tutup seluruh kategori pengaturan");
+ setButtonState("menuHelpOpenAll","Buka seluruh topik bantuan");setButtonState("menuHelpCloseAll","Tutup seluruh topik bantuan");
+ ["puzzleLevelFilter","puzzleLevelSort","boardThemeSort","pieceThemeSort"].forEach(id=>{const el=$(id);if(el)el.setAttribute("autocomplete","off");});
+ ["puzzleLevelSearch","settingsCategorySearch","menuHelpSearch","boardThemeSearch","pieceThemeSearch"].forEach(id=>{const el=$(id);if(el)el.setAttribute("aria-keyshortcuts","Escape");});
+ root.querySelectorAll(".settings-category>summary,.menu-help-topic>summary").forEach(el=>el.setAttribute("tabindex","0"));
+ root.querySelectorAll(".menu-stat-card,.menu-achievement").forEach(el=>el.setAttribute("tabindex","0"));
+ root.querySelectorAll(".menu-page").forEach(el=>{if(!el.hasAttribute("aria-label")&&!el.hasAttribute("aria-labelledby"))el.setAttribute("aria-label",el.querySelector(".menu-kicker")?.textContent||el.id);});
+ const puzzleGrid=$("puzzleLevelsGrid"),puzzleCount=$("puzzleLevelResults");
+ if(puzzleGrid&&puzzleCount){puzzleGrid.setAttribute("aria-describedby","puzzleLevelResults puzzleLevelHint");puzzleCount.setAttribute("aria-atomic","true");}
+ ["boardThemeResultCount","pieceThemeResultCount","settingsCategoryStatus","menuHelpCount"].forEach(id=>$(id)?.setAttribute("aria-atomic","true"));
+ root.querySelectorAll("button").forEach(button=>{if(!button.getAttribute("type"))button.setAttribute("type","button");});
+ root.querySelectorAll("input[type=search]").forEach(input=>{input.setAttribute("autocorrect","off");input.setAttribute("data-search-enhanced","true");});
+ const themeBack=[...root.querySelectorAll(".theme-gallery-back")];themeBack.forEach(button=>button.setAttribute("aria-keyshortcuts","Alt+ArrowLeft"));
+ root.addEventListener("keydown",event=>{if(event.altKey&&event.key==="ArrowLeft"&&root.querySelector(".theme-gallery-page.active")){event.preventDefault();root.querySelector(".theme-gallery-back")?.click();}});
+ updateHelpCount();
+})();
+</script>
 </body>
 </html>
