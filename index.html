@@ -679,6 +679,69 @@ button:disabled{opacity:.5}
  #computerSetup .setup-card:nth-of-type(3){animation-delay:.08s}
 }
 </style>
+<style id="computerSetupVisualRefreshStyles">
+/* Isolated visual refresh: computer setup only. */
+#computerSetup{
+ position:relative;isolation:isolate;overflow:hidden;
+ background:
+  radial-gradient(ellipse at 50% 0%,rgba(69,174,224,.22),transparent 48%),
+  radial-gradient(ellipse at 100% 75%,rgba(54,128,176,.10),transparent 42%),
+  linear-gradient(155deg,#202b35 0%,#211d28 48%,#1b1922 100%);
+ border:1px solid rgba(139,207,255,.34);
+ box-shadow:0 18px 48px rgba(0,0,0,.34),0 0 30px rgba(54,151,202,.12),inset 0 1px 0 rgba(226,245,255,.08);
+}
+#computerSetup:before{
+ content:"";position:absolute;z-index:-1;inset:9px;border:1px solid rgba(139,207,255,.12);
+ border-radius:12px;pointer-events:none;
+}
+#computerSetup:after{
+ content:"";position:absolute;z-index:-1;top:-115px;left:50%;width:250px;height:250px;
+ transform:translateX(-50%);border-radius:50%;background:rgba(57,168,222,.16);
+ filter:blur(42px);pointer-events:none;
+}
+#computerSetup h2{
+ color:#e5f5ff;letter-spacing:1.5px;
+ text-shadow:0 0 18px rgba(83,181,226,.35);
+}
+#computerSetup>p{color:#b9cedb}
+#computerSetup .setup-card{
+ position:relative;border-color:rgba(139,207,255,.20);
+ background:linear-gradient(145deg,rgba(43,57,69,.88),rgba(35,31,42,.94));
+ box-shadow:0 7px 18px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.035);
+}
+#computerSetup .setup-card>label{color:#c5d9e5}
+#computerSetup .computer-level-choice{
+ min-height:58px;border-color:rgba(139,207,255,.20);
+ background:linear-gradient(145deg,rgba(48,58,70,.96),rgba(38,34,45,.98));
+ transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease,background .18s ease;
+}
+#computerSetup .computer-level-choice.active{
+ border-color:#8bcfff;
+ background:linear-gradient(145deg,#28516a,#344653);
+ box-shadow:0 0 0 1px rgba(139,207,255,.13),0 0 17px rgba(72,166,211,.28),inset 0 1px 0 rgba(255,255,255,.12);
+}
+#computerSetup .computer-level-choice:not(:disabled):active{transform:scale(.96)}
+@media(hover:hover){
+ #computerSetup .computer-level-choice:not(:disabled):hover{
+  transform:translateY(-2px);border-color:rgba(139,207,255,.68);
+  box-shadow:0 5px 15px rgba(0,0,0,.2),0 0 14px rgba(72,166,211,.18);
+ }
+}
+#computerSetup .computer-level-choice:disabled{border-color:rgba(255,255,255,.07);background:rgba(28,27,34,.78)}
+#computerSetup .computer-level-progress{color:#b9e3f8!important}
+#computerSetup .stat{border:1px solid rgba(139,207,255,.12);background:rgba(21,29,37,.58)}
+#computerSetup .stat strong{color:#d8efff;text-shadow:0 0 10px rgba(83,181,226,.18)}
+#computerSetup .setup-actions button{
+ border-color:rgba(139,207,255,.34);background:linear-gradient(145deg,#303746,#292630);
+ box-shadow:0 4px 12px rgba(0,0,0,.16);
+}
+#computerSetup #startComputer{
+ border-color:#75b9dd;background:linear-gradient(110deg,#286181,#347e9f);
+ color:#f1faff;box-shadow:0 0 17px rgba(65,164,211,.22);
+}
+#computerSetup button:focus-visible{outline:2px solid #a9e1ff;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){#computerSetup .computer-level-choice{transition:none}}
+</style>
 </head>
 
 <body>
