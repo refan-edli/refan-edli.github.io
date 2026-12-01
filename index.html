@@ -12,6 +12,9 @@
 <link rel="apple-touch-icon" href="./IMG_1220.png">
 <title>AI Chess Companion</title>
 
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
 
 <style>
@@ -764,6 +767,22 @@ button:disabled{opacity:.5}
 #menuStats .menu-puzzle-activity span,#menuStats #puzzleActivityCaption{display:block;margin-top:4px;color:#aebbc3;font-size:9px}
 #menuStats #puzzleActivityCaption{line-height:1.45}
 </style>
+<style>
+.online-panel{width:100%;padding:19px 16px;border:1px solid rgba(130,190,220,.24);border-radius:16px;background:linear-gradient(145deg,rgba(43,55,65,.72),rgba(39,30,39,.96));box-shadow:0 0 22px rgba(54,158,205,.10)}
+.online-panel h3{margin:0 0 8px;text-align:center;color:#e8f5ff;font-size:17px;letter-spacing:1.4px}
+.online-panel>p{margin:0 0 18px!important;color:#c9c0c8!important;line-height:1.5}
+.online-panel .menu-primary-btn{width:100%;min-height:46px;border:1px solid #83c9ed;border-radius:11px;background:linear-gradient(110deg,#416c85,#31516b);color:#f3f9ff;font-weight:700;box-shadow:0 0 14px rgba(75,177,225,.18)}
+.online-code-box{margin:15px 0 10px}
+.online-code-box label{display:block;margin-bottom:7px;color:#d5c8cf;font-size:12px}
+.online-code-box input{width:100%;padding:13px 12px;border:1px solid #66545d;border-radius:10px;background:#17141a;color:#f7f1e9;font-size:18px;letter-spacing:3px;text-align:center;text-transform:uppercase}
+.online-panel .online-secondary-btn{background:linear-gradient(110deg,#56434f,#3b303b);border-color:#8d7886}
+.online-room-info{min-height:54px;margin-top:15px;padding:12px;border:1px solid rgba(139,207,255,.16);border-radius:10px;background:rgba(12,16,21,.35);color:#d5e6f1;font-size:12px;line-height:1.55;text-align:center;overflow-wrap:anywhere}
+.online-small-btn,.online-back-btn{width:100%;margin-top:10px;padding:11px;border:1px solid #66545d;border-radius:10px;background:#30262e;color:#f4e8df;font-weight:600}
+.online-back-btn{background:transparent;color:#c7b9c1}
+.online-room-code{display:block;margin:8px 0;color:#a9ddff;font-size:27px;font-weight:800;letter-spacing:5px}
+@media(max-width:650px){.online-panel{padding:17px 13px}}
+</style>
+
 </head>
 
 <body>
@@ -786,9 +805,23 @@ button:disabled{opacity:.5}
     <button class="mode-choice" data-mode="analysis"><strong>Analisis</strong><span>Atur kedua warna sendiri dan analisis posisi catur.</span></button>
     <button class="mode-choice" data-mode="computer"><strong>Player vs Computer</strong><span>Bermain melawan komputer sesuai level yang dipilih.</span></button>
     <button class="mode-choice" data-mode="two"><strong>2 Players</strong><span>Bermain bergantian bersama pemain lain.</span></button>
+    <button id="openOnlineMenu" class="mode-choice" type="button"><strong>Online Multiplayer</strong><span>Bermain dengan teman melalui internet menggunakan kode room.</span></button>
     <button id="resumeSavedGame" class="mode-choice" type="button" style="display:none"><strong>Lanjutkan Permainan</strong><span>Teruskan permainan terakhir yang tersimpan.</span></button>
    
     </section>
+   <section id="menuOnline" class="menu-page">
+    <p class="menu-kicker">BERMAIN DENGAN TEMAN</p>
+    <div class="online-panel">
+     <h3>ONLINE MULTIPLAYER</h3>
+     <p>Buat room baru atau masukkan kode room temanmu.</p>
+     <button id="onlineCreateRoom" class="menu-primary-btn" type="button">Buat Room</button>
+     <div class="online-code-box"><label for="onlineRoomCode">Kode Room</label><input id="onlineRoomCode" type="text" maxlength="6" autocomplete="off" autocapitalize="characters" placeholder="CONTOH: A7K2QX"></div>
+     <button id="onlineJoinRoom" class="menu-primary-btn online-secondary-btn" type="button">Gabung Room</button>
+     <div id="onlineRoomInfo" class="online-room-info" role="status" aria-live="polite">Menghubungkan ke layanan online…</div>
+     <button id="onlineCopyCode" class="online-small-btn" type="button" style="display:none">Salin Kode Room</button>
+     <button id="onlineBackHome" class="online-back-btn" type="button">Kembali</button>
+    </div>
+   </section>
    <section id="menuPuzzle" class="menu-page">
     <p class="menu-kicker">LATIH KEMAMPUAN CATUR</p>
     <div class="puzzle-ladder-card">
@@ -2148,6 +2181,7 @@ function handleSquareClick(square){
    });
 
    if(result){
+    if(window.onlinePublishMove)window.onlinePublishMove(result);
     playSound(result.promotion?"promotion":(result.captured?"capture":"move"));
     selectedSquare=null;
     legalMoves=[];
@@ -3659,5 +3693,133 @@ document.addEventListener("click",event=>{
  window.addEventListener("storage",e=>{if(e.key===KEY)render();});
 })();
 </script>
+<script id="onlineMultiplayerFeature">
+(function(){
+ "use strict";
+ const firebaseConfig={
+  apiKey:"AIzaSyBWDqciR6_8MosxbXWiAZkaD51qq-gwoCA",
+  authDomain:"ai-chess-companion-18b6d.firebaseapp.com",
+  databaseURL:"https://ai-chess-companion-18b6d-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId:"ai-chess-companion-18b6d",
+  storageBucket:"ai-chess-companion-18b6d.firebasestorage.app",
+  messagingSenderId:"722727707662",
+  appId:"1:722727707662:web:51a7ddce16f5b16f40c85f"
+ };
+ const info=document.getElementById("onlineRoomInfo");
+ const codeInput=document.getElementById("onlineRoomCode");
+ const copyBtn=document.getElementById("onlineCopyCode");
+ let auth=null,db=null,currentRoomRef=null,activeOnlineRoom=null,onlineColor=null,onlineGameStarted=false;
+ const setInfo=(message)=>{if(info)info.textContent=message;};
+ const makeCode=()=>{const chars="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";let value="";for(let i=0;i<6;i++)value+=chars[Math.floor(Math.random()*chars.length)];return value;};
+ function ensureFirebase(){
+  if(!window.firebase){setInfo("Layanan Firebase belum termuat. Periksa koneksi internet lalu muat ulang aplikasi.");return false;}
+  if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);
+  auth=firebase.auth();db=firebase.database();
+  return true;
+ }
+ async function ensureAuth(){
+  if(!ensureFirebase())throw new Error("Firebase belum siap.");
+  if(auth.currentUser)return auth.currentUser;
+  const credential=await auth.signInAnonymously();
+  return credential.user;
+ }
+ function detachRoom(){
+  if(currentRoomRef){currentRoomRef.off();currentRoomRef=null;}
+  activeOnlineRoom=null;onlineColor=null;onlineGameStarted=false;
+ }
+ function showOnlineMenu(){
+  document.querySelector(".app").classList.remove("active");
+  document.getElementById("computerSetup").style.display="none";
+  document.getElementById("modeMenu").style.display="flex";
+  showMenuTab("menuOnline");
+  copyBtn.style.display="none";
+  setInfo("Menghubungkan ke layanan online…");
+  ensureAuth().then(()=>setInfo("Terhubung. Kamu bisa membuat room atau bergabung dengan kode teman."))
+   .catch(error=>setInfo("Gagal terhubung: "+(error.message||"periksa koneksi dan pengaturan Firebase.")));
+ }
+ function startOnlineGame(roomCode,color,roomData){
+  activeOnlineRoom={code:roomCode,data:roomData};
+  onlineColor=color;onlineGameStarted=true;
+  document.getElementById("modeMenu").style.display="none";
+  document.getElementById("computerSetup").style.display="none";
+  document.querySelector(".app").classList.add("active");
+  modeEl.value="two";sideEl.value=color;orientation=color;
+  game.load(roomData.fen||new Chess().fen());
+  selectedSquare=null;legalMoves=[];
+  modeEl.dispatchEvent(new Event("change"));
+  statusEl.textContent="Online Multiplayer · Room "+roomCode+" · Kamu bermain sebagai "+(color==="w"?"Putih":"Hitam")+".";
+  renderBoard();updateHistory();
+ }
+ function watchRoom(roomCode,color){
+  currentRoomRef=db.ref("rooms/"+roomCode);
+  currentRoomRef.on("value",snapshot=>{
+   if(!snapshot.exists()){setInfo("Room tidak ditemukan atau sudah tidak tersedia.");return;}
+   const data=snapshot.val();
+   if(data.status==="waiting"){
+    setInfo("Room berhasil dibuat. Bagikan kode ini kepada temanmu:");
+    info.innerHTML="Menunggu teman bergabung…<span class=\"online-room-code\">"+roomCode+"</span>";
+    copyBtn.style.display="block";
+    return;
+   }
+   if(data.status==="playing"||data.status==="finished"){
+    if(!onlineGameStarted)startOnlineGame(roomCode,color,data);
+    if(data.fen&&game.fen()!==data.fen){
+     game.load(data.fen);selectedSquare=null;legalMoves=[];renderBoard();updateHistory();updateGameStatus();
+    }
+    if(data.status==="finished")statusEl.textContent="Permainan online selesai.";
+    else if(activeOnlineRoom)statusEl.textContent="Online Multiplayer · "+(game.turn()===onlineColor?"Giliranmu.":"Menunggu langkah lawan.")+" Room "+roomCode+".";
+   }
+  },error=>setInfo("Tidak dapat membaca room: "+error.message));
+ }
+ async function createRoom(){
+  try{
+   setInfo("Menyiapkan room…");
+   const user=await ensureAuth();
+   let code=makeCode(),ref=db.ref("rooms/"+code),snap=await ref.once("value"),attempts=0;
+   while(snap.exists()&&attempts++<5){code=makeCode();ref=db.ref("rooms/"+code);snap=await ref.once("value");}
+   if(snap.exists())throw new Error("Tidak berhasil membuat kode unik. Coba lagi.");
+   const initialFen=new Chess().fen();
+   const room={hostUid:user.uid,guestUid:null,status:"waiting",fen:initialFen,turn:"w",lastMove:"",createdAt:Date.now(),updatedAt:Date.now()};
+   await ref.set(room);
+   codeInput.value=code;watchRoom(code,"w");
+  }catch(error){setInfo("Room gagal dibuat: "+error.message);}
+ }
+ async function joinRoom(){
+  try{
+   const code=(codeInput.value||"").toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,6);
+   codeInput.value=code;
+   if(code.length!==6){setInfo("Masukkan kode room 6 karakter.");return;}
+   setInfo("Memeriksa room…");
+   const user=await ensureAuth(),ref=db.ref("rooms/"+code);
+   const result=await ref.transaction(room=>{
+    if(!room||room.guestUid||room.hostUid===user.uid||room.status!=="waiting")return;
+    room.guestUid=user.uid;room.status="playing";room.updatedAt=Date.now();return room;
+   });
+   if(!result.committed){setInfo("Room tidak tersedia, sudah penuh, atau kamu adalah pembuat room.");return;}
+   watchRoom(code,"b");
+  }catch(error){setInfo("Gagal bergabung: "+error.message);}
+ }
+ window.onlinePublishMove=function(move){
+  if(!activeOnlineRoom||!currentRoomRef)return;
+  if(game.turn()!== (onlineColor==="w"?"b":"w"))return;
+  const finished=game.game_over();
+  currentRoomRef.update({fen:game.fen(),turn:game.turn(),lastMove:move.san||"",status:finished?"finished":"playing",updatedAt:Date.now()})
+   .catch(error=>{statusEl.textContent="Langkah belum tersinkron: "+error.message;});
+ };
+ document.getElementById("openOnlineMenu").addEventListener("click",showOnlineMenu);
+ document.getElementById("onlineCreateRoom").addEventListener("click",createRoom);
+ document.getElementById("onlineJoinRoom").addEventListener("click",joinRoom);
+ document.getElementById("onlineBackHome").addEventListener("click",()=>{detachRoom();showMenuTab("menuHome");});
+ copyBtn.addEventListener("click,()=>{}");
+ copyBtn.addEventListener("click",()=>{
+  const code=codeInput.value;
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(code).then(()=>setInfo("Kode room berhasil disalin: "+code)).catch(()=>setInfo("Kode room kamu: "+code));
+  else setInfo("Kode room kamu: "+code);
+ });
+ document.getElementById("backToMenu").addEventListener("click",()=>{if(activeOnlineRoom)detachRoom();});
+ codeInput.addEventListener("input",()=>{codeInput.value=codeInput.value.toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,6);});
+})();
+</script>
+
 </body>
 </html>
