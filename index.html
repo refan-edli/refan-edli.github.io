@@ -3795,13 +3795,29 @@ document.addEventListener("click",event=>{
    if(code.length!==6){setInfo("Masukkan kode room 6 karakter.");return;}
    setInfo("Memeriksa room…");
    const user=await ensureAuth(),ref=db.ref("rooms/"+code);
+   const before=await ref.once("value"),roomBefore=before.val();
+   if(!roomBefore){setInfo("Room "+code+" tidak ditemukan. Periksa kembali kode room di perangkat pembuat.");return;}
+   if(roomBefore.hostUid===user.uid){setInfo("Perangkat ini terdeteksi sebagai pembuat room. Coba bergabung dari perangkat lain atau muat ulang aplikasi di iPhone.");return;}
+   if(roomBefore.guestUid){setInfo("Room sudah dimasuki pemain lain. Buat room baru dari perangkat pembuat.");return;}
+   if(roomBefore.status!=="waiting"){setInfo("Room belum bisa dimasuki karena statusnya: "+String(roomBefore.status||"tidak diketahui")+". Buat room baru.");return;}
+   setInfo("Room ditemukan. Mencoba bergabung…");
    const result=await ref.transaction(room=>{
     if(!room||room.guestUid||room.hostUid===user.uid||room.status!=="waiting")return;
     room.guestUid=user.uid;room.status="playing";room.updatedAt=Date.now();return room;
    });
-   if(!result.committed){setInfo("Room tidak tersedia, sudah penuh, atau kamu adalah pembuat room.");return;}
+   if(!result.committed){
+    const after=(await ref.once("value")).val();
+    if(!after)setInfo("Room terhapus saat proses bergabung. Buat room baru.");
+    else if(after.hostUid===user.uid)setInfo("Akun di perangkat ini sama dengan akun pembuat room. Gunakan perangkat/browser lain.");
+    else if(after.guestUid)setInfo("Room baru saja dimasuki pemain lain. Buat room baru.");
+    else setInfo("Room berubah saat proses bergabung. Coba muat ulang lalu gabung lagi.");
+    return;
+   }
    watchRoom(code,"b");
-  }catch(error){setInfo("Gagal bergabung: "+error.message);}
+  }catch(error){
+   const detail=error&&error.message?error.message:String(error);
+   setInfo("Gagal bergabung: "+detail+". Jika tertulis PERMISSION_DENIED, aturan Firebase perlu diperiksa.");
+  }
  }
  window.onlinePublishMove=function(move){
   if(!activeOnlineRoom||!currentRoomRef)return;
