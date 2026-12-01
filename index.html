@@ -595,6 +595,90 @@ button:disabled{opacity:.5}
 #menuSettings .settings-category-tools button{min-height:36px;padding:8px;border:1px solid rgba(139,207,255,.22);border-radius:8px;background:rgba(70,115,145,.12);color:#c9e7f8;font-size:10px}
 #menuSettings .settings-category-tools small{grid-column:1/-1;color:#9eabb4;font-size:9px;text-align:right}
 </style>
+<style id="computerSetupPremiumStyles">
+#computerSetup{
+ position:relative;isolation:isolate;overflow-y:auto;overflow-x:hidden;
+ max-width:520px;width:100%;min-height:calc(100svh - 24px);max-height:none;
+ margin:0 auto;display:none;flex-direction:column;justify-content:flex-start;
+ gap:13px;padding:clamp(17px,4vw,24px);
+ background:
+  radial-gradient(ellipse at 50% 0%,rgba(45,135,180,.19),transparent 43%),
+  radial-gradient(ellipse at 100% 55%,rgba(42,111,154,.09),transparent 38%),
+  linear-gradient(155deg,#211f29 0%,#191820 58%,#211b25 100%);
+ border:1px solid rgba(139,207,255,.25);border-radius:20px;
+ box-shadow:0 0 0 1px rgba(139,207,255,.045),0 0 28px rgba(42,139,190,.12),inset 0 1px 0 rgba(255,255,255,.045);
+}
+#computerSetup:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:inherit;background:linear-gradient(135deg,rgba(139,207,255,.055),transparent 34%,transparent 72%,rgba(76,161,205,.045))}
+#computerSetup h2{margin:7px 0 0;color:#e7f5ff;font-size:clamp(20px,5vw,25px);letter-spacing:1.1px;text-align:center;text-shadow:0 0 18px rgba(92,183,226,.27)}
+#computerSetup>p{margin:0 0 3px;color:#b8c5ce;font-size:12px;line-height:1.55;text-align:center}
+#computerSetup .setup-card{
+ position:relative;padding:15px;border:1px solid rgba(132,185,211,.19);border-radius:15px;
+ background:linear-gradient(145deg,rgba(43,49,61,.78),rgba(34,30,40,.94));
+ box-shadow:0 8px 20px rgba(0,0,0,.13),inset 0 1px 0 rgba(255,255,255,.035);
+}
+#computerSetup .setup-card label{margin-bottom:11px;color:#c4d1da;font-size:12px}
+#computerSetup .setup-card label strong{color:#e4f5ff;text-shadow:0 0 10px rgba(102,190,235,.23)}
+#computerSetup .play-as{gap:8px}
+#computerSetup .play-as button{
+ min-height:47px;padding:10px 5px;border:1px solid rgba(139,207,255,.2);border-radius:11px;
+ background:linear-gradient(145deg,#302d3a,#292530);color:#e5eaf0;font-weight:650;
+ transition:background .18s,border-color .18s,box-shadow .18s;
+}
+#computerSetup .play-as button.active{
+ border-color:#8bcfff;background:linear-gradient(145deg,#31536a,#294151);color:#f0faff;
+ box-shadow:0 0 0 1px rgba(139,207,255,.12),0 0 16px rgba(67,164,211,.18);
+}
+#computerSetup .computer-level-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+#computerSetup .computer-level-choice{
+ min-height:58px;padding:7px 3px;border:1px solid rgba(139,207,255,.19);border-radius:11px;
+ background:linear-gradient(145deg,#302d39,#26232d);color:#e6edf3;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.035);font-size:13px;
+}
+#computerSetup .computer-level-choice small{color:#b8c6d0;font-size:9px}
+#computerSetup .computer-level-choice.active{
+ border-color:#8bcfff;background:linear-gradient(145deg,#31566d,#263e50);color:#effaff;
+ box-shadow:0 0 0 1px rgba(139,207,255,.17),0 0 17px rgba(73,167,213,.22),inset 0 1px 0 rgba(255,255,255,.09);
+}
+#computerSetup .computer-level-choice.completed{border-color:rgba(121,204,166,.42)}
+#computerSetup .computer-level-choice.completed:after{color:#a8ebc6}
+#computerSetup .computer-level-choice:disabled{
+ opacity:1;border-style:dashed;border-color:rgba(139,207,255,.09);
+ background:linear-gradient(145deg,rgba(34,34,43,.72),rgba(29,27,35,.8));color:#8f929c;
+}
+#computerSetup .computer-level-choice:disabled small{color:#8c8e99}
+#computerSetup .computer-level-progress{
+ margin:10px 0 0!important;padding:9px 10px;border:1px solid rgba(139,207,255,.12);
+ border-radius:9px;background:rgba(47,91,116,.13);color:#b9d9eb!important;
+ font-size:10px!important;line-height:1.45;text-align:center;
+}
+#computerSetup .stats-row{gap:7px}
+#computerSetup .stat{padding:11px 4px;border:1px solid rgba(139,207,255,.09);border-radius:10px;background:linear-gradient(145deg,#302d38,#26232d)}
+#computerSetup .stat strong{color:#d7edff;font-size:17px;text-shadow:0 0 10px rgba(102,190,235,.2)}
+#computerSetup .stat span{color:#b9b8c5;font-size:9px}
+#computerSetup .setup-actions{gap:9px;margin-top:2px}
+#computerSetup .setup-actions button{
+ min-height:49px;border:1px solid rgba(139,207,255,.23);border-radius:12px;
+ background:linear-gradient(145deg,#302d38,#26232d);color:#e8edf3;font-weight:650;
+}
+#computerSetup #startComputer{
+ border-color:#73bce4;background:linear-gradient(135deg,#397da2,#285875);color:#f5fbff;
+ box-shadow:0 0 17px rgba(60,153,201,.2),inset 0 1px 0 rgba(255,255,255,.15);
+}
+#computerSetup button:focus-visible{outline:2px solid #a5ddff;outline-offset:3px}
+@media(max-width:380px){
+ #computerSetup{gap:11px;padding:15px}
+ #computerSetup .setup-card{padding:12px}
+ #computerSetup .computer-level-grid{gap:6px}
+ #computerSetup .computer-level-choice{min-height:53px;font-size:12px}
+ #computerSetup .computer-level-choice small{font-size:8px}
+ #computerSetup .stat span{font-size:8px}
+}
+@media(prefers-reduced-motion:no-preference){
+ #computerSetup .setup-card{animation:modeCardIn .35s ease both}
+ #computerSetup .setup-card:nth-of-type(2){animation-delay:.04s}
+ #computerSetup .setup-card:nth-of-type(3){animation-delay:.08s}
+}
+</style>
 </head>
 
 <body>
@@ -2899,8 +2983,11 @@ document.addEventListener("click",event=>{
  const mode=button.dataset.mode;
  if(mode==="computer"){
   if(typeof updateComputerStats==="function")updateComputerStats();
+  if(typeof renderComputerLevels==="function")renderComputerLevels();
   document.getElementById("modeMenu").style.display="none";
-  document.getElementById("computerSetup").style.display="flex";
+  const setup=document.getElementById("computerSetup");
+  setup.style.display="flex";
+  setup.scrollTop=0;
   return;
  }
  if(typeof openGameMode==="function")openGameMode(mode);
