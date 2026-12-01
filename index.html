@@ -3803,10 +3803,12 @@ document.addEventListener("click",event=>{
   document.querySelector(".app").classList.add("active","online-match");
   document.getElementById("undo").disabled=true;
   document.getElementById("reset").disabled=true;
-  modeEl.value="two";sideEl.value=color;orientation=color;
+  modeEl.value="two";sideEl.value=color;
   game.load(roomData.fen||new Chess().fen());
   selectedSquare=null;legalMoves=[];
   modeEl.dispatchEvent(new Event("change"));
+  // Mode 2 Players defaults to White orientation; online must follow each player color.
+  orientation=color==="b"?"b":"w";
   clockEnabled=true;
   clockPreset.disabled=color!=="w";
   applyOnlineClock(roomData.clock);
