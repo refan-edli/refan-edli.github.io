@@ -2957,6 +2957,7 @@ document.addEventListener("click",event=>{
  const isSolved=n=>progress.solved.includes(n);
  function renderLevels(){
   const grid=$("puzzleLevelsGrid");if(!grid)return;
+  if(!bank){grid.replaceChildren();const result=$("puzzleLevelResults");if(result)result.textContent="Memuat data 500 level…";return;}
   const fragment=document.createDocumentFragment();
   for(let n=1;n<=TOTAL;n++){
    const p=bank&&bank[n-1],solved=isSolved(n),unlocked=n<=progress.unlocked;
@@ -3145,7 +3146,7 @@ document.addEventListener("click",event=>{
   if(event.target.closest&&event.target.closest("#reset")&&modeEl.value==="puzzle"){event.preventDefault();event.stopImmediatePropagation();startLevel(currentLevel);return;}
  },true);
  const originalShow=window.showMenuTab;
- window.showMenuTab=function(tab){startRequestId++;originalShow.call(this,tab);if(tab==="menuPuzzle"){renderLevels();loadBank().catch(e=>{if($("puzzleLevelHint"))$("puzzleLevelHint").textContent=e.message;});}};
+ window.showMenuTab=function(tab){startRequestId++;originalShow.call(this,tab);if(tab==="menuPuzzle"){renderLevels();loadBank().catch(e=>{if($("puzzleLevelHint"))$("puzzleLevelHint").textContent=e.message;if($("puzzleLevelResults"))$("puzzleLevelResults").textContent="Data puzzle gagal dimuat.";});}};
  window.addEventListener("pagehide",()=>{if(replyTimer)clearTimeout(replyTimer);});
  // Muat daftar 500 level hanya saat tab Puzzle dibuka agar startup lebih ringan.
 })();
