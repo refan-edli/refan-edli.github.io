@@ -3391,9 +3391,16 @@ document.addEventListener("click",event=>{
   stopClock();document.querySelector(".app").classList.remove("active");$("modeMenu").style.display="flex";
   showMenuTab("menuPuzzle");renderLevels();
  }
+ const levelGrid=$("puzzleLevelsGrid");
+ if(levelGrid)levelGrid.addEventListener("click",event=>{
+  const levelBtn=event.target.closest&&event.target.closest("button.puzzle-level-btn[data-level]");
+  if(!levelBtn||!levelGrid.contains(levelBtn)||levelBtn.disabled)return;
+  event.preventDefault();event.stopPropagation();
+  const level=Number(levelBtn.dataset.level);
+  if(!Number.isInteger(level)||level<1||level>TOTAL)return;
+  startLevel(level);
+ },true);
  document.addEventListener("click",event=>{
-  const levelBtn=event.target.closest&&event.target.closest("#puzzleLevelsGrid [data-level]");
-  if(levelBtn&&!levelBtn.disabled){event.preventDefault();event.stopImmediatePropagation();startLevel(Number(levelBtn.dataset.level));return;}
   if(event.target.closest&&event.target.closest("#startDailyPuzzle")){event.preventDefault();event.stopImmediatePropagation();startLevel(progress.unlocked);return;}
   if(event.target.closest&&event.target.closest("#backToMenu")&&modeEl.value==="puzzle"){event.preventDefault();event.stopImmediatePropagation();backToPuzzleMenu();return;}
   if(event.target.closest&&event.target.closest("#reset")&&modeEl.value==="puzzle"){event.preventDefault();event.stopImmediatePropagation();startLevel(currentLevel);return;}
