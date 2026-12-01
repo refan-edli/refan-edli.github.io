@@ -2748,6 +2748,8 @@ function showMenuTab(tabId){
  document.querySelectorAll(".main-nav-item").forEach(button=>{
   const active=button.dataset.menuTab===navTabId;
   button.classList.toggle("active",active);
+  button.setAttribute("aria-selected",String(active));
+  button.tabIndex=active?0:-1;
   if(active)button.setAttribute("aria-current","page");
   else button.removeAttribute("aria-current");
  });
@@ -3212,12 +3214,14 @@ document.addEventListener("click",event=>{
   const field=$(candidates[active.id]||"");if(field){event.preventDefault();field.focus({preventScroll:true});}
  };
  root.addEventListener("keydown",shortcuts);
- const nav=[...root.querySelectorAll(".main-nav-item")];
- nav.forEach((button,index)=>{button.setAttribute("aria-label",(button.querySelector("small")?.textContent||"Menu")+" tab");button.setAttribute("aria-controls",button.dataset.menuTab||"");button.setAttribute("title",button.querySelector("small")?.textContent||"Menu");});
+ const nav=[...root.querySelectorAll(".main-nav-item")],navRoot=root.querySelector(".main-nav");
+ if(navRoot){navRoot.setAttribute("role","tablist");navRoot.setAttribute("aria-orientation","horizontal");}
+ nav.forEach((button,index)=>{const pageId=button.dataset.menuTab||"";button.id=button.id||("menu-tab-"+pageId);button.setAttribute("role","tab");button.setAttribute("aria-label",(button.querySelector("small")?.textContent||"Menu")+" tab");button.setAttribute("aria-controls",pageId);button.setAttribute("aria-selected",String(button.classList.contains("active")));button.tabIndex=button.classList.contains("active")?0:-1;button.setAttribute("title",button.querySelector("small")?.textContent||"Menu");});
+ root.querySelectorAll(".menu-page").forEach(page=>{page.setAttribute("role","tabpanel");page.setAttribute("aria-labelledby","menu-tab-"+page.id);page.setAttribute("tabindex","-1");});
  root.querySelector(".main-nav")?.addEventListener("keydown",event=>{
   const current=event.target.closest(".main-nav-item");if(!current)return;
   const keys=["ArrowRight","ArrowDown","ArrowLeft","ArrowUp","Home","End"];if(!keys.includes(event.key))return;
-  event.preventDefault();const index=nav.indexOf(current);const next=event.key==="Home"?0:event.key==="End"?nav.length-1:(index+(event.key==="ArrowRight"||event.key==="ArrowDown"?1:-1)+nav.length)%nav.length;nav[next]?.focus();
+  event.preventDefault();const index=nav.indexOf(current);const next=event.key==="Home"?0:event.key==="End"?nav.length-1:(index+(event.key==="ArrowRight"||event.key==="ArrowDown"?1:-1)+nav.length)%nav.length;nav[next]?.focus();nav[next]?.click();
  });
  const settings=[...root.querySelectorAll("#menuSettings details.settings-category")],settingsKey="aiChessMenuSettingsOpenV1";
  const saveOpen=()=>safeStore(settingsKey,JSON.stringify(settings.map(item=>item.open)));
