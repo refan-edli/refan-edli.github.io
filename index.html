@@ -753,7 +753,7 @@ button:disabled{opacity:.5}
       <div class="settings-group"><strong>Cadangan data</strong><span>Ekspor pengaturan, statistik, tema, dan permainan tersimpan ke berkas JSON.</span><div class="menu-data-actions"><button id="menuExportData" type="button">Ekspor data</button><button id="menuImportTrigger" type="button">Pulihkan data</button><input id="menuImportFile" type="file" accept="application/json,.json" hidden></div><small id="menuBackupStatus" aria-live="polite"></small></div>
       <div class="settings-group"><strong>Pemeriksaan aplikasi</strong><span id="menuDiagnosticsText">Informasi penyimpanan dan perangkat.</span><button id="menuRunDiagnostics" type="button">Periksa sekarang</button></div>
       <div class="settings-group"><strong>Statistik</strong><span>Hapus hanya catatan statistik permainan dan puzzle. Pengaturan serta permainan tersimpan tidak ikut dihapus.</span><button id="menuClearStats" type="button">Hapus statistik</button></div>
-      <div class="settings-group"><strong>Versi aplikasi</strong><span>AI Chess Companion · PWA v132</span></div>
+      <div class="settings-group"><strong>Versi aplikasi</strong><span>AI Chess Companion · PWA v135</span></div>
      </div>
     </details>
    </section>
@@ -2913,7 +2913,7 @@ document.addEventListener("click",event=>{
  enhanceThemeSearch("board");enhanceThemeSearch("piece");
 
  const status=m=>{if($("menuBackupStatus"))$("menuBackupStatus").textContent=m};
- if($("menuExportData"))$("menuExportData").addEventListener("click",()=>{try{const data={};KEYS.forEach(k=>{const v=localStorage.getItem(k);if(v!==null)data[k]=v});const blob=new Blob([JSON.stringify({app:"AI Chess Companion",appVersion:"132",format:2,createdAt:new Date().toISOString(),summary:{groups:Object.keys(data).length,characters:Object.values(data).reduce((sum,value)=>sum+value.length,0)},data},null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="ai-chess-companion-backup-"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);status("Cadangan lengkap berhasil disiapkan ("+Object.keys(data).length+" kelompok data).")}catch(e){status("Ekspor gagal. Periksa ruang penyimpanan perangkat.")}});
+ if($("menuExportData"))$("menuExportData").addEventListener("click",()=>{try{const data={};KEYS.forEach(k=>{const v=localStorage.getItem(k);if(v!==null)data[k]=v});const blob=new Blob([JSON.stringify({app:"AI Chess Companion",appVersion:"135",format:2,createdAt:new Date().toISOString(),summary:{groups:Object.keys(data).length,characters:Object.values(data).reduce((sum,value)=>sum+value.length,0)},data},null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="ai-chess-companion-backup-"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);status("Cadangan lengkap berhasil disiapkan ("+Object.keys(data).length+" kelompok data).")}catch(e){status("Ekspor gagal. Periksa ruang penyimpanan perangkat.")}});
  const JSON_KEYS=new Set(["aiChessCompanionSavedGameV1","aiChessCompanionPuzzleStatsV1","aiChessCompanionPuzzleProgressV2","aiChessCompanionPuzzleProgressV3","aiChessCompanionSoundCategoriesV1","aiChessCompanionStatsV1","aiChessMenuSettingsOpenV1",PREF]);
  function validateBackupValue(key,value){if(typeof value!=="string")throw Error("Data cadangan tidak valid: "+key);
   if(key==="aiChessCompanionBoardThemeV1"&&!boardThemeCatalog.some(item=>item.id===value))throw Error("Tema papan dalam cadangan tidak dikenal.");
@@ -2959,7 +2959,8 @@ document.addEventListener("click",event=>{
  const isSolved=n=>progress.solved.includes(n);
  function renderLevels(){
   const grid=$("puzzleLevelsGrid");if(!grid)return;
-  if(!bank){grid.replaceChildren();const result=$("puzzleLevelResults");if(result)result.textContent="Memuat data 500 level…";return;}
+  if(!bank){grid.setAttribute("aria-busy","true");grid.replaceChildren();const result=$("puzzleLevelResults");if(result)result.textContent="Memuat data 500 level…";return;}
+  grid.setAttribute("aria-busy","false");
   const fragment=document.createDocumentFragment();
   for(let n=1;n<=TOTAL;n++){
    const p=bank&&bank[n-1],solved=isSolved(n),unlocked=n<=progress.unlocked;
@@ -3148,7 +3149,7 @@ document.addEventListener("click",event=>{
   if(event.target.closest&&event.target.closest("#reset")&&modeEl.value==="puzzle"){event.preventDefault();event.stopImmediatePropagation();startLevel(currentLevel);return;}
  },true);
  const originalShow=window.showMenuTab;
- window.showMenuTab=function(tab){startRequestId++;originalShow.call(this,tab);if(tab==="menuPuzzle"){renderLevels();loadBank().catch(e=>{if($("puzzleLevelHint"))$("puzzleLevelHint").textContent=e.message;if($("puzzleLevelResults"))$("puzzleLevelResults").textContent="Data puzzle gagal dimuat.";});}};
+ window.showMenuTab=function(tab){startRequestId++;originalShow.call(this,tab);if(tab==="menuPuzzle"){renderLevels();loadBank().catch(e=>{if($("puzzleLevelHint"))$("puzzleLevelHint").textContent=e.message;if($("puzzleLevelResults"))$("puzzleLevelResults").textContent="Data puzzle gagal dimuat.";if($("puzzleLevelsGrid"))$("puzzleLevelsGrid").setAttribute("aria-busy","false");});}};
  window.addEventListener("pagehide",()=>{if(replyTimer)clearTimeout(replyTimer);});
  // Muat daftar 500 level hanya saat tab Puzzle dibuka agar startup lebih ringan.
 })();
@@ -3204,6 +3205,8 @@ document.addEventListener("click",event=>{
  const $=id=>document.getElementById(id),safeStore=(key,value)=>{try{localStorage.setItem(key,value)}catch(e){}},safeRead=key=>{try{return localStorage.getItem(key)}catch(e){return null}};
  const searchIds=["settingsCategorySearch","menuHelpSearch","puzzleLevelSearch","boardThemeSearch","pieceThemeSearch"];
  searchIds.forEach(id=>{const el=$(id);if(!el)return;el.setAttribute("autocomplete","off");el.setAttribute("autocapitalize","off");el.setAttribute("spellcheck","false");el.setAttribute("enterkeyhint","search");});
+ const searchA11y={settingsCategorySearch:["menuSettings","settingsCategoryStatus"],menuHelpSearch:["menuHelpTopics","menuHelpCount"],puzzleLevelSearch:["puzzleLevelsGrid","puzzleLevelResults puzzleLevelHint"],boardThemeSearch:["boardThemeGalleryGrid","boardThemeResultCount"],pieceThemeSearch:["pieceThemeGalleryGrid","pieceThemeResultCount"]};
+ Object.entries(searchA11y).forEach(([id,meta])=>{const field=$(id);if(!field)return;field.setAttribute("aria-controls",meta[0]);field.setAttribute("aria-describedby",meta[1]);});
  const clearSearch=id=>{const el=$(id);if(!el)return;el.value="";el.dispatchEvent(new Event("input",{bubbles:true}));el.focus({preventScroll:true});};
  ["puzzleLevelSearch","boardThemeSearch","pieceThemeSearch"].forEach(id=>$(id)?.addEventListener("keydown",event=>{if(event.key==="Escape"&&event.currentTarget.value){event.preventDefault();clearSearch(id);}}));
  const shortcuts=event=>{
