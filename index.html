@@ -742,6 +742,19 @@ button:disabled{opacity:.5}
 #computerSetup button:focus-visible{outline:2px solid #a9e1ff;outline-offset:3px}
 @media(prefers-reduced-motion:reduce){#computerSetup .computer-level-choice{transition:none}}
 </style>
+<style id="puzzleRecentHistoryStyles">
+#menuPuzzle .puzzle-recent-card{margin-top:12px;padding:13px;border:1px solid rgba(139,207,255,.2);border-radius:13px;background:linear-gradient(145deg,rgba(31,43,53,.8),rgba(34,28,39,.94))}
+#menuPuzzle .puzzle-recent-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#menuPuzzle .puzzle-recent-head>div{display:flex;flex-direction:column;gap:4px;min-width:0}
+#menuPuzzle .puzzle-recent-head strong{font-size:12px;letter-spacing:.5px;color:#d9efff}
+#menuPuzzle .puzzle-recent-head small,#menuPuzzle #puzzleRecentStatus{font-size:10px;line-height:1.45;color:#aebbc3}
+#menuPuzzle .puzzle-recent-head button,#menuPuzzle .puzzle-recent-list button{border:1px solid rgba(139,207,255,.3);border-radius:8px;background:rgba(77,130,164,.16);color:#d8efff;padding:8px 10px;font:inherit;font-size:10px;white-space:nowrap}
+#menuPuzzle .puzzle-recent-head button:disabled{opacity:.4}
+#menuPuzzle .puzzle-recent-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+#menuPuzzle #puzzleRecentStatus{margin:8px 0 0}
+#menuPuzzle .puzzle-recent-list button span{display:block;color:#9eb9c9;font-size:9px;margin-top:2px}
+@media(prefers-reduced-motion:reduce){#menuPuzzle .puzzle-recent-card *{scroll-behavior:auto!important;transition:none!important}}
+</style>
 </head>
 
 <body>
@@ -789,6 +802,11 @@ button:disabled{opacity:.5}
      <p id="puzzleLevelHint" class="puzzle-level-hint">Pilih level yang terbuka. Level berikutnya terkunci sampai puzzle selesai.</p>
      <button id="startDailyPuzzle" class="menu-primary-btn" type="button">Mulai Level Terbuka</button>
     </div>
+    <section class="puzzle-recent-card" aria-labelledby="puzzleRecentTitle">
+     <div class="puzzle-recent-head"><div><strong id="puzzleRecentTitle">LANJUTKAN LATIHAN</strong><small id="puzzleRecentSummary">Level terakhir yang kamu buka akan tersimpan di perangkat ini.</small></div><button id="puzzleResumeLast" type="button" disabled>Lanjutkan</button></div>
+     <div id="puzzleRecentList" class="puzzle-recent-list" aria-label="Riwayat level terakhir"></div>
+     <p id="puzzleRecentStatus" role="status" aria-live="polite">Belum ada riwayat level.</p>
+    </section>
    </section>
    <section id="menuStats" class="menu-page">
     <p class="menu-kicker">RINGKASAN PERFORMA</p>
@@ -3514,6 +3532,68 @@ document.addEventListener("click",event=>{
   const ok=window.confirm("Hapus statistik permainan dan puzzle? Progres level dan pengaturan tidak ikut dihapus.");
   if(!ok){event.preventDefault();event.stopImmediatePropagation();}
  },true);
+})();
+</script>
+<script id="puzzleRecentHistoryFeature">
+(function(){
+ "use strict";
+ const KEY="aiChessCompanionPuzzleRecentV1";
+ const PROGRESS_KEY="aiChessCompanionPuzzleProgressV3";
+ const $=id=>document.getElementById(id);
+ let history=[];
+ try{
+  const raw=JSON.parse(localStorage.getItem(KEY)||"[]");
+  if(Array.isArray(raw))history=raw.filter(x=>x&&Number.isInteger(x.level)&&x.level>=1&&x.level<=500&&Number.isFinite(x.at)).slice(0,12);
+ }catch(e){history=[];}
+ function unlocked(){
+  try{const p=JSON.parse(localStorage.getItem(PROGRESS_KEY)||"{}");return Math.max(1,Math.min(500,Number(p.unlocked)||1));}catch(e){return 1;}
+ }
+ function save(){try{localStorage.setItem(KEY,JSON.stringify(history.slice(0,12)));}catch(e){const s=$("puzzleRecentStatus");if(s)s.textContent="Riwayat tidak dapat disimpan. Periksa ruang penyimpanan browser.";}}
+ function render(){
+  const list=$("puzzleRecentList"),resume=$("puzzleResumeLast"),summary=$("puzzleRecentSummary"),status=$("puzzleRecentStatus");
+  if(!list||!resume||!summary||!status)return;
+  const latest=history[0],max=unlocked();
+  resume.disabled=!latest||latest.level>max;
+  summary.textContent=latest?"Terakhir dibuka: Level "+latest.level+" · "+new Date(latest.at).toLocaleString("id-ID",{dateStyle:"medium",timeStyle:"short"}):"Level terakhir yang kamu buka akan tersimpan di perangkat ini.";
+  list.replaceChildren();
+  history.slice(0,5).forEach(item=>{
+   const b=document.createElement("button");b.type="button";b.dataset.recentLevel=String(item.level);
+   const title=document.createElement("strong");title.textContent="Level "+item.level;
+   const sub=document.createElement("span");sub.textContent=new Date(item.at).toLocaleDateString("id-ID",{day:"2-digit",month:"short"});
+   b.append(title,sub);b.disabled=item.level>max;list.appendChild(b);
+  });
+  status.textContent=history.length?history.length+" level terakhir tersimpan · maksimal 12 riwayat.":"Belum ada riwayat level.";
+ }
+ function remember(level){
+  if(!Number.isInteger(level)||level<1||level>unlocked())return;
+  history=[{level,at:Date.now()},...history.filter(x=>x.level!==level)].slice(0,12);
+  save();render();
+ }
+ function openLevel(level){
+  const grid=$("puzzleLevelsGrid"),button=grid&&grid.querySelector('[data-level="'+level+'"]');
+  if(button&&!button.disabled){button.click();return true;}
+  const status=$("puzzleRecentStatus");if(status)status.textContent="Level "+level+" masih terkunci. Selesaikan level sebelumnya terlebih dahulu.";
+  return false;
+ }
+ document.addEventListener("pointerdown",function(e){
+  const b=e.target.closest&&e.target.closest("#puzzleLevelsGrid [data-level]");
+  if(b&&!b.disabled)remember(Number(b.dataset.level));
+ },true);
+ document.addEventListener("keydown",function(e){
+  if(e.key!=="Enter"&&e.key!==" ")return;
+  const b=e.target.closest&&e.target.closest("#puzzleLevelsGrid [data-level]");
+  if(b&&!b.disabled)remember(Number(b.dataset.level));
+ },true);
+ document.addEventListener("click",function(e){
+  const recent=e.target.closest&&e.target.closest("[data-recent-level]");
+  if(recent){openLevel(Number(recent.dataset.recentLevel));return;}
+  if(e.target.closest&&e.target.closest("#puzzleResumeLast")&&history[0])openLevel(history[0].level);
+ },true);
+ const original=window.showMenuTab;
+ if(typeof original==="function"){
+  window.showMenuTab=function(tab){const result=original.apply(this,arguments);if(tab==="menuPuzzle")render();return result;};
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",render,{once:true});else render();
 })();
 </script>
 </body>
