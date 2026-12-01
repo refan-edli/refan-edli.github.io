@@ -3044,6 +3044,7 @@ document.querySelectorAll(".sound-category-toggle").forEach(button=>button.addEv
 document.querySelectorAll(".mode-choice").forEach(button=>{
  button.addEventListener("click",()=>{
   const mode=button.dataset.mode;
+  if(!mode)return;
   if(mode==="computer"){
    updateComputerStats();renderComputerLevels();
    document.getElementById("modeMenu").style.display="none";
