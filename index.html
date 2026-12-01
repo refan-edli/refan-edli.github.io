@@ -3004,13 +3004,19 @@ document.addEventListener("click",event=>{
    setPuzzleProfile(p);statusEl.textContent="Level "+currentLevel+" · "+activePuzzle.prompt;
    if($("puzzleLevelHint"))$("puzzleLevelHint").textContent="Level "+currentLevel+" dimulai. Pilih langkah checkmate yang tepat.";
    playSound("start");
-  }catch(e){statusEl.textContent=e.message||"Puzzle gagal dimuat.";if($("puzzleLevelHint"))$("puzzleLevelHint").textContent=e.message||"Puzzle gagal dimuat.";}
+  }catch(e){
+   if(requestId!==startRequestId)return;
+   statusEl.textContent=e.message||"Puzzle gagal dimuat.";
+   if($("puzzleLevelHint"))$("puzzleLevelHint").textContent=e.message||"Puzzle gagal dimuat.";
+  }
  }
  function finishLevel(){
   if(puzzleSolved)return;
-  puzzleSolved=true;recordPuzzleSolved();if(typeof window.updateMenuAchievements==="function")window.updateMenuAchievements();
-  if(!isSolved(currentLevel))progress.solved.push(currentLevel);
+  puzzleSolved=true;
+  const firstCompletion=!isSolved(currentLevel);
+  if(firstCompletion){progress.solved.push(currentLevel);recordPuzzleSolved();}
   progress.unlocked=Math.max(progress.unlocked,Math.min(TOTAL,currentLevel+1));save();renderLevels();
+  if(typeof window.updateMenuAchievements==="function")window.updateMenuAchievements();
   updateGameStatus();
   statusEl.textContent=currentLevel===TOTAL?"Luar biasa! Semua 500 level telah diselesaikan.":"Level "+currentLevel+" selesai! Level "+(currentLevel+1)+" sekarang terbuka. Kembali ke Puzzle untuk memilihnya.";
   setPuzzleProfile(activePuzzle);
