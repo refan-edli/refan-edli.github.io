@@ -753,7 +753,7 @@ button:disabled{opacity:.5}
       <div class="settings-group"><strong>Cadangan data</strong><span>Ekspor pengaturan, statistik, tema, dan permainan tersimpan ke berkas JSON.</span><div class="menu-data-actions"><button id="menuExportData" type="button">Ekspor data</button><button id="menuImportTrigger" type="button">Pulihkan data</button><input id="menuImportFile" type="file" accept="application/json,.json" hidden></div><small id="menuBackupStatus" aria-live="polite"></small></div>
       <div class="settings-group"><strong>Pemeriksaan aplikasi</strong><span id="menuDiagnosticsText">Informasi penyimpanan dan perangkat.</span><button id="menuRunDiagnostics" type="button">Periksa sekarang</button></div>
       <div class="settings-group"><strong>Statistik</strong><span>Hapus hanya catatan statistik permainan dan puzzle. Pengaturan serta permainan tersimpan tidak ikut dihapus.</span><button id="menuClearStats" type="button">Hapus statistik</button></div>
-      <div class="settings-group"><strong>Versi aplikasi</strong><span>AI Chess Companion · PWA v135</span></div>
+      <div class="settings-group"><strong>Versi aplikasi</strong><span>AI Chess Companion · PWA v136</span></div>
      </div>
     </details>
    </section>
@@ -2895,7 +2895,9 @@ document.addEventListener("click",event=>{
   const puzzleCount=new Set(progress.solved).size,st=typeof readComputerStats==="function"?readComputerStats():{played:0,won:0},targets=[["p1",puzzleCount>=1],["p5",puzzleCount>=5],["p10",puzzleCount>=10],["p25",puzzleCount>=25],["p50",puzzleCount>=50],["p100",puzzleCount>=100],["p150",puzzleCount>=150],["p200",puzzleCount>=200],["p250",puzzleCount>=250],["p350",puzzleCount>=350],["p500",puzzleCount>=500],["g1",st.won>=1],["g10",st.played>=10],["g50",st.played>=50]];
   let unlocked=0;targets.forEach(([id,ok])=>{const el=document.querySelector('[data-achievement="'+id+'"]');if(!el)return;el.classList.toggle("unlocked",ok);el.classList.toggle("locked",!ok);const mark=el.querySelector("b");if(mark)mark.textContent=ok?"✓":"🔒";if(ok)unlocked++});
   if($("menuAchievementsCount"))$("menuAchievementsCount").textContent=unlocked+"/"+targets.length;
-  if($("menuAchievementsFill"))$("menuAchievementsFill").style.width=(unlocked/targets.length*100)+"%";
+  const achievementFill=$("menuAchievementsFill"),achievementTrack=achievementFill?.parentElement;
+  if(achievementTrack){achievementTrack.setAttribute("role","progressbar");achievementTrack.setAttribute("aria-label","Pencapaian terbuka");achievementTrack.setAttribute("aria-valuemin","0");achievementTrack.setAttribute("aria-valuemax",String(targets.length));achievementTrack.setAttribute("aria-valuenow",String(unlocked));achievementTrack.setAttribute("aria-valuetext",unlocked+" dari "+targets.length+" pencapaian terbuka");}
+  if(achievementFill)achievementFill.style.width=(unlocked/targets.length*100)+"%";
   if($("menuAchievementsSummary"))$("menuAchievementsSummary").textContent=puzzleCount+" puzzle selesai · level terbuka "+progress.unlocked+"/500";
   if($("menuPuzzleUnlockedStat"))$("menuPuzzleUnlockedStat").textContent=progress.unlocked+"/500";
   if($("menuPuzzleCompletionStat"))$("menuPuzzleCompletionStat").textContent=Math.round(puzzleCount/500*100)+"%";
@@ -2913,7 +2915,7 @@ document.addEventListener("click",event=>{
  enhanceThemeSearch("board");enhanceThemeSearch("piece");
 
  const status=m=>{if($("menuBackupStatus"))$("menuBackupStatus").textContent=m};
- if($("menuExportData"))$("menuExportData").addEventListener("click",()=>{try{const data={};KEYS.forEach(k=>{const v=localStorage.getItem(k);if(v!==null)data[k]=v});const blob=new Blob([JSON.stringify({app:"AI Chess Companion",appVersion:"135",format:2,createdAt:new Date().toISOString(),summary:{groups:Object.keys(data).length,characters:Object.values(data).reduce((sum,value)=>sum+value.length,0)},data},null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="ai-chess-companion-backup-"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);status("Cadangan lengkap berhasil disiapkan ("+Object.keys(data).length+" kelompok data).")}catch(e){status("Ekspor gagal. Periksa ruang penyimpanan perangkat.")}});
+ if($("menuExportData"))$("menuExportData").addEventListener("click",()=>{try{const data={};KEYS.forEach(k=>{const v=localStorage.getItem(k);if(v!==null)data[k]=v});const blob=new Blob([JSON.stringify({app:"AI Chess Companion",appVersion:"136",format:2,createdAt:new Date().toISOString(),summary:{groups:Object.keys(data).length,characters:Object.values(data).reduce((sum,value)=>sum+value.length,0)},data},null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="ai-chess-companion-backup-"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);status("Cadangan lengkap berhasil disiapkan ("+Object.keys(data).length+" kelompok data).")}catch(e){status("Ekspor gagal. Periksa ruang penyimpanan perangkat.")}});
  const JSON_KEYS=new Set(["aiChessCompanionSavedGameV1","aiChessCompanionPuzzleStatsV1","aiChessCompanionPuzzleProgressV2","aiChessCompanionPuzzleProgressV3","aiChessCompanionSoundCategoriesV1","aiChessCompanionStatsV1","aiChessMenuSettingsOpenV1",PREF]);
  function validateBackupValue(key,value){if(typeof value!=="string")throw Error("Data cadangan tidak valid: "+key);
   if(key==="aiChessCompanionBoardThemeV1"&&!boardThemeCatalog.some(item=>item.id===value))throw Error("Tema papan dalam cadangan tidak dikenal.");
@@ -2965,13 +2967,15 @@ document.addEventListener("click",event=>{
   for(let n=1;n<=TOTAL;n++){
    const p=bank&&bank[n-1],solved=isSolved(n),unlocked=n<=progress.unlocked;
    const btn=document.createElement("button");btn.type="button";btn.className="puzzle-level-btn"+(solved?" is-solved":"")+(n===currentLevel?" is-current":"");
-   btn.disabled=!unlocked;btn.dataset.level=String(n);
+   btn.disabled=!unlocked;btn.dataset.level=String(n);if(n===currentLevel)btn.setAttribute("aria-current","step");
    const title=document.createElement("span");title.textContent=(solved?"✓ ":(!unlocked?"🔒 ":"")+n);
    const sub=document.createElement("small");sub.textContent=p?(p.mate===1?"Mate 1":"Mate 2"):"Level";btn.dataset.rating=p?String(p.rating||0):"0";btn.dataset.mate=p?String(p.mate||0):"0";
    btn.append(title,sub);fragment.appendChild(btn);
   }
   grid.replaceChildren(fragment);
   const done=progress.solved.length;
+  const progressTrack=grid.closest(".puzzle-ladder-card")?.querySelector(".puzzle-ladder-track");
+  if(progressTrack){progressTrack.setAttribute("role","progressbar");progressTrack.setAttribute("aria-label","Progres puzzle selesai");progressTrack.setAttribute("aria-valuemin","0");progressTrack.setAttribute("aria-valuemax",String(TOTAL));progressTrack.setAttribute("aria-valuenow",String(done));progressTrack.setAttribute("aria-valuetext",done+" dari "+TOTAL+" puzzle selesai");}
   if($("puzzleSolvedCount"))$("puzzleSolvedCount").textContent=done;
   if($("puzzleProgressFill"))$("puzzleProgressFill").style.width=(done/TOTAL*100)+"%";
   if($("puzzleProgressLabel"))$("puzzleProgressLabel").textContent="Level terbuka: "+progress.unlocked+" / "+TOTAL;
