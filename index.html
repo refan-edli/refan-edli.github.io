@@ -755,6 +755,15 @@ button:disabled{opacity:.5}
 #menuPuzzle .puzzle-recent-list button span{display:block;color:#9eb9c9;font-size:9px;margin-top:2px}
 @media(prefers-reduced-motion:reduce){#menuPuzzle .puzzle-recent-card *{scroll-behavior:auto!important;transition:none!important}}
 </style>
+<style id="puzzleActivityStatsStyles">
+#menuStats .menu-puzzle-activity{margin:12px 0;padding:13px;border:1px solid rgba(139,207,255,.17);border-radius:12px;background:linear-gradient(140deg,rgba(34,46,56,.8),rgba(32,27,37,.92))}
+#menuStats .menu-puzzle-activity>strong{font-size:11px;letter-spacing:.7px;color:#d8edfb}
+#menuStats .menu-puzzle-activity>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:10px}
+#menuStats .menu-puzzle-activity article{padding:9px 5px;border-radius:8px;background:rgba(255,255,255,.035);text-align:center}
+#menuStats .menu-puzzle-activity b{display:block;color:#f2d19e;font-size:19px;font-variant-numeric:tabular-nums}
+#menuStats .menu-puzzle-activity span,#menuStats #puzzleActivityCaption{display:block;margin-top:4px;color:#aebbc3;font-size:9px}
+#menuStats #puzzleActivityCaption{line-height:1.45}
+</style>
 </head>
 
 <body>
@@ -825,6 +834,11 @@ button:disabled{opacity:.5}
      <div><strong id="menuPuzzleCompletionStat">0%</strong><span>Progres selesai</span></div>
      <div><strong id="menuPuzzleRemainingStat">500</strong><span>Belum selesai</span></div>
     </div>
+    <section class="menu-puzzle-activity" aria-label="Aktivitas latihan puzzle">
+     <strong>AKTIVITAS PUZZLE</strong>
+     <div><article><b id="puzzleActivityToday">0</b><span>Hari ini</span></article><article><b id="puzzleActivityWeek">0</b><span>Minggu ini</span></article><article><b id="puzzleActivityMonth">0</b><span>Bulan ini</span></article></div>
+     <small id="puzzleActivityCaption" role="status" aria-live="polite">Catatan aktivitas mulai dihitung sejak pembaruan ini.</small>
+    </section>
     <section class="menu-achievements" aria-labelledby="menuAchievementsTitle">
      <div class="menu-achievements-head"><div><strong id="menuAchievementsTitle">Pencapaian</strong><small id="menuAchievementsSummary">Pantau target latihanmu</small></div><span id="menuAchievementsCount">0/14</span></div>
      <div class="menu-achievements-progress"><i id="menuAchievementsFill"></i></div>
@@ -3279,7 +3293,7 @@ document.addEventListener("click",event=>{
   if(puzzleSolved)return;
   puzzleSolved=true;
   const firstCompletion=!isSolved(currentLevel);
-  if(firstCompletion){progress.solved.push(currentLevel);recordPuzzleSolved();}
+  if(firstCompletion){progress.solved.push(currentLevel);if(!progress.solvedAt||typeof progress.solvedAt!=="object")progress.solvedAt={};progress.solvedAt[currentLevel]=Date.now();recordPuzzleSolved();}
   progress.unlocked=Math.max(progress.unlocked,Math.min(TOTAL,currentLevel+1));save();renderLevels();
   if(typeof window.updateMenuAchievements==="function")window.updateMenuAchievements();
   updateGameStatus();
@@ -3594,6 +3608,37 @@ document.addEventListener("click",event=>{
   window.showMenuTab=function(tab){const result=original.apply(this,arguments);if(tab==="menuPuzzle")render();return result;};
  }
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",render,{once:true});else render();
+})();
+</script>
+<script id="puzzleActivityStatsFeature">
+(function(){
+ "use strict";
+ const KEY="aiChessCompanionPuzzleProgressV3";
+ const $=id=>document.getElementById(id);
+ function render(){
+  const nodes=[$("puzzleActivityToday"),$("puzzleActivityWeek"),$("puzzleActivityMonth")];
+  if(nodes.some(x=>!x))return;
+  let dates={};
+  try{
+   const raw=JSON.parse(localStorage.getItem(KEY)||"{}");
+   if(raw&&raw.solvedAt&&typeof raw.solvedAt==="object")dates=raw.solvedAt;
+  }catch(e){}
+  const now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate()).getTime();
+  const weekday=(now.getDay()+6)%7,weekStart=today-weekday*86400000,monthStart=new Date(now.getFullYear(),now.getMonth(),1).getTime();
+  let day=0,week=0,month=0,total=0;
+  Object.keys(dates).forEach(level=>{
+   const stamp=Number(dates[level]);
+   if(!Number.isInteger(Number(level))||Number(level)<1||Number(level)>500||!Number.isFinite(stamp))return;
+   total++;if(stamp>=today)day++;if(stamp>=weekStart)week++;if(stamp>=monthStart)month++;
+  });
+  nodes[0].textContent=day;nodes[1].textContent=week;nodes[2].textContent=month;
+  const caption=$("puzzleActivityCaption");
+  if(caption)caption.textContent=total?total+" level memiliki catatan waktu selesai. Riwayat baru dihitung mulai pembaruan ini.":"Aktivitas puzzle akan tercatat saat kamu menyelesaikan level mulai sekarang.";
+ }
+ const original=window.showMenuTab;
+ if(typeof original==="function")window.showMenuTab=function(tab){const result=original.apply(this,arguments);if(tab==="menuStats")render();return result;};
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",render,{once:true});else render();
+ window.addEventListener("storage",e=>{if(e.key===KEY)render();});
 })();
 </script>
 </body>
