@@ -3802,8 +3802,12 @@ document.addEventListener("click",event=>{
    if(roomBefore.status!=="waiting"){setInfo("Room belum bisa dimasuki karena statusnya: "+String(roomBefore.status||"tidak diketahui")+". Buat room baru.");return;}
    setInfo("Room ditemukan. Mencoba bergabung…");
    const result=await ref.transaction(room=>{
-    if(!room||room.guestUid||room.hostUid===user.uid||room.status!=="waiting")return;
-    room.guestUid=user.uid;room.status="playing";room.updatedAt=Date.now();return room;
+    // Firebase may call the transaction updater first with an empty local cache.
+    // Use the room already read above for that first pass; the server will retry
+    // the updater with its current value if the data has changed.
+    const current=room||roomBefore;
+    if(!current||current.guestUid||current.hostUid===user.uid||current.status!=="waiting")return;
+    return {...current,guestUid:user.uid,status:"playing",updatedAt:Date.now()};
    });
    if(!result.committed){
     const after=(await ref.once("value")).val();
