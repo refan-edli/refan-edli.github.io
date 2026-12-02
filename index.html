@@ -4065,8 +4065,18 @@ window.addEventListener("load",()=>{
  }
  async function hostStartMatch(){
   if(!activeOnlineRoom||onlineColor!=="w"||!currentRoomRef)return;
-  try{const tx=await currentRoomRef.transaction(room=>{if(!room||room.hostUid!==auth.currentUser.uid||room.status!=="waiting_ready"||room.guestReady!==true)return;return {...room,status:"playing",startedAt:Date.now(),updatedAt:Date.now()};});if(!tx.committed)throw new Error("Tunggu sampai pemain kedua menekan Siap.");}
-  catch(e){setInfo("Pertandingan belum bisa dimulai: "+e.message);}
+  try{
+   const tx=await currentRoomRef.transaction(room=>{
+    if(!room||room.hostUid!==auth.currentUser.uid||room.status!=="waiting_ready"||room.guestReady!==true)return;
+    return {...room,status:"playing",startedAt:Date.now(),updatedAt:Date.now()};
+   });
+   if(!tx.committed)throw new Error("Tunggu sampai pemain kedua menekan Siap.");
+   const startedRoom=tx.snapshot.val();
+   if(startedRoom&&startedRoom.status==="playing"&&!onlineGameStarted){
+    startOnlineGame(activeOnlineRoom.code,"w",startedRoom);
+   }
+   setInfo("Pertandingan dimulai. Menghubungkan kedua pemain ke papan catur…");
+  }catch(e){setInfo("Pertandingan belum bisa dimulai: "+e.message);}
  }
  function watchRoom(roomCode,color){
   activeOnlineRoom={code:roomCode,data:null};onlineColor=color;onlineGameStarted=false;
@@ -4299,7 +4309,7 @@ window.addEventListener("load",()=>{
    const online=!!friendOnlineState[x.uid],state=inviteStatusByUid[x.uid]||"";
    const cooling=state==="cooldown",pending=state==="pending"||state==="sending";
    const safeName=String(x.username||"Pemain").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-   const label=pending?"Menunggu…":cooling?"Tunggu 1 dtk":(online?"+":"Undang");
+   const label=pending?"✓":cooling?"…":(online?"+":"Undang");
    return '<div class="online-friend-row"><div class="online-friend-meta"><span class="online-friend-name">'+safeName+'</span><span class="online-friend-state '+(online?'is-online':'')+'">'+(online?'● Online':'○ Offline')+'</span></div><button type="button" class="online-friend-action '+(online?'':'is-offline')+'" data-invite-uid="'+x.uid+'" data-invite-name="'+safeName+'" aria-label="Undang '+safeName+'" '+((pending||cooling)?'disabled':'')+'>'+label+'</button></div>';
   }).join("");
  }
