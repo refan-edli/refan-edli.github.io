@@ -1762,6 +1762,7 @@ const boardThemeCatalog=[
 ];
 const pieceThemeCatalog=[
  {id:"classic",name:"Klasik",white:"#bfe8ff",whiteStroke:"#ffffff",black:"#77716e",blackStroke:"#211b19"},
+ {id:"chesscom",name:"Chess.com Classic",white:"#f1f1eb",whiteStroke:"#6f7378",black:"#56595e",blackStroke:"#202328"},
  {id:"marble",name:"Marmer",white:"#f2eadb",whiteStroke:"#ffffff",black:"#45413f",blackStroke:"#171414"},
  {id:"neon",name:"Neon",white:"#8be7ff",whiteStroke:"#e8fbff",black:"#c4a4ff",blackStroke:"#271c3d"}
 ];
@@ -1769,7 +1770,7 @@ for(let i=0;i<95;i++){
  const hue=(i*137.508+18)%360,family=themeFamilies[Math.floor(i/10)],variant=String((i%10)+1).padStart(2,"0");
  boardThemeCatalog.push({id:"board-"+String(i+6).padStart(3,"0"),name:family+" "+variant,light:"hsl("+hue+" 34% 88%)",dark:"hsl("+hue+" 34% 43%)",border:"hsl("+hue+" 28% 34%)"});
 }
-for(let i=0;i<97;i++){
+for(let i=0;i<96;i++){
  const hue=(i*137.508+205)%360,family=themeFamilies[Math.floor(i/10)],variant=String((i%10)+1).padStart(2,"0");
  pieceThemeCatalog.push({id:"piece-"+String(i+4).padStart(3,"0"),name:family+" "+variant,white:"hsl("+hue+" 88% 78%)",whiteStroke:"hsl("+hue+" 75% 96%)",black:"hsl("+(hue+68)%360+" 54% 57%)",blackStroke:"hsl("+(hue+68)%360+" 45% 18%)"});
 }
@@ -1783,7 +1784,7 @@ function syncBoardThemePreview(theme){
 function syncPieceThemePreview(theme){
  const item=pieceThemeCatalog.find(entry=>entry.id===theme)||pieceThemeCatalog[0],preview=document.getElementById("pieceThemePreview");
  if(preview){
-  preview.className="settings-piece-preview"+(item.id==="classic"?" pieces-classic":item.id==="marble"?" pieces-marble":item.id==="neon"?" pieces-neon":" pieces-custom");
+  preview.className="settings-piece-preview"+(item.id==="classic"?" pieces-classic":item.id==="chesscom"?" pieces-chesscom":item.id==="marble"?" pieces-marble":item.id==="neon"?" pieces-neon":" pieces-custom");
   if(item.id.startsWith("piece-")){preview.style.setProperty("--custom-piece-white",item.white);preview.style.setProperty("--custom-piece-white-stroke",item.whiteStroke);preview.style.setProperty("--custom-piece-black",item.black);preview.style.setProperty("--custom-piece-black-stroke",item.blackStroke);}else preview.removeAttribute("style");
  }
  const label=document.getElementById("pieceThemeCurrent");if(label)label.textContent=item.name;
@@ -2607,6 +2608,8 @@ sideEl.addEventListener("change",()=>{
 });
 
 modeEl.addEventListener("change",()=>{
+ const appRoot=document.querySelector(".app");
+ if(appRoot)appRoot.classList.toggle("two-player-mode",modeEl.value==="two");
  const computerMode=isComputerMode();
  applyBoardOrientation();
  const analysisMode=modeEl.value==="analysis";
@@ -4920,5 +4923,31 @@ body{
 #inviteToastAccept{background:#31556a;border-color:#79c5e8}
 @media(max-width:420px){#onlineFriendInviteToast{align-items:flex-start}.invite-toast-actions{flex-direction:column}}
 </style>
+<style id="multiplayer-two-player-board-polish">
+/* Penyesuaian khusus 2 Players dan Online Multiplayer */
+.app.two-player-mode,.app.online-match{width:calc(100% + 8px);max-width:528px;margin-left:-4px;margin-right:-4px}
+.app.two-player-mode .board-wrap,.app.online-match .board-wrap{width:min(100%,calc(100svh - 340px));max-width:100%}
+.app.two-player-mode #board,.app.online-match #board{width:100%}
+.app.two-player-mode .piece,.app.online-match .piece{font-size:clamp(29px,8.8vw,53px)}
+.app.two-player-mode .player-profile,.app.online-match .player-profile{margin-bottom:6px;padding:7px 10px}
+.app.two-player-mode .captured-row,.app.online-match .captured-row{min-height:18px;margin-top:1px;margin-bottom:2px}
+.app.two-player-mode .clock-panel,.app.online-match .clock-panel{margin-top:5px;padding:8px}
+.app.two-player-mode .clock-card,.app.online-match .clock-card{padding:6px 8px}
+.app.two-player-mode .clock-card strong,.app.online-match .clock-card strong{font-size:19px}
+#board.pieces-chesscom .piece.white{color:#f1f1eb;-webkit-text-fill-color:#f1f1eb;-webkit-text-stroke:1.8px #777d83;text-shadow:0 1px 1px #555b60,1px 2px 2px rgba(30,35,40,.55)}
+#board.pieces-chesscom .piece.black{color:#56595e;-webkit-text-fill-color:#56595e;-webkit-text-stroke:1.4px #202328;text-shadow:0 1px 1px rgba(245,245,240,.42),1px 2px 2px rgba(0,0,0,.38)}
+#pieceThemePreview.pieces-chesscom .piece-preview-white{color:#f1f1eb;-webkit-text-stroke:1.4px #777d83;text-shadow:0 1px 2px #555b60}
+#pieceThemePreview.pieces-chesscom .piece-preview-black{color:#56595e;-webkit-text-stroke:1.2px #202328;text-shadow:0 1px 2px rgba(245,245,240,.35)}
+@media(max-height:720px){
+ .app.two-player-mode .board-wrap,.app.online-match .board-wrap{width:min(100%,calc(100svh - 320px))}
+ .app.two-player-mode .header,.app.online-match .header{margin-bottom:9px}
+ .app.two-player-mode .clock-panel,.app.online-match .clock-panel{padding:6px;margin-top:4px}
+}
+@media(max-width:380px){
+ .app.two-player-mode,.app.online-match{width:calc(100% + 6px);margin-left:-3px;margin-right:-3px}
+ .app.two-player-mode .piece,.app.online-match .piece{font-size:clamp(27px,8.6vw,45px)}
+}
+</style>
+
 </body>
 </html>
