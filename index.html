@@ -3944,7 +3944,10 @@ window.addEventListener("load",()=>{
   renderClock();
  }
  window.onlineIsHumanTurn=function(){
-  return !activeOnlineRoom || (activeOnlineRoom.data&&activeOnlineRoom.data.status==="playing"&&game.turn()===onlineColor);
+  if(!activeOnlineRoom)return true;
+  const room=activeOnlineRoom.data;
+  // Langkah Multiplayer hanya diizinkan setelah jam pertandingan benar-benar berjalan.
+  return !!(room&&room.status==="playing"&&room.clock&&room.clock.running===true&&!room.clock.loser&&game.turn()===onlineColor);
  };
  const setInfo=(message)=>{const node=info();if(node)node.textContent=message;};
  const makeCode=()=>{const chars="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";let value="";for(let i=0;i<6;i++)value+=chars[Math.floor(Math.random()*chars.length)];return value;};
@@ -4010,24 +4013,41 @@ window.addEventListener("load",()=>{
    if(remaining<=0){clearDisconnectCountdown();currentRoomRef.transaction(room=>{if(!room||room.status!=="playing")return;const p=room.presence&&room.presence[opponent];if(!p||p.connected!==false||Number(p.disconnectedAt)!==stamp)return;return {...room,status:"finished",result:{reason:"disconnect",loser:opponent,winner:onlineColor,endedAt:firebase.database.ServerValue.TIMESTAMP},updatedAt:firebase.database.ServerValue.TIMESTAMP};});}
   };update();disconnectTimer=setInterval(update,250);
  }
+ let resignRequestInProgress=false;
  async function requestOnlineResign(){
-  if(!activeOnlineRoom||!currentRoomRef)return;
+  if(!activeOnlineRoom||!currentRoomRef||resignRequestInProgress)return;
   if(!window.confirm("Anda yakin ingin menyerah?\n\nJika memilih Oke, lawan akan dinyatakan menang."))return;
+  resignRequestInProgress=true;
+  const backButton=document.getElementById("backToMenu");
+  if(backButton)backButton.disabled=true;
   const loser=onlineColor,winner=loser==="w"?"b":"w";
+  statusEl.className="status";
   statusEl.textContent="Memproses penyerahan…";
   try{
    const tx=await currentRoomRef.transaction(room=>{
     if(!room||room.status!=="playing")return;
-    return {...room,status:"finished",result:{reason:"resign",loser,winner,endedAt:Date.now()},updatedAt:Date.now()};
+    return {...room,status:"finished",result:{reason:"resign",loser,winner,endedAt:firebase.database.ServerValue.TIMESTAMP},updatedAt:firebase.database.ServerValue.TIMESTAMP};
    });
-   if(!tx.committed){statusEl.textContent="Pertandingan sudah berakhir atau koneksi berubah. Muat ulang room untuk melihat hasil.";return;}
+   if(!tx.committed){
+    const latest=(await currentRoomRef.once("value")).val();
+    if(latest&&latest.status==="finished"&&latest.result){
+     if(activeOnlineRoom)activeOnlineRoom.data=latest;
+     statusEl.textContent="Pertandingan sudah selesai. Hasil sedang ditampilkan.";
+    }else statusEl.textContent="Penyerahan belum tersimpan. Periksa koneksi internet lalu coba lagi.";
+    return;
+   }
    const finalRoom=tx.snapshot.val();if(activeOnlineRoom)activeOnlineRoom.data=finalRoom;
    clearDisconnectCountdown();paintResignFlag();
    statusEl.className="status is-ended";
    statusEl.textContent="Kamu menyerah. "+(winner==="w"?"Putih":"Hitam")+" menang.";
    showGameResult("RESIGN",(winner==="w"?"WHITE":"BLACK")+" WINS");
-   releaseMultiplayerLock();
-  }catch(error){statusEl.textContent="Gagal menyerah: "+(error&&error.message||"periksa koneksi dan Rules Firebase.");}
+   await releaseMultiplayerLock();
+  }catch(error){
+   statusEl.textContent="Gagal menyerah: "+(error&&error.message||"periksa koneksi dan Rules Firebase.");
+  }finally{
+   resignRequestInProgress=false;
+   if(backButton)backButton.disabled=false;
+  }
  }
  window.onlineRequestResign=requestOnlineResign;
  const boardFlagObserver=new MutationObserver(()=>paintResignFlag()),boardForFlags=document.getElementById("board");
@@ -4071,7 +4091,9 @@ window.addEventListener("load",()=>{
   clockEnabled=true;
   clockPreset.disabled=color!=="w";
   applyOnlineClock(roomData.clock);
-  statusEl.textContent="Online Multiplayer · Room "+roomCode+" · Kamu bermain sebagai "+(color==="w"?"Putih":"Hitam")+".";
+  statusEl.textContent=roomData.clock&&roomData.clock.running
+   ?"Online Multiplayer · Room "+roomCode+" · Kamu bermain sebagai "+(color==="w"?"Putih":"Hitam")+"."
+   :"Kedua pemain sudah masuk. Pembuat room tekan Mulai pada jam pertandingan sebelum langkah pertama.";
   renderBoard();updateHistory();
  }
  let lobbyRenderToken=0;
