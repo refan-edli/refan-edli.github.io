@@ -909,7 +909,7 @@ body{
     <div class="online-panel">
      <h3>ONLINE MULTIPLAYER</h3>
      <p>Buat room baru atau masukkan kode room temanmu.</p>
-     <div class="online-invite-box"><label for="onlineFriendSelect">Undang teman langsung</label><select id="onlineFriendSelect"><option value="">Memuat daftar teman…</option></select><button id="onlineInviteFriend" class="menu-primary-btn online-secondary-btn" type="button">Buat Room &amp; Undang Teman</button><p class="online-invite-hint">Teman akan menerima pemberitahuan kecil dan bisa memilih Terima atau Tolak.</p></div>
+     <div class="online-invite-box"><label>Teman</label><div id="onlineFriendList" class="online-friend-list"><p class="online-invite-hint">Memuat daftar teman…</p></div><p class="online-invite-hint">Teman online ditandai titik hijau dan tombol +. Teman offline tetap bisa dikirimi undangan.</p></div>
      <button id="onlineCreateRoom" class="menu-primary-btn" type="button">Buat Room</button>
      <div class="online-code-box"><label for="onlineRoomCode">Kode Room</label><input id="onlineRoomCode" type="text" maxlength="6" autocomplete="off" autocapitalize="characters" placeholder="CONTOH: A7K2QX"></div>
      <button id="onlineJoinRoom" class="menu-primary-btn online-secondary-btn" type="button">Gabung Room</button>
@@ -3962,7 +3962,16 @@ document.addEventListener("click",event=>{
   return credential.user;
  }
  ensureFirebase();
- auth.onAuthStateChanged(user=>{if(user)watchFriendInvites(user);else if(incomingInvitesRef){incomingInvitesRef.off();incomingInvitesRef=null;}});
+ function setupAccountPresence(user){
+  const connected=db.ref(".info/connected");
+  const ownRef=db.ref("onlinePresence/"+user.uid+"/"+presenceSessionKey);
+  connected.on("value",snap=>{
+   if(snap.val()!==true)return;
+   ownRef.onDisconnect().remove();
+   ownRef.set({connectedAt:firebase.database.ServerValue.TIMESTAMP}).catch(error=>console.warn("Presence:",error));
+  });
+ }
+ auth.onAuthStateChanged(user=>{if(user){watchFriendInvites(user);setupAccountPresence(user);refreshInviteFriendList();}else if(incomingInvitesRef){incomingInvitesRef.off();incomingInvitesRef=null;}});
  let disconnectTimer=null,disconnectTarget=null,presenceConnectionRef=null,presencePlayerRef=null;
  function clearDisconnectCountdown(){if(disconnectTimer)clearInterval(disconnectTimer);disconnectTimer=null;disconnectTarget=null;}
  function clearRoomJoinCountdown(){if(roomJoinTimer)clearInterval(roomJoinTimer);roomJoinTimer=null;roomJoinDeadline=0;}
@@ -4161,8 +4170,12 @@ document.addEventListener("click",event=>{
  };
 
  // Undangan teman langsung: pemberitahuan ringan di seluruh halaman aplikasi.
- const friendSelect=document.getElementById("onlineFriendSelect");
- const inviteButton=document.getElementById("onlineInviteFriend");
+ const friendSelect=null;
+ const inviteButton=null;
+ const friendListEl=document.getElementById("onlineFriendList");
+ const friendPresenceRefs={};
+ const friendOnlineState={};
+ const presenceSessionKey="presence_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(2);
  let incomingInvitesRef=null,activeInvite=null,queuedInvite=null,inviteToast=null,inviteExpiryTimer=null,outgoingInviteRef=null,queuedOutgoingInvite=null;let roomJoinTimer=null,roomJoinDeadline=0;
  function inviteNotice(){
   if(!inviteToast){
@@ -4258,15 +4271,34 @@ document.addEventListener("click",event=>{
    const data=snap.val();if(activeInvite&&activeInvite.id===snap.key&&data&&data.status!=="pending"){activeInvite=null;hideInviteToast();}
   });
  }
+ function renderInviteFriendList(friends){
+  if(!friendListEl)return;
+  if(!friends.length){friendListEl.innerHTML='<div class="online-friend-empty">Belum ada teman. Tambahkan teman terlebih dahulu.</div>';return;}
+  friendListEl.innerHTML=friends.map(x=>{
+   const online=!!friendOnlineState[x.uid];
+   const safeName=String(x.username||"Pemain").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+   return '<div class="online-friend-row"><div class="online-friend-meta"><span class="online-friend-name">'+safeName+'</span><span class="online-friend-state '+(online?'is-online':'')+'">'+(online?'● Online':'○ Offline')+'</span></div><button type="button" class="online-friend-action '+(online?'':'is-offline')+'" data-invite-uid="'+x.uid+'" data-invite-name="'+safeName+'" aria-label="Undang '+safeName+'">'+(online?'+':'Undang')+'</button></div>';
+  }).join("");
+ }
  function refreshInviteFriendList(){
-  if(!friendSelect)return;
+  if(!friendListEl)return;
   const friends=Array.isArray(window.__accFriendData)?window.__accFriendData:[];
   const unique=[...new Map(friends.filter(x=>x&&x.uid&&x.uid!==auth?.currentUser?.uid).map(x=>[x.uid,x])).values()];
-  friendSelect.innerHTML='<option value="">Pilih teman…</option>'+unique.map(x=>'<option value="'+String(x.uid).replace(/[^a-zA-Z0-9_-]/g,"")+'">'+String(x.username||"Pemain").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))+'</option>').join("");
-  if(!unique.length)friendSelect.innerHTML='<option value="">Belum ada teman yang terhubung</option>';
+  const keep=new Set(unique.map(x=>x.uid));
+  Object.keys(friendPresenceRefs).forEach(uid=>{if(!keep.has(uid)){friendPresenceRefs[uid].off();delete friendPresenceRefs[uid];delete friendOnlineState[uid];}});
+  unique.forEach(friend=>{
+   if(friendPresenceRefs[friend.uid])return;
+   const ref=db.ref("onlinePresence/"+friend.uid);friendPresenceRefs[friend.uid]=ref;
+   ref.on("value",snap=>{friendOnlineState[friend.uid]=!!(snap.exists()&&Object.keys(snap.val()||{}).length);renderInviteFriendList(unique);});
+  });
+  renderInviteFriendList(unique);
  }
- async function createRoomAndInvite(){
-  const target=friendSelect&&friendSelect.value;
+ if(friendListEl){friendListEl.addEventListener("click",event=>{
+  const button=event.target.closest("[data-invite-uid]");if(!button)return;
+  createRoomAndInvite(button.dataset.inviteUid,button.dataset.inviteName||"Teman");
+ });friendListEl.addEventListener("pointerdown",refreshInviteFriendList);}
+ async function createRoomAndInvite(target,targetName){
+  target=target||(friendSelect&&friendSelect.value);
   if(!target){setInfo("Pilih teman dari daftar pertemanan terlebih dahulu.");return;}
   codeInput.value="";
   await createRoom();
@@ -4277,7 +4309,7 @@ document.addEventListener("click",event=>{
    const profile=(await db.ref("publicProfiles/"+user.uid).once("value")).val()||{};
    const inviteId=db.ref("friendInvites/"+target).push().key;
    const inviteRef=db.ref("friendInvites/"+target+"/"+inviteId);
-   await inviteRef.set({fromUid:user.uid,toUid:target,fromUsername:profile.username||"Teman",roomCode,status:"pending",createdAt:Date.now()});
+   await inviteRef.set({fromUid:user.uid,toUid:target,fromUsername:profile.username||"Teman",toUsername:targetName||"Teman",roomCode,status:"pending",createdAt:Date.now()});
    if(outgoingInviteRef)outgoingInviteRef.off();
    outgoingInviteRef=inviteRef;
    outgoingInviteRef.on("value",snap=>{
@@ -4295,9 +4327,7 @@ document.addEventListener("click",event=>{
    setInfo("Undangan terkirim. Kamu bebas bermain di mode lain sambil menunggu teman.");
   }catch(e){setInfo("Room dibuat, tetapi undangan gagal dikirim: "+e.message+". Periksa izin Firebase friendInvites.");}
  }
- inviteButton&&inviteButton.addEventListener("click",createRoomAndInvite);
- if(friendSelect)friendSelect.addEventListener("focus",refreshInviteFriendList);
- if(friendSelect)friendSelect.addEventListener("pointerdown",refreshInviteFriendList);
+
  const originalShowMenuTab=window.showMenuTab;
  if(typeof originalShowMenuTab==="function")window.showMenuTab=function(tab){const result=originalShowMenuTab.apply(this,arguments);if(tab==="menuOnline")refreshInviteFriendList();if(queuedInvite&&tab==="menuHome")setTimeout(showQueuedInvite,200);if(queuedOutgoingInvite&&tab==="menuHome"&&!document.querySelector(".app")?.classList.contains("active"))setTimeout(showQueuedOutgoingInvite,250);return result;};
 
@@ -4666,6 +4696,8 @@ body{
 </style>
 
 <style id="onlineFriendInviteStyles">
+.online-friend-list{display:flex;flex-direction:column;gap:8px;margin-top:10px}.online-friend-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 12px;border:1px solid rgba(139,207,255,.18);border-radius:13px;background:rgba(255,255,255,.035)}.online-friend-meta{min-width:0;display:flex;flex-direction:column;gap:4px}.online-friend-name{color:#f7f1e9;font-weight:700;overflow-wrap:anywhere}.online-friend-state{font-size:11px;color:#aaa}.online-friend-state.is-online{color:#70dfa0}.online-friend-action{flex:0 0 38px;width:38px;height:38px;border:1px solid rgba(139,207,255,.35);border-radius:12px;background:rgba(67,167,235,.12);color:#9bd8ff;font-size:22px;font-weight:700}.online-friend-action.is-offline{width:auto;flex-basis:auto;padding:0 12px;font-size:12px}.online-friend-empty{color:#aaa;font-size:12px;text-align:center;padding:12px}
+
 .online-invite-box{margin:14px 0;padding:12px;border:1px solid rgba(125,190,220,.24);border-radius:12px;background:rgba(20,28,36,.35);text-align:left}
 .online-invite-box label{display:block;margin-bottom:7px;color:#d9efff;font-size:12px;font-weight:700}
 .online-invite-box select{width:100%;max-width:none;margin-bottom:8px}
