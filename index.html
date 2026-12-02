@@ -3513,7 +3513,7 @@ window.addEventListener("load",()=>{
   statusEl.textContent="Kamu gagal dalam menyelesaikan puzzle ini.";
   const nextButton=$("nextPuzzle");if(nextButton)nextButton.style.display="none";
   resultTitle.textContent="PUZZLE GAGAL";
-  resultReason.textContent="Kamu gagal dalam menyelesaikan puzzle ini.";
+  resultReason.textContent="Belum tepat. Coba lagi.";
   resultOverlay.classList.remove("is-win","is-checkmate");
   resultOverlay.classList.add("is-draw");
   resultOverlay.style.display="none";
@@ -4015,7 +4015,7 @@ window.addEventListener("load",()=>{
   presenceConnectionRef.on("value",snapshot=>{if(snapshot.val()!==true||!presencePlayerRef)return;
    presencePlayerRef.onDisconnect().set({connected:false,disconnectedAt:firebase.database.ServerValue.TIMESTAMP});
    presencePlayerRef.update({connected:true,connectedAt:firebase.database.ServerValue.TIMESTAMP,disconnectedAt:null})
-    .catch(error=>{if(statusEl)statusEl.textContent="Status koneksi belum tersimpan: "+error.message;});
+    .catch(error=>{if(statusEl)statusEl.textContent=playerError(error,"Status koneksi belum tersimpan. Periksa internet.");});
   });
  }
  function beginDisconnectCountdown(roomData){
@@ -4727,7 +4727,7 @@ window.addEventListener("load",()=>{
    else if(old.exists()&&old.val().status==="accepted")action='<button type="button" disabled>Sudah berteman</button>';
    else if(reverse.exists()&&reverse.val().status==="pending")action='<button type="button" disabled>Periksa permintaan masuk</button>';
    result.innerHTML=personCard(p,"Pemain ditemukan • "+(p.playerId?p.playerId.replace(/^ACC/i,""):"ID belum tersedia"),action);
-  }catch(e){result.innerHTML=empty("Pencarian gagal: "+(e.message||"periksa koneksi atau Rules Firebase."));}
+  }catch(e){result.innerHTML=empty(playerError(e,"Pencarian gagal. Periksa koneksi lalu coba lagi."));}
  }
  async function sendRequest(){
   if(!uid||!searchTarget)return;
@@ -4744,13 +4744,13 @@ window.addEventListener("load",()=>{
    say("Permintaan pertemanan berhasil dikirim.");
    $("friendSearchResult").innerHTML=personCard(target.profile,"Permintaan terkirim",'<button type="button" disabled>Menunggu</button>');
    searchTarget=null;
-  }catch(e){say("Gagal mengirim permintaan: "+(e.message||"periksa Rules Firebase."));}
+  }catch(e){say(playerError(e,"Permintaan pertemanan gagal dikirim. Coba lagi."));}
  }
  async function respond(fromUid,status){
   try{
    await db.ref("friendRequests/"+uid+"/"+fromUid).update({status:status,respondedAt:firebase.database.ServerValue.TIMESTAMP});
    say(status==="accepted"?"Permintaan diterima. Kalian sekarang berteman.":"Permintaan ditolak.");
-  }catch(e){say("Tidak dapat memproses permintaan: "+(e.message||"periksa Rules Firebase."));}
+  }catch(e){say(playerError(e,"Permintaan pertemanan tidak dapat diproses. Coba lagi."));}
  }
  async function renderIncoming(snapshot){
   const requests=snapshot.val()||{},pending=[],accepted=[];
@@ -4821,16 +4821,16 @@ window.addEventListener("load",()=>{
   profileRef.on("value",async snap=>{
    const p=snap.val();if(!p||!p.username)return;
    myProfile=p;
-   panel.hidden=false;try{await publishProfile(user,p);}catch(e){say("ID/Profil teman belum dapat disiapkan: "+(e.message||"periksa Rules Firebase."));}
+   panel.hidden=false;try{await publishProfile(user,p);}catch(e){say(playerError(e,"Profil teman belum dapat disiapkan. Coba lagi."));}
    const invite=new URLSearchParams(location.search).get("friendInvite");
    if(invite&&/^(?:ACC)?[0-9]{8}$/i.test(invite)&&inviteHandledFor!==uid){inviteHandledFor=uid;$("friendSearchInput").value=invite.toUpperCase().replace(/^ACC/,"");doSearch();}
    if(!incomingRef){
     incomingRef=db.ref("friendRequests/"+uid);
     sentRef=db.ref("users/"+uid+"/sentRequests");
-    incomingRef.on("value",renderIncoming,e=>say("Gagal memuat permintaan masuk: "+e.message));
-    sentRef.on("value",renderSent,e=>say("Gagal memuat aktivitas teman: "+e.message));
+    incomingRef.on("value",renderIncoming,e=>say(playerError(e,"Permintaan masuk gagal dimuat. Periksa koneksi.")));
+    sentRef.on("value",renderSent,e=>say(playerError(e,"Aktivitas teman gagal dimuat. Periksa koneksi.")));
    }
-  },e=>say("Gagal membaca profil untuk ID teman: "+(e.message||"izin Firebase ditolak.")));
+  },e=>say(playerError(e,"Profil teman tidak dapat dibaca. Periksa koneksi.")));
  }
  $("friendSearchButton").addEventListener("click",doSearch);
  $("friendSearchInput").addEventListener("keydown",e=>{if(e.key==="Enter")doSearch();});
