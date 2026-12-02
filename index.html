@@ -1449,8 +1449,7 @@ function showGameResult(title,reason){
  if(isWin)matchResult=String(reason).includes("WHITE")?"Putih menang":(String(reason).includes("BLACK")?"Hitam menang":"Menang");
  else matchResult="Remis";
  updateMatchStats();
- resultTitle.textContent=title;
- resultReason.textContent=reason;
+ resultTitle.textContent=title==="CHECKMATE"?"SKAKMAT":title==="TIME OUT"?"WAKTU HABIS":title==="RESIGN"?"MENYERAH":title==="DISCONNECT"?"KONEKSI TERPUTUS":title; const winningColor=String(reason).includes("WHITE")?"w":String(reason).includes("BLACK")?"b":null; const viewerSide=activeOnlineRoom?onlineColor:sideEl.value; resultReason.textContent=title==="CHECKMATE"?"Skakmat! Permainan selesai.":title==="TIME OUT"?"Waktu permainan habis.":title==="RESIGN"||title==="DISCONNECT"?(winningColor&&modeEl.value!=="two"?(viewerSide===winningColor?"Selamat, kamu menang!":"Permainan berakhir. Kamu kalah."):reason):reason==="DRAW"?"Permainan berakhir seri.":reason;
  resultOverlay.classList.toggle("is-win",isWin);
  resultOverlay.classList.toggle("is-draw",!isWin);
  resultOverlay.classList.toggle("is-checkmate",title==="CHECKMATE");
@@ -2492,9 +2491,7 @@ function updateGameStatus(){
  if(game.in_checkmate()){
   statusEl.classList.add("is-ended");
   const winner=game.turn()==="w"?"Hitam":"Putih";
-  statusEl.textContent=
-   "PERMAINAN BERAKHIR: CHECKMATE! Raja "+(game.turn()==="w"?"Putih":"Hitam")+
-   " terkena skakmat. Pemenangnya adalah "+winner+".";
+  statusEl.textContent="Skakmat! Permainan selesai.";
 
   showGameResult("CHECKMATE",winner.toUpperCase()+" WINS");
 
