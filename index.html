@@ -4043,7 +4043,7 @@ document.addEventListener("click",event=>{
  const $=id=>document.getElementById(id);
  const config={apiKey:"AIzaSyBWDqciR6_8MosxbXWiAZkaD51qq-gwoCA",authDomain:"ai-chess-companion-18b6d.firebaseapp.com",databaseURL:"https://ai-chess-companion-18b6d-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"ai-chess-companion-18b6d",storageBucket:"ai-chess-companion-18b6d.firebasestorage.app",messagingSenderId:"722727707662",appId:"1:722727707662:web:51a7ddce16f5b16f40c85f"};
  const KEYS=["aiChessCompanionSavedGameV1","aiChessCompanionBoardThemeV1","aiChessCompanionPieceThemeV1","aiChessCompanionPuzzleStatsV1","aiChessCompanionPuzzleProgressV2","aiChessCompanionPuzzleProgressV3","aiChessCompanionSoundEnabledV1","aiChessCompanionSoundCategoriesV1","aiChessCompanionVolumeV1","aiChessCompanionAnimationSpeedV1","aiChessCompanionCoordinatesV1","aiChessCompanionBoardOrientationV1","aiChessCompanionStatsV1","aiChessCompanionComputerProgressV1","aiChessMenuSettingsOpenV1","aiChessMenuHapticsV1","aiChessMenuConfirmResetV1","aiChessCompanionMenuPrefsV1","aiChessCompanionPuzzleRecentV1"];
- let auth,db,currentUid=null,syncBusy=false,lastSnapshot="";
+ let auth,db,currentUid=null,syncBusy=false,lastSnapshot="",progressRef=null;
  const message=t=>{if($("accountMessage"))$("accountMessage").textContent=t;},syncMessage=t=>{if($("accountSyncState"))$("accountSyncState").textContent=t;};
  function init(){if(!window.firebase)return false;if(!firebase.apps.length)firebase.initializeApp(config);auth=firebase.auth();db=firebase.database();return true;}
  function readLocal(){const d={};KEYS.forEach(k=>{try{const v=localStorage.getItem(k);if(v!==null)d[k]=v;}catch(e){}});return d;}
@@ -4084,6 +4084,8 @@ document.addEventListener("click",event=>{
   if(syncBusy)return;syncBusy=true;currentUid=user.uid;
   try{
    const ref=db.ref("users/"+user.uid+"/progress"),local=readLocal();
+   if(progressRef&&progressRef.toString()!==ref.toString())progressRef.off("value",onCloudProgress);
+   progressRef=ref;
    const tx=await ref.transaction(current=>{
     const merged=mergeProgressData(local,current&&current.data);
     return {data:merged,updatedAt:firebase.database.ServerValue.TIMESTAMP};
