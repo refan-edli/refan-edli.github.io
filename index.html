@@ -4016,22 +4016,18 @@ window.addEventListener("load",()=>{
   const loser=onlineColor,winner=loser==="w"?"b":"w";
   statusEl.textContent="Memproses penyerahan…";
   try{
-   const snap=await currentRoomRef.once("value"),room=snap.val();
-   if(!room||room.status!=="playing"){
-    statusEl.textContent="Pertandingan sudah berakhir atau tidak dapat diperbarui.";
-    return;
-   }
-   const result={reason:"resign",loser,winner,endedAt:Date.now()};
-   await currentRoomRef.update({status:"finished",result,updatedAt:Date.now()});
-   if(activeOnlineRoom)activeOnlineRoom.data={...room,status:"finished",result,updatedAt:Date.now()};
+   const tx=await currentRoomRef.transaction(room=>{
+    if(!room||room.status!=="playing")return;
+    return {...room,status:"finished",result:{reason:"resign",loser,winner,endedAt:Date.now()},updatedAt:Date.now()};
+   });
+   if(!tx.committed){statusEl.textContent="Pertandingan sudah berakhir atau koneksi berubah. Muat ulang room untuk melihat hasil.";return;}
+   const finalRoom=tx.snapshot.val();if(activeOnlineRoom)activeOnlineRoom.data=finalRoom;
    clearDisconnectCountdown();paintResignFlag();
    statusEl.className="status is-ended";
    statusEl.textContent="Kamu menyerah. "+(winner==="w"?"Putih":"Hitam")+" menang.";
    showGameResult("RESIGN",(winner==="w"?"WHITE":"BLACK")+" WINS");
    releaseMultiplayerLock();
-  }catch(error){
-   statusEl.textContent="Gagal menyerah: "+(error&&error.message||"periksa koneksi dan Rules Firebase.");
-  }
+  }catch(error){statusEl.textContent="Gagal menyerah: "+(error&&error.message||"periksa koneksi dan Rules Firebase.");}
  }
  window.onlineRequestResign=requestOnlineResign;
  const boardFlagObserver=new MutationObserver(()=>paintResignFlag()),boardForFlags=document.getElementById("board");
@@ -4179,9 +4175,10 @@ window.addEventListener("load",()=>{
   }catch(error){await releaseMultiplayerLock();setInfo("Room gagal dibuat: "+error.message);if(options.forInvite)throw error;return null;}
  }
  async function joinRoom(){
+  const input=codeInput();
   try{
-   const code=(codeInput.value||"").toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,6);
-   codeInput.value=code;
+   const code=(input.value||"").toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,6);
+   input.value=code;
    if(code.length!==6){setInfo("Masukkan kode room 6 karakter.");return;}
    setInfo("Memeriksa room…");
    const user=await ensureAuth(),ref=db.ref("rooms/"+code);
@@ -4209,6 +4206,9 @@ window.addEventListener("load",()=>{
     await releaseMultiplayerLock();
     return;
    }
+   document.getElementById("modeMenu").style.display="flex";
+   document.querySelector(".app").classList.remove("active");
+   document.getElementById("computerSetup").style.display="none";
    showMenuTab("menuOnlineRoom");
    watchRoom(code,"b");
   }catch(error){
@@ -4292,12 +4292,13 @@ window.addEventListener("load",()=>{
  }
  async function continueFriendInvite(item){
   if(!item||!item.roomCode)return;
+  const input=codeInput();
   await db.ref("friendInvites/"+auth.currentUser.uid+"/"+item.id).update({status:"accepted",respondedAt:firebase.database.ServerValue.TIMESTAMP});
   queuedInvite=null;
   document.getElementById("modeMenu").style.display="flex";
   document.querySelector(".app").classList.remove("active");
   document.getElementById("computerSetup").style.display="none";
-  showMenuTab("menuOnline");codeInput.value=item.roomCode;
+  showMenuTab("menuOnlineJoin");input.value=String(item.roomCode).toUpperCase();
   await joinRoom();
  }
  function showQueuedInvite(){
@@ -4312,6 +4313,7 @@ window.addEventListener("load",()=>{
  }
  async function continueOutgoingInvite(item){
   if(!item||!item.roomCode)return;
+  if(activeOnlineRoom&&activeOnlineRoom.code===item.roomCode&&currentRoomRef){document.getElementById("modeMenu").style.display="flex";document.querySelector(".app").classList.remove("active");showMenuTab("menuOnlineRoom");return;}
   if(document.querySelector(".app")?.classList.contains("active")){queuedOutgoingInvite=item;return;}
   try{
    if(activeOnlineRoom)await detachRoom();
@@ -4413,6 +4415,11 @@ window.addEventListener("load",()=>{
      }
      delete inviteCooldownTimers[target];
     },5000);
+    document.getElementById("modeMenu").style.display="flex";
+    document.querySelector(".app").classList.remove("active");
+    document.getElementById("computerSetup").style.display="none";
+    showMenuTab("menuOnlineRoom");
+    watchRoom(roomCode,"w");
     setInfo("Undangan terkirim. Menunggu teman menerima undangan…");
    }catch(e){
     inviteStatusByUid[target]="";renderInviteFriendList(inviteFriendCache);
@@ -4444,19 +4451,19 @@ window.addEventListener("load",()=>{
   }catch(e){if(e&&e.name!=="AbortError")setInfo("Link undangan: "+link);}
  });;
  document.getElementById("backToMenu").addEventListener("click",()=>{if(activeOnlineRoom)detachRoom();});
- codeInput.addEventListener("input",()=>{codeInput.value=codeInput.value.toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,6);});
+ codeInput().addEventListener("input",()=>{const input=codeInput();input.value=input.value.toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,6);});
  // Link undangan langsung membuka dan mencoba masuk ke ruang tunggu.
  try{
   const invitedRoom=new URLSearchParams(window.location.search).get("room");
   if(invitedRoom&&/^[A-Z0-9]{6}$/i.test(invitedRoom)){
    const roomCode=invitedRoom.toUpperCase();
-   codeInput.value=roomCode;
+   codeInput().value=roomCode;
    document.getElementById("openOnlineMenu").click();
    setInfo("Undangan ditemukan. Menghubungkan ke ruang tunggu…");
    // Tunggu halaman Multiplayer selesai dibuka, lalu jalankan proses gabung yang sama
    // dengan tombol Gabung Room agar validasi room dan status pemain tetap diterapkan.
    setTimeout(()=>{
-    if(codeInput.value===roomCode)joinRoom();
+    if(codeInput().value===roomCode)joinRoom();
    },350);
   }
  }catch(error){console.warn("Link undangan room tidak valid:",error);}
