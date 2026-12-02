@@ -825,6 +825,59 @@ button:disabled{opacity:.5}
 @media(max-width:370px){.main-nav{gap:2px;padding-left:3px;padding-right:3px}.main-nav-item small{font-size:8px}.account-panel{padding:16px 12px}}
 </style>
 
+
+<style id="mobileScrollFinalFix">
+/* Android/iOS: gunakan gulir dokumen, bukan gulir bertingkat di dalam menu */
+html,body{
+ height:auto!important;
+ min-height:100%!important;
+ overflow-x:hidden!important;
+ overflow-y:auto!important;
+}
+body{
+ display:block!important;
+ position:relative!important;
+ -webkit-overflow-scrolling:touch!important;
+ touch-action:pan-y!important;
+ padding-bottom:calc(105px + env(safe-area-inset-bottom))!important;
+}
+#modeMenu{
+ display:flex!important;
+ position:relative!important;
+ height:auto!important;
+ min-height:calc(100vh - 24px)!important;
+ max-height:none!important;
+ overflow:visible!important;
+ touch-action:pan-y!important;
+}
+.menu-shell{
+ display:flex!important;
+ height:auto!important;
+ min-height:0!important;
+ max-height:none!important;
+ overflow:visible!important;
+}
+.menu-pages{
+ display:block!important;
+ flex:0 0 auto!important;
+ height:auto!important;
+ min-height:0!important;
+ max-height:none!important;
+ overflow:visible!important;
+ touch-action:pan-y!important;
+ padding-bottom:120px!important;
+}
+.menu-page.active{
+ display:flex!important;
+ height:auto!important;
+ min-height:0!important;
+ max-height:none!important;
+ overflow:visible!important;
+ touch-action:pan-y!important;
+}
+.main-nav{position:fixed!important}
+</style>
+
 </head>
 
 <body>
