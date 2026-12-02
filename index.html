@@ -4277,18 +4277,13 @@ window.addEventListener("load",()=>{
  }
  function showInviteToast(data){
   if(!data||!data.id)return;
+  if(activeInvite&&activeInvite.id===data.id)return;
+  if(queuedIncomingInvites.some(item=>item.id===data.id))return;
   if(activeInvite){queuedIncomingInvites.push(data);return;}
-  if(inviteExpiryTimer)clearTimeout(inviteExpiryTimer);
   activeInvite=data;const el=inviteNotice();
   el.querySelector("#inviteToastTitle").textContent="Undangan bermain";
   el.querySelector("#inviteToastText").textContent=(data.fromUsername||"Teman")+" mengajakmu bermain catur.";
   el.style.display="flex";
-  inviteExpiryTimer=setTimeout(()=>{
-   if(activeInvite&&activeInvite.id===data.id){
-    activeInvite=null;
-    hideInviteToast();
-   }
-  },5000);
  }
  function showNextInviteToast(){
   if(activeInvite||!queuedIncomingInvites.length)return;
@@ -4359,8 +4354,7 @@ window.addEventListener("load",()=>{
   incomingInvitesRef.on("child_added",snap=>{
    const data=snap.val();if(!data||data.status!=="pending"||!data.roomCode||seenIncomingInviteIds.has(snap.key))return;
    seenIncomingInviteIds.add(snap.key);
-   const created=Number(data.createdAt)||Date.now();
-   if(Date.now()-created>5*60*1000){snap.ref.update({status:"expired"}).catch(()=>{});return;}
+   // Undangan tetap tersedia sampai diterima, ditolak, atau dibatalkan.
    showInviteToast({...data,id:snap.key});
   });
   incomingInvitesRef.on("child_changed",snap=>{
