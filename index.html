@@ -4102,8 +4102,8 @@ window.addEventListener("load",()=>{
   const token=++lobbyRenderToken;
   const [hostSnap,guestSnap]=await Promise.all([db.ref("publicProfiles/"+data.hostUid).once("value"),data.guestUid?db.ref("publicProfiles/"+data.guestUid).once("value"):Promise.resolve(null)]);
   if(token!==lobbyRenderToken)return;
-  document.getElementById("onlineHostName").textContent=(hostSnap.val()||{}).username||"Pembuat Room";
-  document.getElementById("onlineGuestName").textContent=guestSnap?(guestSnap.val()||{}).username||"Penerima Undangan":"Menunggu pemain…";
+  document.getElementById("onlineHostName").textContent=data.hostUsername||(hostSnap.val()||{}).username||"Pemain";
+  document.getElementById("onlineGuestName").textContent=data.guestUid?(data.guestUsername||(guestSnap&&guestSnap.val()||{}).username||"Pemain"):"Menunggu pemain…";
   document.getElementById("onlineGuestCaption").textContent=data.guestUid?(data.guestReady?"Sudah siap":"Penerima undangan"):"Menunggu penerima undangan";
   const mark=document.getElementById("onlineGuestReady");mark.textContent=data.guestReady?"✓":"…";mark.classList.toggle("is-waiting",!data.guestReady);
   document.getElementById("onlineHostReady").textContent="✓";
@@ -4183,8 +4183,10 @@ window.addEventListener("load",()=>{
    if(snap.exists())throw new Error("Tidak berhasil membuat kode unik. Coba lagi.");
    const initialFen=new Chess().fen();
    const initialClockMs=Number(clockPreset.value||10)*60000;
-   const profile=(await db.ref("publicProfiles/"+user.uid).once("value")).val()||{};
-   const room={hostUid:user.uid,hostUsername:profile.username||"Pembuat Room",guestUid:null,guestUsername:null,guestReady:false,status:"waiting",fen:initialFen,turn:"w",lastMove:"",presence:{w:{connected:true,connectedAt:Date.now()},b:{connected:false}},clock:{enabled:true,initialMs:initialClockMs,remaining:{w:initialClockMs,b:initialClockMs},active:"w",running:false,startedAt:0,updatedAt:Date.now(),loser:null},createdAt:Date.now(),updatedAt:Date.now()};
+   const [publicProfileSnap,privateProfileSnap]=await Promise.all([db.ref("publicProfiles/"+user.uid).once("value"),db.ref("users/"+user.uid+"/profile").once("value")]);
+   const profile=publicProfileSnap.val()||{},privateProfile=privateProfileSnap.val()||{};
+   const ownUsername=profile.username||privateProfile.username||"Pemain";
+   const room={hostUid:user.uid,hostUsername:ownUsername,guestUid:null,guestUsername:null,guestReady:false,status:"waiting",fen:initialFen,turn:"w",lastMove:"",presence:{w:{connected:true,connectedAt:Date.now()},b:{connected:false}},clock:{enabled:true,initialMs:initialClockMs,remaining:{w:initialClockMs,b:initialClockMs},active:"w",running:false,startedAt:0,updatedAt:Date.now(),loser:null},createdAt:Date.now(),updatedAt:Date.now()};
    await ref.set(room);
    codeInput().value=code;
    const codeCard=document.getElementById("onlineCreatedRoomCode"),codeText=document.getElementById("onlineCreatedRoomCodeValue");
@@ -4210,6 +4212,9 @@ window.addEventListener("load",()=>{
    if(roomBefore.guestUid){setInfo("Room sudah dimasuki pemain lain. Buat room baru dari perangkat pembuat.");return;}
    if(roomBefore.status!=="waiting"){setInfo("Room belum bisa dimasuki karena statusnya: "+String(roomBefore.status||"tidak diketahui")+". Buat room baru.");return;}
    setInfo("Room ditemukan. Mencoba bergabung…");
+   const [privateProfileSnap,publicProfileSnap]=await Promise.all([db.ref("users/"+user.uid+"/profile").once("value"),db.ref("publicProfiles/"+user.uid).once("value")]);
+   const privateProfile=privateProfileSnap.val()||{},publicProfile=publicProfileSnap.val()||{};
+   const myUsername=publicProfile.username||privateProfile.username||"Pemain";
    await claimMultiplayerLock(user);
    const result=await ref.transaction(room=>{
     // Firebase may call the transaction updater first with an empty local cache.
@@ -4217,7 +4222,7 @@ window.addEventListener("load",()=>{
     // the updater with its current value if the data has changed.
     const current=room||roomBefore;
     if(!current||current.guestUid||current.hostUid===user.uid||current.status!=="waiting")return;
-    return {...current,guestUid:user.uid,guestReady:false,status:"waiting_ready",presence:{...(current.presence||{}),b:{connected:true,connectedAt:Date.now(),disconnectedAt:null}},updatedAt:Date.now()};
+    return {...current,guestUid:user.uid,guestUsername:myUsername,guestReady:false,status:"waiting_ready",presence:{...(current.presence||{}),b:{connected:true,connectedAt:Date.now(),disconnectedAt:null}},updatedAt:Date.now()};
    });
    if(!result.committed){
     const after=(await ref.once("value")).val();
