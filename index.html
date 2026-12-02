@@ -3965,6 +3965,17 @@ document.addEventListener("click",event=>{
  auth.onAuthStateChanged(user=>{if(user)watchFriendInvites(user);else if(incomingInvitesRef){incomingInvitesRef.off();incomingInvitesRef=null;}});
  let disconnectTimer=null,disconnectTarget=null,presenceConnectionRef=null,presencePlayerRef=null;
  function clearDisconnectCountdown(){if(disconnectTimer)clearInterval(disconnectTimer);disconnectTimer=null;disconnectTarget=null;}
+ function clearRoomJoinCountdown(){if(roomJoinTimer)clearInterval(roomJoinTimer);roomJoinTimer=null;roomJoinDeadline=0;}
+ function startRoomJoinCountdown(roomCode){
+  clearRoomJoinCountdown();roomJoinDeadline=Date.now()+30000;
+  const update=()=>{
+   const left=Math.max(0,Math.ceil((roomJoinDeadline-Date.now())/1000));
+   if(!activeOnlineRoom||activeOnlineRoom.code!==roomCode){clearRoomJoinCountdown();return;}
+   if(left>0)statusEl.textContent="Menunggu lawan bergabung… "+left+" detik.";
+   else{clearRoomJoinCountdown();statusEl.textContent="Waktu tunggu 30 detik selesai. Room tetap terbuka; lawan masih bisa bergabung.";}
+  };
+  update();roomJoinTimer=setInterval(update,250);
+ }
  function paintResignFlag(){
   const board=document.getElementById("board");if(!board||!activeOnlineRoom)return;
   const result=activeOnlineRoom.data&&activeOnlineRoom.data.result;
@@ -4058,12 +4069,12 @@ document.addEventListener("click",event=>{
    if(!snapshot.exists()){setInfo("Room tidak ditemukan atau sudah tidak tersedia.");return;}
    const data=snapshot.val();
    if(data.status==="waiting"){
-    setInfo("Room berhasil dibuat. Bagikan kode ini kepada temanmu:");
-    info.innerHTML="Menunggu teman bergabung…<span class=\"online-room-code\">"+roomCode+"</span>";
-    copyBtn.style.display="block";
+    if(!onlineGameStarted){startOnlineGame(roomCode,color,data);startRoomJoinCountdown(roomCode);}
+    copyBtn.style.display="none";
     return;
    }
    if(data.status==="playing"||data.status==="finished"){
+    clearRoomJoinCountdown();
     if(!onlineGameStarted)startOnlineGame(roomCode,color,data);
     if(activeOnlineRoom)activeOnlineRoom.data=data;
     if(data.clock)applyOnlineClock(data.clock);
@@ -4152,7 +4163,7 @@ document.addEventListener("click",event=>{
  // Undangan teman langsung: pemberitahuan ringan di seluruh halaman aplikasi.
  const friendSelect=document.getElementById("onlineFriendSelect");
  const inviteButton=document.getElementById("onlineInviteFriend");
- let incomingInvitesRef=null,activeInvite=null,queuedInvite=null,inviteToast=null,inviteExpiryTimer=null,outgoingInviteRef=null,queuedOutgoingInvite=null;
+ let incomingInvitesRef=null,activeInvite=null,queuedInvite=null,inviteToast=null,inviteExpiryTimer=null,outgoingInviteRef=null,queuedOutgoingInvite=null;let roomJoinTimer=null,roomJoinDeadline=0;
  function inviteNotice(){
   if(!inviteToast){
    inviteToast=document.createElement("div");inviteToast.id="onlineFriendInviteToast";
