@@ -4216,6 +4216,7 @@ document.addEventListener("click",event=>{
 <script id="accountFriendsFeature">
 (function(){
  "use strict";
+ function boot(){
  const $=id=>document.getElementById(id);
  const panel=$("accountFriendPanel");
  if(!panel||!window.firebase)return;
@@ -4379,7 +4380,7 @@ document.addEventListener("click",event=>{
     incomingRef.on("value",renderIncoming,e=>say("Gagal memuat permintaan masuk: "+e.message));
     sentRef.on("value",renderSent,e=>say("Gagal memuat aktivitas teman: "+e.message));
    }
-  });
+  },e=>say("Gagal membaca profil untuk ID teman: "+(e.message||"izin Firebase ditolak.")));
  }
  $("friendSearchButton").addEventListener("click",doSearch);
  $("friendSearchInput").addEventListener("keydown",e=>{if(e.key==="Enter")doSearch();});
@@ -4391,6 +4392,8 @@ document.addEventListener("click",event=>{
   const id=b.getAttribute("data-uid");if(id)respond(id,b.getAttribute("data-action")==="accept"?"accepted":"rejected");
  });
  firebase.auth().onAuthStateChanged(user=>{if(user&&!user.isAnonymous)start(user);else stop();});
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot,{once:true});else boot();
 })();
 </script>
 
