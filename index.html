@@ -4237,23 +4237,26 @@ document.addEventListener("click",event=>{
   cache[id]=p;return p;
  }
  async function publishProfile(user,p){
-  if(!p||!p.username||publishedUid===user.uid)return;
-  const ref=db.ref("publicProfiles/"+user.uid);
-  const snap=await ref.once("value"),old=snap.val()||{};
-  let playerId=old.playerId||"";
-  if(!/^ACC[0-9]{8}$/.test(playerId)){
-   for(let attempt=0;attempt<12;attempt++){
+  if(!p||!p.username)return;
+  const idEl=$("accountPlayerId");
+  const publicRef=db.ref("publicProfiles/"+user.uid);
+  const publicSnap=await publicRef.once("value"),old=publicSnap.val()||{};
+  let playerId=(p.playerId&&/^ACC[0-9]{8}$/.test(p.playerId))?p.playerId:((old.playerId&&/^ACC[0-9]{8}$/.test(old.playerId))?old.playerId:"");
+  if(!playerId){
+   for(let attempt=0;attempt<20;attempt++){
     const candidate="ACC"+String(Math.floor(10000000+Math.random()*90000000));
     const tx=await db.ref("playerIds/"+candidate).transaction(v=>v===null||v===user.uid?user.uid:undefined);
     if(tx.committed){playerId=candidate;break;}
    }
-   if(!playerId)throw Error("ID pemain belum berhasil dibuat. Coba buka Akun lagi.");
+   if(!playerId)throw Error("ID belum bisa dibuat. Periksa izin Firebase playerIds.");
   }else{
    const tx=await db.ref("playerIds/"+playerId).transaction(v=>v===null||v===user.uid?user.uid:undefined);
-   if(!tx.committed)throw Error("ID pemain bertabrakan. Hubungi dukungan aplikasi.");
+   if(!tx.committed)throw Error("ID akun ini sudah terhubung ke akun lain.");
   }
-  await ref.update({playerId,username:p.username,usernameKey:p.usernameKey||p.username.toLowerCase(),photoURL:user.photoURL||old.photoURL||"",updatedAt:firebase.database.ServerValue.TIMESTAMP});
-  const idEl=$("accountPlayerId");if(idEl)idEl.textContent=playerId.replace(/^ACC/i,"");
+  // ID disimpan permanen pada profil akun dan profil publik; ID lama selalu diprioritaskan.
+  if(p.playerId!==playerId)await db.ref("users/"+user.uid+"/profile").update({playerId});
+  await publicRef.update({playerId,username:p.username,usernameKey:p.usernameKey||p.username.toLowerCase(),photoURL:user.photoURL||old.photoURL||"",updatedAt:firebase.database.ServerValue.TIMESTAMP});
+  if(idEl)idEl.textContent=playerId.replace(/^ACC/i,"");
   publishedUid=user.uid;
  }
  async function doSearch(){
