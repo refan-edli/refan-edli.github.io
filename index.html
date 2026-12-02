@@ -903,7 +903,7 @@ body{
     <p class="menu-kicker">PILIH MODE PERMAINAN</p>
     <div class="menu-welcome-card" aria-live="polite"><div><strong id="menuGreeting">Selamat datang</strong><small id="menuTodayLabel">AI Chess Companion</small></div><span id="menuConnectionState" class="menu-status-pill">Memeriksa koneksi…</span></div>
     <div class="menu-overview-strip"><div><strong id="menuHomeGames">0</strong><span>Permainan</span></div><div><strong id="menuHomePuzzles">0</strong><span>Puzzle selesai</span></div><div><strong id="menuHomeWinRate">0%</strong><span>Tingkat kemenangan</span></div></div>
-    <button class="mode-choice" data-mode="analysis"><strong>Analisis</strong><span>Atur kedua warna sendiri dan analisis posisi catur.</span></button>
+    <button class="mode-choice" data-mode="analysis"><strong>Analisis</strong><span>Atur kedua warna dan analisis posisi.</span></button>
     <button class="mode-choice" data-mode="computer"><strong>Player vs Computer</strong><span>Bermain melawan komputer sesuai level yang dipilih.</span></button>
     <button class="mode-choice" data-mode="two"><strong>2 Players</strong><span>Bermain bergantian bersama pemain lain.</span></button>
     <button id="openOnlineMenu" class="mode-choice" type="button"><strong>Online Multiplayer</strong><span>Bermain dengan teman melalui internet menggunakan kode ruang.</span></button>
@@ -914,12 +914,12 @@ body{
     <div class="page-back-row"><button id="onlineBackHome" class="page-back-button" type="button" aria-label="Kembali" title="Kembali">‹</button><p class="menu-kicker">BERMAIN DENGAN TEMAN</p></div>
     <div class="online-panel">
      <h3>ONLINE MULTIPLAYER</h3>
-     <p>Pilih cara bermain bersama teman.</p>
+     <p>Bermain bersama teman.</p>
      <button id="openCreateRoomPage" class="menu-primary-btn" type="button">Buat Ruang</button>
      <button id="openJoinRoomPage" class="menu-primary-btn online-secondary-btn" type="button">Gabung Ruang</button>
     </div>
    </section>
-   <section id="menuOnlineCreate" class="menu-page"><div class="page-back-row"><button id="onlineCreateBack" class="page-back-button" type="button" aria-label="Kembali" title="Kembali">‹</button><p class="menu-kicker">BUAT PERTANDINGAN BARU</p></div><div class="online-panel"><h3>BUAT RUANG</h3><p>Buat ruang pertandingan, lalu undang temanmu.</p><button id="onlineCreateRoom" class="menu-primary-btn" type="button">Buat Ruang</button><details class="online-invite-box" id="onlineInviteAccordion"><summary><span>Undang Teman</span><span class="online-invite-chevron" aria-hidden="true">⌄</span></summary><div id="onlineFriendList" class="online-friend-list"><p class="online-invite-hint">Memuat daftar teman…</p></div><p class="online-invite-hint">Pilih nama teman untuk mengirim undangan bermain.</p></details><button id="onlineCopyCode" class="online-small-btn" type="button" style="display:none">Bagikan Link</button><div id="onlineRoomInfoCreate" class="online-room-info" role="status" aria-live="polite">Ruang siap dibuat.</div></div></section><section id="menuOnlineJoin" class="menu-page">
+   <section id="menuOnlineCreate" class="menu-page"><div class="page-back-row"><button id="onlineCreateBack" class="page-back-button" type="button" aria-label="Kembali" title="Kembali">‹</button><p class="menu-kicker">BUAT PERTANDINGAN BARU</p></div><div class="online-panel"><h3>BUAT RUANG</h3><p>Buat ruang untuk bermain bersama teman.</p><button id="onlineCreateRoom" class="menu-primary-btn" type="button">Buat Ruang</button><details class="online-invite-box" id="onlineInviteAccordion"><summary><span>Undang Teman</span><span class="online-invite-chevron" aria-hidden="true">⌄</span></summary><div id="onlineFriendList" class="online-friend-list"><p class="online-invite-hint">Memuat daftar teman…</p></div><p class="online-invite-hint">Pilih teman yang ingin kamu undang.</p></details><button id="onlineCopyCode" class="online-small-btn" type="button" style="display:none">Bagikan Link</button><div id="onlineRoomInfoCreate" class="online-room-info" role="status" aria-live="polite">Ruang siap dibuat.</div></div></section><section id="menuOnlineJoin" class="menu-page">
     <div class="page-back-row"><button id="onlineJoinBack" class="page-back-button" type="button" aria-label="Kembali" title="Kembali">‹</button><p class="menu-kicker">MASUK KE PERTANDINGAN</p></div>
     <div class="online-panel">
      <h3>GABUNG RUANG</h3>
@@ -1168,7 +1168,7 @@ body{
   </div>
  </div>
  <div class="setup-actions">
-  <button id="startComputer">Mulai Bermain</button>
+  <button id="startComputer">Main</button>
  </div>
 </div>
 <div class="app">
@@ -2353,7 +2353,7 @@ function handleSquareClick(square){
   if(move){
    if(modeEl.value==="puzzle"&&activePuzzle){
     const attempted=selectedSquare+square+(move.promotion||"");
-    if(attempted!==activePuzzle.answer){selectedSquare=null;legalMoves=[];renderBoard();statusEl.textContent="Belum tepat. Coba langkah lain.";return;}
+    if(attempted!==activePuzzle.answer){selectedSquare=null;legalMoves=[];renderBoard();statusEl.textContent="Belum tepat. Coba lagi.";return;}
    }
    tickClock();
    if(clockFlagged)return;
@@ -2373,7 +2373,7 @@ function handleSquareClick(square){
     switchClockToTurn();
     if(modeEl.value==="puzzle"&&activePuzzle&&!puzzleSolved){puzzleSolved=true;recordPuzzleSolved();}
     updateGameStatus();
-    if(modeEl.value==="puzzle")statusEl.textContent="Tepat! Checkmate berhasil. Tantangan harian selesai.";
+    if(modeEl.value==="puzzle")statusEl.textContent="Tepat! Tantangan berhasil diselesaikan.";
     scheduleComputerTurn();
     return;
    }
@@ -2811,7 +2811,7 @@ function startEngine(){
    analysisResolve=null;
    if(done)done("(none)");
    else if(wasStarting)reject(new Error("Tidak dapat memuat mesin Stockfish."));
-   statusEl.textContent="Mesin Stockfish terputus. Silakan coba lagi.";
+   statusEl.textContent="Koneksi analisis terputus. Silakan coba lagi.";
   };
 
   try{
@@ -2968,7 +2968,7 @@ async function playComputerTurn(){
   }
  }catch(error){
   if(modeEl.value===requestedMode && (!requestedFen || game.fen()===requestedFen)){
-   statusEl.textContent="Komputer tidak dapat bergerak: "+(error.message||"kesalahan mesin.");
+   statusEl.textContent="Komputer tidak dapat melanjutkan langkah. Silakan coba lagi.";
   }
  }finally{
   engineBusy=false;
@@ -3297,6 +3297,17 @@ window.addEventListener("load",()=>{
  "use strict";
  const root=document.getElementById("modeMenu");if(!root||root.dataset.enhancementsReady==="true")return;root.dataset.enhancementsReady="true";
  const $=id=>document.getElementById(id),PREF="aiChessCompanionMenuPrefsV1";
+ function playerError(error,fallback){
+  const code=String(error&&error.code||"").toLowerCase();
+  const detail=String(error&&error.message||error||"").toLowerCase();
+  if(code.includes("unauthorized-domain")||detail.includes("auth/unauthorized-domain"))return "Domain aplikasi belum diizinkan untuk masuk dengan Google.";
+  if(code.includes("permission-denied")||detail.includes("permission_denied")||detail.includes("permission denied"))return "Akses tidak diizinkan.";
+  if(code.includes("network")||detail.includes("network-error")||detail.includes("network request failed"))return "Koneksi bermasalah. Periksa internet.";
+  if(code.includes("user-not-found")||detail.includes("user-not-found"))return "Akun tidak ditemukan.";
+  if(code.includes("room-not-found")||detail.includes("room-not-found"))return "Ruang permainan tidak ditemukan.";
+  if(code.includes("already-in-game")||detail.includes("already-in-game"))return "Akun ini sedang digunakan dalam permainan lain.";
+  return fallback||"Terjadi kesalahan. Silakan coba lagi.";
+ }
  const KEYS=["aiChessCompanionSavedGameV1","aiChessCompanionBoardThemeV1","aiChessCompanionPieceThemeV1","aiChessCompanionPuzzleStatsV1","aiChessCompanionPuzzleProgressV2","aiChessCompanionPuzzleProgressV3","aiChessCompanionSoundEnabledV1","aiChessCompanionSoundCategoriesV1","aiChessCompanionVolumeV1","aiChessCompanionAnimationSpeedV1","aiChessCompanionCoordinatesV1","aiChessCompanionBoardOrientationV1","aiChessCompanionStatsV1","aiChessCompanionComputerProgressV1","aiChessMenuSettingsOpenV1","aiChessMenuHapticsV1","aiChessMenuConfirmResetV1",PREF];
  const readPrefs=()=>{try{const x=JSON.parse(localStorage.getItem(PREF)||"{}");return x&&typeof x==="object"?x:{}}catch(e){return {}}};
  let prefs=readPrefs();function savePrefs(){try{localStorage.setItem(PREF,JSON.stringify(prefs))}catch(e){}}
@@ -4139,8 +4150,8 @@ window.addEventListener("load",()=>{
  }
  async function markGuestReady(){
   if(!activeOnlineRoom||onlineColor!=="b"||!currentRoomRef)return;
-  try{const tx=await currentRoomRef.transaction(room=>{if(!room||room.guestUid!==auth.currentUser.uid||room.status!=="waiting_ready")return;return {...room,guestReady:true,guestReadyAt:Date.now(),updatedAt:Date.now()};});if(!tx.committed)throw new Error("Room sudah berubah atau tidak lagi menunggu kesiapan.");}
-  catch(e){setInfo("Status siap belum tersimpan: "+e.message);}
+  try{const tx=await currentRoomRef.transaction(room=>{if(!room||room.guestUid!==auth.currentUser.uid||room.status!=="waiting_ready")return;return {...room,guestReady:true,guestReadyAt:Date.now(),updatedAt:Date.now()};});if(!tx.committed)throw new Error("Menunggu lawan bersiap.");}
+  catch(e){setInfo(playerError(e,"Status kesiapan belum tersimpan. Coba lagi."));}
  }
  async function hostStartMatch(){
   if(!activeOnlineRoom||onlineColor!=="w"||!currentRoomRef)return;
@@ -4149,13 +4160,13 @@ window.addEventListener("load",()=>{
     if(!room||room.hostUid!==auth.currentUser.uid||room.status!=="waiting_ready"||room.guestReady!==true)return;
     return {...room,status:"playing",startedAt:Date.now(),updatedAt:Date.now()};
    });
-   if(!tx.committed)throw new Error("Tunggu sampai pemain kedua menekan Siap.");
+   if(!tx.committed)throw new Error("Menunggu lawan bersiap.");
    const startedRoom=tx.snapshot.val();
    if(startedRoom&&startedRoom.status==="playing"&&!onlineGameStarted){
     startOnlineGame(activeOnlineRoom.code,"w",startedRoom);
    }
    setInfo("Pertandingan dimulai. Menghubungkan kedua pemain ke papan catur…");
-  }catch(e){setInfo("Pertandingan belum bisa dimulai: "+e.message);}
+  }catch(e){setInfo(playerError(e,"Pertandingan belum bisa dimulai. Coba lagi."));}
  }
  function watchRoom(roomCode,color){
   activeOnlineRoom={code:roomCode,data:null};onlineColor=color;onlineGameStarted=false;
@@ -4198,7 +4209,7 @@ window.addEventListener("load",()=>{
      releaseMultiplayerLock();
     }else if(activeOnlineRoom){beginDisconnectCountdown(data);if(!disconnectTarget)statusEl.textContent="Online Multiplayer · "+(game.turn()===onlineColor?"Giliranmu.":"Menunggu langkah lawan.")+" Room "+roomCode+".";}
    }
-  },error=>setInfo("Tidak dapat membaca room: "+error.message));
+  },error=>setInfo(playerError(error,"Ruang permainan tidak dapat dibuka. Periksa koneksi.")));
  }
  async function createRoom(options={}){
   try{
@@ -4222,7 +4233,7 @@ window.addEventListener("load",()=>{
    showMenuTab("menuOnlineRoom");
    watchRoom(code,"w");
    return code;
-  }catch(error){await releaseMultiplayerLock();setInfo("Room gagal dibuat: "+error.message);if(options.forInvite)throw error;return null;}
+  }catch(error){await releaseMultiplayerLock();setInfo(playerError(error,"Ruang permainan gagal dibuat. Coba lagi."));if(options.forInvite)throw error;return null;}
  }
  async function joinRoom(){
   const input=codeInput();
@@ -4336,7 +4347,7 @@ window.addEventListener("load",()=>{
    setInfo("Undangan diterima. Selesaikan permainanmu, lalu tekan Lanjutkan.");
    return;
   }
-  try{await continueFriendInvite(item);}catch(e){setInfo("Undangan belum dapat diterima: "+e.message);showNextInviteToast();}
+  try{await continueFriendInvite(item);}catch(e){setInfo(playerError(e,"Undangan belum dapat diterima. Coba lagi."));showNextInviteToast();}
  }
  async function continueFriendInvite(item){
   if(!item||!item.roomCode)return;
@@ -4352,12 +4363,12 @@ window.addEventListener("load",()=>{
  function showQueuedInvite(){
   if(!queuedInvite)return;
   const item=queuedInvite;queuedInvite=null;
-  continueFriendInvite(item).catch(e=>{queuedInvite=item;setInfo("Undangan belum dapat dibuka: "+e.message);});
+  continueFriendInvite(item).catch(e=>{queuedInvite=item;setInfo(playerError(e,"Undangan belum dapat dibuka. Coba lagi."));});
  }
  function showQueuedOutgoingInvite(){
   if(!queuedOutgoingInvite)return;
   const item=queuedOutgoingInvite;queuedOutgoingInvite=null;
-  continueOutgoingInvite(item).catch(e=>{queuedOutgoingInvite=item;setInfo("Pertandingan belum dapat dibuka: "+e.message);});
+  continueOutgoingInvite(item).catch(e=>{queuedOutgoingInvite=item;setInfo(playerError(e,"Pertandingan belum dapat dibuka. Coba lagi."));});
  }
  async function continueOutgoingInvite(item){
   if(!item||!item.roomCode)return;
@@ -4372,7 +4383,7 @@ window.addEventListener("load",()=>{
    showMenuTab("menuOnlineRoom");
    setInfo("Menghubungkan ke pertandingan teman…");
    watchRoom(item.roomCode,"w");
-  }catch(e){setInfo("Belum dapat melanjutkan pertandingan: "+e.message);queuedOutgoingInvite=item;}
+  }catch(e){setInfo(playerError(e,"Belum dapat melanjutkan pertandingan. Coba lagi."));queuedOutgoingInvite=item;}
  }
  function watchFriendInvites(user){
   if(incomingInvitesRef)incomingInvitesRef.off();
@@ -4470,7 +4481,7 @@ window.addEventListener("load",()=>{
     setInfo("Undangan terkirim. Menunggu teman menerima undangan…");
    }catch(e){
     inviteStatusByUid[target]="";renderInviteFriendList(inviteFriendCache);
-    setInfo("Undangan gagal dikirim: "+(e&&e.message||e)+". Periksa Rules Firebase pada friendInvites dan rooms.");
+    setInfo(playerError(e,"Undangan gagal dikirim. Periksa koneksi lalu coba lagi."));
    }
   }
   
@@ -4585,7 +4596,7 @@ window.addEventListener("load",()=>{
    syncMessage("Progres akun berhasil dipulihkan dan sinkronisasi aktif.");
    ref.off("value",onCloudProgress);
    ref.on("value",onCloudProgress);
-  }catch(e){syncMessage("Akun aktif, sinkronisasi gagal: "+(e.message||"periksa aturan Firebase."));}
+  }catch(e){syncMessage(playerError(e,"Akun aktif, tetapi sinkronisasi gagal. Periksa koneksi."));}
   finally{syncBusy=false;}
  }
  function onCloudProgress(snapshot){
@@ -4608,13 +4619,13 @@ window.addEventListener("load",()=>{
    const fresh=readLocal(),cloudSnap=await ref.once("value"),cloudData=cloudSnap.val()&&cloudSnap.val().data||{},merged=mergeProgressData(fresh,cloudData);
    writeLocal(merged);lastSnapshot=stableProgressString(cloudData);notifyProgressRefresh();
    syncMessage("Progres tersimpan otomatis.");
-  }catch(e){syncMessage("Gagal menyimpan progres: "+(e.message||"periksa koneksi."));}
+  }catch(e){syncMessage(playerError(e,"Progres gagal disimpan. Periksa koneksi."));}
   finally{syncBusy=false;}
  }
  let signingInUid="",signingInPromise=null,signedInUid="";
  async function signedIn(user){if(!user||user.isAnonymous){currentUid=null;showOut();return;}if(signedInUid===user.uid&&!$("accountSignedIn").hidden)return;if(signingInUid===user.uid&&signingInPromise)return signingInPromise;signingInUid=user.uid;signingInPromise=(async()=>{currentUid=user.uid;try{const snap=await db.ref("users/"+user.uid+"/profile").once("value");let p=snap.val();if(!p||!p.username){$("accountSignedOut").hidden=false;$("accountSignedIn").hidden=true;$("accountLoginOptions").hidden=true;$("accountUsernameSetup").hidden=false;$("accountHeading").textContent="Pilih Nama Pengguna";$("accountDescription").textContent="Login berhasil. Sekarang tentukan nama unik yang akan terlihat oleh pemain lain.";$("accountUsernameAfterLogin").value=user.displayName||"";message("Login berhasil. Silakan buat nama pengguna.");signedInUid=user.uid;$("accountSaveUsername").onclick=async()=>{const btn=$("accountSaveUsername");try{btn.disabled=true;const value=$("accountUsernameAfterLogin").value.trim();$("accountUsername").value=value;const profile=await claimName(user);showIn(user,profile);signedInUid=user.uid;await sync(user);message("Nama pengguna berhasil disimpan.");}catch(e){message(e.message||"Gagal menyimpan nama.");}finally{btn.disabled=false;}};return;}showIn(user,p);signedInUid=user.uid;await sync(user);message("Kamu sudah masuk. Progres tersimpan otomatis.");}catch(e){currentUid=null;message("Gagal memuat profil: "+(e.message||"periksa koneksi."));}})();try{return await signingInPromise;}finally{signingInUid="";signingInPromise=null;}}
- async function register(){try{if(!init())throw Error("Firebase belum termuat.");await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);const name=$("accountUsername").value.trim(),email=$("accountEmail").value.trim(),pw=$("accountPassword").value;if(!/^[A-Za-z0-9_]{3,20}$/.test(name)){ $("accountEmailUsernameField").hidden=false;throw Error("Isi nama pengguna 3–20 karakter, huruf, angka, atau garis bawah.");}if(pw.length<6)throw Error("Kata sandi minimal 6 karakter.");const c=await auth.createUserWithEmailAndPassword(email,pw);await claimName(c.user);await signedIn(c.user);}catch(e){message(e.message||"Pendaftaran gagal.");}}
- async function login(){try{if(!init())throw Error("Firebase belum termuat.");await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);const c=await auth.signInWithEmailAndPassword($("accountEmail").value.trim(),$("accountPassword").value);await signedIn(c.user);}catch(e){message(e.message||"Login gagal.");}}
+ async function register(){try{if(!init())throw Error("Firebase belum termuat.");await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);const name=$("accountUsername").value.trim(),email=$("accountEmail").value.trim(),pw=$("accountPassword").value;if(!/^[A-Za-z0-9_]{3,20}$/.test(name)){ $("accountEmailUsernameField").hidden=false;throw Error("Isi nama pengguna 3–20 karakter, huruf, angka, atau garis bawah.");}if(pw.length<6)throw Error("Kata sandi minimal 6 karakter.");const c=await auth.createUserWithEmailAndPassword(email,pw);await claimName(c.user);await signedIn(c.user);}catch(e){message(playerError(e,"Pendaftaran gagal. Periksa data lalu coba lagi."));}}
+ async function login(){try{if(!init())throw Error("Firebase belum termuat.");await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);const c=await auth.signInWithEmailAndPassword($("accountEmail").value.trim(),$("accountPassword").value);await signedIn(c.user);}catch(e){message(playerError(e,"Tidak dapat masuk. Silakan coba lagi."));}}
  async function google(){
   try{
    if(!init())throw Error("Firebase belum termuat.");
@@ -4638,12 +4649,12 @@ window.addEventListener("load",()=>{
      return;
     }catch(redirectError){e=redirectError;}
    }
-   message((e.code?e.code+": ":"")+(e.message||"Login Google gagal. Periksa koneksi dan pengaturan Google di Firebase."));
+   message(playerError(e,"Tidak dapat masuk dengan Google. Silakan coba lagi."));
   }
  }
- async function facebook(){try{if(!init())throw Error("Firebase belum termuat.");await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);const p=new firebase.auth.FacebookAuthProvider();p.setCustomParameters({display:"popup"});await auth.signInWithRedirect(p);}catch(e){message(e.message||"Login Facebook gagal. Aktifkan Facebook di Firebase Authentication dan lengkapi App ID serta App Secret.");}}
- async function apple(){try{if(!init())throw Error("Firebase belum termuat.");await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);const p=new firebase.auth.OAuthProvider("apple.com");p.addScope("email");p.addScope("name");await auth.signInWithRedirect(p);}catch(e){message(e.message||"Login Apple gagal. Aktifkan Apple di Firebase Authentication dan lengkapi pengaturan Apple Developer.");}}
- async function start(){if(!init()){message("Firebase belum termuat. Periksa koneksi.");return;}try{await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);}catch(e){message("Penyimpanan sesi akun gagal: "+(e.message||"periksa pengaturan Safari."));}$("accountEmailRegister").addEventListener("click",register);$("accountEmailLogin").addEventListener("click",login);$("accountGoogleLogin").addEventListener("click",google);$("accountFacebookLogin").addEventListener("click",facebook);$("accountAppleLogin").addEventListener("click",apple);$("accountLogout").addEventListener("click",async()=>{try{await persist();await auth.signOut();currentUid=null;lastSnapshot="";showOut();message("Kamu sudah keluar dari akun.");}catch(e){message("Tidak dapat keluar: "+e.message);}});try{const result=await auth.getRedirectResult();if(result&&result.user&&!result.user.isAnonymous)await signedIn(result.user);else if(auth.currentUser&&!auth.currentUser.isAnonymous)await signedIn(auth.currentUser);}catch(e){message((e.code?e.code+": ":"")+(e.message||"Login Google gagal saat memulihkan sesi."));if(auth.currentUser&&!auth.currentUser.isAnonymous)await signedIn(auth.currentUser);}auth.onAuthStateChanged(u=>{if(u&&!u.isAnonymous)signedIn(u);else{currentUid=null;showOut();}});setInterval(persist,8000);}
+ async function facebook(){try{if(!init())throw Error("Firebase belum termuat.");await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);const p=new firebase.auth.FacebookAuthProvider();p.setCustomParameters({display:"popup"});await auth.signInWithRedirect(p);}catch(e){message(playerError(e,"Tidak dapat masuk dengan Facebook. Silakan coba lagi."));}}
+ async function apple(){try{if(!init())throw Error("Firebase belum termuat.");await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);const p=new firebase.auth.OAuthProvider("apple.com");p.addScope("email");p.addScope("name");await auth.signInWithRedirect(p);}catch(e){message(playerError(e,"Tidak dapat masuk dengan Apple. Silakan coba lagi."));}}
+ async function start(){if(!init()){message("Firebase belum termuat. Periksa koneksi.");return;}try{await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);}catch(e){message(playerError(e,"Sesi akun tidak dapat disimpan. Periksa pengaturan browser."));}$("accountEmailRegister").addEventListener("click",register);$("accountEmailLogin").addEventListener("click",login);$("accountGoogleLogin").addEventListener("click",google);$("accountFacebookLogin").addEventListener("click",facebook);$("accountAppleLogin").addEventListener("click",apple);$("accountLogout").addEventListener("click",async()=>{try{await persist();await auth.signOut();currentUid=null;lastSnapshot="";showOut();message("Kamu sudah keluar dari akun.");}catch(e){message(playerError(e,"Tidak dapat keluar dari akun. Coba lagi."));}});try{const result=await auth.getRedirectResult();if(result&&result.user&&!result.user.isAnonymous)await signedIn(result.user);else if(auth.currentUser&&!auth.currentUser.isAnonymous)await signedIn(auth.currentUser);}catch(e){message(playerError(e,"Login Google gagal dipulihkan. Silakan coba lagi."));if(auth.currentUser&&!auth.currentUser.isAnonymous)await signedIn(auth.currentUser);}auth.onAuthStateChanged(u=>{if(u&&!u.isAnonymous)signedIn(u);else{currentUid=null;showOut();}});setInterval(persist,8000);}
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
 })();
 </script>
