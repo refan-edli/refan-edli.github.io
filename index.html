@@ -4388,15 +4388,21 @@ window.addEventListener("load",()=>{
  });;
  document.getElementById("backToMenu").addEventListener("click",()=>{if(activeOnlineRoom)detachRoom();});
  codeInput.addEventListener("input",()=>{codeInput.value=codeInput.value.toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,6);});
- // Link undangan membuka Online Multiplayer dan mengisi kode room otomatis.
+ // Link undangan langsung membuka dan mencoba masuk ke ruang tunggu.
  try{
   const invitedRoom=new URLSearchParams(window.location.search).get("room");
   if(invitedRoom&&/^[A-Z0-9]{6}$/i.test(invitedRoom)){
-   codeInput.value=invitedRoom.toUpperCase();
+   const roomCode=invitedRoom.toUpperCase();
+   codeInput.value=roomCode;
    document.getElementById("openOnlineMenu").click();
-   setInfo("Kamu mendapat undangan bermain. Tekan Gabung Room untuk masuk ke pertandingan.");
+   setInfo("Undangan ditemukan. Menghubungkan ke ruang tunggu…");
+   // Tunggu halaman Multiplayer selesai dibuka, lalu jalankan proses gabung yang sama
+   // dengan tombol Gabung Room agar validasi room dan status pemain tetap diterapkan.
+   setTimeout(()=>{
+    if(codeInput.value===roomCode)joinRoom();
+   },350);
   }
- }catch(error){}
+ }catch(error){console.warn("Link undangan room tidak valid:",error);}
 })();
 </script>
 
