@@ -3299,6 +3299,9 @@ document.addEventListener("click",event=>{
  let progress={unlocked:1,solved:[]};
  try{const saved=JSON.parse(localStorage.getItem(PROGRESS_KEY)||"{}");if(saved&&typeof saved==="object"){progress.unlocked=Math.max(1,Math.min(TOTAL,Number(saved.unlocked)||1));progress.solved=Array.isArray(saved.solved)?[...new Set(saved.solved.filter(n=>Number.isInteger(n)&&n>=1&&n<=TOTAL))]:[];progress.solvedAt=saved.solvedAt&&typeof saved.solvedAt==="object"?saved.solvedAt:{};}}catch(e){}
  const save=()=>{try{localStorage.setItem(PROGRESS_KEY,JSON.stringify(progress));}catch(e){}};
+ window.addEventListener("aiChessCloudProgressUpdated",()=>{
+  try{const cloud=JSON.parse(localStorage.getItem(PROGRESS_KEY)||"{}");if(cloud&&typeof cloud==="object"){progress={unlocked:Math.max(progress.unlocked,Number(cloud.unlocked)||1),solved:[...new Set([...progress.solved,...(Array.isArray(cloud.solved)?cloud.solved:[])])],solvedAt:{...(progress.solvedAt||{}),...(cloud.solvedAt||{})}};renderLevels();}}catch(e){}
+ });
  const isSolved=n=>progress.solved.includes(n);
  function renderLevels(){
   const grid=$("puzzleLevelsGrid");if(!grid)return;
@@ -3770,6 +3773,45 @@ document.addEventListener("click",event=>{
  const codeInput=document.getElementById("onlineRoomCode");
  const copyBtn=document.getElementById("onlineCopyCode");
  let auth=null,db=null,currentRoomRef=null,activeOnlineRoom=null,onlineColor=null,onlineGameStarted=false;
+ const multiplayerSessionId="mp_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(2);
+ let multiplayerLockRef=null,multiplayerLockHeld=false,multiplayerHeartbeat=null;
+ const lockMessage="Maaf, akun Anda sedang bermain Multiplayer di perangkat lain. Silakan coba lagi setelah pertandingan selesai.";
+ async function readMultiplayerLock(user){
+  const snap=await db.ref("users/"+user.uid+"/multiplayerLock").once("value");
+  const lock=snap.val();
+  return !!(lock&&Number(lock.expiresAt)>Date.now()&&lock.sessionId!==multiplayerSessionId);
+ }
+ async function claimMultiplayerLock(user){
+  if(multiplayerLockHeld)throw new Error("Akun ini sudah membuka sesi Multiplayer di perangkat ini.");
+  const ref=db.ref("users/"+user.uid+"/multiplayerLock"),now=Date.now();
+  const tx=await ref.transaction(lock=>{
+   if(lock&&Number(lock.expiresAt)>now&&lock.sessionId!==multiplayerSessionId)return;
+   return {sessionId:multiplayerSessionId,expiresAt:now+60000,updatedAt:now};
+  });
+  if(!tx.committed)throw new Error(lockMessage);
+  multiplayerLockRef=ref;multiplayerLockHeld=true;
+  if(multiplayerHeartbeat)clearInterval(multiplayerHeartbeat);
+  multiplayerHeartbeat=setInterval(()=>{
+   if(!multiplayerLockRef||!multiplayerLockHeld)return;
+   const stamp=Date.now();
+   multiplayerLockRef.transaction(lock=>{
+    if(!lock||lock.sessionId!==multiplayerSessionId)return;
+    return {...lock,expiresAt:stamp+60000,updatedAt:stamp};
+   }).then(result=>{
+    if(!result.committed){multiplayerLockHeld=false;if(multiplayerHeartbeat)clearInterval(multiplayerHeartbeat);multiplayerHeartbeat=null;setInfo(lockMessage);}
+   }).catch(()=>{});
+  },15000);
+ }
+ async function releaseMultiplayerLock(){
+  if(multiplayerHeartbeat)clearInterval(multiplayerHeartbeat);
+  multiplayerHeartbeat=null;
+  const ref=multiplayerLockRef;
+  multiplayerLockRef=null;
+  const wasHeld=multiplayerLockHeld;
+  multiplayerLockHeld=false;
+  if(!ref||!wasHeld)return;
+  try{await ref.transaction(lock=>lock&&lock.sessionId===multiplayerSessionId?null:undefined);}catch(e){}
+ }
  window.onlineCanControlClock=()=>!activeOnlineRoom||onlineColor==="w";
  window.onlineStartClock=()=>{
   if(!activeOnlineRoom||onlineColor!=="w"||!currentRoomRef||!clockPaused||clockFlagged)return;
@@ -3836,6 +3878,7 @@ document.addEventListener("click",event=>{
  function detachRoom(){
   if(currentRoomRef){currentRoomRef.off();currentRoomRef=null;}
   activeOnlineRoom=null;onlineColor=null;onlineGameStarted=false;
+  releaseMultiplayerLock();
  }
  function showOnlineMenu(){
   document.querySelector(".app").classList.remove("active");
@@ -3844,8 +3887,10 @@ document.addEventListener("click",event=>{
   showMenuTab("menuOnline");
   copyBtn.style.display="none";
   setInfo("Menghubungkan ke layanan online…");
-  ensureAuth().then(()=>setInfo("Terhubung. Kamu bisa membuat room atau bergabung dengan kode teman."))
-   .catch(error=>setInfo("Gagal terhubung: "+(error.message||"periksa koneksi dan pengaturan Firebase.")));
+  ensureAuth().then(async user=>{
+   const busy=await readMultiplayerLock(user);
+   setInfo(busy?lockMessage:"Terhubung. Kamu bisa membuat room atau bergabung dengan kode teman.");
+  }).catch(error=>setInfo("Gagal terhubung: "+(error.message||"periksa koneksi dan pengaturan Firebase.")));
  }
  function startOnlineGame(roomCode,color,roomData){
   activeOnlineRoom={code:roomCode,data:roomData};
@@ -3895,6 +3940,7 @@ document.addEventListener("click",event=>{
     }
     if(data.status==="finished"){
      if(!(data.clock&&data.clock.loser))statusEl.textContent="Permainan online selesai.";
+     releaseMultiplayerLock();
     }else if(activeOnlineRoom)statusEl.textContent="Online Multiplayer · "+(game.turn()===onlineColor?"Giliranmu.":"Menunggu langkah lawan.")+" Room "+roomCode+".";
    }
   },error=>setInfo("Tidak dapat membaca room: "+error.message));
@@ -3903,6 +3949,7 @@ document.addEventListener("click",event=>{
   try{
    setInfo("Menyiapkan room…");
    const user=await ensureAuth();
+   await claimMultiplayerLock(user);
    let code=makeCode(),ref=db.ref("rooms/"+code),snap=await ref.once("value"),attempts=0;
    while(snap.exists()&&attempts++<5){code=makeCode();ref=db.ref("rooms/"+code);snap=await ref.once("value");}
    if(snap.exists())throw new Error("Tidak berhasil membuat kode unik. Coba lagi.");
@@ -3911,7 +3958,7 @@ document.addEventListener("click",event=>{
    const room={hostUid:user.uid,guestUid:null,status:"waiting",fen:initialFen,turn:"w",lastMove:"",clock:{enabled:true,initialMs:initialClockMs,remaining:{w:initialClockMs,b:initialClockMs},active:"w",running:false,startedAt:0,updatedAt:Date.now(),loser:null},createdAt:Date.now(),updatedAt:Date.now()};
    await ref.set(room);
    codeInput.value=code;watchRoom(code,"w");
-  }catch(error){setInfo("Room gagal dibuat: "+error.message);}
+  }catch(error){await releaseMultiplayerLock();setInfo("Room gagal dibuat: "+error.message);}
  }
  async function joinRoom(){
   try{
@@ -3926,6 +3973,7 @@ document.addEventListener("click",event=>{
    if(roomBefore.guestUid){setInfo("Room sudah dimasuki pemain lain. Buat room baru dari perangkat pembuat.");return;}
    if(roomBefore.status!=="waiting"){setInfo("Room belum bisa dimasuki karena statusnya: "+String(roomBefore.status||"tidak diketahui")+". Buat room baru.");return;}
    setInfo("Room ditemukan. Mencoba bergabung…");
+   await claimMultiplayerLock(user);
    const result=await ref.transaction(room=>{
     // Firebase may call the transaction updater first with an empty local cache.
     // Use the room already read above for that first pass; the server will retry
@@ -3940,10 +3988,12 @@ document.addEventListener("click",event=>{
     else if(after.hostUid===user.uid)setInfo("Akun di perangkat ini sama dengan akun pembuat room. Gunakan perangkat/browser lain.");
     else if(after.guestUid)setInfo("Room baru saja dimasuki pemain lain. Buat room baru.");
     else setInfo("Room berubah saat proses bergabung. Coba muat ulang lalu gabung lagi.");
+    await releaseMultiplayerLock();
     return;
    }
    watchRoom(code,"b");
   }catch(error){
+   await releaseMultiplayerLock();
    const detail=error&&error.message?error.message:String(error);
    setInfo("Gagal bergabung: "+detail+". Jika tertulis PERMISSION_DENIED, aturan Firebase perlu diperiksa.");
   }
@@ -4001,8 +4051,70 @@ document.addEventListener("click",event=>{
  function showOut(){$("accountSignedOut").hidden=false;$("accountSignedIn").hidden=true;$("accountLoginOptions").hidden=false;$("accountUsernameSetup").hidden=true;$("accountEmailUsernameField").hidden=true;$("accountHeading").textContent="Akun Pemain";$("accountDescription").textContent="Masuk agar progres permainan tersimpan dan bisa dibuka di perangkat lain.";}
  function showIn(user,p){$("accountSignedOut").hidden=true;$("accountSignedIn").hidden=false;$("accountHeading").textContent="Akun Terhubung";$("accountDescription").textContent="Akunmu aktif. Progres akan disinkronkan otomatis.";$("accountProfileName").textContent=p.username;$("accountProfileEmail").textContent=user.email||"Email tidak tersedia";}
  async function claimName(user){const raw=($("accountUsername").value||user.displayName||"").trim();if(!/^[A-Za-z0-9_]{3,20}$/.test(raw))throw Error("Nama pengguna harus 3–20 karakter, hanya huruf, angka, dan garis bawah.");const key=raw.toLowerCase(),ref=db.ref("usernames/"+key),tx=await ref.transaction(v=>v===null||v===user.uid?user.uid:undefined);if(!tx.committed)throw Error("Nama pengguna sudah dipakai. Pilih nama lain.");const p={username:raw,usernameKey:key,updatedAt:firebase.database.ServerValue.TIMESTAMP};await db.ref("users/"+user.uid+"/profile").update(p);return p;}
- async function sync(user){if(syncBusy)return;syncBusy=true;currentUid=user.uid;try{const ref=db.ref("users/"+user.uid+"/progress"),snap=await ref.once("value"),cloud=snap.val(),local=readLocal();if(cloud&&cloud.data){writeLocal(cloud.data);lastSnapshot=JSON.stringify(readLocal());syncMessage("Progres akun berhasil dipulihkan dan sinkronisasi aktif.");if(typeof updateResumeButton==="function")updateResumeButton();if(typeof updateMenuStats==="function")updateMenuStats();}else{await ref.set({data:local,updatedAt:firebase.database.ServerValue.TIMESTAMP});lastSnapshot=JSON.stringify(local);syncMessage("Progres perangkat berhasil disimpan ke akun.");}}catch(e){syncMessage("Akun aktif, sinkronisasi gagal: "+(e.message||"periksa aturan Firebase."));}finally{syncBusy=false;}}
- async function persist(){const u=auth&&auth.currentUser;if(!u||u.isAnonymous||!currentUid||syncBusy)return;const local=readLocal(),str=JSON.stringify(local);if(str===lastSnapshot)return;syncBusy=true;try{await db.ref("users/"+u.uid+"/progress").set({data:local,updatedAt:firebase.database.ServerValue.TIMESTAMP});lastSnapshot=str;syncMessage("Progres tersimpan otomatis.");}catch(e){syncMessage("Gagal menyimpan progres: "+(e.message||"periksa koneksi."));}finally{syncBusy=false;}}
+ function mergeProgressData(local,cloud){
+  const merged={...(cloud||{}),...(local||{})};
+  const parse=(value)=>{try{return value?JSON.parse(value):{};}catch(e){return {};}};
+  ["aiChessCompanionPuzzleProgressV3","aiChessCompanionComputerProgressV1"].forEach(key=>{
+   const a=parse(local&&local[key]),b=parse(cloud&&cloud[key]);
+   if(key==="aiChessCompanionPuzzleProgressV3"){
+    const solved=[...new Set([...(Array.isArray(a.solved)?a.solved:[]),...(Array.isArray(b.solved)?b.solved:[])].filter(n=>Number.isInteger(n)&&n>=1&&n<=500))].sort((x,y)=>x-y);
+    const solvedAt={...(b.solvedAt&&typeof b.solvedAt==="object"?b.solvedAt:{}),...(a.solvedAt&&typeof a.solvedAt==="object"?a.solvedAt:{})};
+    merged[key]=JSON.stringify({...b,...a,solved,solvedAt,unlocked:Math.min(500,Math.max(1,Number(a.unlocked)||1,Number(b.unlocked)||1,solved.length+1))});
+   }else{
+    const completed=[...new Set([...(Array.isArray(a.completed)?a.completed:[]),...(Array.isArray(b.completed)?b.completed:[])].filter(n=>Number.isInteger(n)&&n>=1&&n<=10))].sort((x,y)=>x-y);
+    let contiguous=0;while(completed.includes(contiguous+1))contiguous++;
+    merged[key]=JSON.stringify({...b,...a,completed:completed.filter(n=>n<=contiguous),unlocked:Math.min(10,Math.max(1,Number(a.unlocked)||1,Number(b.unlocked)||1,contiguous+1))});
+   }
+  });
+  ["aiChessCompanionPuzzleStatsV1","aiChessCompanionStatsV1"].forEach(key=>{
+   const a=parse(local&&local[key]),b=parse(cloud&&cloud[key]),out={...b,...a};
+   ["solved","played","won","lost"].forEach(field=>{if(Number.isFinite(Number(a[field]))||Number.isFinite(Number(b[field])))out[field]=Math.max(0,Number(a[field])||0,Number(b[field])||0);});
+   merged[key]=JSON.stringify(out);
+  });
+  return merged;
+ }
+ function notifyProgressRefresh(){
+  try{window.dispatchEvent(new Event("aiChessCloudProgressUpdated"));}catch(e){}
+  if(typeof updateResumeButton==="function")updateResumeButton();
+  if(typeof updateMenuStats==="function")updateMenuStats();
+  if(typeof updateComputerStats==="function")updateComputerStats();
+ }
+ async function sync(user){
+  if(syncBusy)return;syncBusy=true;currentUid=user.uid;
+  try{
+   const ref=db.ref("users/"+user.uid+"/progress"),snap=await ref.once("value"),cloud=snap.val(),local=readLocal();
+   const merged=mergeProgressData(local,cloud&&cloud.data);
+   writeLocal(merged);lastSnapshot=JSON.stringify(readLocal());
+   await ref.set({data:merged,updatedAt:firebase.database.ServerValue.TIMESTAMP});
+   notifyProgressRefresh();
+   syncMessage("Progres akun berhasil dipulihkan dan sinkronisasi aktif.");
+   ref.off("value",onCloudProgress);
+   ref.on("value",onCloudProgress);
+  }catch(e){syncMessage("Akun aktif, sinkronisasi gagal: "+(e.message||"periksa aturan Firebase."));}
+  finally{syncBusy=false;}
+ }
+ function onCloudProgress(snapshot){
+  if(!currentUid||syncBusy)return;
+  const cloud=snapshot.val();if(!cloud||!cloud.data)return;
+  const local=readLocal(),merged=mergeProgressData(local,cloud.data),str=JSON.stringify(merged);
+  if(str!==JSON.stringify(local)){writeLocal(merged);lastSnapshot=str;notifyProgressRefresh();}
+ }
+ async function persist(){
+  const u=auth&&auth.currentUser;if(!u||u.isAnonymous||!currentUid||syncBusy)return;
+  const local=readLocal(),str=JSON.stringify(local);if(str===lastSnapshot)return;
+  syncBusy=true;
+  try{
+   const ref=db.ref("users/"+u.uid+"/progress");
+   await ref.transaction(current=>{
+    const merged=mergeProgressData(local,current&&current.data);
+    return {data:merged,updatedAt:firebase.database.ServerValue.TIMESTAMP};
+   });
+   const fresh=readLocal(),cloudSnap=await ref.once("value"),merged=mergeProgressData(fresh,cloudSnap.val()&&cloudSnap.val().data);
+   writeLocal(merged);lastSnapshot=JSON.stringify(readLocal());notifyProgressRefresh();
+   syncMessage("Progres tersimpan otomatis.");
+  }catch(e){syncMessage("Gagal menyimpan progres: "+(e.message||"periksa koneksi."));}
+  finally{syncBusy=false;}
+ }
  async function signedIn(user){if(!user||user.isAnonymous){currentUid=null;showOut();return;}try{const snap=await db.ref("users/"+user.uid+"/profile").once("value");let p=snap.val();if(!p||!p.username){$("accountSignedOut").hidden=false;$("accountSignedIn").hidden=true;$("accountLoginOptions").hidden=true;$("accountUsernameSetup").hidden=false;$("accountHeading").textContent="Pilih Nama Pengguna";$("accountDescription").textContent="Login berhasil. Sekarang tentukan nama unik yang akan terlihat oleh pemain lain.";$("accountUsernameAfterLogin").value=user.displayName||"";message("Login berhasil. Silakan buat nama pengguna.");$("accountSaveUsername").onclick=async()=>{const btn=$("accountSaveUsername");try{btn.disabled=true;const value=$("accountUsernameAfterLogin").value.trim();$("accountUsername").value=value;const profile=await claimName(user);showIn(user,profile);await sync(user);message("Nama pengguna berhasil disimpan.");}catch(e){message(e.message||"Gagal menyimpan nama.");}finally{btn.disabled=false;}};return;}showIn(user,p);await sync(user);message("Kamu sudah masuk. Progres tersimpan otomatis.");}catch(e){message("Gagal memuat profil: "+(e.message||"periksa koneksi."));}}
  async function register(){try{if(!init())throw Error("Firebase belum termuat.");const name=$("accountUsername").value.trim(),email=$("accountEmail").value.trim(),pw=$("accountPassword").value;if(!/^[A-Za-z0-9_]{3,20}$/.test(name)){ $("accountEmailUsernameField").hidden=false;throw Error("Isi nama pengguna 3–20 karakter, huruf, angka, atau garis bawah.");}if(pw.length<6)throw Error("Kata sandi minimal 6 karakter.");const c=await auth.createUserWithEmailAndPassword(email,pw);await claimName(c.user);await signedIn(c.user);}catch(e){message(e.message||"Pendaftaran gagal.");}}
  async function login(){try{if(!init())throw Error("Firebase belum termuat.");const c=await auth.signInWithEmailAndPassword($("accountEmail").value.trim(),$("accountPassword").value);await signedIn(c.user);}catch(e){message(e.message||"Login gagal.");}}
