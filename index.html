@@ -4384,6 +4384,11 @@ window.addEventListener("load",()=>{
  async function sync(user){
   if(syncBusy)return;syncBusy=true;currentUid=user.uid;
   try{
+   let previousUid=null;
+   try{previousUid=localStorage.getItem("aiChessCompanionLocalAccountUidV1");}catch(e){}
+   if(previousUid!==user.uid){
+    KEYS.forEach(k=>{try{localStorage.removeItem(k);}catch(e){}});
+   }
    const ref=db.ref("users/"+user.uid+"/progress"),local=readLocal();
    if(progressRef&&progressRef.toString()!==ref.toString())progressRef.off("value",onCloudProgress);
    progressRef=ref;
@@ -4393,7 +4398,9 @@ window.addEventListener("load",()=>{
    });
    const cloud=tx.snapshot&&tx.snapshot.val();
    const merged=mergeProgressData(readLocal(),cloud&&cloud.data);
-   writeLocal(merged);lastSnapshot=stableProgressString(cloud&&cloud.data||{});
+   writeLocal(merged);
+   try{localStorage.setItem("aiChessCompanionLocalAccountUidV1",user.uid);}catch(e){}
+   lastSnapshot=stableProgressString(cloud&&cloud.data||{});
    notifyProgressRefresh();
    syncMessage("Progres akun berhasil dipulihkan dan sinkronisasi aktif.");
    ref.off("value",onCloudProgress);
