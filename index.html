@@ -4181,17 +4181,16 @@ document.addEventListener("click",event=>{
  async function acceptCurrentInvite(){
   if(!activeInvite||!auth||!auth.currentUser)return;
   const item=activeInvite;activeInvite=null;hideInviteToast();
-  try{
-   await db.ref("friendInvites/"+auth.currentUser.uid+"/"+item.id).update({status:"accepted",respondedAt:firebase.database.ServerValue.TIMESTAMP});
-   if(isInComputerOrAnalysis()){
-    queuedInvite=item;
-    return;
-   }
-   await continueFriendInvite(item);
-  }catch(e){setInfo("Undangan belum dapat diterima: "+e.message);}
+  if(isInComputerOrAnalysis()){
+   queuedInvite=item;
+   setInfo("Undangan diterima. Selesaikan permainanmu, lalu tekan Lanjutkan.");
+   return;
+  }
+  try{await continueFriendInvite(item);}catch(e){setInfo("Undangan belum dapat diterima: "+e.message);}
  }
  async function continueFriendInvite(item){
   if(!item||!item.roomCode)return;
+  await db.ref("friendInvites/"+auth.currentUser.uid+"/"+item.id).update({status:"accepted",respondedAt:firebase.database.ServerValue.TIMESTAMP});
   queuedInvite=null;
   document.getElementById("modeMenu").style.display="flex";
   document.querySelector(".app").classList.remove("active");
