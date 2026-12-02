@@ -902,7 +902,7 @@ body{
    <section id="menuHome" class="menu-page active">
     <p class="menu-kicker">PILIH MODE PERMAINAN</p>
     <div class="menu-welcome-card" aria-live="polite"><div><strong id="menuGreeting">Selamat datang</strong><small id="menuTodayLabel">AI Chess Companion</small></div><span id="menuConnectionState" class="menu-status-pill">Memeriksa koneksi…</span></div>
-    <div class="menu-overview-strip"><div><strong id="menuHomeGames">0</strong><span>Permainan</span></div><div><strong id="menuHomePuzzles">0</strong><span>Puzzle selesai</span></div><div><strong id="menuHomeWinRate">0%</strong><span>Tingkat kemenangan</span></div></div>
+    <div class="menu-overview-strip"><div><strong id="menuHomeGames">0</strong><span>Permainan</span></div><div><strong id="menuHomePuzzles">0</strong><span>Puzzle selesai</span></div><div><strong id="menuHomeWinRate">0%</strong><span>Win rate</span></div></div>
     <button class="mode-choice" data-mode="analysis"><strong>Analisis</strong><span>Atur kedua warna dan analisis posisi.</span></button>
     <button class="mode-choice" data-mode="computer"><strong>Player vs Computer</strong><span>Bermain melawan komputer sesuai level yang dipilih.</span></button>
     <button class="mode-choice" data-mode="two"><strong>2 Players</strong><span>Bermain bergantian bersama pemain lain.</span></button>
@@ -915,17 +915,17 @@ body{
     <div class="online-panel">
      <h3>ONLINE MULTIPLAYER</h3>
      <p>Bermain bersama teman.</p>
-     <button id="openCreateRoomPage" class="menu-primary-btn" type="button">Buat Ruang</button>
-     <button id="openJoinRoomPage" class="menu-primary-btn online-secondary-btn" type="button">Gabung Ruang</button>
+     <button id="openCreateRoomPage" class="menu-primary-btn" type="button">Buat Room</button>
+     <button id="openJoinRoomPage" class="menu-primary-btn online-secondary-btn" type="button">Gabung Room</button>
     </div>
    </section>
-   <section id="menuOnlineCreate" class="menu-page"><div class="page-back-row"><button id="onlineCreateBack" class="page-back-button" type="button" aria-label="Kembali" title="Kembali">‹</button><p class="menu-kicker">BUAT PERTANDINGAN BARU</p></div><div class="online-panel"><h3>BUAT RUANG</h3><p>Buat ruang untuk bermain bersama teman.</p><button id="onlineCreateRoom" class="menu-primary-btn" type="button">Buat Ruang</button><details class="online-invite-box" id="onlineInviteAccordion"><summary><span>Undang Teman</span><span class="online-invite-chevron" aria-hidden="true">⌄</span></summary><div id="onlineFriendList" class="online-friend-list"><p class="online-invite-hint">Memuat daftar teman…</p></div><p class="online-invite-hint">Pilih teman yang ingin kamu undang.</p></details><button id="onlineCopyCode" class="online-small-btn" type="button" style="display:none">Bagikan Link</button><div id="onlineRoomInfoCreate" class="online-room-info" role="status" aria-live="polite">Ruang siap dibuat.</div></div></section><section id="menuOnlineJoin" class="menu-page">
+   <section id="menuOnlineCreate" class="menu-page"><div class="page-back-row"><button id="onlineCreateBack" class="page-back-button" type="button" aria-label="Kembali" title="Kembali">‹</button><p class="menu-kicker">BUAT PERTANDINGAN BARU</p></div><div class="online-panel"><h3>BUAT ROOM</h3><p>Buat ruang untuk bermain bersama teman.</p><button id="onlineCreateRoom" class="menu-primary-btn" type="button">Buat Room</button><details class="online-invite-box" id="onlineInviteAccordion"><summary><span>Undang Teman</span><span class="online-invite-chevron" aria-hidden="true">⌄</span></summary><div id="onlineFriendList" class="online-friend-list"><p class="online-invite-hint">Memuat daftar teman…</p></div><p class="online-invite-hint">Pilih teman yang ingin kamu undang.</p></details><button id="onlineCopyCode" class="online-small-btn" type="button" style="display:none">Bagikan Link</button><div id="onlineRoomInfoCreate" class="online-room-info" role="status" aria-live="polite">Ruang siap dibuat.</div></div></section><section id="menuOnlineJoin" class="menu-page">
     <div class="page-back-row"><button id="onlineJoinBack" class="page-back-button" type="button" aria-label="Kembali" title="Kembali">‹</button><p class="menu-kicker">MASUK KE PERTANDINGAN</p></div>
     <div class="online-panel">
-     <h3>GABUNG RUANG</h3>
+     <h3>GABUNG ROOM</h3>
      <p>Masukkan kode ruang dari temanmu.</p>
-     <div class="online-code-box"><label for="onlineRoomCode">Kode Ruang</label><input id="onlineRoomCode" type="text" maxlength="6" autocomplete="off" autocapitalize="characters" placeholder="CONTOH: A7K2QX"></div>
-     <button id="onlineJoinRoom" class="menu-primary-btn" type="button">Gabung Ruang</button>
+     <div class="online-code-box"><label for="onlineRoomCode">Kode Room</label><input id="onlineRoomCode" type="text" maxlength="6" autocomplete="off" autocapitalize="characters" placeholder="CONTOH: A7K2QX"></div>
+     <button id="onlineJoinRoom" class="menu-primary-btn" type="button">Gabung Room</button>
      <div id="onlineRoomInfoJoin" class="online-room-info" role="status" aria-live="polite">Masukkan kode ruang untuk bergabung.</div>
     </div>
    </section>
@@ -961,10 +961,10 @@ body{
     <p class="menu-kicker">RINGKASAN PERFORMA</p>
     <div class="menu-stats-grid">
      <div class="menu-stat-card"><strong id="menuGamesDrawn">0</strong><span>Seri / hasil lain</span></div>
-     <div class="menu-stat-card"><strong id="menuGamesPlayed">0</strong><span>Game dimainkan</span></div>
-     <div class="menu-stat-card"><strong id="menuGamesWon">0</strong><span>Menang</span></div>
-     <div class="menu-stat-card"><strong id="menuGamesLost">0</strong><span>Kalah</span></div>
-     <div class="menu-stat-card"><strong id="menuWinRate">0%</strong><span>Tingkat kemenangan</span></div>
+     <div class="menu-stat-card"><strong id="menuGamesPlayed">0</strong><span>Games Played</span></div>
+     <div class="menu-stat-card"><strong id="menuGamesWon">0</strong><span>Games Won</span></div>
+     <div class="menu-stat-card"><strong id="menuGamesLost">0</strong><span>Games Lost</span></div>
+     <div class="menu-stat-card"><strong id="menuWinRate">0%</strong><span>Win rate</span></div>
      <div class="menu-stat-card menu-stat-wide"><strong id="menuPuzzlesSolved">0</strong><span>Puzzle diselesaikan</span></div>
     </div>
     <div class="menu-performance" aria-label="Ringkasan hasil pertandingan"><div class="menu-performance-head"><strong>Ringkasan hasil</strong><small id="menuStatsSummary">Belum ada pertandingan tercatat</small></div><div class="menu-bar-row"><span>Menang</span><div><i id="menuWonBar"></i></div><b id="menuWonPercent">0%</b></div><div class="menu-bar-row"><span>Kalah</span><div><i id="menuLostBar"></i></div><b id="menuLostPercent">0%</b></div><div class="menu-bar-row"><span>Seri/lainnya</span><div><i id="menuDrawBar"></i></div><b id="menuDrawPercent">0%</b></div></div>
@@ -1146,7 +1146,7 @@ body{
  <h2>PLAYER VS COMPUTER</h2>
  <p>Atur sisi bermain dan tingkat kesulitan komputer.</p>
  <div class="setup-card">
-  <label>Bermain sebagai</label>
+  <label>Play as</label>
   <div class="play-as">
    <button type="button" data-play-as="w" class="active">♙ Putih</button>
    <button type="button" data-play-as="random">Acak</button>
@@ -1161,10 +1161,10 @@ body{
  </div>
  <div class="setup-card">
   <div class="stats-row">
-   <div class="stat"><strong id="gamesWon">0</strong><span>Menang</span></div>
-   <div class="stat"><strong id="gamesPlayed">0</strong><span>Pertandingan dimainkan</span></div>
-   <div class="stat"><strong id="gamesLost">0</strong><span>Kalah</span></div>
-   <div class="stat"><strong id="winRate">0%</strong><span>Tingkat kemenangan</span></div>
+   <div class="stat"><strong id="gamesWon">0</strong><span>Games Won</span></div>
+   <div class="stat"><strong id="gamesPlayed">0</strong><span>Games Played</span></div>
+   <div class="stat"><strong id="gamesLost">0</strong><span>Games Lost</span></div>
+   <div class="stat"><strong id="winRate">0%</strong><span>Win rate</span></div>
   </div>
  </div>
  <div class="setup-actions">
@@ -1229,8 +1229,8 @@ body{
   <button id="clockStart" class="clock-start" type="button">Mulai</button>
  </div>
  <div class="controls">
-  <button id="undo">Urungkan</button>
-  <button id="reset">Ulangi</button>
+  <button id="undo">Undo</button>
+  <button id="reset">Restart</button>
  </div>
  <div class="match-stats" aria-live="polite">
   <div class="match-stats-title">STATISTIK PERTANDINGAN</div>
@@ -4516,7 +4516,7 @@ window.addEventListener("load",()=>{
    document.getElementById("openOnlineMenu").click();
    setInfo("Undangan ditemukan. Menghubungkan ke ruang tunggu…");
    // Tunggu halaman Multiplayer selesai dibuka, lalu jalankan proses gabung yang sama
-   // dengan tombol Gabung Ruang agar validasi room dan status pemain tetap diterapkan.
+   // dengan tombol Gabung Room agar validasi room dan status pemain tetap diterapkan.
    setTimeout(()=>{
     if(codeInput().value===roomCode)joinRoom();
    },350);
