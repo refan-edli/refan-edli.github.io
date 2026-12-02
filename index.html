@@ -3990,13 +3990,28 @@ window.addEventListener("load",()=>{
    if(remaining<=0){clearDisconnectCountdown();currentRoomRef.transaction(room=>{if(!room||room.status!=="playing")return;const p=room.presence&&room.presence[opponent];if(!p||p.connected!==false||Number(p.disconnectedAt)!==stamp)return;return {...room,status:"finished",result:{reason:"disconnect",loser:opponent,winner:onlineColor,endedAt:firebase.database.ServerValue.TIMESTAMP},updatedAt:firebase.database.ServerValue.TIMESTAMP};});}
   };update();disconnectTimer=setInterval(update,250);
  }
- function requestOnlineResign(){
+ async function requestOnlineResign(){
   if(!activeOnlineRoom||!currentRoomRef)return;
   if(!window.confirm("Anda yakin ingin menyerah?\n\nJika memilih Oke, lawan akan dinyatakan menang."))return;
   const loser=onlineColor,winner=loser==="w"?"b":"w";
-  currentRoomRef.transaction(room=>{if(!room||room.status!=="playing")return;return {...room,status:"finished",result:{reason:"resign",loser,winner,endedAt:firebase.database.ServerValue.TIMESTAMP},updatedAt:firebase.database.ServerValue.TIMESTAMP};})
-   .then(result=>{if(!result.committed){statusEl.textContent="Pertandingan sudah berakhir atau tidak dapat diperbarui.";return;}const data=result.snapshot.val();if(activeOnlineRoom)activeOnlineRoom.data=data;clearDisconnectCountdown();paintResignFlag();statusEl.className="status is-ended";statusEl.textContent="Kamu menyerah. "+(winner==="w"?"Putih":"Hitam")+" menang.";showGameResult("RESIGN",(winner==="w"?"WHITE":"BLACK")+" WINS");releaseMultiplayerLock();})
-   .catch(error=>{statusEl.textContent="Gagal menyerah: "+error.message;});
+  statusEl.textContent="Memproses penyerahan…";
+  try{
+   const snap=await currentRoomRef.once("value"),room=snap.val();
+   if(!room||room.status!=="playing"){
+    statusEl.textContent="Pertandingan sudah berakhir atau tidak dapat diperbarui.";
+    return;
+   }
+   const result={reason:"resign",loser,winner,endedAt:Date.now()};
+   await currentRoomRef.update({status:"finished",result,updatedAt:Date.now()});
+   if(activeOnlineRoom)activeOnlineRoom.data={...room,status:"finished",result,updatedAt:Date.now()};
+   clearDisconnectCountdown();paintResignFlag();
+   statusEl.className="status is-ended";
+   statusEl.textContent="Kamu menyerah. "+(winner==="w"?"Putih":"Hitam")+" menang.";
+   showGameResult("RESIGN",(winner==="w"?"WHITE":"BLACK")+" WINS");
+   releaseMultiplayerLock();
+  }catch(error){
+   statusEl.textContent="Gagal menyerah: "+(error&&error.message||"periksa koneksi dan Rules Firebase.");
+  }
  }
  window.onlineRequestResign=requestOnlineResign;
  const boardFlagObserver=new MutationObserver(()=>paintResignFlag()),boardForFlags=document.getElementById("board");
