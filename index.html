@@ -4202,16 +4202,24 @@ window.addEventListener("load",()=>{
  function showInviteToast(data){
   if(!data||!data.id)return;
   if(activeInvite){queuedIncomingInvites.push(data);return;}
+  if(inviteExpiryTimer)clearTimeout(inviteExpiryTimer);
   activeInvite=data;const el=inviteNotice();
   el.querySelector("#inviteToastTitle").textContent="Undangan bermain";
   el.querySelector("#inviteToastText").textContent=(data.fromUsername||"Teman")+" mengajakmu bermain catur.";
   el.style.display="flex";
+  inviteExpiryTimer=setTimeout(()=>{
+   if(activeInvite&&activeInvite.id===data.id){
+    activeInvite=null;
+    hideInviteToast();
+   }
+  },5000);
  }
  function showNextInviteToast(){
   if(activeInvite||!queuedIncomingInvites.length)return;
   showInviteToast(queuedIncomingInvites.shift());
  }
  function hideInviteToast(){
+  if(inviteExpiryTimer){clearTimeout(inviteExpiryTimer);inviteExpiryTimer=null;}
   if(inviteToast)inviteToast.style.display="none";
   setTimeout(showNextInviteToast,120);
  }
