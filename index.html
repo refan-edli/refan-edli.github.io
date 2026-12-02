@@ -908,12 +908,20 @@ body{
     <p class="menu-kicker">BERMAIN DENGAN TEMAN</p>
     <div class="online-panel">
      <h3>ONLINE MULTIPLAYER</h3>
-     <p>Buat room baru atau masukkan kode room temanmu.</p>
-     <div class="online-code-box"><label for="onlineRoomCode">Kode Room</label><input id="onlineRoomCode" type="text" maxlength="6" autocomplete="off" autocapitalize="characters" placeholder="CONTOH: A7K2QX"></div>
-     <button id="onlineJoinRoom" class="menu-primary-btn" type="button">Gabung Room</button>
-     <button id="onlineCreateRoom" class="menu-primary-btn online-secondary-btn" type="button">Buat Room</button>
-     <div class="online-invite-box"><label>Undang Teman</label><div id="onlineFriendList" class="online-friend-list"><p class="online-invite-hint">Memuat daftar teman…</p></div><p class="online-invite-hint">Teman online ditandai titik hijau. Pilih Undang untuk mengirim ajakan bermain.</p></div>
-     <div id="onlineRoomInfo" class="online-room-info" role="status" aria-live="polite">Menghubungkan ke layanan online…</div>
+     <p>Pilih cara bermain bersama teman.</p>
+     <button id="openCreateRoomPage" class="menu-primary-btn" type="button">Buat Room</button>
+     <button id="openJoinRoomPage" class="menu-primary-btn online-secondary-btn" type="button">Gabung Room</button>
+     <button id="onlineBackHome" class="online-back-btn" type="button">Kembali</button>
+    </div>
+   </section>
+   <section id="menuOnlineCreate" class="menu-page">
+    <p class="menu-kicker">BUAT PERTANDINGAN BARU</p>
+    <div class="online-panel">
+     <h3>BUAT ROOM</h3>
+     <p>Buat ruang pertandingan, lalu undang temanmu.</p>
+     <button id="onlineCreateRoom" class="menu-primary-btn" type="button">Buat Room</button>
+     <div class="online-invite-box"><label>Undang Teman</label><div id="onlineFriendList" class="online-friend-list"><p class="online-invite-hint">Memuat daftar teman…</p></div><p class="online-invite-hint">Pilih teman untuk mengirim undangan bermain.</p></div>
+     <div id="onlineRoomInfo" class="online-room-info" role="status" aria-live="polite">Siap membuat room.</div>
      <div id="onlineRoomLobby" class="online-room-lobby" hidden>
       <div class="online-lobby-heading">RUANG TUNGGU</div>
       <div class="online-lobby-player"><span class="online-lobby-number">1</span><div><strong id="onlineHostName">Pembuat Room</strong><small>Pembuat Room</small></div><b id="onlineHostReady" class="online-lobby-check">✓</b></div>
@@ -922,7 +930,18 @@ body{
       <button id="onlineHostStartButton" class="menu-primary-btn" type="button" disabled hidden>Mulai</button>
      </div>
      <button id="onlineCopyCode" class="online-small-btn" type="button" style="display:none">Salin Link Undangan</button>
-     <button id="onlineBackHome" class="online-back-btn" type="button">Kembali</button>
+     <button id="onlineCreateBack" class="online-back-btn" type="button">Kembali</button>
+    </div>
+   </section>
+   <section id="menuOnlineJoin" class="menu-page">
+    <p class="menu-kicker">MASUK KE PERTANDINGAN</p>
+    <div class="online-panel">
+     <h3>GABUNG ROOM</h3>
+     <p>Masukkan kode room dari temanmu.</p>
+     <div class="online-code-box"><label for="onlineRoomCode">Kode Room</label><input id="onlineRoomCode" type="text" maxlength="6" autocomplete="off" autocapitalize="characters" placeholder="CONTOH: A7K2QX"></div>
+     <button id="onlineJoinRoom" class="menu-primary-btn" type="button">Gabung Room</button>
+     <div id="onlineRoomInfoJoin" class="online-room-info" role="status" aria-live="polite">Masukkan kode room untuk bergabung.</div>
+     <button id="onlineJoinBack" class="online-back-btn" type="button">Kembali</button>
     </div>
    </section>
    <section id="menuPuzzle" class="menu-page">
@@ -3825,8 +3844,8 @@ window.addEventListener("load",()=>{
   messagingSenderId:"722727707662",
   appId:"1:722727707662:web:51a7ddce16f5b16f40c85f"
  };
- const info=document.getElementById("onlineRoomInfo");
- const codeInput=document.getElementById("onlineRoomCode");
+ const info=()=>document.getElementById("menuOnlineJoin")?.classList.contains("active")?document.getElementById("onlineRoomInfoJoin"):document.getElementById("onlineRoomInfo");
+ const codeInput=()=>document.getElementById("onlineRoomCode");
  const copyBtn=document.getElementById("onlineCopyCode");
  let auth=null,db=null,currentRoomRef=null,activeOnlineRoom=null,onlineColor=null,onlineGameStarted=false;
  const multiplayerSessionId="mp_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(2);
@@ -3917,7 +3936,7 @@ window.addEventListener("load",()=>{
  window.onlineIsHumanTurn=function(){
   return !activeOnlineRoom || (activeOnlineRoom.data&&activeOnlineRoom.data.status==="playing"&&game.turn()===onlineColor);
  };
- const setInfo=(message)=>{if(info)info.textContent=message;};
+ const setInfo=(message)=>{const node=info();if(node)node.textContent=message;};
  const makeCode=()=>{const chars="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";let value="";for(let i=0;i<6;i++)value+=chars[Math.floor(Math.random()*chars.length)];return value;};
  function ensureFirebase(){
   if(!window.firebase){setInfo("Layanan Firebase belum termuat. Periksa koneksi internet lalu muat ulang aplikasi.");return false;}
@@ -4119,7 +4138,7 @@ window.addEventListener("load",()=>{
    const profile=(await db.ref("publicProfiles/"+user.uid).once("value")).val()||{};
    const room={hostUid:user.uid,hostUsername:profile.username||"Pembuat Room",guestUid:null,guestUsername:null,guestReady:false,status:"waiting",fen:initialFen,turn:"w",lastMove:"",presence:{w:{connected:true,connectedAt:Date.now()},b:{connected:false}},clock:{enabled:true,initialMs:initialClockMs,remaining:{w:initialClockMs,b:initialClockMs},active:"w",running:false,startedAt:0,updatedAt:Date.now(),loser:null},createdAt:Date.now(),updatedAt:Date.now()};
    await ref.set(room);
-   codeInput.value=code;watchRoom(code,"w");
+   codeInput().value=code;watchRoom(code,"w");
   }catch(error){await releaseMultiplayerLock();setInfo("Room gagal dibuat: "+error.message);}
  }
  async function joinRoom(){
@@ -4341,14 +4360,18 @@ window.addEventListener("load",()=>{
  }
 
  const originalShowMenuTab=window.showMenuTab;
- if(typeof originalShowMenuTab==="function")window.showMenuTab=function(tab){const result=originalShowMenuTab.apply(this,arguments);if(tab==="menuOnline")refreshInviteFriendList();if(queuedInvite&&tab==="menuHome")setTimeout(showQueuedInvite,200);if(queuedOutgoingInvite&&tab==="menuHome"&&!document.querySelector(".app")?.classList.contains("active"))setTimeout(showQueuedOutgoingInvite,250);return result;};
+ if(typeof originalShowMenuTab==="function")window.showMenuTab=function(tab){const result=originalShowMenuTab.apply(this,arguments);if(tab==="menuOnlineCreate")refreshInviteFriendList();if(queuedInvite&&tab==="menuHome")setTimeout(showQueuedInvite,200);if(queuedOutgoingInvite&&tab==="menuHome"&&!document.querySelector(".app")?.classList.contains("active"))setTimeout(showQueuedOutgoingInvite,250);return result;};
 
  document.getElementById("openOnlineMenu").addEventListener("click",showOnlineMenu);
+ document.getElementById("openCreateRoomPage").addEventListener("click",()=>{showMenuTab("menuOnlineCreate");setInfo("Siap membuat room.");});
+ document.getElementById("openJoinRoomPage").addEventListener("click",()=>{showMenuTab("menuOnlineJoin");setInfo("Masukkan kode room dari temanmu.");});
  document.getElementById("onlineCreateRoom").addEventListener("click",createRoom);
  document.getElementById("onlineJoinRoom").addEventListener("click",joinRoom);
  document.getElementById("onlineGuestReadyButton").addEventListener("click",markGuestReady);
  document.getElementById("onlineHostStartButton").addEventListener("click",hostStartMatch);
  document.getElementById("onlineBackHome").addEventListener("click",()=>{detachRoom();showMenuTab("menuHome");});
+ document.getElementById("onlineCreateBack").addEventListener("click",()=>{detachRoom();showMenuTab("menuOnline");});
+ document.getElementById("onlineJoinBack").addEventListener("click",()=>{showMenuTab("menuOnline");});
  copyBtn.addEventListener("click",()=>{
   const code=codeInput.value||activeOnlineRoom&&activeOnlineRoom.code;
   if(!code)return;
