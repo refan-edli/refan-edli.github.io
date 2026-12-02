@@ -1409,23 +1409,52 @@ function updatePlayerProfile(){
  }
 }
 
+function paintOnlineOutcomeFlags(title,reason){
+ const board=document.getElementById("board");if(!board)return;
+ board.querySelectorAll(".online-outcome-flag,.king-resign-flag").forEach(node=>node.remove());
+ if(!document.querySelector(".app")?.classList.contains("online-match"))return;
+ let loser=null,winner=null,label="HASIL";
+ if(title==="CHECKMATE"){loser=game.turn();winner=loser==="w"?"b":"w";label="SKAKMAT";}
+ else{
+  const text=String(reason||"").toUpperCase();
+  winner=text.includes("WHITE")?"w":text.includes("BLACK")?"b":null;
+  loser=winner?(winner==="w"?"b":"w"):null;
+  label=title==="TIME OUT"?"WAKTU HABIS":title==="RESIGN"?"MENYERAH":title==="DISCONNECT"?"TERPUTUS":title;
+ }
+ if(!loser||!winner)return;
+ if(!document.getElementById("onlineOutcomeFlagStyle")){
+  const style=document.createElement("style");style.id="onlineOutcomeFlagStyle";
+  style.textContent='.online-outcome-flag{position:absolute;z-index:30;left:50%;top:-7px;transform:translate(-50%,-100%);display:block;width:max-content;max-width:112px;padding:4px 8px;border-radius:14px;background:#d92735;color:#fff;font:800 10px/1.15 system-ui,sans-serif;box-shadow:0 2px 9px #0008;white-space:nowrap;pointer-events:none}.online-outcome-flag.is-winner{background:#78c92e;color:#14230b}.online-outcome-flag:after{content:"";position:absolute;left:50%;bottom:-5px;transform:translateX(-50%);border:5px solid transparent;border-bottom:0;border-top-color:inherit}';
+  document.head.appendChild(style);
+ }
+ const rows=game.board(),files="abcdefgh";
+ for(let r=0;r<8;r++)for(let c=0;c<8;c++){
+  const piece=rows[r][c];if(!piece||piece.type!=="k")continue;
+  const square=board.querySelector('[data-square="'+files[c]+(8-r)+'"]');if(!square)continue;
+  const flag=document.createElement("span");flag.className="online-outcome-flag"+(piece.color===winner?" is-winner":"");flag.textContent=piece.color===loser?label:"PEMENANG";square.appendChild(flag);
+ }
+}
 function showGameResult(title,reason){
  if(resultShown)return;
-
- if(title==="CHECKMATE"||title==="TIME OUT"||title==="RESIGN"||title==="DISCONNECT"){
-  matchResult=String(reason).includes("WHITE")?"Putih menang":(String(reason).includes("BLACK")?"Hitam menang":"Menang");
- }else matchResult="Remis";
+ const isWin=title==="CHECKMATE"||title==="TIME OUT"||title==="RESIGN"||title==="DISCONNECT";
+ if(isWin)matchResult=String(reason).includes("WHITE")?"Putih menang":(String(reason).includes("BLACK")?"Hitam menang":"Menang");
+ else matchResult="Remis";
  updateMatchStats();
  resultTitle.textContent=title;
  resultReason.textContent=reason;
- const isWin=title==="CHECKMATE"||title==="TIME OUT"||title==="RESIGN"||title==="DISCONNECT";
  resultOverlay.classList.toggle("is-win",isWin);
  resultOverlay.classList.toggle("is-draw",!isWin);
  resultOverlay.classList.toggle("is-checkmate",title==="CHECKMATE");
- resultOverlay.style.display="flex";
+ resultOverlay.style.display="none";
  resultShown=true;
  recordComputerResult(title,reason);
- playSound(title==="CHECKMATE"?"checkmate":(isWin?"win":"draw"));
+ if(document.querySelector(".app")?.classList.contains("online-match")){
+  paintOnlineOutcomeFlags(title,reason);
+  setTimeout(()=>{resultOverlay.style.display="flex";playSound(title==="CHECKMATE"?"checkmate":(isWin?"win":"draw"));},2200);
+ }else{
+  resultOverlay.style.display="flex";
+  playSound(title==="CHECKMATE"?"checkmate":(isWin?"win":"draw"));
+ }
 }
 
 function hideGameResult(){
@@ -3956,20 +3985,11 @@ window.addEventListener("load",()=>{
   update();roomJoinTimer=setInterval(update,250);
  }
  function paintResignFlag(){
-  const board=document.getElementById("board");if(!board||!activeOnlineRoom)return;
-  const result=activeOnlineRoom.data&&activeOnlineRoom.data.result;
-  if(!result||!result.loser){board.querySelectorAll(".king-resign-flag").forEach(node=>node.remove());return;}
-  const rows=game.board(),files="abcdefgh";
-  for(let row=0;row<8;row++)for(let col=0;col<8;col++){
-   const piece=rows[row][col];
-   if(piece&&piece.type==="k"&&piece.color===result.loser){
-    const square=board.querySelector('[data-square="'+files[col]+(8-row)+'"]');
-    if(square&&!square.querySelector(".king-resign-flag")){
-     const flag=document.createElement("span");flag.className="king-resign-flag";flag.textContent="🚩";
-     flag.setAttribute("aria-label","Pemain menyerah atau terputus");square.appendChild(flag);
-    }
-   }
-  }
+  const result=activeOnlineRoom&&activeOnlineRoom.data&&activeOnlineRoom.data.result;
+  if(!result||!result.loser)return;
+  const title=result.reason==="resign"?"RESIGN":result.reason==="disconnect"?"DISCONNECT":"TIME OUT";
+  const winner=result.winner==="w"?"WHITE WINS":"BLACK WINS";
+  paintOnlineOutcomeFlags(title,winner);
  }
  function setupOnlinePresence(roomCode,color){
   if(presenceConnectionRef)presenceConnectionRef.off();
