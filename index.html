@@ -4284,7 +4284,7 @@ window.addEventListener("load",()=>{
   const finished=game.game_over();
   const clockUpdate=clockEnabled?{clock:{enabled:true,initialMs:clockInitialMs,remaining:{w:clockRemaining.w,b:clockRemaining.b},active:game.turn(),running:!finished&&!clockPaused,startedAt:firebase.database.ServerValue.TIMESTAMP,updatedAt:firebase.database.ServerValue.TIMESTAMP,loser:null}}:{};
   currentRoomRef.update({fen:game.fen(),turn:game.turn(),lastMove:move.san||"",status:finished?"finished":"playing",...clockUpdate,updatedAt:Date.now()})
-   .catch(error=>{statusEl.textContent="Langkah belum tersinkron: "+error.message;});
+   .catch(error=>{statusEl.textContent=playerError(error,"Langkah belum tersinkron. Periksa koneksi.");});
  };
 
  // Undangan teman langsung: pemberitahuan ringan di seluruh halaman aplikasi.
