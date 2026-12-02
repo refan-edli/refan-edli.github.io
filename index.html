@@ -4241,7 +4241,7 @@ document.addEventListener("click",event=>{
    const user=await ensureAuth();
    const profile=(await db.ref("publicProfiles/"+user.uid).once("value")).val()||{};
    const inviteId=db.ref("friendInvites/"+target).push().key;
-   await db.ref("friendInvites/"+target+"/"+inviteId).set({fromUid:user.uid,fromUsername:profile.username||"Teman",roomCode:codeInput.value,status:"pending",createdAt:Date.now()});
+   await db.ref("friendInvites/"+target+"/"+inviteId).set({fromUid:user.uid,toUid:target,fromUsername:profile.username||"Teman",roomCode:codeInput.value,status:"pending",createdAt:Date.now()});
    setInfo("Undangan terkirim. Menunggu teman menerima undangan…");
   }catch(e){setInfo("Room dibuat, tetapi undangan gagal dikirim: "+e.message+". Periksa izin Firebase friendInvites.");}
  }
