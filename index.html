@@ -4457,5 +4457,51 @@ document.addEventListener("click",event=>{
 })();
 </script>
 
+
+<style id="mobile-document-scroll-fix">
+/* Override akhir: aturan scroll sebelumnya tertimpa oleh CSS utama. */
+html,body{
+ height:auto!important;
+ min-height:100%!important;
+ overflow-x:hidden!important;
+ overflow-y:auto!important;
+ -webkit-overflow-scrolling:touch!important;
+}
+body{
+ display:block!important;
+ padding-bottom:calc(112px + env(safe-area-inset-bottom))!important;
+}
+#modeMenu{
+ height:auto!important;
+ min-height:calc(100svh - 24px)!important;
+ max-height:none!important;
+ overflow:visible!important;
+ justify-content:flex-start!important;
+}
+#modeMenu .menu-shell{
+ height:auto!important;
+ min-height:0!important;
+ max-height:none!important;
+ overflow:visible!important;
+}
+#modeMenu .menu-pages{
+ flex:0 0 auto!important;
+ height:auto!important;
+ min-height:0!important;
+ max-height:none!important;
+ overflow:visible!important;
+ overscroll-behavior:initial!important;
+}
+#modeMenu .menu-page.active{
+ height:auto!important;
+ min-height:0!important;
+ max-height:none!important;
+ overflow:visible!important;
+}
+@supports not (height:100svh){
+ #modeMenu{min-height:calc(100vh - 24px)!important}
+}
+</style>
+
 </body>
 </html>
