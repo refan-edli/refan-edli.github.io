@@ -4078,14 +4078,19 @@ document.addEventListener("click",event=>{
   if(typeof updateResumeButton==="function")updateResumeButton();
   if(typeof updateMenuStats==="function")updateMenuStats();
   if(typeof updateComputerStats==="function")updateComputerStats();
+  if(typeof readComputerProgress==="function"){computerProgress=readComputerProgress();if(typeof renderComputerLevels==="function")renderComputerLevels();}
  }
  async function sync(user){
   if(syncBusy)return;syncBusy=true;currentUid=user.uid;
   try{
-   const ref=db.ref("users/"+user.uid+"/progress"),snap=await ref.once("value"),cloud=snap.val(),local=readLocal();
+   const ref=db.ref("users/"+user.uid+"/progress"),local=readLocal();
+   const tx=await ref.transaction(current=>{
+    const merged=mergeProgressData(local,current&&current.data);
+    return {data:merged,updatedAt:firebase.database.ServerValue.TIMESTAMP};
+   });
+   const cloud=tx.snapshot&&tx.snapshot.val();
    const merged=mergeProgressData(local,cloud&&cloud.data);
    writeLocal(merged);lastSnapshot=JSON.stringify(readLocal());
-   await ref.set({data:merged,updatedAt:firebase.database.ServerValue.TIMESTAMP});
    notifyProgressRefresh();
    syncMessage("Progres akun berhasil dipulihkan dan sinkronisasi aktif.");
    ref.off("value",onCloudProgress);
