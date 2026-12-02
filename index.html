@@ -3510,7 +3510,7 @@ window.addEventListener("load",()=>{
  function failLevel(){
   if(puzzleSolved)return;
   puzzleSolved=true;selectedSquare=null;legalMoves=[];renderBoard();updateGameStatus();
-  statusEl.textContent="Kamu gagal dalam menyelesaikan puzzle ini.";
+  statusEl.textContent="Belum tepat. Coba lagi.";
   const nextButton=$("nextPuzzle");if(nextButton)nextButton.style.display="none";
   resultTitle.textContent="PUZZLE GAGAL";
   resultReason.textContent="Belum tepat. Coba lagi.";
