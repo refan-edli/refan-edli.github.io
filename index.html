@@ -3251,44 +3251,7 @@ window.addEventListener("load",()=>{
  setTimeout(()=>splash.remove(),2000);
 });
 </script>
-<script>
-// PENANGANAN KLIK MODE — jalur cadangan agar menu tetap merespons
-document.addEventListener("click",event=>{
- const button=event.target.closest&&event.target.closest("#modeMenu .mode-choice[data-mode]");
- if(!button)return;
- event.preventDefault();
- event.stopImmediatePropagation();
- const mode=button.dataset.mode;
- if(mode==="computer"){
-  if(typeof updateComputerStats==="function")updateComputerStats();
-  if(typeof renderComputerLevels==="function")renderComputerLevels();
-  document.getElementById("modeMenu").style.display="none";
-  const setup=document.getElementById("computerSetup");
-  setup.style.display="flex";
-  setup.scrollTop=0;
-  return;
- }
- if(typeof openGameMode==="function")openGameMode(mode);
-},true);
 
-document.addEventListener("click",event=>{
- const back=event.target.closest&&event.target.closest("#backFromComputerSetup");
- if(back){
-  event.preventDefault();
-  event.stopImmediatePropagation();
-  document.getElementById("computerSetup").style.display="none";
-  document.getElementById("modeMenu").style.display="flex";
-  if(typeof showMenuTab==="function")showMenuTab("menuHome");
-  return;
- }
- const start=event.target.closest&&event.target.closest("#startComputer");
- if(start){
-  event.preventDefault();
-  event.stopImmediatePropagation();
-  if(typeof openGameMode==="function")openGameMode("computer");
- }
-},true);
-</script>
 <script id="menuEnhancementPack">
 (()=>{
  "use strict";
@@ -4179,7 +4142,7 @@ document.addEventListener("click",event=>{
  const inviteCooldownTimers={};
  let inviteFriendCache=[];
  const presenceSessionKey="presence_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(2);
- let incomingInvitesRef=null,activeInvite=null,queuedInvite=null,inviteToast=null,inviteExpiryTimer=null,outgoingInviteRef=null,queuedOutgoingInvite=null;let roomJoinTimer=null,roomJoinDeadline=0;
+ let incomingInvitesRef=null,activeInvite=null,queuedIncomingInvites=[],seenIncomingInviteIds=new Set(),queuedInvite=null,inviteToast=null,inviteExpiryTimer=null,outgoingInviteRef=null,queuedOutgoingInvite=null;let roomJoinTimer=null,roomJoinDeadline=0;
  function inviteNotice(){
   if(!inviteToast){
    inviteToast=document.createElement("div");inviteToast.id="onlineFriendInviteToast";
@@ -4191,12 +4154,21 @@ document.addEventListener("click",event=>{
   return inviteToast;
  }
  function showInviteToast(data){
+  if(!data||!data.id)return;
+  if(activeInvite){queuedIncomingInvites.push(data);return;}
   activeInvite=data;const el=inviteNotice();
   el.querySelector("#inviteToastTitle").textContent="Undangan bermain";
   el.querySelector("#inviteToastText").textContent=(data.fromUsername||"Teman")+" mengajakmu bermain catur.";
   el.style.display="flex";
  }
- function hideInviteToast(){if(inviteToast)inviteToast.style.display="none";}
+ function showNextInviteToast(){
+  if(activeInvite||!queuedIncomingInvites.length)return;
+  showInviteToast(queuedIncomingInvites.shift());
+ }
+ function hideInviteToast(){
+  if(inviteToast)inviteToast.style.display="none";
+  setTimeout(showNextInviteToast,120);
+ }
  function isInComputerOrAnalysis(){
   const app=document.querySelector(".app");
   return !!(app&&app.classList.contains("active")&&(modeEl.value==="computer"||modeEl.value==="analysis"));
@@ -4213,7 +4185,7 @@ document.addEventListener("click",event=>{
    setInfo("Undangan diterima. Selesaikan permainanmu, lalu tekan Lanjutkan.");
    return;
   }
-  try{await continueFriendInvite(item);}catch(e){setInfo("Undangan belum dapat diterima: "+e.message);}
+  try{await continueFriendInvite(item);}catch(e){setInfo("Undangan belum dapat diterima: "+e.message);showNextInviteToast();}
  }
  async function continueFriendInvite(item){
   if(!item||!item.roomCode)return;
@@ -4253,13 +4225,16 @@ document.addEventListener("click",event=>{
   if(incomingInvitesRef)incomingInvitesRef.off();
   incomingInvitesRef=db.ref("friendInvites/"+user.uid);
   incomingInvitesRef.on("child_added",snap=>{
-   const data=snap.val();if(!data||data.status!=="pending"||!data.roomCode)return;
+   const data=snap.val();if(!data||data.status!=="pending"||!data.roomCode||seenIncomingInviteIds.has(snap.key))return;
+   seenIncomingInviteIds.add(snap.key);
    const created=Number(data.createdAt)||Date.now();
    if(Date.now()-created>5*60*1000){snap.ref.update({status:"expired"}).catch(()=>{});return;}
    showInviteToast({...data,id:snap.key});
   });
   incomingInvitesRef.on("child_changed",snap=>{
-   const data=snap.val();if(activeInvite&&activeInvite.id===snap.key&&data&&data.status!=="pending"){activeInvite=null;hideInviteToast();}
+   const data=snap.val();
+   if(activeInvite&&activeInvite.id===snap.key&&data&&data.status!=="pending"){activeInvite=null;hideInviteToast();return;}
+   if(data&&data.status!=="pending")queuedIncomingInvites=queuedIncomingInvites.filter(item=>item.id!==snap.key);
   });
  }
  function renderInviteFriendList(friends){
@@ -4297,10 +4272,10 @@ document.addEventListener("click",event=>{
   if(["sending","pending","cooldown"].includes(inviteStatusByUid[target]||""))return;
   inviteStatusByUid[target]="sending";renderInviteFriendList(inviteFriendCache);
   codeInput.value="";
-  await createRoom();
-  const roomCode=codeInput.value;
-  if(!roomCode||roomCode.length!==6)return;
   try{
+   await createRoom();
+   const roomCode=codeInput.value;
+   if(!roomCode||roomCode.length!==6)throw new Error("Room tidak berhasil dibuat. Coba undang lagi.");
    const user=await ensureAuth();
    const profile=(await db.ref("publicProfiles/"+user.uid).once("value")).val()||{};
    const inviteId=db.ref("friendInvites/"+target).push().key;
@@ -4325,7 +4300,7 @@ document.addEventListener("click",event=>{
    });
    await detachRoom();
    setInfo("Undangan terkirim. Kamu bebas bermain di mode lain sambil menunggu teman.");
-  }catch(e){inviteStatusByUid[target]="";renderInviteFriendList(inviteFriendCache);setInfo("Room dibuat, tetapi undangan gagal dikirim: "+e.message+". Periksa izin Firebase friendInvites.");}
+  }catch(e){inviteStatusByUid[target]="";renderInviteFriendList(inviteFriendCache);setInfo("Undangan gagal dikirim: "+e.message+". Coba lagi.");}
  }
 
  const originalShowMenuTab=window.showMenuTab;
