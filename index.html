@@ -791,7 +791,7 @@ button:disabled{opacity:.5}
 <style id="accountPageStyles">
 .main-nav{grid-template-columns:repeat(5,minmax(0,1fr))}
 .account-panel{width:100%;padding:19px 16px;border:1px solid rgba(111,177,207,.4);border-radius:16px;background:linear-gradient(145deg,rgba(43,57,68,.94),rgba(43,34,46,.98));box-shadow:0 0 22px rgba(54,158,205,.13)}
-.account-avatar{display:grid;place-items:center;width:58px;height:58px;margin:0 auto 10px;border:1px solid rgba(130,193,221,.6);border-radius:17px;background:linear-gradient(145deg,#263f4d,#3a2d3b);color:#e1f3ff;font-size:34px;text-shadow:0 0 13px rgba(77,184,230,.6);box-shadow:0 0 18px rgba(51,154,201,.22)}
+.account-avatar{display:grid;place-items:center;width:58px;height:58px;margin:0 auto 10px;border:1px solid rgba(130,193,221,.6);border-radius:17px;background:linear-gradient(145deg,#263f4d,#3a2d3b);color:#e1f3ff;font-size:34px;text-shadow:0 0 13px rgba(77,184,230,.6);box-shadow:0 0 18px rgba(51,154,201,.22)}.account-avatar.has-photo{overflow:hidden;border-radius:50%;padding:0}.account-avatar.has-photo img{width:100%;height:100%;object-fit:cover;display:block}
 .account-panel h3{margin:0;text-align:center;color:#e8f5ff;font-size:18px}.account-panel>p{margin:8px 0 16px!important;color:#c9c0c8!important;text-align:center;line-height:1.5}
 .account-panel label{display:block;margin:11px 0 6px;color:#d5c8cf;font-size:11px}
 .account-panel input{width:100%;min-height:43px;padding:11px 12px;border:1px solid rgba(139,190,214,.35);border-radius:10px;background:#17141a;color:#f7f1e9;font:inherit;font-size:13px;outline:none}
@@ -4126,7 +4126,7 @@ document.addEventListener("click",event=>{
  function readLocal(){const d={};KEYS.forEach(k=>{try{const v=localStorage.getItem(k);if(v!==null)d[k]=v;}catch(e){}});return d;}
  function writeLocal(d){if(!d||typeof d!=="object")return;KEYS.forEach(k=>{if(typeof d[k]==="string")try{localStorage.setItem(k,d[k]);}catch(e){}});}
  function showOut(){$("accountSignedOut").hidden=false;$("accountSignedIn").hidden=true;$("accountLoginOptions").hidden=false;$("accountUsernameSetup").hidden=true;$("accountEmailUsernameField").hidden=true;$("accountHeading").textContent="Akun Pemain";$("accountDescription").textContent="Masuk agar progres permainan tersimpan dan bisa dibuka di perangkat lain.";}
- function showIn(user,p){$("accountSignedOut").hidden=true;$("accountSignedIn").hidden=false;$("accountHeading").textContent="Akun Terhubung";$("accountDescription").textContent="Akunmu aktif. Progres akan disinkronkan otomatis.";$("accountProfileName").textContent=p.username;$("accountProfileEmail").textContent=user.email||"Email tidak tersedia";}
+ function showIn(user,p){$("accountSignedOut").hidden=true;$("accountSignedIn").hidden=false;$("accountHeading").textContent="Akun Terhubung";$("accountDescription").textContent="Akunmu aktif. Progres akan disinkronkan otomatis.";$("accountProfileName").textContent=p.username;$("accountProfileEmail").textContent=user.email||"Email tidak tersedia";const avatar=document.querySelector(".account-avatar");if(avatar){avatar.replaceChildren();if(user.photoURL){const img=document.createElement("img");img.src=user.photoURL;img.alt="Foto profil";avatar.appendChild(img);avatar.classList.add("has-photo");}else{avatar.textContent="♙";avatar.classList.remove("has-photo");}}}
  async function claimName(user){const raw=($("accountUsername").value||user.displayName||"").trim();if(!/^[A-Za-z0-9_]{3,20}$/.test(raw))throw Error("Nama pengguna harus 3–20 karakter, hanya huruf, angka, dan garis bawah.");const key=raw.toLowerCase(),ref=db.ref("usernames/"+key),tx=await ref.transaction(v=>v===null||v===user.uid?user.uid:undefined);if(!tx.committed)throw Error("Nama pengguna sudah dipakai. Pilih nama lain.");const p={username:raw,usernameKey:key,updatedAt:firebase.database.ServerValue.TIMESTAMP};await db.ref("users/"+user.uid+"/profile").update(p);return p;}
  function stableProgressString(data){const sorted={};Object.keys(data||{}).sort().forEach(key=>sorted[key]=data[key]);return JSON.stringify(sorted);}
  function mergeProgressData(local,cloud){
@@ -4357,7 +4357,7 @@ document.addEventListener("click",event=>{
   profileRef.on("value",async snap=>{
    const p=snap.val();if(!p||!p.username)return;
    myProfile=p;
-   try{await publishProfile(user,p);panel.hidden=false;}catch(e){say("Profil publik belum dapat disiapkan: "+(e.message||"periksa Rules Firebase."));}
+   panel.hidden=false;try{await publishProfile(user,p);}catch(e){say("Profil teman belum dapat disiapkan: "+(e.message||"periksa Rules Firebase."));}
    if(!incomingRef){
     incomingRef=db.ref("friendRequests/"+uid);
     sentRef=db.ref("users/"+uid+"/sentRequests");
