@@ -4619,7 +4619,12 @@ window.addEventListener("load",()=>{
    const p=new firebase.auth.GoogleAuthProvider();
    p.setCustomParameters({prompt:"select_account"});
    const result=await auth.signInWithPopup(p);
-   if(result&&result.user)await signedIn(result.user);
+   if(result&&result.user){
+    await signedIn(result.user);
+    // Muat ulang setelah akun lama berhasil dipulihkan agar halaman langsung
+    // menampilkan status Akun Terhubung; sesi tetap disimpan oleh Firebase LOCAL.
+    if(!$("accountSignedIn").hidden)window.location.reload();
+   }
   }catch(e){
    if(e&&e.code==="auth/popup-blocked"){
     try{
