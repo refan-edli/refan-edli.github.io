@@ -4089,8 +4089,8 @@ document.addEventListener("click",event=>{
     return {data:merged,updatedAt:firebase.database.ServerValue.TIMESTAMP};
    });
    const cloud=tx.snapshot&&tx.snapshot.val();
-   const merged=mergeProgressData(local,cloud&&cloud.data);
-   writeLocal(merged);lastSnapshot=JSON.stringify(readLocal());
+   const merged=mergeProgressData(readLocal(),cloud&&cloud.data);
+   writeLocal(merged);lastSnapshot=JSON.stringify(cloud&&cloud.data||{});
    notifyProgressRefresh();
    syncMessage("Progres akun berhasil dipulihkan dan sinkronisasi aktif.");
    ref.off("value",onCloudProgress);
@@ -4102,7 +4102,8 @@ document.addEventListener("click",event=>{
   if(!currentUid||syncBusy)return;
   const cloud=snapshot.val();if(!cloud||!cloud.data)return;
   const local=readLocal(),merged=mergeProgressData(local,cloud.data),str=JSON.stringify(merged);
-  if(str!==JSON.stringify(local)){writeLocal(merged);lastSnapshot=str;notifyProgressRefresh();}
+  if(str!==JSON.stringify(local)){writeLocal(merged);notifyProgressRefresh();}
+  lastSnapshot=JSON.stringify(cloud.data);
  }
  async function persist(){
   const u=auth&&auth.currentUser;if(!u||u.isAnonymous||!currentUid||syncBusy)return;
@@ -4114,8 +4115,8 @@ document.addEventListener("click",event=>{
     const merged=mergeProgressData(local,current&&current.data);
     return {data:merged,updatedAt:firebase.database.ServerValue.TIMESTAMP};
    });
-   const fresh=readLocal(),cloudSnap=await ref.once("value"),merged=mergeProgressData(fresh,cloudSnap.val()&&cloudSnap.val().data);
-   writeLocal(merged);lastSnapshot=JSON.stringify(readLocal());notifyProgressRefresh();
+   const fresh=readLocal(),cloudSnap=await ref.once("value"),cloudData=cloudSnap.val()&&cloudSnap.val().data||{},merged=mergeProgressData(fresh,cloudData);
+   writeLocal(merged);lastSnapshot=JSON.stringify(cloudData);notifyProgressRefresh();
    syncMessage("Progres tersimpan otomatis.");
   }catch(e){syncMessage("Gagal menyimpan progres: "+(e.message||"periksa koneksi."));}
   finally{syncBusy=false;}
