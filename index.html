@@ -4006,6 +4006,7 @@ window.addEventListener("load",()=>{
   clearDisconnectCountdown();
   if(currentRoomRef){currentRoomRef.off();currentRoomRef=null;}
   if(presenceConnectionRef){presenceConnectionRef.off();presenceConnectionRef=null;}
+  const lobby=document.getElementById("onlineRoomLobby");if(lobby)lobby.hidden=true;
   activeOnlineRoom=null;onlineColor=null;onlineGameStarted=false;
   await releaseMultiplayerLock();
  }
@@ -4068,6 +4069,7 @@ window.addEventListener("load",()=>{
   catch(e){setInfo("Pertandingan belum bisa dimulai: "+e.message);}
  }
  function watchRoom(roomCode,color){
+  activeOnlineRoom={code:roomCode,data:null};onlineColor=color;onlineGameStarted=false;
   currentRoomRef=db.ref("rooms/"+roomCode);
   currentRoomRef.on("value",async snapshot=>{
    if(!snapshot.exists()){setInfo("Room tidak ditemukan atau sudah tidak tersedia.");return;}
