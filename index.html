@@ -4037,17 +4037,24 @@ window.addEventListener("load",()=>{
  }
  function watchRoom(roomCode,color){
   currentRoomRef=db.ref("rooms/"+roomCode);
-  currentRoomRef.on("value",snapshot=>{
+  currentRoomRef.on("value",async snapshot=>{
    if(!snapshot.exists()){setInfo("Room tidak ditemukan atau sudah tidak tersedia.");return;}
    const data=snapshot.val();
    if(data.status==="waiting"){
-    if(!onlineGameStarted){startOnlineGame(roomCode,color,data);startRoomJoinCountdown(roomCode);}
-    copyBtn.style.display="none";
+    if(!onlineGameStarted){
+     copyBtn.style.display="block";
+     setInfo("Room "+roomCode+" siap. Menunggu teman bergabung…");
+     startRoomJoinCountdown(roomCode);
+    }
     return;
    }
    if(data.status==="playing"||data.status==="finished"){
+    copyBtn.style.display="none";
     clearRoomJoinCountdown();
-    if(!onlineGameStarted)startOnlineGame(roomCode,color,data);
+    if(!onlineGameStarted){
+     if(!multiplayerLockHeld)await claimMultiplayerLock(auth.currentUser);
+     if(!onlineGameStarted)startOnlineGame(roomCode,color,data);
+    }
     if(activeOnlineRoom)activeOnlineRoom.data=data;
     if(data.clock)applyOnlineClock(data.clock);
     if(data.clock&&data.clock.loser){
@@ -4074,7 +4081,6 @@ window.addEventListener("load",()=>{
   try{
    setInfo("Menyiapkan room…");
    const user=await ensureAuth();
-   await claimMultiplayerLock(user);
    let code=makeCode(),ref=db.ref("rooms/"+code),snap=await ref.once("value"),attempts=0;
    while(snap.exists()&&attempts++<5){code=makeCode();ref=db.ref("rooms/"+code);snap=await ref.once("value");}
    if(snap.exists())throw new Error("Tidak berhasil membuat kode unik. Coba lagi.");
