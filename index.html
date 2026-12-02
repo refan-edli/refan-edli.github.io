@@ -4216,10 +4216,10 @@ document.addEventListener("click",event=>{
 <script id="accountFriendsFeature">
 (function(){
  "use strict";
- function boot(){
  const $=id=>document.getElementById(id);
  const panel=$("accountFriendPanel");
  if(!panel||!window.firebase)return;
+ function boot(){
  const db=firebase.database();
  let uid=null,myProfile=null,profileRef=null,incomingRef=null,sentRef=null,publishedUid=null,searchTarget=null,sentCache={},sentWatchers={},inviteHandledFor="";
  const cache={};
