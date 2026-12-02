@@ -4248,10 +4248,6 @@ document.addEventListener("click",event=>{
  inviteButton&&inviteButton.addEventListener("click",createRoomAndInvite);
  if(friendSelect)friendSelect.addEventListener("focus",refreshInviteFriendList);
  if(friendSelect)friendSelect.addEventListener("pointerdown",refreshInviteFriendList);
- document.addEventListener("click",event=>{
-  const back=event.target&&event.target.closest?event.target.closest("#backToMenu"):null;
-  if(back&&queuedInvite){const item=queuedInvite;setTimeout(()=>continueFriendInvite(item),350);}
- });
  const originalShowMenuTab=window.showMenuTab;
  if(typeof originalShowMenuTab==="function")window.showMenuTab=function(tab){const result=originalShowMenuTab.apply(this,arguments);if(tab==="menuOnline")refreshInviteFriendList();if(queuedInvite&&tab==="menuHome")setTimeout(showQueuedInvite,200);return result;};
 
