@@ -3825,7 +3825,7 @@ window.addEventListener("load",()=>{
   messagingSenderId:"722727707662",
   appId:"1:722727707662:web:51a7ddce16f5b16f40c85f"
  };
- const info=()=>document.getElementById("menuOnlineJoin")?.classList.contains("active")?document.getElementById("onlineRoomInfoJoin"):document.getElementById("onlineRoomInfo");
+ const info=()=>document.getElementById("menuOnlineJoin")?.classList.contains("active")?document.getElementById("onlineRoomInfoJoin"):document.getElementById("menuOnlineCreate")?.classList.contains("active")?document.getElementById("onlineRoomInfoCreate"):document.getElementById("onlineRoomInfo");
  const codeInput=()=>document.getElementById("onlineRoomCode");
  const copyBtn=document.getElementById("onlineCopyCode");
  let auth=null,db=null,currentRoomRef=null,activeOnlineRoom=null,onlineColor=null,onlineGameStarted=false;
@@ -4258,7 +4258,7 @@ window.addEventListener("load",()=>{
    document.getElementById("modeMenu").style.display="flex";
    document.querySelector(".app").classList.remove("active");
    document.getElementById("computerSetup").style.display="none";
-   showMenuTab("menuOnline");
+   showMenuTab("menuOnlineRoom");
    setInfo("Menghubungkan ke pertandingan teman…");
    watchRoom(item.roomCode,"w");
   }catch(e){setInfo("Belum dapat melanjutkan pertandingan: "+e.message);queuedOutgoingInvite=item;}
