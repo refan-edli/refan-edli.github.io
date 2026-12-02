@@ -806,6 +806,7 @@ button:disabled{opacity:.5}
 .account-message{min-height:24px;margin:12px 0 0!important;color:#aebbc3!important;font-size:10px!important;line-height:1.5;text-align:center}
 
 .account-friend-panel{margin-top:16px;padding-top:15px;border-top:1px solid rgba(139,207,255,.2);text-align:left}
+.account-player-id{display:flex;align-items:center;justify-content:space-between;gap:9px;margin:10px 0 14px;padding:11px;border:1px solid rgba(131,201,237,.3);border-radius:10px;background:rgba(12,16,21,.35)}.account-player-id>div:first-child{display:flex;flex-direction:column;gap:4px;min-width:0}.account-player-id small{color:#9eb9c9;font-size:9px}.account-player-id strong{color:#e8f5ff;font-size:15px;letter-spacing:1px}.account-player-id-actions{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}.account-player-id-actions button{min-height:32px;padding:6px 9px;border:1px solid #83c9ed;border-radius:8px;background:#31516b;color:#f3f9ff;font-size:9px;font-weight:700}
 .account-friend-heading{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}.account-friend-heading strong{color:#e8f5ff;font-size:15px}.account-friend-heading small{color:#9eb9c9;font-size:10px;line-height:1.45}
 .account-friend-search{display:grid;grid-template-columns:minmax(0,1fr) 76px;gap:7px}.account-friend-search button,.account-friend-button{min-height:42px;padding:8px 10px;border:1px solid #83c9ed;border-radius:9px;background:linear-gradient(110deg,#416c85,#31516b);color:#f3f9ff;font-size:11px;font-weight:700}
 .account-friend-list{display:grid;gap:8px;margin-top:9px}.account-friend-section{margin-top:16px}.account-friend-section>strong{color:#d8eaf3;font-size:12px}
@@ -1041,9 +1042,10 @@ button:disabled{opacity:.5}
       <div class="account-profile-line"><small>Nama pengguna</small><strong id="accountProfileName">—</strong></div>
       <div class="account-profile-line"><small>Email</small><strong id="accountProfileEmail">—</strong></div>
       <div class="account-friend-panel" id="accountFriendPanel" hidden>
-       <div class="account-friend-heading"><strong>Teman</strong><small>Temukan pemain dan mulai membangun daftar temanmu</small></div>
-       <label for="friendSearchInput">Cari nama pengguna</label>
-       <div class="account-friend-search"><input id="friendSearchInput" type="text" maxlength="20" autocomplete="off" placeholder="Contoh: RajaCatur27"><button id="friendSearchButton" type="button">Cari</button></div>
+       <div class="account-friend-heading"><strong>Teman</strong><small>Gunakan ID pemain atau bagikan tautan undangan untuk berteman.</small></div>
+       <div class="account-player-id"><div><small>ID Pemain Kamu</small><strong id="accountPlayerId">Membuat ID…</strong></div><div class="account-player-id-actions"><button id="copyPlayerId" type="button">Salin ID</button><button id="shareFriendInvite" type="button">Undang Link</button></div></div>
+       <label for="friendSearchInput">Cari teman dengan ID atau nama pengguna</label>
+       <div class="account-friend-search"><input id="friendSearchInput" type="text" maxlength="20" autocomplete="off" placeholder="Contoh: ACC12345678 atau nama"><button id="friendSearchButton" type="button">Cari</button></div>
        <div id="friendSearchResult" class="account-friend-list" aria-live="polite"></div>
        <div class="account-friend-section"><strong>Permintaan masuk</strong><div id="friendIncomingList" class="account-friend-list"><small>Memuat permintaan…</small></div></div>
        <div class="account-friend-section"><strong>Teman & aktivitas</strong><div id="friendList" class="account-friend-list"><small>Memuat daftar teman…</small></div></div>
@@ -4238,24 +4240,33 @@ document.addEventListener("click",event=>{
   if(!p||!p.username||publishedUid===user.uid)return;
   const ref=db.ref("publicProfiles/"+user.uid);
   const snap=await ref.once("value"),old=snap.val()||{};
-  await ref.update({
-   username:p.username,
-   usernameKey:p.usernameKey||p.username.toLowerCase(),
-   photoURL:user.photoURL||old.photoURL||"",
-   updatedAt:firebase.database.ServerValue.TIMESTAMP
-  });
+  let playerId=old.playerId||"";
+  if(!/^ACC[0-9]{8}$/.test(playerId)){
+   for(let attempt=0;attempt<12;attempt++){
+    const candidate="ACC"+String(Math.floor(10000000+Math.random()*90000000));
+    const tx=await db.ref("playerIds/"+candidate).transaction(v=>v===null||v===user.uid?user.uid:undefined);
+    if(tx.committed){playerId=candidate;break;}
+   }
+   if(!playerId)throw Error("ID pemain belum berhasil dibuat. Coba buka Akun lagi.");
+  }else{
+   const tx=await db.ref("playerIds/"+playerId).transaction(v=>v===null||v===user.uid?user.uid:undefined);
+   if(!tx.committed)throw Error("ID pemain bertabrakan. Hubungi dukungan aplikasi.");
+  }
+  await ref.update({playerId,username:p.username,usernameKey:p.usernameKey||p.username.toLowerCase(),photoURL:user.photoURL||old.photoURL||"",updatedAt:firebase.database.ServerValue.TIMESTAMP});
+  const idEl=$("accountPlayerId");if(idEl)idEl.textContent=playerId;
   publishedUid=user.uid;
  }
  async function doSearch(){
-  const raw=$("friendSearchInput").value.trim();
-  const key=raw.toLowerCase();
-  const result=$("friendSearchResult");
+  const raw=$("friendSearchInput").value.trim(),key=raw.toLowerCase(),result=$("friendSearchResult");
   searchTarget=null;
-  if(!/^[a-z0-9_]{3,20}$/.test(raw)){result.innerHTML=empty("Masukkan nama pengguna 3–20 karakter.");return;}
+  const isId=/^ACC[0-9]{8}$/i.test(raw);
+  if(!isId&&!/^[a-z0-9_]{3,20}$/i.test(raw)){result.innerHTML=empty("Masukkan ID ACC 8 angka atau nama pengguna.");return;}
   result.innerHTML=empty("Mencari pemain…");
   try{
-   const index=await db.ref("usernames/"+key).once("value"),target=index.val();
-   if(!target){result.innerHTML=empty("Nama pengguna tidak ditemukan.");return;}
+   let target=null;
+   if(isId){const index=await db.ref("playerIds/"+raw.toUpperCase()).once("value");target=index.val();}
+   else{const index=await db.ref("usernames/"+key).once("value");target=index.val();}
+   if(!target){result.innerHTML=empty("Pemain tidak ditemukan. Periksa ID atau nama pengguna.");return;}
    if(target===uid){result.innerHTML=empty("Itu adalah akunmu sendiri.");return;}
    const p=await getProfile(target);
    if(!p.username){result.innerHTML=empty("Profil pemain belum tersedia.");return;}
@@ -4266,7 +4277,7 @@ document.addEventListener("click",event=>{
    if(old.exists()&&old.val().status==="pending")action='<button type="button" disabled>Menunggu</button>';
    else if(old.exists()&&old.val().status==="accepted")action='<button type="button" disabled>Sudah berteman</button>';
    else if(reverse.exists()&&reverse.val().status==="pending")action='<button type="button" disabled>Periksa permintaan masuk</button>';
-   result.innerHTML=personCard(p,"Pemain ditemukan",action);
+   result.innerHTML=personCard(p,"Pemain ditemukan • "+(p.playerId||"ID belum tersedia"),action);
   }catch(e){result.innerHTML=empty("Pencarian gagal: "+(e.message||"periksa koneksi atau Rules Firebase."));}
  }
  async function sendRequest(){
@@ -4356,7 +4367,9 @@ document.addEventListener("click",event=>{
   profileRef.on("value",async snap=>{
    const p=snap.val();if(!p||!p.username)return;
    myProfile=p;
-   panel.hidden=false;try{await publishProfile(user,p);}catch(e){say("Profil teman belum dapat disiapkan: "+(e.message||"periksa Rules Firebase."));}
+   panel.hidden=false;try{await publishProfile(user,p);}catch(e){say("ID/Profil teman belum dapat disiapkan: "+(e.message||"periksa Rules Firebase."));}
+   const invite=new URLSearchParams(location.search).get("friendInvite");
+   if(invite&&/^ACC[0-9]{8}$/i.test(invite)&&$("friendSearchInput").value!==invite.toUpperCase()){$("friendSearchInput").value=invite.toUpperCase();doSearch();}
    if(!incomingRef){
     incomingRef=db.ref("friendRequests/"+uid);
     sentRef=db.ref("users/"+uid+"/sentRequests");
@@ -4367,6 +4380,8 @@ document.addEventListener("click",event=>{
  }
  $("friendSearchButton").addEventListener("click",doSearch);
  $("friendSearchInput").addEventListener("keydown",e=>{if(e.key==="Enter")doSearch();});
+ $("copyPlayerId").addEventListener("click",async()=>{const id=$("accountPlayerId").textContent;if(!/^ACC[0-9]{8}$/.test(id)){say("ID pemain sedang disiapkan.");return;}try{await navigator.clipboard.writeText(id);say("ID pemain berhasil disalin.");}catch(e){say("Tidak dapat menyalin otomatis. Catat ID: "+id);}});
+ $("shareFriendInvite").addEventListener("click",async()=>{const id=$("accountPlayerId").textContent;if(!/^ACC[0-9]{8}$/.test(id)){say("ID pemain sedang disiapkan.");return;}const link=location.origin+location.pathname+"?friendInvite="+id;try{if(navigator.share){await navigator.share({title:"Undangan Teman AI Chess Companion",text:"Ayo berteman di AI Chess Companion!",url:link});}else{await navigator.clipboard.writeText(link);say("Link undangan berhasil disalin. Bagikan kepada temanmu.");}}catch(e){if(e&&e.name!=="AbortError")say("Gagal membagikan link: "+(e.message||"coba salin ID."));}});
  $("friendSearchResult").addEventListener("click",e=>{const b=e.target.closest("button[data-action='send']");if(b)sendRequest();});
  $("friendIncomingList").addEventListener("click",e=>{
   const b=e.target.closest("button[data-action]");if(!b)return;
