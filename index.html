@@ -4012,12 +4012,12 @@ document.addEventListener("click",event=>{
  const boardFlagObserver=new MutationObserver(()=>paintResignFlag()),boardForFlags=document.getElementById("board");
  if(boardForFlags)boardFlagObserver.observe(boardForFlags,{childList:true,subtree:true});
  document.addEventListener("click",event=>{const back=event.target&&event.target.closest?event.target.closest("#backToMenu"):null;if(!back||!activeOnlineRoom)return;event.preventDefault();event.stopImmediatePropagation();requestOnlineResign();},true);
- function detachRoom(){
+ async function detachRoom(){
   clearDisconnectCountdown();
   if(currentRoomRef){currentRoomRef.off();currentRoomRef=null;}
   if(presenceConnectionRef){presenceConnectionRef.off();presenceConnectionRef=null;}
   activeOnlineRoom=null;onlineColor=null;onlineGameStarted=false;
-  releaseMultiplayerLock();
+  await releaseMultiplayerLock();
  }
  function showOnlineMenu(){
   document.querySelector(".app").classList.remove("active");
@@ -4152,7 +4152,7 @@ document.addEventListener("click",event=>{
  // Undangan teman langsung: pemberitahuan ringan di seluruh halaman aplikasi.
  const friendSelect=document.getElementById("onlineFriendSelect");
  const inviteButton=document.getElementById("onlineInviteFriend");
- let incomingInvitesRef=null,activeInvite=null,queuedInvite=null,inviteToast=null,inviteExpiryTimer=null;
+ let incomingInvitesRef=null,activeInvite=null,queuedInvite=null,inviteToast=null,inviteExpiryTimer=null,outgoingInviteRef=null,queuedOutgoingInvite=null;
  function inviteNotice(){
   if(!inviteToast){
    inviteToast=document.createElement("div");inviteToast.id="onlineFriendInviteToast";
@@ -4211,6 +4211,30 @@ document.addEventListener("click",event=>{
   accept.onclick=()=>{hideInviteToast();accept.textContent="Terima";reject.textContent="Tolak";continueFriendInvite(item);};
   reject.onclick=async()=>{hideInviteToast();queuedInvite=null;accept.textContent="Terima";reject.textContent="Tolak";try{await db.ref("friendInvites/"+auth.currentUser.uid+"/"+item.id).update({status:"cancelled",respondedAt:firebase.database.ServerValue.TIMESTAMP});}catch(e){}};
  }
+ function showQueuedOutgoingInvite(){
+  if(!queuedOutgoingInvite)return;
+  const item=queuedOutgoingInvite,el=inviteNotice();
+  el.querySelector("#inviteToastTitle").textContent="Teman menerima undangan";
+  el.querySelector("#inviteToastText").textContent=(item.toUsername||"Teman")+" sudah siap bermain. Kamu bisa melanjutkan kapan saja.";
+  const accept=el.querySelector("#inviteToastAccept"),later=el.querySelector("#inviteToastReject");
+  accept.textContent="Lanjutkan";later.textContent="Nanti";el.style.display="flex";
+  accept.onclick=()=>{hideInviteToast();accept.textContent="Terima";later.textContent="Tolak";const next=queuedOutgoingInvite;queuedOutgoingInvite=null;continueOutgoingInvite(next);};
+  later.onclick=()=>{hideInviteToast();accept.textContent="Terima";later.textContent="Tolak";};
+ }
+ async function continueOutgoingInvite(item){
+  if(!item||!item.roomCode)return;
+  if(document.querySelector(".app")?.classList.contains("active")){queuedOutgoingInvite=item;return;}
+  try{
+   if(activeOnlineRoom)await detachRoom();
+   const user=await ensureAuth();await claimMultiplayerLock(user);
+   document.getElementById("modeMenu").style.display="flex";
+   document.querySelector(".app").classList.remove("active");
+   document.getElementById("computerSetup").style.display="none";
+   showMenuTab("menuOnline");
+   setInfo("Menghubungkan ke pertandingan teman…");
+   watchRoom(item.roomCode,"w");
+  }catch(e){setInfo("Belum dapat melanjutkan pertandingan: "+e.message);queuedOutgoingInvite=item;}
+ }
  function watchFriendInvites(user){
   if(incomingInvitesRef)incomingInvitesRef.off();
   incomingInvitesRef=db.ref("friendInvites/"+user.uid);
@@ -4236,20 +4260,36 @@ document.addEventListener("click",event=>{
   if(!target){setInfo("Pilih teman dari daftar pertemanan terlebih dahulu.");return;}
   codeInput.value="";
   await createRoom();
-  if(!codeInput.value||codeInput.value.length!==6)return;
+  const roomCode=codeInput.value;
+  if(!roomCode||roomCode.length!==6)return;
   try{
    const user=await ensureAuth();
    const profile=(await db.ref("publicProfiles/"+user.uid).once("value")).val()||{};
    const inviteId=db.ref("friendInvites/"+target).push().key;
-   await db.ref("friendInvites/"+target+"/"+inviteId).set({fromUid:user.uid,toUid:target,fromUsername:profile.username||"Teman",roomCode:codeInput.value,status:"pending",createdAt:Date.now()});
-   setInfo("Undangan terkirim. Menunggu teman menerima undangan…");
+   const inviteRef=db.ref("friendInvites/"+target+"/"+inviteId);
+   await inviteRef.set({fromUid:user.uid,toUid:target,fromUsername:profile.username||"Teman",roomCode,status:"pending",createdAt:Date.now()});
+   if(outgoingInviteRef)outgoingInviteRef.off();
+   outgoingInviteRef=inviteRef;
+   outgoingInviteRef.on("value",snap=>{
+    const data=snap.val();if(!data)return;
+    if(data.status==="accepted"){
+     queuedOutgoingInvite={id:inviteId,toUid:target,toUsername:data.toUsername||"Teman",roomCode};
+     if(!document.querySelector(".app")?.classList.contains("active"))showQueuedOutgoingInvite();
+     else setInfo("Teman menerima undangan. Selesaikan permainanmu, lalu pilih Lanjutkan.");
+    }else if(["rejected","cancelled","expired"].includes(data.status)){
+     if(queuedOutgoingInvite&&queuedOutgoingInvite.id===inviteId)queuedOutgoingInvite=null;
+     setInfo(data.status==="rejected"?"Teman menolak undangan.":data.status==="expired"?"Undangan sudah kedaluwarsa.":"Undangan dibatalkan.");
+    }
+   });
+   await detachRoom();
+   setInfo("Undangan terkirim. Kamu bebas bermain di mode lain sambil menunggu teman.");
   }catch(e){setInfo("Room dibuat, tetapi undangan gagal dikirim: "+e.message+". Periksa izin Firebase friendInvites.");}
  }
  inviteButton&&inviteButton.addEventListener("click",createRoomAndInvite);
  if(friendSelect)friendSelect.addEventListener("focus",refreshInviteFriendList);
  if(friendSelect)friendSelect.addEventListener("pointerdown",refreshInviteFriendList);
  const originalShowMenuTab=window.showMenuTab;
- if(typeof originalShowMenuTab==="function")window.showMenuTab=function(tab){const result=originalShowMenuTab.apply(this,arguments);if(tab==="menuOnline")refreshInviteFriendList();if(queuedInvite&&tab==="menuHome")setTimeout(showQueuedInvite,200);return result;};
+ if(typeof originalShowMenuTab==="function")window.showMenuTab=function(tab){const result=originalShowMenuTab.apply(this,arguments);if(tab==="menuOnline")refreshInviteFriendList();if(queuedInvite&&tab==="menuHome")setTimeout(showQueuedInvite,200);if(queuedOutgoingInvite&&tab==="menuHome"&&!document.querySelector(".app")?.classList.contains("active"))setTimeout(showQueuedOutgoingInvite,250);return result;};
 
  document.getElementById("openOnlineMenu").addEventListener("click",showOnlineMenu);
  document.getElementById("onlineCreateRoom").addEventListener("click",createRoom);
