@@ -4143,9 +4143,13 @@ window.addEventListener("load",()=>{
     if(data.fen&&game.fen()!==data.fen){
      game.load(data.fen);selectedSquare=null;legalMoves=[];renderBoard();updateHistory();updateGameStatus();
     }
+    if(data.clock&&data.clock.loser){
+     const clockWinner=data.clock.winner==="w"?"WHITE WINS":"BLACK WINS";
+     paintOnlineOutcomeFlags("TIME OUT",clockWinner);
+    }
     if(data.status==="finished"){
      clearDisconnectCountdown();
-     if(data.result&&data.result.reason){const winner=data.result.winner==="w"?"Putih":"Hitam",loser=data.result.loser==="w"?"Putih":"Hitam";paintResignFlag();statusEl.className="status is-ended";if(data.result.reason==="resign"){statusEl.textContent=loser+" menyerah. "+winner+" menang.";showGameResult("RESIGN",data.result.winner==="w"?"WHITE WINS":"BLACK WINS");}else{statusEl.textContent=loser+" terputus selama 30 detik. "+winner+" menang.";showGameResult("DISCONNECT",data.result.winner==="w"?"WHITE WINS":"BLACK WINS");}}
+     if(data.result&&data.result.reason){const winner=data.result.winner==="w"?"Putih":"Hitam",loser=data.result.loser==="w"?"Putih":"Hitam",winnerText=data.result.winner==="w"?"WHITE WINS":"BLACK WINS";statusEl.className="status is-ended";if(data.result.reason==="resign"){statusEl.textContent=loser+" menyerah. "+winner+" menang.";showGameResult("RESIGN",winnerText);}else if(data.result.reason==="timeout"){statusEl.textContent="Waktu "+loser+" habis. "+winner+" menang.";showGameResult("TIME OUT",winnerText);}else{statusEl.textContent=loser+" terputus selama 30 detik. "+winner+" menang.";showGameResult("DISCONNECT",winnerText);}paintOnlineOutcomeFlags(data.result.reason==="resign"?"RESIGN":data.result.reason==="timeout"?"TIME OUT":"DISCONNECT",winnerText);}
      else if(!(data.clock&&data.clock.loser))statusEl.textContent="Permainan online selesai.";
      releaseMultiplayerLock();
     }else if(activeOnlineRoom){beginDisconnectCountdown(data);if(!disconnectTarget)statusEl.textContent="Online Multiplayer · "+(game.turn()===onlineColor?"Giliranmu.":"Menunggu langkah lawan.")+" Room "+roomCode+".";}
