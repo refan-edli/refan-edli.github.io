@@ -4125,8 +4125,8 @@ document.addEventListener("click",event=>{
  function init(){if(!window.firebase)return false;if(!firebase.apps.length)firebase.initializeApp(config);auth=firebase.auth();db=firebase.database();return true;}
  function readLocal(){const d={};KEYS.forEach(k=>{try{const v=localStorage.getItem(k);if(v!==null)d[k]=v;}catch(e){}});return d;}
  function writeLocal(d){if(!d||typeof d!=="object")return;KEYS.forEach(k=>{if(typeof d[k]==="string")try{localStorage.setItem(k,d[k]);}catch(e){}});}
- function showOut(){$("accountSignedOut").hidden=false;$("accountSignedIn").hidden=true;$("accountLoginOptions").hidden=false;$("accountUsernameSetup").hidden=true;$("accountEmailUsernameField").hidden=true;$("accountHeading").textContent="Akun Pemain";$("accountDescription").textContent="Masuk agar progres permainan tersimpan dan bisa dibuka di perangkat lain.";}
- function showIn(user,p){$("accountSignedOut").hidden=true;$("accountSignedIn").hidden=false;$("accountHeading").textContent="Akun Terhubung";$("accountDescription").textContent="Akunmu aktif. Progres akan disinkronkan otomatis.";$("accountProfileName").textContent=p.username;$("accountProfileEmail").textContent=user.email||"Email tidak tersedia";const avatar=document.querySelector(".account-avatar");if(avatar){avatar.replaceChildren();if(user.photoURL){const img=document.createElement("img");img.src=user.photoURL;img.alt="Foto profil";avatar.appendChild(img);avatar.classList.add("has-photo");}else{avatar.textContent="♙";avatar.classList.remove("has-photo");}}}
+ function showOut(){$("accountSignedOut").hidden=false;$("accountSignedIn").hidden=true;$("accountFriendPanel").hidden=true;$("accountLoginOptions").hidden=false;$("accountUsernameSetup").hidden=true;$("accountEmailUsernameField").hidden=true;$("accountHeading").textContent="Akun Pemain";$("accountDescription").textContent="Masuk agar progres permainan tersimpan dan bisa dibuka di perangkat lain.";}
+ function showIn(user,p){$("accountSignedOut").hidden=true;$("accountSignedIn").hidden=false;$("accountFriendPanel").hidden=false;$("accountHeading").textContent="Akun Terhubung";$("accountDescription").textContent="Akunmu aktif. Progres akan disinkronkan otomatis.";$("accountProfileName").textContent=p.username;$("accountProfileEmail").textContent=user.email||"Email tidak tersedia";const avatar=document.querySelector(".account-avatar");if(avatar){avatar.replaceChildren();if(user.photoURL){const img=document.createElement("img");img.src=user.photoURL;img.alt="Foto profil";avatar.appendChild(img);avatar.classList.add("has-photo");}else{avatar.textContent="♙";avatar.classList.remove("has-photo");}}}
  async function claimName(user){const raw=($("accountUsername").value||user.displayName||"").trim();if(!/^[A-Za-z0-9_]{3,20}$/.test(raw))throw Error("Nama pengguna harus 3–20 karakter, hanya huruf, angka, dan garis bawah.");const key=raw.toLowerCase(),ref=db.ref("usernames/"+key),tx=await ref.transaction(v=>v===null||v===user.uid?user.uid:undefined);if(!tx.committed)throw Error("Nama pengguna sudah dipakai. Pilih nama lain.");const p={username:raw,usernameKey:key,updatedAt:firebase.database.ServerValue.TIMESTAMP};await db.ref("users/"+user.uid+"/profile").update(p);return p;}
  function stableProgressString(data){const sorted={};Object.keys(data||{}).sort().forEach(key=>sorted[key]=data[key]);return JSON.stringify(sorted);}
  function mergeProgressData(local,cloud){
@@ -4348,7 +4348,6 @@ document.addEventListener("click",event=>{
   sentWatchers={};sentCache={};
   profileRef=incomingRef=sentRef=null;uid=null;myProfile=null;publishedUid=null;
   window.__accIncomingFriends=[];window.__accSentRows=[];
-  panel.hidden=true;
  }
  function start(user){
   stop();if(!user||user.isAnonymous)return;
