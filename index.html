@@ -3961,6 +3961,7 @@ document.addEventListener("click",event=>{
   const credential=await auth.signInAnonymously();
   return credential.user;
  }
+ ensureFirebase();
  auth.onAuthStateChanged(user=>{if(user)watchFriendInvites(user);else if(incomingInvitesRef){incomingInvitesRef.off();incomingInvitesRef=null;}});
  let disconnectTimer=null,disconnectTarget=null,presenceConnectionRef=null,presencePlayerRef=null;
  function clearDisconnectCountdown(){if(disconnectTimer)clearInterval(disconnectTimer);disconnectTimer=null;disconnectTarget=null;}
@@ -4233,6 +4234,7 @@ document.addEventListener("click",event=>{
  async function createRoomAndInvite(){
   const target=friendSelect&&friendSelect.value;
   if(!target){setInfo("Pilih teman dari daftar pertemanan terlebih dahulu.");return;}
+  codeInput.value="";
   await createRoom();
   if(!codeInput.value||codeInput.value.length!==6)return;
   try{
