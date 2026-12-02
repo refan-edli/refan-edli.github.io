@@ -920,8 +920,9 @@ body{
      <h3>BUAT ROOM</h3>
      <p>Buat ruang pertandingan, lalu undang temanmu.</p>
      <button id="onlineCreateRoom" class="menu-primary-btn" type="button">Buat Room</button>
-     <div class="online-invite-box"><label>Undang Teman</label><div id="onlineFriendList" class="online-friend-list"><p class="online-invite-hint">Memuat daftar teman…</p></div><p class="online-invite-hint">Pilih teman untuk mengirim undangan bermain.</p></div>
+     <details class="online-invite-box" id="onlineInviteAccordion"><summary><span>Undang Teman</span><span class="online-invite-chevron" aria-hidden="true">⌄</span></summary><div id="onlineFriendList" class="online-friend-list"><p class="online-invite-hint">Memuat daftar teman…</p></div><p class="online-invite-hint">Pilih nama teman untuk mengirim undangan bermain.</p></details>
      <div id="onlineRoomInfo" class="online-room-info" role="status" aria-live="polite">Siap membuat room.</div>
+     <div id="onlineCreatedRoomCode" class="online-created-room-code" hidden><small>KODE ROOM</small><strong id="onlineCreatedRoomCodeValue">------</strong><span>Bagikan kode ini kepada temanmu</span></div>
      <div id="onlineRoomLobby" class="online-room-lobby" hidden>
       <div class="online-lobby-heading">RUANG TUNGGU</div>
       <div class="online-lobby-player"><span class="online-lobby-number">1</span><div><strong id="onlineHostName">Pembuat Room</strong><small>Pembuat Room</small></div><b id="onlineHostReady" class="online-lobby-check">✓</b></div>
@@ -929,7 +930,7 @@ body{
       <button id="onlineGuestReadyButton" class="menu-primary-btn" type="button" hidden>Siap</button>
       <button id="onlineHostStartButton" class="menu-primary-btn" type="button" disabled hidden>Mulai</button>
      </div>
-     <button id="onlineCopyCode" class="online-small-btn" type="button" style="display:none">Salin Link Undangan</button>
+     <button id="onlineCopyCode" class="online-small-btn" type="button" style="display:none">Undang Link</button>
      <button id="onlineCreateBack" class="online-back-btn" type="button">Kembali</button>
     </div>
    </section>
@@ -4138,7 +4139,10 @@ window.addEventListener("load",()=>{
    const profile=(await db.ref("publicProfiles/"+user.uid).once("value")).val()||{};
    const room={hostUid:user.uid,hostUsername:profile.username||"Pembuat Room",guestUid:null,guestUsername:null,guestReady:false,status:"waiting",fen:initialFen,turn:"w",lastMove:"",presence:{w:{connected:true,connectedAt:Date.now()},b:{connected:false}},clock:{enabled:true,initialMs:initialClockMs,remaining:{w:initialClockMs,b:initialClockMs},active:"w",running:false,startedAt:0,updatedAt:Date.now(),loser:null},createdAt:Date.now(),updatedAt:Date.now()};
    await ref.set(room);
-   codeInput().value=code;watchRoom(code,"w");
+   codeInput().value=code;
+   const codeCard=document.getElementById("onlineCreatedRoomCode"),codeText=document.getElementById("onlineCreatedRoomCodeValue");
+   if(codeCard)codeCard.hidden=false;if(codeText)codeText.textContent=code;
+   watchRoom(code,"w");
   }catch(error){await releaseMultiplayerLock();setInfo("Room gagal dibuat: "+error.message);}
  }
  async function joinRoom(){
@@ -4370,21 +4374,17 @@ window.addEventListener("load",()=>{
  document.getElementById("onlineGuestReadyButton").addEventListener("click",markGuestReady);
  document.getElementById("onlineHostStartButton").addEventListener("click",hostStartMatch);
  document.getElementById("onlineBackHome").addEventListener("click",()=>{detachRoom();showMenuTab("menuHome");});
- document.getElementById("onlineCreateBack").addEventListener("click",()=>{detachRoom();showMenuTab("menuOnline");});
+ document.getElementById("onlineCreateBack").addEventListener("click",()=>{detachRoom();const codeCard=document.getElementById("onlineCreatedRoomCode");if(codeCard)codeCard.hidden=true;showMenuTab("menuOnline");});
  document.getElementById("onlineJoinBack").addEventListener("click",()=>{showMenuTab("menuOnline");});
- copyBtn.addEventListener("click",()=>{
-  const code=codeInput.value||activeOnlineRoom&&activeOnlineRoom.code;
-  if(!code)return;
-  const inviteUrl=new URL(window.location.href);
-  inviteUrl.searchParams.set("room",code);
-  inviteUrl.hash="";
+ copyBtn.addEventListener("click",async()=>{
+  const code=codeInput.value||activeOnlineRoom&&activeOnlineRoom.code;if(!code)return;
+  const inviteUrl=new URL(window.location.href);inviteUrl.searchParams.set("room",code);inviteUrl.hash="";
   const link=inviteUrl.toString();
-  if(navigator.clipboard&&navigator.clipboard.writeText){
-   navigator.clipboard.writeText(link).then(()=>setInfo("Link undangan berhasil disalin. Kirim link ini kepada temanmu.")).catch(()=>setInfo("Salin link ini secara manual: "+link));
-  }else{
-   setInfo("Salin link ini secara manual: "+link);
-  }
- });
+  try{if(navigator.share){await navigator.share({title:"Undangan Bermain AI Chess Companion",text:"Ayo bermain catur bersama saya!",url:link});}
+   else if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(link);setInfo("Link undangan berhasil disalin. Bagikan kepada temanmu.");}
+   else{setInfo("Link undangan: "+link);}
+  }catch(e){if(e&&e.name!=="AbortError")setInfo("Link undangan: "+link);}
+ });;
  document.getElementById("backToMenu").addEventListener("click",()=>{if(activeOnlineRoom)detachRoom();});
  codeInput.addEventListener("input",()=>{codeInput.value=codeInput.value.toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,6);});
  // Link undangan membuka Online Multiplayer dan mengisi kode room otomatis.
@@ -4743,6 +4743,12 @@ body{
 .online-friend-list{display:flex;flex-direction:column;gap:8px;margin-top:10px}.online-friend-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 12px;border:1px solid rgba(139,207,255,.18);border-radius:13px;background:rgba(255,255,255,.035)}.online-friend-meta{min-width:0;display:flex;flex-direction:column;gap:4px}.online-friend-name{color:#f7f1e9;font-weight:700;overflow-wrap:anywhere}.online-friend-state{font-size:11px;color:#aaa}.online-friend-state.is-online{color:#70dfa0}.online-friend-action{flex:0 0 38px;width:38px;height:38px;border:1px solid rgba(139,207,255,.35);border-radius:12px;background:rgba(67,167,235,.12);color:#9bd8ff;font-size:22px;font-weight:700}.online-friend-action.is-offline{width:auto;flex-basis:auto;padding:0 12px;font-size:12px}.online-friend-empty{color:#aaa;font-size:12px;text-align:center;padding:12px}
 
 .online-invite-box{margin:14px 0;padding:12px;border:1px solid rgba(125,190,220,.24);border-radius:12px;background:rgba(20,28,36,.35);text-align:left}
+.online-invite-box>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;list-style:none;cursor:pointer;color:#eaf5fc;font-weight:750;padding:2px 1px}
+.online-invite-box>summary::-webkit-details-marker{display:none}.online-invite-chevron{color:#9bd8ff;font-size:22px;line-height:1;transition:transform .2s}
+.online-invite-box[open] .online-invite-chevron{transform:rotate(180deg)}
+.online-created-room-code{margin:14px 0;padding:15px;border:1px solid rgba(139,207,255,.28);border-radius:13px;background:rgba(12,16,21,.42);text-align:center}
+.online-created-room-code[hidden]{display:none!important}.online-created-room-code small,.online-created-room-code span{display:block;color:#b7c8d3;font-size:11px}
+.online-created-room-code strong{display:block;margin:7px 0;color:#a9ddff;font-size:28px;letter-spacing:6px}
 .online-room-lobby{margin:14px 0;padding:14px;border:1px solid rgba(125,190,220,.35);border-radius:14px;background:linear-gradient(145deg,rgba(38,57,69,.55),rgba(30,25,33,.8))}
 .online-room-lobby[hidden]{display:none!important}.online-lobby-heading{text-align:center;color:#9bd8ff;font-size:11px;font-weight:800;letter-spacing:2px;margin-bottom:12px}
 .online-lobby-player{display:flex;align-items:center;gap:10px;padding:11px 9px;border-radius:11px;background:rgba(255,255,255,.045);margin:7px 0}
