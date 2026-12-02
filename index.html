@@ -914,27 +914,7 @@ body{
      <button id="onlineBackHome" class="online-back-btn" type="button">Kembali</button>
     </div>
    </section>
-   <section id="menuOnlineCreate" class="menu-page">
-    <p class="menu-kicker">BUAT PERTANDINGAN BARU</p>
-    <div class="online-panel">
-     <h3>BUAT ROOM</h3>
-     <p>Buat ruang pertandingan, lalu undang temanmu.</p>
-     <button id="onlineCreateRoom" class="menu-primary-btn" type="button">Buat Room</button>
-     <details class="online-invite-box" id="onlineInviteAccordion"><summary><span>Undang Teman</span><span class="online-invite-chevron" aria-hidden="true">⌄</span></summary><div id="onlineFriendList" class="online-friend-list"><p class="online-invite-hint">Memuat daftar teman…</p></div><p class="online-invite-hint">Pilih nama teman untuk mengirim undangan bermain.</p></details>
-     <div id="onlineRoomInfo" class="online-room-info" role="status" aria-live="polite">Siap membuat room.</div>
-     <div id="onlineCreatedRoomCode" class="online-created-room-code" hidden><small>KODE ROOM</small><strong id="onlineCreatedRoomCodeValue">------</strong><span>Bagikan kode ini kepada temanmu</span></div>
-     <div id="onlineRoomLobby" class="online-room-lobby" hidden>
-      <div class="online-lobby-heading">RUANG TUNGGU</div>
-      <div class="online-lobby-player"><span class="online-lobby-number">1</span><div><strong id="onlineHostName">Pembuat Room</strong><small>Pembuat Room</small></div><b id="onlineHostReady" class="online-lobby-check">✓</b></div>
-      <div class="online-lobby-player"><span class="online-lobby-number">2</span><div><strong id="onlineGuestName">Menunggu pemain…</strong><small id="onlineGuestCaption">Penerima undangan</small></div><b id="onlineGuestReady" class="online-lobby-check is-waiting">…</b></div>
-      <button id="onlineGuestReadyButton" class="menu-primary-btn" type="button" hidden>Siap</button>
-      <button id="onlineHostStartButton" class="menu-primary-btn" type="button" disabled hidden>Mulai</button>
-     </div>
-     <button id="onlineCopyCode" class="online-small-btn" type="button" style="display:none">Undang Link</button>
-     <button id="onlineCreateBack" class="online-back-btn" type="button">Kembali</button>
-    </div>
-   </section>
-   <section id="menuOnlineJoin" class="menu-page">
+   <section id="menuOnlineCreate" class="menu-page"><p class="menu-kicker">BUAT PERTANDINGAN BARU</p><div class="online-panel"><h3>BUAT ROOM</h3><p>Buat ruang pertandingan, lalu undang temanmu.</p><button id="onlineCreateRoom" class="menu-primary-btn" type="button">Buat Room</button><details class="online-invite-box" id="onlineInviteAccordion"><summary><span>Undang Teman</span><span class="online-invite-chevron" aria-hidden="true">⌄</span></summary><div id="onlineFriendList" class="online-friend-list"><p class="online-invite-hint">Memuat daftar teman…</p></div><p class="online-invite-hint">Pilih nama teman untuk mengirim undangan bermain.</p></details><div id="onlineRoomInfoCreate" class="online-room-info" role="status" aria-live="polite">Siap membuat room.</div><button id="onlineCreateBack" class="online-back-btn" type="button">Kembali</button></div></section><section id="menuOnlineJoin" class="menu-page">
     <p class="menu-kicker">MASUK KE PERTANDINGAN</p>
     <div class="online-panel">
      <h3>GABUNG ROOM</h3>
@@ -945,7 +925,7 @@ body{
      <button id="onlineJoinBack" class="online-back-btn" type="button">Kembali</button>
     </div>
    </section>
-   <section id="menuPuzzle" class="menu-page">
+   <section id="menuOnlineRoom" class="menu-page"><p class="menu-kicker">PERTANDINGAN ONLINE</p><div class="online-panel online-room-page-panel"><h3>RUANG PERTANDINGAN</h3><p>Bagikan kode atau tautan undangan kepada temanmu.</p><div id="onlineCreatedRoomCode" class="online-created-room-code"><small>KODE ROOM</small><strong id="onlineCreatedRoomCodeValue">------</strong><span>Kode untuk bergabung ke room ini</span></div><button id="onlineCopyCode" class="online-small-btn" type="button" style="display:none">Undang Link</button><div id="onlineRoomInfo" class="online-room-info" role="status" aria-live="polite">Menyiapkan ruang tunggu…</div><div id="onlineRoomLobby" class="online-room-lobby"><div class="online-lobby-heading">RUANG TUNGGU</div><div class="online-lobby-player"><span class="online-lobby-number">1</span><div><strong id="onlineHostName">Pembuat Room</strong><small>Pembuat Room</small></div><b id="onlineHostReady" class="online-lobby-check">✓</b></div><div class="online-lobby-player"><span class="online-lobby-number">2</span><div><strong id="onlineGuestName">Menunggu pemain…</strong><small id="onlineGuestCaption">Penerima undangan</small></div><b id="onlineGuestReady" class="online-lobby-check is-waiting">…</b></div><button id="onlineGuestReadyButton" class="menu-primary-btn" type="button" hidden>Siap</button><button id="onlineHostStartButton" class="menu-primary-btn" type="button" disabled hidden>Mulai</button></div><button id="onlineRoomBack" class="online-back-btn" type="button">Kembali</button></div></section><section id="menuPuzzle" class="menu-page">
     <p class="menu-kicker">LATIH KEMAMPUAN CATUR</p>
     <div class="puzzle-ladder-card">
      <div class="puzzle-ladder-head"><div><h3>500 LEVEL CHECKMATE</h3><p>Mate in 1 dan Mate in 2 · Selesaikan level untuk membuka berikutnya.</p></div><div class="puzzle-ladder-count"><strong id="puzzleSolvedCount">0</strong><span>/ 500</span></div></div>
@@ -4142,6 +4122,7 @@ window.addEventListener("load",()=>{
    codeInput().value=code;
    const codeCard=document.getElementById("onlineCreatedRoomCode"),codeText=document.getElementById("onlineCreatedRoomCodeValue");
    if(codeCard)codeCard.hidden=false;if(codeText)codeText.textContent=code;
+   showMenuTab("menuOnlineRoom");
    watchRoom(code,"w");
   }catch(error){await releaseMultiplayerLock();setInfo("Room gagal dibuat: "+error.message);}
  }
@@ -4176,6 +4157,7 @@ window.addEventListener("load",()=>{
     await releaseMultiplayerLock();
     return;
    }
+   showMenuTab("menuOnlineRoom");
    watchRoom(code,"b");
   }catch(error){
    await releaseMultiplayerLock();
@@ -4376,7 +4358,8 @@ window.addEventListener("load",()=>{
  document.getElementById("onlineBackHome").addEventListener("click",()=>{detachRoom();showMenuTab("menuHome");});
  document.getElementById("onlineCreateBack").addEventListener("click",()=>{detachRoom();const codeCard=document.getElementById("onlineCreatedRoomCode");if(codeCard)codeCard.hidden=true;showMenuTab("menuOnline");});
  document.getElementById("onlineJoinBack").addEventListener("click",()=>{showMenuTab("menuOnline");});
- copyBtn.addEventListener("click",async()=>{
+ document.getElementById("onlineRoomBack").addEventListener("click",()=>{showMenuTab("menuOnline");});
+  copyBtn.addEventListener("click",async()=>{
   const code=codeInput.value||activeOnlineRoom&&activeOnlineRoom.code;if(!code)return;
   const inviteUrl=new URL(window.location.href);inviteUrl.searchParams.set("room",code);inviteUrl.hash="";
   const link=inviteUrl.toString();
