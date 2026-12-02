@@ -804,6 +804,16 @@ button:disabled{opacity:.5}
 .account-profile-line{display:flex;flex-direction:column;gap:4px;margin-top:10px;padding:11px;border:1px solid rgba(139,207,255,.16);border-radius:9px;background:rgba(12,16,21,.28)}.account-profile-line small{color:#9eb9c9;font-size:10px}.account-profile-line strong{color:#f2d19e;font-size:13px;overflow-wrap:anywhere}
 .account-sync-state{margin-top:12px;padding:10px;border:1px solid rgba(139,207,255,.2);border-radius:9px;background:rgba(37,62,76,.32);color:#cdeaff;font-size:11px;line-height:1.5;text-align:center}
 .account-message{min-height:24px;margin:12px 0 0!important;color:#aebbc3!important;font-size:10px!important;line-height:1.5;text-align:center}
+
+.account-friend-panel{margin-top:16px;padding-top:15px;border-top:1px solid rgba(139,207,255,.2);text-align:left}
+.account-friend-heading{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}.account-friend-heading strong{color:#e8f5ff;font-size:15px}.account-friend-heading small{color:#9eb9c9;font-size:10px;line-height:1.45}
+.account-friend-search{display:grid;grid-template-columns:minmax(0,1fr) 76px;gap:7px}.account-friend-search button,.account-friend-button{min-height:42px;padding:8px 10px;border:1px solid #83c9ed;border-radius:9px;background:linear-gradient(110deg,#416c85,#31516b);color:#f3f9ff;font-size:11px;font-weight:700}
+.account-friend-list{display:grid;gap:8px;margin-top:9px}.account-friend-section{margin-top:16px}.account-friend-section>strong{color:#d8eaf3;font-size:12px}
+.account-friend-card{display:flex;align-items:center;gap:9px;min-width:0;padding:10px;border:1px solid rgba(139,207,255,.18);border-radius:10px;background:rgba(12,16,21,.3)}
+.account-friend-card img,.account-friend-avatar{flex:0 0 36px;width:36px;height:36px;border-radius:50%;object-fit:cover}.account-friend-avatar{display:grid;place-items:center;background:linear-gradient(145deg,#263f4d,#3a2d3b);color:#dff3ff;font-size:19px}
+.account-friend-info{display:flex;flex:1;flex-direction:column;gap:3px;min-width:0}.account-friend-info strong{overflow-wrap:anywhere;color:#f2d19e;font-size:11px}.account-friend-info small{color:#9eb9c9;font-size:9px;line-height:1.35}
+.account-friend-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:5px}.account-friend-actions button{min-height:30px;padding:5px 8px;border:1px solid rgba(131,201,237,.55);border-radius:7px;background:#31516b;color:#f3f9ff;font-size:9px;font-weight:700}.account-friend-actions button[data-action="reject"]{border-color:rgba(205,130,130,.5);background:#49323a}.account-friend-empty{padding:10px;border:1px dashed rgba(139,207,255,.18);border-radius:9px;color:#9eabb4;font-size:10px;line-height:1.45}
+.account-friend-message{min-height:16px;margin:9px 0 0!important;color:#b9dff2!important;font-size:10px!important;line-height:1.4;text-align:left}
 @media(max-width:370px){.main-nav{gap:2px;padding-left:3px;padding-right:3px}.main-nav-item small{font-size:8px}.account-panel{padding:16px 12px}}
 </style>
 
@@ -1030,6 +1040,15 @@ button:disabled{opacity:.5}
      <div id="accountSignedIn" hidden>
       <div class="account-profile-line"><small>Nama pengguna</small><strong id="accountProfileName">—</strong></div>
       <div class="account-profile-line"><small>Email</small><strong id="accountProfileEmail">—</strong></div>
+      <div class="account-friend-panel" id="accountFriendPanel" hidden>
+       <div class="account-friend-heading"><strong>Teman</strong><small>Temukan pemain dan mulai membangun daftar temanmu</small></div>
+       <label for="friendSearchInput">Cari nama pengguna</label>
+       <div class="account-friend-search"><input id="friendSearchInput" type="text" maxlength="20" autocomplete="off" placeholder="Contoh: RajaCatur27"><button id="friendSearchButton" type="button">Cari</button></div>
+       <div id="friendSearchResult" class="account-friend-list" aria-live="polite"></div>
+       <div class="account-friend-section"><strong>Permintaan masuk</strong><div id="friendIncomingList" class="account-friend-list"><small>Memuat permintaan…</small></div></div>
+       <div class="account-friend-section"><strong>Teman & aktivitas</strong><div id="friendList" class="account-friend-list"><small>Memuat daftar teman…</small></div></div>
+       <p id="friendFeatureMessage" class="account-friend-message" role="status" aria-live="polite"></p>
+      </div>
       <div class="account-sync-state" id="accountSyncState" role="status" aria-live="polite">Menyiapkan sinkronisasi progres…</div>
       <button id="accountLogout" class="account-action account-secondary" type="button">Keluar dari Akun</button>
      </div>
@@ -4192,5 +4211,158 @@ document.addEventListener("click",event=>{
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
 })();
 </script>
+<script id="accountFriendsFeature">
+(function(){
+ "use strict";
+ const $=id=>document.getElementById(id);
+ const panel=$("accountFriendPanel");
+ if(!panel||!window.firebase)return;
+ const db=firebase.database();
+ let uid=null,myProfile=null,profileRef=null,incomingRef=null,sentRef=null,publishedUid=null,searchTarget=null;
+ const cache={};
+ const say=t=>{const el=$("friendFeatureMessage");if(el)el.textContent=t;};
+ const esc=v=>String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const empty=t=>'<div class="account-friend-empty">'+esc(t)+'</div>';
+ function personCard(profile,sub,actions){
+  const name=profile&&profile.username?profile.username:"Pemain";
+  const photo=profile&&profile.photoURL?'<img src="'+esc(profile.photoURL)+'" alt="">':'<div class="account-friend-avatar" aria-hidden="true">♙</div>';
+  return '<div class="account-friend-card">'+photo+'<div class="account-friend-info"><strong>'+esc(name)+'</strong><small>'+esc(sub)+'</small></div>'+(actions?'<div class="account-friend-actions">'+actions+'</div>':'')+'</div>';
+ }
+ async function getProfile(id){
+  if(cache[id])return cache[id];
+  const snap=await db.ref("publicProfiles/"+id).once("value");
+  const p=snap.val()||{username:"Pemain"};
+  cache[id]=p;return p;
+ }
+ async function publishProfile(user,p){
+  if(!p||!p.username||publishedUid===user.uid)return;
+  const ref=db.ref("publicProfiles/"+user.uid);
+  const snap=await ref.once("value"),old=snap.val()||{};
+  await ref.update({
+   username:p.username,
+   usernameKey:p.usernameKey||p.username.toLowerCase(),
+   photoURL:user.photoURL||old.photoURL||"",
+   updatedAt:firebase.database.ServerValue.TIMESTAMP
+  });
+  publishedUid=user.uid;
+ }
+ async function doSearch(){
+  const raw=$("friendSearchInput").value.trim();
+  const key=raw.toLowerCase();
+  const result=$("friendSearchResult");
+  searchTarget=null;
+  if(!/^[a-z0-9_]{3,20}$/.test(raw)){result.innerHTML=empty("Masukkan nama pengguna 3–20 karakter.");return;}
+  result.innerHTML=empty("Mencari pemain…");
+  try{
+   const index=await db.ref("usernames/"+key).once("value"),target=index.val();
+   if(!target){result.innerHTML=empty("Nama pengguna tidak ditemukan.");return;}
+   if(target===uid){result.innerHTML=empty("Itu adalah akunmu sendiri.");return;}
+   const p=await getProfile(target);
+   if(!p.username){result.innerHTML=empty("Profil pemain belum tersedia.");return;}
+   searchTarget={uid:target,profile:p};
+   const old=await db.ref("friendRequests/"+target+"/"+uid).once("value");
+   const reverse=await db.ref("friendRequests/"+uid+"/"+target).once("value");
+   let action='<button type="button" data-action="send">Tambah Teman</button>';
+   if(old.exists()&&old.val().status==="pending")action='<button type="button" disabled>Menunggu</button>';
+   else if(old.exists()&&old.val().status==="accepted")action='<button type="button" disabled>Sudah berteman</button>';
+   else if(reverse.exists()&&reverse.val().status==="pending")action='<button type="button" disabled>Periksa permintaan masuk</button>';
+   result.innerHTML=personCard(p,"Pemain ditemukan",action);
+  }catch(e){result.innerHTML=empty("Pencarian gagal: "+(e.message||"periksa koneksi atau Rules Firebase."));}
+ }
+ async function sendRequest(){
+  if(!uid||!searchTarget)return;
+  const target=searchTarget;
+  try{
+   const requestPath="friendRequests/"+target.uid+"/"+uid;
+   const existing=await db.ref(requestPath).once("value");
+   if(existing.exists()){say("Permintaan untuk pemain ini sudah pernah dibuat.");return;}
+   const payload={fromUid:uid,toUid:target.uid,fromUsername:myProfile.username,status:"pending",createdAt:firebase.database.ServerValue.TIMESTAMP};
+   const updates={};
+   updates[requestPath]=payload;
+   updates["users/"+uid+"/sentRequests/"+target.uid]={toUid:target.uid,toUsername:target.profile.username,status:"pending",createdAt:firebase.database.ServerValue.TIMESTAMP};
+   await db.ref().update(updates);
+   say("Permintaan pertemanan berhasil dikirim.");
+   $("friendSearchResult").innerHTML=personCard(target.profile,"Permintaan terkirim",'<button type="button" disabled>Menunggu</button>');
+   searchTarget=null;
+  }catch(e){say("Gagal mengirim permintaan: "+(e.message||"periksa Rules Firebase."));}
+ }
+ async function respond(fromUid,status){
+  try{
+   await db.ref("friendRequests/"+uid+"/"+fromUid).update({status:status,respondedAt:firebase.database.ServerValue.TIMESTAMP});
+   say(status==="accepted"?"Permintaan diterima. Kalian sekarang berteman.":"Permintaan ditolak.");
+  }catch(e){say("Tidak dapat memproses permintaan: "+(e.message||"periksa Rules Firebase."));}
+ }
+ async function renderIncoming(snapshot){
+  const requests=snapshot.val()||{},pending=[],accepted=[];
+  for(const [from,data] of Object.entries(requests)){
+   if(!data||!data.status)continue;
+   if(data.status==="pending")pending.push([from,data]);
+   if(data.status==="accepted")accepted.push([from,data]);
+  }
+  const [pCards,aCards]=await Promise.all([
+   Promise.all(pending.map(async([from])=>personCard(await getProfile(from),"Ingin berteman denganmu",'<button type="button" data-action="accept" data-uid="'+esc(from)+'">Terima</button><button type="button" data-action="reject" data-uid="'+esc(from)+'">Tolak</button>'))),
+   Promise.all(accepted.map(async([from])=>personCard(await getProfile(from),"Teman", "")))
+  ]);
+  $("friendIncomingList").innerHTML=pCards.length?pCards.join(""):empty("Belum ada permintaan pertemanan masuk.");
+  window.__accIncomingFriends=aCards;
+  renderFriends();
+ }
+ async function renderSent(snapshot){
+  const sent=snapshot.val()||{},rows=[];
+  for(const [to,meta] of Object.entries(sent)){
+   try{
+    const req=await db.ref("friendRequests/"+to+"/"+uid).once("value");
+    const data=req.val()||{};
+    const p=await getProfile(to);
+    if(data.status==="accepted")rows.push({html:personCard(p,"Teman",""),kind:"friend"});
+    else if(data.status==="pending")rows.push({html:personCard(p,"Permintaan terkirim",""),kind:"pending"});
+    else if(data.status==="rejected")rows.push({html:personCard(p,"Permintaan pertemanan ditolak",""),kind:"notice"});
+   }catch(e){}
+  }
+  window.__accSentRows=rows;
+  renderFriends();
+ }
+ function renderFriends(){
+  const incoming=window.__accIncomingFriends||[],sent=window.__accSentRows||[];
+  const friends=[...incoming,...sent.filter(x=>x.kind==="friend").map(x=>x.html)];
+  const unique=[...new Set(friends)];
+  const activity=sent.filter(x=>x.kind!=="friend").map(x=>x.html);
+  const list=$("friendList");
+  list.innerHTML=unique.length?unique.join(""):empty("Daftar temanmu masih kosong.");
+  if(activity.length)list.innerHTML+=activity.join("");
+ }
+ function stop(){
+  if(profileRef)profileRef.off();if(incomingRef)incomingRef.off();if(sentRef)sentRef.off();
+  profileRef=incomingRef=sentRef=null;uid=null;myProfile=null;publishedUid=null;
+  window.__accIncomingFriends=[];window.__accSentRows=[];
+  panel.hidden=true;
+ }
+ function start(user){
+  stop();if(!user||user.isAnonymous)return;
+  uid=user.uid;
+  profileRef=db.ref("users/"+uid+"/profile");
+  profileRef.on("value",async snap=>{
+   const p=snap.val();if(!p||!p.username)return;
+   myProfile=p;
+   try{await publishProfile(user,p);panel.hidden=false;}catch(e){say("Profil publik belum dapat disiapkan: "+(e.message||"periksa Rules Firebase."));}
+   if(!incomingRef){
+    incomingRef=db.ref("friendRequests/"+uid);
+    sentRef=db.ref("users/"+uid+"/sentRequests");
+    incomingRef.on("value",renderIncoming,e=>say("Gagal memuat permintaan masuk: "+e.message));
+    sentRef.on("value",renderSent,e=>say("Gagal memuat aktivitas teman: "+e.message));
+   }
+  });
+ }
+ $("friendSearchButton").addEventListener("click",doSearch);
+ $("friendSearchInput").addEventListener("keydown",e=>{if(e.key==="Enter")doSearch();});
+ $("friendSearchResult").addEventListener("click",e=>{const b=e.target.closest("button[data-action='send']");if(b)sendRequest();});
+ $("friendIncomingList").addEventListener("click",e=>{
+  const b=e.target.closest("button[data-action]");if(!b)return;
+  const id=b.getAttribute("data-uid");if(id)respond(id,b.getAttribute("data-action")==="accept"?"accepted":"rejected");
+ });
+ firebase.auth().onAuthStateChanged(user=>{if(user&&!user.isAnonymous)start(user);else stop();});
+})();
+</script>
+
 </body>
 </html>
