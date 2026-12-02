@@ -4175,6 +4175,9 @@ document.addEventListener("click",event=>{
  const friendListEl=document.getElementById("onlineFriendList");
  const friendPresenceRefs={};
  const friendOnlineState={};
+ const inviteStatusByUid={};
+ const inviteCooldownTimers={};
+ let inviteFriendCache=[];
  const presenceSessionKey="presence_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(2);
  let incomingInvitesRef=null,activeInvite=null,queuedInvite=null,inviteToast=null,inviteExpiryTimer=null,outgoingInviteRef=null,queuedOutgoingInvite=null;let roomJoinTimer=null,roomJoinDeadline=0;
  function inviteNotice(){
@@ -4261,11 +4264,14 @@ document.addEventListener("click",event=>{
  }
  function renderInviteFriendList(friends){
   if(!friendListEl)return;
-  if(!friends.length){friendListEl.innerHTML='<div class="online-friend-empty">Belum ada teman. Tambahkan teman terlebih dahulu.</div>';return;}
-  friendListEl.innerHTML=friends.map(x=>{
-   const online=!!friendOnlineState[x.uid];
+  inviteFriendCache=friends||[];
+  if(!inviteFriendCache.length){friendListEl.innerHTML='<div class="online-friend-empty">Belum ada teman. Tambahkan teman terlebih dahulu.</div>';return;}
+  friendListEl.innerHTML=inviteFriendCache.map(x=>{
+   const online=!!friendOnlineState[x.uid],state=inviteStatusByUid[x.uid]||"";
+   const cooling=state==="cooldown",pending=state==="pending"||state==="sending";
    const safeName=String(x.username||"Pemain").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-   return '<div class="online-friend-row"><div class="online-friend-meta"><span class="online-friend-name">'+safeName+'</span><span class="online-friend-state '+(online?'is-online':'')+'">'+(online?'● Online':'○ Offline')+'</span></div><button type="button" class="online-friend-action '+(online?'':'is-offline')+'" data-invite-uid="'+x.uid+'" data-invite-name="'+safeName+'" aria-label="Undang '+safeName+'">'+(online?'+':'Undang')+'</button></div>';
+   const label=pending?"Menunggu…":cooling?"Tunggu 1 dtk":(online?"+":"Undang");
+   return '<div class="online-friend-row"><div class="online-friend-meta"><span class="online-friend-name">'+safeName+'</span><span class="online-friend-state '+(online?'is-online':'')+'">'+(online?'● Online':'○ Offline')+'</span></div><button type="button" class="online-friend-action '+(online?'':'is-offline')+'" data-invite-uid="'+x.uid+'" data-invite-name="'+safeName+'" aria-label="Undang '+safeName+'" '+((pending||cooling)?'disabled':'')+'>'+label+'</button></div>';
   }).join("");
  }
  function refreshInviteFriendList(){
@@ -4288,6 +4294,8 @@ document.addEventListener("click",event=>{
  async function createRoomAndInvite(target,targetName){
   target=target||(friendSelect&&friendSelect.value);
   if(!target){setInfo("Pilih teman dari daftar pertemanan terlebih dahulu.");return;}
+  if(["sending","pending","cooldown"].includes(inviteStatusByUid[target]||""))return;
+  inviteStatusByUid[target]="sending";renderInviteFriendList(inviteFriendCache);
   codeInput.value="";
   await createRoom();
   const roomCode=codeInput.value;
@@ -4298,6 +4306,7 @@ document.addEventListener("click",event=>{
    const inviteId=db.ref("friendInvites/"+target).push().key;
    const inviteRef=db.ref("friendInvites/"+target+"/"+inviteId);
    await inviteRef.set({fromUid:user.uid,toUid:target,fromUsername:profile.username||"Teman",toUsername:targetName||"Teman",roomCode,status:"pending",createdAt:Date.now()});
+   inviteStatusByUid[target]="pending";renderInviteFriendList(inviteFriendCache);
    if(outgoingInviteRef)outgoingInviteRef.off();
    outgoingInviteRef=inviteRef;
    outgoingInviteRef.on("value",snap=>{
@@ -4308,12 +4317,15 @@ document.addEventListener("click",event=>{
      else setInfo("Teman menerima undangan. Selesaikan permainanmu untuk masuk otomatis ke pertandingan.");
     }else if(["rejected","cancelled","expired"].includes(data.status)){
      if(queuedOutgoingInvite&&queuedOutgoingInvite.id===inviteId)queuedOutgoingInvite=null;
-     setInfo(data.status==="rejected"?"Teman menolak undangan.":data.status==="expired"?"Undangan sudah kedaluwarsa.":"Undangan dibatalkan.");
+     inviteStatusByUid[target]="cooldown";renderInviteFriendList(inviteFriendCache);
+     if(inviteCooldownTimers[target])clearTimeout(inviteCooldownTimers[target]);
+     inviteCooldownTimers[target]=setTimeout(()=>{inviteStatusByUid[target]="";renderInviteFriendList(inviteFriendCache);delete inviteCooldownTimers[target];},1000);
+     setInfo(data.status==="rejected"?"Teman menolak undangan. Kamu bisa mengundang lagi setelah 1 detik.":data.status==="expired"?"Undangan kedaluwarsa. Kamu bisa mengundang lagi setelah 1 detik.":"Undangan dibatalkan. Kamu bisa mengundang lagi setelah 1 detik.");
     }
    });
    await detachRoom();
    setInfo("Undangan terkirim. Kamu bebas bermain di mode lain sambil menunggu teman.");
-  }catch(e){setInfo("Room dibuat, tetapi undangan gagal dikirim: "+e.message+". Periksa izin Firebase friendInvites.");}
+  }catch(e){inviteStatusByUid[target]="";renderInviteFriendList(inviteFriendCache);setInfo("Room dibuat, tetapi undangan gagal dikirim: "+e.message+". Periksa izin Firebase friendInvites.");}
  }
 
  const originalShowMenuTab=window.showMenuTab;
