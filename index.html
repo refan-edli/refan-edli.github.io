@@ -4218,7 +4218,7 @@ document.addEventListener("click",event=>{
  const panel=$("accountFriendPanel");
  if(!panel||!window.firebase)return;
  const db=firebase.database();
- let uid=null,myProfile=null,profileRef=null,incomingRef=null,sentRef=null,publishedUid=null,searchTarget=null;
+ let uid=null,myProfile=null,profileRef=null,incomingRef=null,sentRef=null,publishedUid=null,searchTarget=null,sentCache={},sentWatchers={};
  const cache={};
  const say=t=>{const el=$("friendFeatureMessage");if(el)el.textContent=t;};
  const esc=v=>String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -4308,8 +4308,19 @@ document.addEventListener("click",event=>{
   renderFriends();
  }
  async function renderSent(snapshot){
-  const sent=snapshot.val()||{},rows=[];
-  for(const [to,meta] of Object.entries(sent)){
+  sentCache=snapshot.val()||{};
+  Object.keys(sentCache).forEach(to=>{
+   if(!sentWatchers[to]){
+    const ref=db.ref("friendRequests/"+to+"/"+uid);
+    sentWatchers[to]=ref;
+    ref.on("value",()=>renderSentRows(sentCache));
+   }
+  });
+  await renderSentRows(sentCache);
+ }
+ async function renderSentRows(sent){
+  const rows=[];
+  for(const [to,meta] of Object.entries(sent||{})){
    try{
     const req=await db.ref("friendRequests/"+to+"/"+uid).once("value");
     const data=req.val()||{};
@@ -4333,6 +4344,8 @@ document.addEventListener("click",event=>{
  }
  function stop(){
   if(profileRef)profileRef.off();if(incomingRef)incomingRef.off();if(sentRef)sentRef.off();
+  Object.values(sentWatchers).forEach(ref=>ref.off());
+  sentWatchers={};sentCache={};
   profileRef=incomingRef=sentRef=null;uid=null;myProfile=null;publishedUid=null;
   window.__accIncomingFriends=[];window.__accSentRows=[];
   panel.hidden=true;
