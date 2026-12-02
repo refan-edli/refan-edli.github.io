@@ -1456,7 +1456,7 @@ function showGameResult(title,reason){
  resultOverlay.style.display="none";
  resultShown=true;
  recordComputerResult(title,reason);
- if(title==="CHECKMATE"||document.querySelector(".app")?.classList.contains("online-match"))paintOnlineOutcomeFlags(title,reason);
+ if(title==="CHECKMATE"||modeEl.value==="two"||document.querySelector(".app")?.classList.contains("online-match"))paintOnlineOutcomeFlags(title,reason);
  setTimeout(()=>{resultOverlay.style.display="flex";playSound(title==="CHECKMATE"?"checkmate":(isWin?"win":"draw"));},2200);
 }
 
@@ -1804,7 +1804,7 @@ function applyBoardTheme(theme){
 }
 function applyPieceTheme(theme){
  const item=pieceThemeCatalog.find(entry=>entry.id===theme)||pieceThemeCatalog[0];
- boardEl.classList.remove("pieces-classic","pieces-marble","pieces-neon","pieces-custom");
+ boardEl.classList.remove("pieces-classic","pieces-chesscom","pieces-marble","pieces-neon","pieces-custom");
  if(item.id.startsWith("piece-")){boardEl.classList.add("pieces-custom");boardEl.style.setProperty("--custom-piece-white",item.white);boardEl.style.setProperty("--custom-piece-white-stroke",item.whiteStroke);boardEl.style.setProperty("--custom-piece-black",item.black);boardEl.style.setProperty("--custom-piece-black-stroke",item.blackStroke);}
  else{boardEl.classList.add("pieces-"+item.id);["--custom-piece-white","--custom-piece-white-stroke","--custom-piece-black","--custom-piece-black-stroke"].forEach(prop=>boardEl.style.removeProperty(prop));}
  const selector=document.getElementById("pieceTheme");if(selector)selector.value=item.id;
