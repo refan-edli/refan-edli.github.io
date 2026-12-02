@@ -53,6 +53,10 @@
  #splashScreen img,#splashScreen .splash-title{animation:none}
  #splashScreen{transition:none}
 }
+
+/* Tanda bendera untuk raja pemain yang menyerah atau terputus */
+.king-resign-flag{position:absolute;right:2px;top:1px;z-index:8;font-size:clamp(13px,3.7vw,19px);line-height:1;filter:drop-shadow(0 1px 2px rgba(0,0,0,.8));pointer-events:none}
+.online-disconnect-countdown{color:#ffb2a8!important;font-weight:700}
 </style>
 <style>
 *{box-sizing:border-box}
@@ -1319,13 +1323,13 @@ function updatePlayerProfile(){
 function showGameResult(title,reason){
  if(resultShown)return;
 
- if(title==="CHECKMATE"||title==="TIME OUT"){
+ if(title==="CHECKMATE"||title==="TIME OUT"||title==="RESIGN"||title==="DISCONNECT"){
   matchResult=String(reason).includes("WHITE")?"Putih menang":(String(reason).includes("BLACK")?"Hitam menang":"Menang");
  }else matchResult="Remis";
  updateMatchStats();
  resultTitle.textContent=title;
  resultReason.textContent=reason;
- const isWin=title==="CHECKMATE"||title==="TIME OUT";
+ const isWin=title==="CHECKMATE"||title==="TIME OUT"||title==="RESIGN"||title==="DISCONNECT";
  resultOverlay.classList.toggle("is-win",isWin);
  resultOverlay.classList.toggle("is-draw",!isWin);
  resultOverlay.classList.toggle("is-checkmate",title==="CHECKMATE");
@@ -3859,7 +3863,7 @@ document.addEventListener("click",event=>{
   renderClock();
  }
  window.onlineIsHumanTurn=function(){
-  return !activeOnlineRoom || game.turn()===onlineColor;
+  return !activeOnlineRoom || (activeOnlineRoom.data&&activeOnlineRoom.data.status==="playing"&&game.turn()===onlineColor);
  };
  const setInfo=(message)=>{if(info)info.textContent=message;};
  const makeCode=()=>{const chars="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";let value="";for(let i=0;i<6;i++)value+=chars[Math.floor(Math.random()*chars.length)];return value;};
@@ -3875,8 +3879,59 @@ document.addEventListener("click",event=>{
   const credential=await auth.signInAnonymously();
   return credential.user;
  }
+ let disconnectTimer=null,disconnectTarget=null,presenceConnectionRef=null,presencePlayerRef=null;
+ function clearDisconnectCountdown(){if(disconnectTimer)clearInterval(disconnectTimer);disconnectTimer=null;disconnectTarget=null;}
+ function paintResignFlag(){
+  const board=document.getElementById("board");if(!board||!activeOnlineRoom)return;
+  const result=activeOnlineRoom.data&&activeOnlineRoom.data.result;
+  if(!result||!result.loser){board.querySelectorAll(".king-resign-flag").forEach(node=>node.remove());return;}
+  const rows=game.board(),files="abcdefgh";
+  for(let row=0;row<8;row++)for(let col=0;col<8;col++){
+   const piece=rows[row][col];
+   if(piece&&piece.type==="k"&&piece.color===result.loser){
+    const square=board.querySelector('[data-square="'+files[col]+(8-row)+'"]');
+    if(square&&!square.querySelector(".king-resign-flag")){
+     const flag=document.createElement("span");flag.className="king-resign-flag";flag.textContent="🚩";
+     flag.setAttribute("aria-label","Pemain menyerah atau terputus");square.appendChild(flag);
+    }
+   }
+  }
+ }
+ function setupOnlinePresence(roomCode,color){
+  if(presenceConnectionRef)presenceConnectionRef.off();
+  presencePlayerRef=db.ref("rooms/"+roomCode+"/presence/"+color);presenceConnectionRef=db.ref(".info/connected");
+  presenceConnectionRef.on("value",snapshot=>{if(snapshot.val()!==true||!presencePlayerRef)return;
+   presencePlayerRef.onDisconnect().set({connected:false,disconnectedAt:firebase.database.ServerValue.TIMESTAMP});
+   presencePlayerRef.update({connected:true,connectedAt:firebase.database.ServerValue.TIMESTAMP,disconnectedAt:null})
+    .catch(error=>{if(statusEl)statusEl.textContent="Status koneksi belum tersimpan: "+error.message;});
+  });
+ }
+ function beginDisconnectCountdown(roomData){
+  const opponent=onlineColor==="w"?"b":"w",presence=roomData&&roomData.presence&&roomData.presence[opponent];
+  if(!presence||presence.connected!==false||!Number(presence.disconnectedAt)){clearDisconnectCountdown();return;}
+  const stamp=Number(presence.disconnectedAt),key=opponent+":"+stamp;if(disconnectTarget===key)return;
+  clearDisconnectCountdown();disconnectTarget=key;
+  const update=()=>{const remaining=Math.max(0,30-Math.floor((Date.now()-stamp)/1000));
+   if(statusEl&&activeOnlineRoom){statusEl.className="status online-disconnect-countdown";statusEl.textContent="Lawan terputus. Menunggu kembali: "+remaining+" detik.";}
+   if(remaining<=0){clearDisconnectCountdown();currentRoomRef.transaction(room=>{if(!room||room.status!=="playing")return;const p=room.presence&&room.presence[opponent];if(!p||p.connected!==false||Number(p.disconnectedAt)!==stamp)return;return {...room,status:"finished",result:{reason:"disconnect",loser:opponent,winner:onlineColor,endedAt:firebase.database.ServerValue.TIMESTAMP},updatedAt:firebase.database.ServerValue.TIMESTAMP};});}
+  };update();disconnectTimer=setInterval(update,250);
+ }
+ function requestOnlineResign(){
+  if(!activeOnlineRoom||!currentRoomRef)return;
+  if(!window.confirm("Anda yakin ingin menyerah?\n\nJika memilih Oke, lawan akan dinyatakan menang."))return;
+  const loser=onlineColor,winner=loser==="w"?"b":"w";
+  currentRoomRef.transaction(room=>{if(!room||room.status!=="playing")return;return {...room,status:"finished",result:{reason:"resign",loser,winner,endedAt:firebase.database.ServerValue.TIMESTAMP},updatedAt:firebase.database.ServerValue.TIMESTAMP};})
+   .then(result=>{if(!result.committed){statusEl.textContent="Pertandingan sudah berakhir atau tidak dapat diperbarui.";return;}const data=result.snapshot.val();if(activeOnlineRoom)activeOnlineRoom.data=data;clearDisconnectCountdown();paintResignFlag();statusEl.className="status is-ended";statusEl.textContent="Kamu menyerah. "+(winner==="w"?"Putih":"Hitam")+" menang.";showGameResult("RESIGN",(winner==="w"?"WHITE":"BLACK")+" WINS");releaseMultiplayerLock();})
+   .catch(error=>{statusEl.textContent="Gagal menyerah: "+error.message;});
+ }
+ window.onlineRequestResign=requestOnlineResign;
+ const boardFlagObserver=new MutationObserver(()=>paintResignFlag()),boardForFlags=document.getElementById("board");
+ if(boardForFlags)boardFlagObserver.observe(boardForFlags,{childList:true,subtree:true});
+ document.addEventListener("click",event=>{const back=event.target&&event.target.closest?event.target.closest("#backToMenu"):null;if(!back||!activeOnlineRoom)return;event.preventDefault();event.stopImmediatePropagation();requestOnlineResign();},true);
  function detachRoom(){
+  clearDisconnectCountdown();
   if(currentRoomRef){currentRoomRef.off();currentRoomRef=null;}
+  if(presenceConnectionRef){presenceConnectionRef.off();presenceConnectionRef=null;}
   activeOnlineRoom=null;onlineColor=null;onlineGameStarted=false;
   releaseMultiplayerLock();
  }
@@ -3895,6 +3950,7 @@ document.addEventListener("click",event=>{
  function startOnlineGame(roomCode,color,roomData){
   activeOnlineRoom={code:roomCode,data:roomData};
   onlineColor=color;onlineGameStarted=true;
+  setupOnlinePresence(roomCode,color);
   document.getElementById("modeMenu").style.display="none";
   document.getElementById("computerSetup").style.display="none";
   document.querySelector(".app").classList.add("active","online-match");
@@ -3939,9 +3995,11 @@ document.addEventListener("click",event=>{
      game.load(data.fen);selectedSquare=null;legalMoves=[];renderBoard();updateHistory();updateGameStatus();
     }
     if(data.status==="finished"){
-     if(!(data.clock&&data.clock.loser))statusEl.textContent="Permainan online selesai.";
+     clearDisconnectCountdown();
+     if(data.result&&data.result.reason){const winner=data.result.winner==="w"?"Putih":"Hitam",loser=data.result.loser==="w"?"Putih":"Hitam";paintResignFlag();statusEl.className="status is-ended";if(data.result.reason==="resign"){statusEl.textContent=loser+" menyerah. "+winner+" menang.";showGameResult("RESIGN",data.result.winner==="w"?"WHITE WINS":"BLACK WINS");}else{statusEl.textContent=loser+" terputus selama 30 detik. "+winner+" menang.";showGameResult("DISCONNECT",data.result.winner==="w"?"WHITE WINS":"BLACK WINS");}}
+     else if(!(data.clock&&data.clock.loser))statusEl.textContent="Permainan online selesai.";
      releaseMultiplayerLock();
-    }else if(activeOnlineRoom)statusEl.textContent="Online Multiplayer · "+(game.turn()===onlineColor?"Giliranmu.":"Menunggu langkah lawan.")+" Room "+roomCode+".";
+    }else if(activeOnlineRoom){beginDisconnectCountdown(data);if(!disconnectTarget)statusEl.textContent="Online Multiplayer · "+(game.turn()===onlineColor?"Giliranmu.":"Menunggu langkah lawan.")+" Room "+roomCode+".";}
    }
   },error=>setInfo("Tidak dapat membaca room: "+error.message));
  }
@@ -3955,7 +4013,7 @@ document.addEventListener("click",event=>{
    if(snap.exists())throw new Error("Tidak berhasil membuat kode unik. Coba lagi.");
    const initialFen=new Chess().fen();
    const initialClockMs=Number(clockPreset.value||10)*60000;
-   const room={hostUid:user.uid,guestUid:null,status:"waiting",fen:initialFen,turn:"w",lastMove:"",clock:{enabled:true,initialMs:initialClockMs,remaining:{w:initialClockMs,b:initialClockMs},active:"w",running:false,startedAt:0,updatedAt:Date.now(),loser:null},createdAt:Date.now(),updatedAt:Date.now()};
+   const room={hostUid:user.uid,guestUid:null,status:"waiting",fen:initialFen,turn:"w",lastMove:"",presence:{w:{connected:true,connectedAt:Date.now()},b:{connected:false}},clock:{enabled:true,initialMs:initialClockMs,remaining:{w:initialClockMs,b:initialClockMs},active:"w",running:false,startedAt:0,updatedAt:Date.now(),loser:null},createdAt:Date.now(),updatedAt:Date.now()};
    await ref.set(room);
    codeInput.value=code;watchRoom(code,"w");
   }catch(error){await releaseMultiplayerLock();setInfo("Room gagal dibuat: "+error.message);}
@@ -3980,7 +4038,7 @@ document.addEventListener("click",event=>{
     // the updater with its current value if the data has changed.
     const current=room||roomBefore;
     if(!current||current.guestUid||current.hostUid===user.uid||current.status!=="waiting")return;
-    return {...current,guestUid:user.uid,status:"playing",updatedAt:Date.now()};
+    return {...current,guestUid:user.uid,status:"playing",presence:{...(current.presence||{}),b:{connected:true,connectedAt:Date.now(),disconnectedAt:null}},updatedAt:Date.now()};
    });
    if(!result.committed){
     const after=(await ref.once("value")).val();
@@ -3999,7 +4057,7 @@ document.addEventListener("click",event=>{
   }
  }
  window.onlinePublishMove=function(move){
-  if(!activeOnlineRoom||!currentRoomRef)return;
+  if(!activeOnlineRoom||!currentRoomRef||!activeOnlineRoom.data||activeOnlineRoom.data.status!=="playing")return;
   if(game.turn()!== (onlineColor==="w"?"b":"w"))return;
   const finished=game.game_over();
   const clockUpdate=clockEnabled?{clock:{enabled:true,initialMs:clockInitialMs,remaining:{w:clockRemaining.w,b:clockRemaining.b},active:game.turn(),running:!finished&&!clockPaused,startedAt:firebase.database.ServerValue.TIMESTAMP,updatedAt:firebase.database.ServerValue.TIMESTAMP,loser:null}}:{};
