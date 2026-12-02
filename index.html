@@ -4220,7 +4220,7 @@ document.addEventListener("click",event=>{
  const panel=$("accountFriendPanel");
  if(!panel||!window.firebase)return;
  const db=firebase.database();
- let uid=null,myProfile=null,profileRef=null,incomingRef=null,sentRef=null,publishedUid=null,searchTarget=null,sentCache={},sentWatchers={};
+ let uid=null,myProfile=null,profileRef=null,incomingRef=null,sentRef=null,publishedUid=null,searchTarget=null,sentCache={},sentWatchers={},inviteHandledFor="";
  const cache={};
  const say=t=>{const el=$("friendFeatureMessage");if(el)el.textContent=t;};
  const esc=v=>String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -4357,7 +4357,7 @@ document.addEventListener("click",event=>{
   if(profileRef)profileRef.off();if(incomingRef)incomingRef.off();if(sentRef)sentRef.off();
   Object.values(sentWatchers).forEach(ref=>ref.off());
   sentWatchers={};sentCache={};
-  profileRef=incomingRef=sentRef=null;uid=null;myProfile=null;publishedUid=null;
+  profileRef=incomingRef=sentRef=null;uid=null;myProfile=null;publishedUid=null;inviteHandledFor="";
   window.__accIncomingFriends=[];window.__accSentRows=[];
  }
  function start(user){
@@ -4369,7 +4369,7 @@ document.addEventListener("click",event=>{
    myProfile=p;
    panel.hidden=false;try{await publishProfile(user,p);}catch(e){say("ID/Profil teman belum dapat disiapkan: "+(e.message||"periksa Rules Firebase."));}
    const invite=new URLSearchParams(location.search).get("friendInvite");
-   if(invite&&/^ACC[0-9]{8}$/i.test(invite)&&$("friendSearchInput").value!==invite.toUpperCase()){$("friendSearchInput").value=invite.toUpperCase();doSearch();}
+   if(invite&&/^ACC[0-9]{8}$/i.test(invite)&&inviteHandledFor!==uid){inviteHandledFor=uid;$("friendSearchInput").value=invite.toUpperCase();doSearch();}
    if(!incomingRef){
     incomingRef=db.ref("friendRequests/"+uid);
     sentRef=db.ref("users/"+uid+"/sentRequests");
