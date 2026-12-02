@@ -4224,25 +4224,13 @@ document.addEventListener("click",event=>{
  }
  function showQueuedInvite(){
   if(!queuedInvite)return;
-  const item=queuedInvite;
-  const el=inviteNotice();el.querySelector("#inviteToastTitle").textContent="Temanmu sudah menunggumu";
-  el.querySelector("#inviteToastText").textContent=(item.fromUsername||"Teman")+" sudah siap bermain.";
-  el.querySelector("#inviteToastAccept").textContent="Lanjutkan";
-  el.querySelector("#inviteToastReject").textContent="Batal";
-  el.style.display="flex";
-  const accept=el.querySelector("#inviteToastAccept"),reject=el.querySelector("#inviteToastReject");
-  accept.onclick=()=>{hideInviteToast();accept.textContent="Terima";reject.textContent="Tolak";continueFriendInvite(item);};
-  reject.onclick=async()=>{hideInviteToast();queuedInvite=null;accept.textContent="Terima";reject.textContent="Tolak";try{await db.ref("friendInvites/"+auth.currentUser.uid+"/"+item.id).update({status:"cancelled",respondedAt:firebase.database.ServerValue.TIMESTAMP});}catch(e){}};
+  const item=queuedInvite;queuedInvite=null;
+  continueFriendInvite(item).catch(e=>{queuedInvite=item;setInfo("Undangan belum dapat dibuka: "+e.message);});
  }
  function showQueuedOutgoingInvite(){
   if(!queuedOutgoingInvite)return;
-  const item=queuedOutgoingInvite,el=inviteNotice();
-  el.querySelector("#inviteToastTitle").textContent="Teman menerima undangan";
-  el.querySelector("#inviteToastText").textContent=(item.toUsername||"Teman")+" sudah siap bermain. Kamu bisa melanjutkan kapan saja.";
-  const accept=el.querySelector("#inviteToastAccept"),later=el.querySelector("#inviteToastReject");
-  accept.textContent="Lanjutkan";later.textContent="Nanti";el.style.display="flex";
-  accept.onclick=()=>{hideInviteToast();accept.textContent="Terima";later.textContent="Tolak";const next=queuedOutgoingInvite;queuedOutgoingInvite=null;continueOutgoingInvite(next);};
-  later.onclick=()=>{hideInviteToast();accept.textContent="Terima";later.textContent="Tolak";};
+  const item=queuedOutgoingInvite;queuedOutgoingInvite=null;
+  continueOutgoingInvite(item).catch(e=>{queuedOutgoingInvite=item;setInfo("Pertandingan belum dapat dibuka: "+e.message);});
  }
  async function continueOutgoingInvite(item){
   if(!item||!item.roomCode)return;
@@ -4317,7 +4305,7 @@ document.addEventListener("click",event=>{
     if(data.status==="accepted"){
      queuedOutgoingInvite={id:inviteId,toUid:target,toUsername:data.toUsername||"Teman",roomCode};
      if(!document.querySelector(".app")?.classList.contains("active"))showQueuedOutgoingInvite();
-     else setInfo("Teman menerima undangan. Selesaikan permainanmu, lalu pilih Lanjutkan.");
+     else setInfo("Teman menerima undangan. Selesaikan permainanmu untuk masuk otomatis ke pertandingan.");
     }else if(["rejected","cancelled","expired"].includes(data.status)){
      if(queuedOutgoingInvite&&queuedOutgoingInvite.id===inviteId)queuedOutgoingInvite=null;
      setInfo(data.status==="rejected"?"Teman menolak undangan.":data.status==="expired"?"Undangan sudah kedaluwarsa.":"Undangan dibatalkan.");
