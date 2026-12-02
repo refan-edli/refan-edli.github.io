@@ -4014,9 +4014,31 @@ window.addEventListener("load",()=>{
   };update();disconnectTimer=setInterval(update,250);
  }
  let resignRequestInProgress=false;
+ function confirmOnlineResign(){
+  return new Promise(resolve=>{
+   const overlay=document.createElement("div");
+   overlay.style.cssText="position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;padding:22px;background:rgba(0,0,0,.72);";
+   const panel=document.createElement("div");
+   panel.style.cssText="width:min(340px,100%);padding:20px;border:1px solid rgba(132,202,236,.5);border-radius:16px;background:#241e25;color:#fff;box-shadow:0 12px 36px rgba(0,0,0,.5);text-align:center;";
+   const title=document.createElement("strong");title.textContent="Menyerah?";
+   title.style.cssText="display:block;font-size:17px;color:#d9efff;margin-bottom:9px;";
+   const message=document.createElement("p");message.textContent="Jika memilih Oke, lawan akan dinyatakan menang.";
+   message.style.cssText="margin:0 0 18px;font-size:13px;line-height:1.5;color:#e3dce3;";
+   const actions=document.createElement("div");actions.style.cssText="display:flex;gap:10px;";
+   const cancel=document.createElement("button");cancel.type="button";cancel.textContent="Batal";
+   const ok=document.createElement("button");ok.type="button";ok.textContent="Oke";
+   cancel.style.cssText="flex:1;min-height:42px;border:1px solid #66545d;border-radius:9px;background:#30262e;color:#fff;font-weight:700;";
+   ok.style.cssText="flex:1;min-height:42px;border:1px solid #79c5e8;border-radius:9px;background:#31556a;color:#fff;font-weight:700;";
+   const finish=value=>{overlay.remove();resolve(value);};
+   cancel.addEventListener("click",()=>finish(false),{once:true});
+   ok.addEventListener("click",()=>finish(true),{once:true});
+   overlay.addEventListener("click",event=>{if(event.target===overlay)finish(false);});
+   actions.append(cancel,ok);panel.append(title,message,actions);overlay.append(panel);document.body.append(overlay);
+  });
+ }
  async function requestOnlineResign(){
   if(!activeOnlineRoom||!currentRoomRef||resignRequestInProgress)return;
-  if(!window.confirm("Anda yakin ingin menyerah?\n\nJika memilih Oke, lawan akan dinyatakan menang."))return;
+  if(!(await confirmOnlineResign()))return;
   resignRequestInProgress=true;
   const backButton=document.getElementById("backToMenu");
   if(backButton)backButton.disabled=true;
