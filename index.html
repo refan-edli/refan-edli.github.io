@@ -1424,8 +1424,13 @@ function paintOnlineOutcomeFlags(title,reason){
  if(!loser||!winner)return;
  if(!document.getElementById("onlineOutcomeFlagStyle")){
   const style=document.createElement("style");style.id="onlineOutcomeFlagStyle";
-  style.textContent='.online-outcome-flag{position:absolute;z-index:30;left:50%;top:-7px;transform:translate(-50%,-100%);display:block;width:max-content;max-width:112px;padding:4px 8px;border-radius:14px;background:#d92735;color:#fff;font:800 10px/1.15 system-ui,sans-serif;box-shadow:0 2px 9px #0008;white-space:nowrap;pointer-events:none}.online-outcome-flag.is-winner{background:#78c92e;color:#14230b}.online-outcome-flag:after{content:"";position:absolute;left:50%;bottom:-5px;transform:translateX(-50%);border:5px solid transparent;border-bottom:0;border-top-color:inherit}';
+  style.textContent='.online-outcome-flag{position:absolute;z-index:30;left:50%;top:-7px;transform:translate(-50%,-100%);display:block;width:max-content;max-width:112px;padding:4px 8px;border-radius:14px;background:#d92735;color:#fff;font:800 10px/1.15 system-ui,sans-serif;box-shadow:0 2px 9px #0008;white-space:nowrap;pointer-events:none}.online-outcome-flag.is-winner{background:#78c92e;color:#14230b}.online-outcome-flag:after{content:"";position:absolute;left:50%;bottom:-5px;transform:translateX(-50%);border:5px solid transparent;border-bottom:0;border-top-color:inherit}.online-checkmate-confetti{position:absolute;inset:0;z-index:25;overflow:hidden;pointer-events:none}.online-checkmate-confetti i{position:absolute;top:-12px;width:7px;height:11px;border-radius:2px;background:#f5d66d;animation:onlineConfettiFall 1.8s ease-in forwards}.online-checkmate-confetti i:nth-child(3n){background:#8bd5ff}.online-checkmate-confetti i:nth-child(3n + 1){background:#f4f0e8}.online-checkmate-confetti i:nth-child(3n + 2){background:#a8d957}@keyframes onlineConfettiFall{to{transform:translateY(110%) rotate(520deg);opacity:0}}';
   document.head.appendChild(style);
+ }
+ if(title==="CHECKMATE"&&!board.querySelector(".online-checkmate-confetti")){
+  const layer=document.createElement("div");layer.className="online-checkmate-confetti";
+  for(let i=0;i<26;i++){const bit=document.createElement("i");bit.style.left=((i*37)%97)+"%";bit.style.animationDelay=((i%7)*45)+"ms";bit.style.transform="rotate("+(i*29%180)+"deg)";layer.appendChild(bit);}
+  board.appendChild(layer);setTimeout(()=>layer.remove(),2300);
  }
  const rows=game.board(),files="abcdefgh";
  for(let r=0;r<8;r++)for(let c=0;c<8;c++){
