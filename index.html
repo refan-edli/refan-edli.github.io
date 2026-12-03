@@ -4087,36 +4087,9 @@ window.addEventListener("load",()=>{
  }
  let resignRequestInProgress=false;
  function confirmOnlineResign(){
-  return new Promise(resolve=>{
-   const overlay=document.createElement("div");
-   overlay.style.cssText="position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:22px;background:rgba(0,0,0,.72);pointer-events:auto;touch-action:manipulation;";
-   const panel=document.createElement("div");
-   panel.style.cssText="position:relative;z-index:1;width:min(340px,100%);padding:20px;border:1px solid rgba(132,202,236,.5);border-radius:16px;background:#241e25;color:#fff;box-shadow:0 12px 36px rgba(0,0,0,.5);text-align:center;pointer-events:auto;";
-   const title=document.createElement("strong");title.textContent="Menyerah?";
-   title.style.cssText="display:block;font-size:17px;color:#d9efff;margin-bottom:9px;";
-   const message=document.createElement("p");message.textContent="Jika memilih Oke, lawan akan dinyatakan menang.";
-   message.style.cssText="margin:0 0 18px;font-size:13px;line-height:1.5;color:#e3dce3;";
-   const actions=document.createElement("div");actions.style.cssText="display:flex;gap:12px;width:100%;";
-   let settled=false;
-   const finish=value=>{if(settled)return;settled=true;overlay.remove();resolve(value);};
-   const makeButton=(label,value,primary)=>{
-    const button=document.createElement("button");
-    button.type="button";button.textContent=label;
-    button.style.cssText="appearance:none;-webkit-appearance:none;display:block;flex:1;min-width:0;min-height:48px;margin:0;padding:12px 8px;position:relative;z-index:5;opacity:1;visibility:visible;pointer-events:auto;touch-action:manipulation;user-select:none;-webkit-user-select:none;border:1px solid "+(primary?"#79c5e8":"#66545d")+";border-radius:9px;background:"+(primary?"#31556a":"#30262e")+";color:#fff;font:700 14px system-ui,sans-serif;cursor:pointer;";
-    const choose=event=>{if(event){event.preventDefault();event.stopPropagation();}finish(value);};
-    // Tangani langsung pada tombol: sentuhan, pointer/mouse, dan click keyboard.
-    button.addEventListener("pointerdown",choose,{passive:false});
-    button.addEventListener("touchstart",choose,{passive:false});
-    button.addEventListener("click",choose);
-    button.onclick=choose;
-    return button;
-   };
-   const cancel=makeButton("Batal",false,false);
-   const ok=makeButton("Oke",true,true);
-   overlay.addEventListener("click",event=>{if(event.target===overlay)finish(false);});
-   actions.append(cancel,ok);panel.append(title,message,actions);overlay.append(panel);
-   document.body.appendChild(overlay);
-  });
+  // Gunakan konfirmasi bawaan browser agar input tombol konsisten di iOS,
+  // Android, Windows, dan browser desktop tanpa bergantung pada event modal kustom.
+  return Promise.resolve(window.confirm("Menyerah?\n\nJika memilih Oke, lawan akan dinyatakan menang."));
  }
  async function requestOnlineResign(){
   if(!activeOnlineRoom||!currentRoomRef||resignRequestInProgress)return;
