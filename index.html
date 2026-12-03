@@ -4097,19 +4097,22 @@ window.addEventListener("load",()=>{
    const message=document.createElement("p");message.textContent="Jika memilih Oke, lawan akan dinyatakan menang.";
    message.style.cssText="margin:0 0 18px;font-size:13px;line-height:1.5;color:#e3dce3;";
    const actions=document.createElement("div");actions.style.cssText="display:flex;gap:12px;width:100%;";
-   const cancel=document.createElement("button");cancel.type="button";cancel.textContent="Batal";
-   const ok=document.createElement("button");ok.type="button";ok.textContent="Oke";
+   const cancel=document.createElement("button");cancel.type="button";cancel.textContent="Batal";cancel.dataset.resignChoice="cancel";
+   const ok=document.createElement("button");ok.type="button";ok.textContent="Oke";ok.dataset.resignChoice="confirm";
    cancel.style.cssText="flex:1;min-width:0;min-height:44px;position:relative;z-index:1;touch-action:manipulation;pointer-events:auto;border:1px solid #66545d;border-radius:9px;background:#30262e;color:#fff;font-weight:700;";
    ok.style.cssText="flex:1;min-width:0;min-height:44px;position:relative;z-index:1;touch-action:manipulation;pointer-events:auto;border:1px solid #79c5e8;border-radius:9px;background:#31556a;color:#fff;font-weight:700;";
    let settled=false;
    const finish=value=>{if(settled)return;settled=true;overlay.remove();resolve(value);};
-   const bindChoice=(button,value)=>{
-    const choose=event=>{event.preventDefault();event.stopPropagation();finish(value);};
-    button.addEventListener("pointerup",choose,{once:true});
-    button.addEventListener("click",choose,{once:true});
+   const handleChoice=event=>{
+    const button=event.target&&event.target.closest?event.target.closest("button[data-resign-choice]"):null;
+    if(!button||!overlay.contains(button))return;
+    event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();
+    finish(button.dataset.resignChoice==="confirm");
    };
-   bindChoice(cancel,false);
-   bindChoice(ok,true);
+   // Tangkap interaksi di overlay agar tidak bergantung pada click tombol yang bisa tertahan listener global.
+   overlay.addEventListener("pointerdown",handleChoice,true);
+   overlay.addEventListener("touchstart",handleChoice,{capture:true,passive:false});
+   overlay.addEventListener("click",handleChoice,true);
    overlay.addEventListener("click",event=>{if(event.target===overlay)finish(false);});
    actions.append(cancel,ok);panel.append(title,message,actions);overlay.append(panel);document.body.append(overlay);
   });
