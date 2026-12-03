@@ -5124,5 +5124,41 @@ body{width:100%;min-width:0}
 }
 </style>
 
+
+<style id="menuNavigationTapRecoveryStyles">
+#modeMenu .main-nav{z-index:2147483000!important;pointer-events:auto!important}
+#modeMenu .main-nav-item{pointer-events:auto!important;touch-action:manipulation}
+</style>
+<script id="menuNavigationTapRecovery">
+(function(){
+ "use strict";
+ document.addEventListener("click",function(event){
+  const nav=event.target.closest&&event.target.closest("#modeMenu .main-nav-item[data-menu-tab]");
+  if(nav){
+   event.preventDefault();
+   event.stopImmediatePropagation();
+   if(typeof window.showMenuTab==="function") window.showMenuTab(nav.dataset.menuTab);
+   return;
+  }
+  const choice=event.target.closest&&event.target.closest("#modeMenu .mode-choice[data-mode]");
+  if(!choice)return;
+  const mode=choice.dataset.mode;
+  if(!mode)return;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  if(mode==="computer"){
+   if(typeof window.updateComputerStats==="function")window.updateComputerStats();
+   if(typeof window.renderComputerLevels==="function")window.renderComputerLevels();
+   const menu=document.getElementById("modeMenu");
+   const setup=document.getElementById("computerSetup");
+   if(menu)menu.style.display="none";
+   if(setup)setup.style.display="flex";
+   return;
+  }
+  if(typeof window.openGameMode==="function")window.openGameMode(mode);
+ },true);
+})();
+</script>
+
 </body>
 </html>
