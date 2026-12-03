@@ -259,6 +259,16 @@ select{max-width:125px}
  -webkit-text-stroke:1.2px #211b19;
  text-shadow:0 1px 2px #e3d1b5;
 }
+.piece.shape-chesscom{font-family:"Arial Unicode MS","DejaVu Sans",sans-serif;font-weight:500;filter:drop-shadow(0 1px 0 rgba(0,0,0,.22))}
+.piece.shape-3d{font-family:"DejaVu Sans","Segoe UI Symbol",serif;text-shadow:0 1px 0 rgba(255,255,255,.35),0 3px 2px rgba(0,0,0,.42),1px 4px 3px rgba(0,0,0,.22)}
+.piece.shape-royal{font-family:Georgia,"Times New Roman",serif;font-weight:bold}
+.piece.shape-modern{font-family:system-ui,"Segoe UI Symbol",sans-serif;font-weight:600}
+.piece.shape-classic-serif{font-family:"Times New Roman",Georgia,serif}
+.piece.shape-bold{font-family:"DejaVu Sans",sans-serif;font-weight:bold;-webkit-text-stroke-width:1.7px}
+.piece.shape-soft{font-family:"Trebuchet MS","Segoe UI Symbol",sans-serif;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
+.piece.shape-compact{font-family:Arial,sans-serif;transform:scale(.9)}
+.piece.shape-elegant{font-family:Palatino,"Book Antiqua",serif;text-shadow:0 1px 2px rgba(0,0,0,.24)}
+.piece.shape-metal{font-family:"DejaVu Sans","Segoe UI Symbol",serif;text-shadow:0 1px 0 rgba(255,255,255,.5),0 2px 2px rgba(0,0,0,.38)}
 #board.pieces-marble .piece.white{color:#f2eadb;-webkit-text-fill-color:#f2eadb;-webkit-text-stroke:2px #fff;text-shadow:0 1px 2px #887d6d,1px 2px 3px #887d6d}
 #board.pieces-marble .piece.black{color:#45413f;-webkit-text-stroke:1.5px #171414;text-shadow:0 1px 2px #c9bca7}
 #board.pieces-neon .piece.white{color:#8be7ff;-webkit-text-fill-color:#8be7ff;-webkit-text-stroke:1.8px #e8fbff;text-shadow:0 0 5px rgba(80,218,255,.8),0 1px 2px #315d70}
@@ -1062,6 +1072,7 @@ body{
     <details class="settings-category">
      <summary><span><strong>Bidak</strong><small>Pilihan tampilan bidak catur</small></span></summary>
      <div class="settings-category-content">
+      <div class="settings-group"><label>BENTUK BIDAK · 10 PILIHAN</label><button id="openPieceShapeGallery" class="theme-gallery-open" type="button"><span><strong>Pilih Bentuk Bidak</strong><small id="pieceShapeCurrent">Klasik · Asli</small></span><span aria-hidden="true">›</span></button><div id="pieceShapePreview" class="settings-piece-preview" aria-label="Pratinjau bentuk bidak"><span>♔</span><span>♕</span><span>♖</span><span>♗</span><span>♘</span><span>♙</span></div></div>
       <div class="settings-group"><label>TEMA BIDAK · 100 PILIHAN</label><button id="openPieceThemeGallery" class="theme-gallery-open" type="button"><span><strong>Pilih Tema Bidak</strong><small id="pieceThemeCurrent">Klasik</small></span><span aria-hidden="true">›</span></button><select id="pieceTheme" class="theme-state-select" aria-hidden="true" tabindex="-1"><option value="classic">Klasik</option><option value="marble">Marmer</option><option value="neon">Neon</option></select><div id="pieceThemePreview" class="settings-piece-preview pieces-classic" aria-label="Pratinjau satu set bidak"><span class="piece-preview-white">♔</span><span class="piece-preview-white">♕</span><span class="piece-preview-white">♖</span><span class="piece-preview-white">♗</span><span class="piece-preview-white">♘</span><span class="piece-preview-white">♙</span><span class="piece-preview-black">♚</span><span class="piece-preview-black">♛</span><span class="piece-preview-black">♜</span><span class="piece-preview-black">♝</span><span class="piece-preview-black">♞</span><span class="piece-preview-black">♟</span></div></div>
      </div>
     </details>
@@ -1161,6 +1172,7 @@ body{
     </div>
    </section>
    <section id="menuBoardThemes" class="menu-page theme-gallery-page"><div class="theme-gallery-header"><button class="theme-gallery-back" type="button" aria-label="Kembali ke Pengaturan">‹</button><div><strong>100 Tema Papan</strong><small>Pilih warna papan yang kamu suka</small></div></div><input id="boardThemeSearch" class="theme-gallery-search" type="search" placeholder="Cari tema papan..." aria-label="Cari tema papan"><div class="theme-gallery-search-meta"><small id="boardThemeResultCount" role="status" aria-live="polite">Memuat tema…</small><button id="boardThemeClearSearch" type="button">Hapus pencarian</button></div><div class="menu-gallery-tools"><select id="boardThemeSort" aria-label="Urutan tema"><option value="default">Urutan awal</option><option value="az">Nama A–Z</option><option value="za">Nama Z–A</option></select><button id="boardThemeRandom" type="button">Acak tema</button></div><div id="boardThemeGalleryGrid" class="theme-gallery-grid" aria-label="Daftar 100 tema papan"></div></section>
+   <section id="menuPieceShapes" class="menu-page theme-gallery-page"><div class="theme-gallery-header"><button class="theme-gallery-back" type="button" aria-label="Kembali ke Pengaturan">‹</button><div><strong>10 Bentuk Bidak</strong><small>Pilih gaya tampilan bentuk bidak catur</small></div></div><div id="pieceShapeGalleryGrid" class="theme-gallery-grid" aria-label="Daftar 10 bentuk bidak"></div></section>
    <section id="menuPieceThemes" class="menu-page theme-gallery-page"><div class="theme-gallery-header"><button class="theme-gallery-back" type="button" aria-label="Kembali ke Pengaturan">‹</button><div><strong>100 Tema Bidak</strong><small>Pilih gaya warna bidak catur</small></div></div><input id="pieceThemeSearch" class="theme-gallery-search" type="search" placeholder="Cari tema bidak..." aria-label="Cari tema bidak"><div class="theme-gallery-search-meta"><small id="pieceThemeResultCount" role="status" aria-live="polite">Memuat tema…</small><button id="pieceThemeClearSearch" type="button">Hapus pencarian</button></div><div class="menu-gallery-tools"><select id="pieceThemeSort" aria-label="Urutan tema"><option value="default">Urutan awal</option><option value="az">Nama A–Z</option><option value="za">Nama Z–A</option></select><button id="pieceThemeRandom" type="button">Acak tema</button></div><div id="pieceThemeGalleryGrid" class="theme-gallery-grid" aria-label="Daftar 100 tema bidak"></div></section>
   </div>
   <nav class="main-nav" aria-label="Navigasi utama">
@@ -1344,6 +1356,9 @@ const resumeSavedGameBtn = document.getElementById("resumeSavedGame");
 const SAVE_KEY = "aiChessCompanionSavedGameV1";
 const THEME_KEY = "aiChessCompanionBoardThemeV1";
 const PIECE_THEME_KEY = "aiChessCompanionPieceThemeV1";
+const PIECE_SHAPE_KEY = "aiChessCompanionPieceShapeV1";
+const pieceShapeCatalog=[{id:"classic",name:"Klasik · Asli"},{id:"chesscom",name:"Chess.com"},{id:"3d",name:"3D"},{id:"royal",name:"Royal"},{id:"modern",name:"Modern"},{id:"classic-serif",name:"Classic Serif"},{id:"bold",name:"Bold"},{id:"soft",name:"Soft"},{id:"compact",name:"Compact"},{id:"elegant",name:"Elegant"}];
+let pieceShape="classic";
 const PUZZLE_STATS_KEY = "aiChessCompanionPuzzleStatsV1";
 const SOUND_KEY = "aiChessCompanionSoundEnabledV1";
 const SOUND_CATEGORIES_KEY = "aiChessCompanionSoundCategoriesV1";
@@ -1833,6 +1848,24 @@ function applyBoardTheme(theme){
  try{localStorage.setItem(THEME_KEY,item.id);}catch(error){}
  updateThemeGallerySelection("board",item.id);
 }
+function applyPieceShape(shape){
+ const item=pieceShapeCatalog.find(entry=>entry.id===shape)||pieceShapeCatalog[0];pieceShape=item.id;
+ try{localStorage.setItem(PIECE_SHAPE_KEY,item.id);}catch(error){}
+ const label=document.getElementById("pieceShapeCurrent");if(label)label.textContent=item.name;
+ const preview=document.getElementById("pieceShapePreview");if(preview)preview.querySelectorAll("span").forEach(piece=>piece.className="shape-"+item.id);
+ if(boardEl)boardEl.querySelectorAll(".piece").forEach(piece=>{piece.classList.remove(...pieceShapeCatalog.map(entry=>"shape-"+entry.id));piece.classList.add("shape-"+item.id);});
+ const grid=document.getElementById("pieceShapeGalleryGrid");if(grid)grid.querySelectorAll(".theme-choice").forEach(card=>{const active=card.dataset.shapeId===item.id;card.classList.toggle("selected",active);card.setAttribute("aria-pressed",String(active));});
+}
+function buildPieceShapeGallery(){
+ const grid=document.getElementById("pieceShapeGalleryGrid");if(!grid||grid.dataset.built==="true")return;
+ const fragment=document.createDocumentFragment();pieceShapeCatalog.forEach(item=>{
+  const card=document.createElement("button");card.type="button";card.className="theme-choice";card.dataset.shapeId=item.id;
+  const preview=document.createElement("span");preview.className="theme-piece-swatch";
+  ["♔","♕","♖","♗","♘","♙","♚","♛","♜","♝","♞","♟"].forEach((symbol,index)=>{const piece=document.createElement("span");piece.className="theme-piece-symbol "+(index<6?"white":"black")+" shape-"+item.id;piece.textContent=symbol;preview.appendChild(piece);});
+  const name=document.createElement("span");name.className="theme-choice-name";name.textContent=item.name;card.append(preview,name);card.addEventListener("click",()=>{applyPieceShape(item.id);renderBoard();});fragment.appendChild(card);
+ });grid.appendChild(fragment);grid.dataset.built="true";applyPieceShape(pieceShape);
+}
+function openPieceShapeGallery(){buildPieceShapeGallery();showMenuTab("menuPieceShapes");document.body.classList.add("theme-gallery-open");}
 function applyPieceTheme(theme){
  const item=pieceThemeCatalog.find(entry=>entry.id===theme)||pieceThemeCatalog[0];
  boardEl.classList.remove("pieces-classic","pieces-marble","pieces-neon","pieces-custom");
@@ -2016,6 +2049,7 @@ boardTheme.addEventListener("change",()=>applyBoardTheme(boardTheme.value));
 document.getElementById("pieceTheme").addEventListener("change",()=>applyPieceTheme(document.getElementById("pieceTheme").value));
 document.getElementById("openBoardThemeGallery").addEventListener("click",()=>openThemeGallery("board"));
 document.getElementById("openPieceThemeGallery").addEventListener("click",()=>openThemeGallery("piece"));
+document.getElementById("openPieceShapeGallery").addEventListener("click",openPieceShapeGallery);
 document.querySelectorAll(".theme-gallery-back").forEach(button=>button.addEventListener("click",closeThemeGallery));
 animationSpeedEl.addEventListener("change",()=>applyAnimationSpeed(animationSpeedEl.value));
 coordinatesToggle.addEventListener("click",()=>applyCoordinates(coordinatesToggle.getAttribute("aria-pressed")!=="true"));
@@ -2272,7 +2306,7 @@ function renderBoard(){
 
    if(piece){
     const span = document.createElement("span");
-    span.className = "piece "+(piece.color==="w"?"white":"black");
+    span.className = "piece "+(piece.color==="w"?"white":"black")+" shape-"+pieceShape;
     span.textContent = symbols[
      piece.color==="w" ? piece.type.toUpperCase() : piece.type
     ];
@@ -3282,7 +3316,7 @@ document.getElementById("startComputer").addEventListener("click",()=>{
 });
 resumeSavedGameBtn.addEventListener("click",restoreSavedGame);
 syncSoundCategoryButtons();
-try{applyBoardTheme(localStorage.getItem(THEME_KEY)||"classic");applyPieceTheme(localStorage.getItem(PIECE_THEME_KEY)||"classic");applyAnimationSpeed(localStorage.getItem(ANIMATION_SPEED_KEY)||"normal");applyCoordinates(localStorage.getItem(COORDINATES_KEY)!=="off");boardOrientationEl.value=["auto","white","black"].includes(localStorage.getItem(BOARD_ORIENTATION_KEY))?localStorage.getItem(BOARD_ORIENTATION_KEY):"auto";}catch(error){applyBoardTheme("classic");applyPieceTheme("classic");applyAnimationSpeed("normal");applyCoordinates(true);boardOrientationEl.value="auto";}
+try{pieceShape=localStorage.getItem(PIECE_SHAPE_KEY)||"classic";if(!pieceShapeCatalog.some(item=>item.id===pieceShape))pieceShape="classic";applyPieceShape(pieceShape);applyBoardTheme(localStorage.getItem(THEME_KEY)||"classic");applyPieceTheme(localStorage.getItem(PIECE_THEME_KEY)||"classic");applyAnimationSpeed(localStorage.getItem(ANIMATION_SPEED_KEY)||"normal");applyCoordinates(localStorage.getItem(COORDINATES_KEY)!=="off");boardOrientationEl.value=["auto","white","black"].includes(localStorage.getItem(BOARD_ORIENTATION_KEY))?localStorage.getItem(BOARD_ORIENTATION_KEY):"auto";}catch(error){pieceShape="classic";applyPieceShape("classic");applyBoardTheme("classic");applyPieceTheme("classic");applyAnimationSpeed("normal");applyCoordinates(true);boardOrientationEl.value="auto";}
 updateResumeButton();
 window.addEventListener("pagehide",()=>{
  if(clockEnabled&&!clockPaused&&!clockFlagged)tickClock();
