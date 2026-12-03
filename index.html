@@ -4450,12 +4450,12 @@ window.addEventListener("load",()=>{
    seenIncomingInviteIds.add(snap.key);
    // Undangan tetap tersedia sampai diterima, ditolak, atau dibatalkan.
    showInviteToast({...data,id:snap.key});
-  });
+  },error=>setInfo("Undangan masuk gagal dimuat: "+(error.message||"periksa izin Firebase friendInvites.")));
   incomingInvitesRef.on("child_changed",snap=>{
    const data=snap.val();
    if(activeInvite&&activeInvite.id===snap.key&&data&&data.status!=="pending"){activeInvite=null;hideInviteToast();return;}
    if(data&&data.status!=="pending")queuedIncomingInvites=queuedIncomingInvites.filter(item=>item.id!==snap.key);
-  });
+  },error=>setInfo("Pembaruan undangan gagal diterima: "+(error.message||"periksa koneksi Firebase.")));
  }
  function renderInviteFriendList(friends){
   if(!friendListEl)return;
@@ -4485,7 +4485,7 @@ window.addEventListener("load",()=>{
  if(friendListEl){friendListEl.addEventListener("click",event=>{
   const button=event.target.closest("[data-invite-uid]");if(!button)return;
   createRoomAndInvite(button.dataset.inviteUid,button.dataset.inviteName||"Teman");
- });friendListEl.addEventListener("pointerdown",refreshInviteFriendList);}
+ });}
  async function createRoomAndInvite(target,targetName){
    target=target||(friendSelect&&friendSelect.value);
    if(!target){setInfo("Pilih teman dari daftar pertemanan terlebih dahulu.");return;}
