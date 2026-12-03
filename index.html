@@ -5213,7 +5213,31 @@ body{width:100%;min-width:0}
    document.getElementById("computerSetup").style.display="none";
    modeEl.value=mode;app.classList.add("active");
    modeEl.dispatchEvent(new Event("change",{bubbles:true}));
-  }catch(error){console.error("Gagal membuka mode:",error);alert("Menu belum dapat dibuka. Muat ulang halaman lalu coba lagi.");}
+  }catch(error){
+   console.error("Gagal membuka mode:",error);
+   const menu=document.getElementById("modeMenu");
+   const setup=document.getElementById("computerSetup");
+   const app=document.querySelector(".app");
+   if(mode==="computer"){
+    try{if(menu)menu.style.display="none";if(setup)setup.style.display="flex";if(typeof window.renderComputerLevels==="function")window.renderComputerLevels();return;}catch(recoveryError){console.error("Pemulihan menu komputer:",recoveryError);}
+   }else if(app){
+    try{
+     const modeEl=document.getElementById("mode");
+     if(modeEl)modeEl.value=mode;
+     if(menu)menu.style.display="none";
+     if(setup)setup.style.display="none";
+     app.classList.add("active");
+     if(modeEl)try{modeEl.dispatchEvent(new Event("change",{bubbles:true}));}catch(changeError){console.error("Pengaturan mode:",changeError);}
+     const picker=document.querySelector(".side-picker");
+     if(picker)picker.style.display=mode==="analysis"?"flex":"none";
+     try{if(typeof window.syncSideColorButtons==="function")window.syncSideColorButtons();}catch(e){console.warn(e);}
+     try{if(typeof window.renderBoard==="function")window.renderBoard();}catch(renderError){console.error("Papan belum berhasil dirender:",renderError);}
+     try{if(typeof window.updatePlayerProfile==="function")window.updatePlayerProfile();}catch(e){console.warn(e);}
+     return;
+    }catch(recoveryError){console.error("Pemulihan halaman catur:",recoveryError);}
+   }
+   alert("Menu belum dapat dibuka. Coba muat ulang halaman.");
+  }
  },true);
 })();
 </script>
