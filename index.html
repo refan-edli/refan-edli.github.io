@@ -4059,15 +4059,16 @@ window.addEventListener("load",()=>{
   if(!ref||!wasHeld)return;
   try{await ref.transaction(lock=>lock&&lock.sessionId===multiplayerSessionId?null:undefined);}catch(e){}
  }
- window.onlineCanControlClock=()=>!activeOnlineRoom||onlineColor==="w";
+ function isOnlineRoomHost(){return !!(activeOnlineRoom&&auth&&auth.currentUser&&activeOnlineRoom.data&&activeOnlineRoom.data.hostUid===auth.currentUser.uid);}
+ window.onlineCanControlClock=()=>!activeOnlineRoom||isOnlineRoomHost();
  window.onlineStartClock=()=>{
-  if(!activeOnlineRoom||onlineColor!=="w"||!currentRoomRef||!clockPaused||clockFlagged)return;
+  if(!activeOnlineRoom||!isOnlineRoomHost()||!currentRoomRef||!clockPaused||clockFlagged)return;
   const minutes=Number(clockPreset.value)||10,initialMs=minutes*60000;
   currentRoomRef.update({clock:{enabled:true,initialMs,remaining:{w:initialMs,b:initialMs},active:"w",running:true,startedAt:firebase.database.ServerValue.TIMESTAMP,updatedAt:firebase.database.ServerValue.TIMESTAMP,loser:null}})
    .catch(error=>{statusEl.textContent="Jam belum dapat dimulai: "+error.message;});
  };
  window.onlineSetClockPreset=value=>{
-  if(!activeOnlineRoom||onlineColor!=="w"||!currentRoomRef)return;
+  if(!activeOnlineRoom||!isOnlineRoomHost()||!currentRoomRef)return;
   const minutes=Number(value);
   if(![3,5,10,15].includes(minutes))return;
   if(!clockPaused||clockFlagged){applyOnlineClock(activeOnlineRoom.data.clock);return;}
@@ -4188,10 +4189,15 @@ window.addEventListener("load",()=>{
   const roomRef=currentRoomRef,roomCode=activeOnlineRoom.code;
   const loser=onlineColor,winner=loser==="w"?"b":"w";
   const result={reason:"resign",loser,winner,endedAt:Date.now()};
+  const frozenRemaining={w:clockRemaining.w,b:clockRemaining.b};
+  if(!clockPaused&&!clockFlagged&&clockLastTick){frozenRemaining[clockActiveColor]=Math.max(0,frozenRemaining[clockActiveColor]-(Date.now()-clockLastTick));}
+  clockRemaining=frozenRemaining;
+  stopClock();
+  const frozenClock={...(activeOnlineRoom.data?.clock||{}),enabled:true,initialMs:clockInitialMs,remaining:frozenRemaining,active:clockActiveColor,running:false,startedAt:0,updatedAt:firebase.database.ServerValue.TIMESTAMP,loser:null};
   statusEl.className="status";
   statusEl.textContent="Memproses penyerahan…";
   try{
-   await roomRef.update({status:"finished",result:result,updatedAt:firebase.database.ServerValue.TIMESTAMP});
+   await roomRef.update({status:"finished",result:result,clock:frozenClock,updatedAt:firebase.database.ServerValue.TIMESTAMP});
    if(activeOnlineRoom&&activeOnlineRoom.code===roomCode)activeOnlineRoom.data={...(activeOnlineRoom.data||{}),status:"finished",result:result};
    const winnerText=winner==="w"?"WHITE WINS":"BLACK WINS";
    statusEl.className="status is-ended";
@@ -4294,21 +4300,22 @@ window.addEventListener("load",()=>{
   document.getElementById("onlineGuestCaption").textContent=data.guestUid?(data.guestReady?"Sudah siap":"Penerima undangan"):"Menunggu penerima undangan";
  }
  async function markGuestReady(){
-  if(!activeOnlineRoom||onlineColor!=="b"||!currentRoomRef)return;
+  if(!activeOnlineRoom||!auth.currentUser||activeOnlineRoom.data?.guestUid!==auth.currentUser.uid||!currentRoomRef)return;
   try{const tx=await currentRoomRef.transaction(room=>{if(!room||room.guestUid!==auth.currentUser.uid||room.status!=="waiting_ready")return;return {...room,guestReady:true,guestReadyAt:Date.now(),updatedAt:Date.now()};});if(!tx.committed)throw new Error("Room sudah berubah atau tidak lagi menunggu kesiapan.");}
   catch(e){setInfo("Status siap belum tersimpan: "+e.message);}
  }
  async function hostStartMatch(){
-  if(!activeOnlineRoom||onlineColor!=="w"||!currentRoomRef)return;
+  if(!activeOnlineRoom||!isOnlineRoomHost()||!currentRoomRef)return;
   try{
+   const hostColor=Math.random()<0.5?"w":"b",guestColor=hostColor==="w"?"b":"w";
    const tx=await currentRoomRef.transaction(room=>{
     if(!room||room.hostUid!==auth.currentUser.uid||room.status!=="waiting_ready"||room.guestReady!==true)return;
-    return {...room,status:"playing",startedAt:Date.now(),updatedAt:Date.now()};
+    return {...room,status:"playing",colors:{host:hostColor,guest:guestColor},startedAt:Date.now(),updatedAt:Date.now()};
    });
    if(!tx.committed)throw new Error("Tunggu sampai pemain kedua menekan Siap.");
    const startedRoom=tx.snapshot.val();
    if(startedRoom&&startedRoom.status==="playing"&&!onlineGameStarted){
-    startOnlineGame(activeOnlineRoom.code,"w",startedRoom);
+    startOnlineGame(activeOnlineRoom.code,startedRoom.colors?.host||"w",startedRoom);
    }
    setInfo("Pertandingan dimulai. Menghubungkan kedua pemain ke papan catur…");
   }catch(e){setInfo("Pertandingan belum bisa dimulai: "+e.message);}
@@ -4329,7 +4336,9 @@ window.addEventListener("load",()=>{
     // pada perangkat yang belum selesai menginisialisasi pertandingan.
     copyBtn.style.display="none";
     clearRoomJoinCountdown();
-    if(!onlineGameStarted)startOnlineGame(roomCode,color,data);
+    const resolvedColor=data.hostUid===auth.currentUser?.uid?(data.colors?.host||color):data.guestUid===auth.currentUser?.uid?(data.colors?.guest||color):color;
+    onlineColor=resolvedColor;
+    if(!onlineGameStarted)startOnlineGame(roomCode,resolvedColor,data);
     if(activeOnlineRoom)activeOnlineRoom.data=data;
     if(data.clock)applyOnlineClock(data.clock);
     if(data.fen&&game.fen()!==data.fen){
@@ -4354,9 +4363,11 @@ window.addEventListener("load",()=>{
    if(data.status==="playing"){
     copyBtn.style.display="none";
     clearRoomJoinCountdown();
+    const resolvedColor=data.hostUid===auth.currentUser?.uid?(data.colors?.host||color):data.guestUid===auth.currentUser?.uid?(data.colors?.guest||color):color;
+    onlineColor=resolvedColor;
     if(!onlineGameStarted){
      if(!multiplayerLockHeld)await claimMultiplayerLock(auth.currentUser);
-     if(!onlineGameStarted)startOnlineGame(roomCode,color,data);
+     if(!onlineGameStarted)startOnlineGame(roomCode,resolvedColor,data);
     }
     if(activeOnlineRoom)activeOnlineRoom.data=data;
     if(data.clock)applyOnlineClock(data.clock);
@@ -4660,7 +4671,7 @@ window.addEventListener("load",()=>{
   }
   
   async function resendInviteFromLobby(){
-   if(!lastRoomInviteTarget||!activeOnlineRoom||onlineColor!=="w"||!currentRoomRef||lobbyInvitePending)return;
+   if(!lastRoomInviteTarget||!activeOnlineRoom||!isOnlineRoomHost()||!currentRoomRef||lobbyInvitePending)return;
    const target=lastRoomInviteTarget,roomCode=activeOnlineRoom.code,button=document.getElementById("onlineLobbyInviteButton");
    try{
     lobbyInvitePending=true;if(button){button.textContent="✓";button.disabled=true;}
