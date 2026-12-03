@@ -1544,6 +1544,7 @@ function applyPieceShape(id){
  const preview=document.getElementById("pieceShapeSettingsPreview");if(preview){preview.innerHTML="";["k","q","r","b","n","p"].forEach(t=>preview.appendChild(makePieceVisual(t,"w")));}
  document.querySelectorAll("#board .piece").forEach(el=>{if(el.dataset.pieceType)el.replaceWith(makePieceVisual(el.dataset.pieceType,el.classList.contains("white")?"w":"b"));});
  document.querySelectorAll("#pieceShapeGalleryGrid .piece-shape-choice").forEach(el=>{el.classList.toggle("selected",el.dataset.shapeId===item.id);el.setAttribute("aria-pressed",String(el.dataset.shapeId===item.id));});
+ if(typeof updateGameExtras==="function")updateGameExtras();
 }
 function buildPieceShapeGallery(){
  const grid=document.getElementById("pieceShapeGalleryGrid");if(!grid||grid.dataset.built)return;
