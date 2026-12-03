@@ -4924,25 +4924,20 @@ body{
 @media(max-width:420px){#onlineFriendInviteToast{align-items:flex-start}.invite-toast-actions{flex-direction:column}}
 </style>
 <style id="multiplayer-two-player-board-polish">
-/* Penyesuaian khusus 2 Players dan Online Multiplayer */
+/* Papan dibuat selebar ruang layar; jam tetap berada setelah papan dan halaman dapat digulir. */
 .app.two-player-mode,.app.online-match{width:calc(100% + 8px);max-width:528px;margin-left:-4px;margin-right:-4px}
-.app.two-player-mode .board-wrap,.app.online-match .board-wrap{width:min(100%,calc(100svh - 340px));max-width:100%}
+.app.two-player-mode .board-wrap,.app.online-match .board-wrap{width:100%;max-width:100%;margin-left:auto;margin-right:auto}
 .app.two-player-mode #board,.app.online-match #board{width:100%}
 .app.two-player-mode .piece,.app.online-match .piece{font-size:clamp(29px,8.8vw,53px)}
 .app.two-player-mode .player-profile,.app.online-match .player-profile{margin-bottom:6px;padding:7px 10px}
 .app.two-player-mode .captured-row,.app.online-match .captured-row{min-height:18px;margin-top:1px;margin-bottom:2px}
-.app.two-player-mode .clock-panel,.app.online-match .clock-panel{margin-top:5px;padding:8px}
+.app.two-player-mode .clock-panel,.app.online-match .clock-panel{margin-top:7px;padding:8px}
 .app.two-player-mode .clock-card,.app.online-match .clock-card{padding:6px 8px}
 .app.two-player-mode .clock-card strong,.app.online-match .clock-card strong{font-size:19px}
 #board.pieces-chesscom .piece.white{color:#f1f1eb;-webkit-text-fill-color:#f1f1eb;-webkit-text-stroke:1.8px #777d83;text-shadow:0 1px 1px #555b60,1px 2px 2px rgba(30,35,40,.55)}
 #board.pieces-chesscom .piece.black{color:#56595e;-webkit-text-fill-color:#56595e;-webkit-text-stroke:1.4px #202328;text-shadow:0 1px 1px rgba(245,245,240,.42),1px 2px 2px rgba(0,0,0,.38)}
 #pieceThemePreview.pieces-chesscom .piece-preview-white{color:#f1f1eb;-webkit-text-stroke:1.4px #777d83;text-shadow:0 1px 2px #555b60}
 #pieceThemePreview.pieces-chesscom .piece-preview-black{color:#56595e;-webkit-text-stroke:1.2px #202328;text-shadow:0 1px 2px rgba(245,245,240,.35)}
-@media(max-height:720px){
- .app.two-player-mode .board-wrap,.app.online-match .board-wrap{width:min(100%,calc(100svh - 320px))}
- .app.two-player-mode .header,.app.online-match .header{margin-bottom:9px}
- .app.two-player-mode .clock-panel,.app.online-match .clock-panel{padding:6px;margin-top:4px}
-}
 @media(max-width:380px){
  .app.two-player-mode,.app.online-match{width:calc(100% + 6px);margin-left:-3px;margin-right:-3px}
  .app.two-player-mode .piece,.app.online-match .piece{font-size:clamp(27px,8.6vw,45px)}
