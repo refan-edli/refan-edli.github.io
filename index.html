@@ -4208,7 +4208,19 @@ window.addEventListener("load",()=>{
   }
  }
  window.onlineRequestResign=requestOnlineResign;
- const boardFlagObserver=new MutationObserver(()=>paintResignFlag()),boardForFlags=document.getElementById("board");
+ const boardFlagObserver=new MutationObserver(records=>{
+  // Abaikan perubahan yang dibuat oleh penanda hasil itu sendiri.
+  // Tanpa filter ini, observer menghapus lalu memasang ulang penanda terus-menerus
+  // sehingga browser kedua pemain dapat membeku setelah hasil pertandingan masuk.
+  const onlyOutcomeFlagChanges=records.length>0&&records.every(record=>{
+   const changed=[...record.addedNodes,...record.removedNodes];
+   return changed.length>0&&changed.every(node=>node.nodeType===1&&(
+    node.matches(".online-outcome-flag,.king-resign-flag,.online-checkmate-confetti")||
+    !!node.querySelector?.(".online-outcome-flag,.king-resign-flag,.online-checkmate-confetti")
+   ));
+  });
+  if(!onlyOutcomeFlagChanges)paintResignFlag();
+ }),boardForFlags=document.getElementById("board");
  if(boardForFlags)boardFlagObserver.observe(boardForFlags,{childList:true,subtree:true});
  document.addEventListener("click",event=>{const back=event.target&&event.target.closest?event.target.closest("#backToMenu"):null;if(!back||!activeOnlineRoom||activeOnlineRoom.data?.status!=="playing")return;event.preventDefault();event.stopImmediatePropagation();requestOnlineResign();},true);
  async function detachRoom(){
