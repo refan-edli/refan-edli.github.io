@@ -3370,7 +3370,12 @@ document.getElementById("backToMenu").addEventListener("click",()=>{
 <script>
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./service-worker.js").catch(error => {
+    navigator.serviceWorker.register("./service-worker.js", { updateViaCache: "none" }).then(registration => {
+      // Periksa pembaruan setiap kali aplikasi dibuka agar Safari tidak tertahan di cache lama.
+      return registration.update().catch(error => {
+        console.warn("Pemeriksaan pembaruan PWA dilewati:", error);
+      });
+    }).catch(error => {
       console.warn("PWA service worker tidak dapat dipasang:", error);
     });
   });
