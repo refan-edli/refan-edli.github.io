@@ -4089,7 +4089,7 @@ window.addEventListener("load",()=>{
   const initial=Number(data.initialMs)||Number(clockPreset.value||10)*60000;
   clockEnabled=true;clockInitialMs=initial;
   clockPreset.value=String(Math.round(initial/60000));
-  clockPreset.disabled=onlineColor!=="w"||!!data.running||!!data.loser;
+  clockPreset.disabled=(activeOnlineRoom?!isOnlineRoomHost():false)||!!data.running||!!data.loser;
   if(data.remaining&&Number.isFinite(Number(data.remaining.w))&&Number.isFinite(Number(data.remaining.b))){
    clockRemaining={w:Math.max(0,Number(data.remaining.w)),b:Math.max(0,Number(data.remaining.b))};
   }else{
@@ -4265,7 +4265,7 @@ window.addEventListener("load",()=>{
   // Mode 2 Players defaults to White orientation; online must follow each player color.
   orientation=color==="b"?"b":"w";
   clockEnabled=true;
-  clockPreset.disabled=color!=="w";
+  clockPreset.disabled=!isOnlineRoomHost();
   applyOnlineClock(roomData.clock);
   statusEl.textContent=roomData.clock&&roomData.clock.running
    ?"Online Multiplayer · Room "+roomCode+" · Kamu bermain sebagai "+(color==="w"?"Putih":"Hitam")+"."
