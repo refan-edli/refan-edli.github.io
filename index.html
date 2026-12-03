@@ -4527,6 +4527,9 @@ window.addEventListener("load",()=>{
    seenIncomingInviteIds.add(snap.key);
    // Undangan tetap tersedia sampai diterima, ditolak, atau dibatalkan.
    showInviteToast({...data,id:snap.key});
+  },error=>{
+   console.error("Gagal membaca undangan teman:",error);
+   setInfo(playerError(error,"Undangan teman tidak dapat dimuat. Periksa izin Firebase dan koneksi internet."));
   });
   incomingInvitesRef.on("child_changed",snap=>{
    const data=snap.val();
@@ -4560,8 +4563,14 @@ window.addEventListener("load",()=>{
   renderInviteFriendList(unique);
  }
  if(friendListEl){friendListEl.addEventListener("click",event=>{
-  const button=event.target.closest("[data-invite-uid]");if(!button)return;
-  createRoomAndInvite(button.dataset.inviteUid,button.dataset.inviteName||"Teman");
+  const target=event.target;
+  const button=target&&typeof target.closest==="function"?target.closest("button[data-invite-uid]"):null;
+  if(!button||button.disabled)return;
+  event.preventDefault();
+  const uid=button.getAttribute("data-invite-uid");
+  const name=button.getAttribute("data-invite-name")||"Teman";
+  if(!uid)return;
+  createRoomAndInvite(uid,name);
  });}
  async function createRoomAndInvite(target,targetName){
    target=target||(friendSelect&&friendSelect.value);
@@ -4578,6 +4587,8 @@ window.addEventListener("load",()=>{
     const inviteId=db.ref("friendInvites/"+target).push().key;
     const inviteRef=db.ref("friendInvites/"+target+"/"+inviteId);
     await inviteRef.set({fromUid:user.uid,toUid:target,fromUsername:profile.username||"Teman",toUsername:targetName||"Teman",roomCode,status:"pending",createdAt:Date.now()});
+    const savedInvite=(await inviteRef.once("value")).val();
+    if(!savedInvite||savedInvite.status!=="pending"||savedInvite.roomCode!==roomCode)throw new Error("Undangan tidak tersimpan dengan benar. Periksa aturan akses Firebase friendInvites.");
     outgoingInviteByUid[target]={id:inviteId,roomCode,status:"pending"};
     inviteStatusByUid[target]="pending";renderInviteFriendList(inviteFriendCache);
     if(outgoingInviteRef)outgoingInviteRef.off();
