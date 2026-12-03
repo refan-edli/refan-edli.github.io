@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#17131a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="AI Chess">
@@ -15,7 +15,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
-<script src="./chess-0.10.3.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
 
 <style>
 /* ANIMASI PEMBUKA */
@@ -188,11 +188,6 @@ select{max-width:125px}
 #board.theme-walnut .dark .coord{color:#fff0dc}
 .board-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:8px;margin-top:10px}
 .board-options.single-option{grid-template-columns:minmax(0,1fr)}
-.side-picker{height:40px}
-.side-color-buttons{display:flex;align-items:stretch;gap:8px;width:100%;height:40px}
-.side-color-button{flex:1;min-width:0;height:40px;padding:0 8px;border:1px solid rgba(137,207,239,.42);border-radius:9px;background:#30262e;color:#f4edf1;font-size:13px;font-weight:700;box-shadow:inset 0 1px 0 rgba(225,246,255,.06);transition:background .2s,border-color .2s,box-shadow .2s}
-.side-color-button.active{background:linear-gradient(135deg,#354a5a,#27333d);border-color:#89cfef;color:#e4f5ff;box-shadow:0 0 10px rgba(72,166,211,.24),inset 0 1px 0 rgba(225,246,255,.12)}
-.app .side-picker select{display:none}
 .game-tools,.side-picker{display:flex;align-items:stretch;justify-content:stretch;min-width:0;width:100%;height:40px;margin:0;padding:0;background:transparent;border:0}
 .game-tools label{display:none}
 .app .game-tools select,.app .side-picker select{display:block;width:100%;min-width:0;max-width:none;height:40px;min-height:40px;box-sizing:border-box;margin:0;padding:0 24px 0 9px;border:1px solid rgba(137,207,239,.52);border-radius:9px;background:#30262e;color:#fff;font-size:13px;line-height:normal;text-align:center;text-align-last:center;box-shadow:inset 0 1px 0 rgba(225,246,255,.07),0 0 9px rgba(72,166,211,.12);vertical-align:top;transition:border-color .2s ease,box-shadow .2s ease,background-color .2s ease,transform .2s ease}
@@ -889,37 +884,6 @@ body{
 .main-nav{position:fixed!important}
 </style>
 
-<style id="all-device-responsive">
-/* Tata letak adaptif untuk HP, tablet, laptop, dan desktop */
-html,body{width:100%;max-width:100%;min-width:0}
-body{padding:clamp(8px,2vw,24px);padding-bottom:calc(92px + env(safe-area-inset-bottom))}
-.app{width:100%;max-width:900px;margin-left:auto;margin-right:auto;min-width:0}
-#modeMenu,#computerSetup{width:100%;max-width:760px;margin-left:auto;margin-right:auto}
-.board-wrap{width:100%;max-width:680px;margin-left:auto;margin-right:auto}
-#board{width:100%;height:auto}
-img,video,canvas,svg{max-width:100%}
-input,select,textarea,button{max-width:100%;min-width:0}
-.header,.header-left,.header-right,.board-options,.clock-readouts,.setup-actions{min-width:0}
-@media(min-width:700px){
- body{padding:clamp(18px,3vw,36px);padding-bottom:36px}
- .app{max-width:900px}
- #modeMenu,#computerSetup{max-width:760px}
- .app:not(.two-player-mode):not(.online-match) .board-wrap{max-width: min(100%,680px)}
- .app.two-player-mode,.app.online-match{width:100%;max-width:900px;margin-left:auto;margin-right:auto}
- .app.two-player-mode .board-wrap,.app.online-match .board-wrap{max-width: min(100%,760px)}
-}
-@media(max-width:420px){
- body{padding:8px;padding-bottom:calc(92px + env(safe-area-inset-bottom))}
- .app{width:100%}
- .header{gap:4px}
- .header-right{gap:4px}
- h1{font-size:clamp(11px,3.6vw,15px);letter-spacing:1px}
-}
-@media(orientation:landscape) and (max-height:520px){
- #modeMenu,#computerSetup{min-height:auto}
- body{padding-top:8px;padding-bottom:24px}
-}
-</style>
 </head>
 
 <body>
@@ -1242,11 +1206,7 @@ input,select,textarea,button{max-width:100%;min-width:0}
  </div>
  <div class="board-options">
   <div class="side-picker" style="display:none">
-   <div class="side-color-buttons" role="group" aria-label="Pilihan warna">
-    <button type="button" class="side-color-button active" data-side-choice="w" aria-pressed="true">♙ Putih</button>
-    <button type="button" class="side-color-button" data-side-choice="b" aria-pressed="false">♟ Hitam</button>
-   </div>
-   <select id="side" aria-label="Pilih warna analisis atau sisi pemain" tabindex="-1" aria-hidden="true">
+   <select id="side" aria-label="Pilih warna analisis atau sisi pemain">
     <option value="w">Putih</option>
     <option value="b">Hitam</option>
    </select>
@@ -1485,58 +1445,19 @@ function paintOnlineOutcomeFlags(title,reason){
 }
 function showGameResult(title,reason){
  if(resultShown)return;
- const decisive=["CHECKMATE","TIME OUT","RESIGN","DISCONNECT"].includes(title);
- const winningColor=String(reason).includes("WHITE")?"w":String(reason).includes("BLACK")?"b":null;
- const viewerSide=activeOnlineRoom?onlineColor:sideEl.value;
- const isWin=decisive;
- if(isWin)matchResult=winningColor==="w"?"Putih menang":winningColor==="b"?"Hitam menang":"Menang";
+ const isWin=title==="CHECKMATE"||title==="TIME OUT"||title==="RESIGN"||title==="DISCONNECT";
+ if(isWin)matchResult=String(reason).includes("WHITE")?"Putih menang":(String(reason).includes("BLACK")?"Hitam menang":"Menang");
  else matchResult="Remis";
  updateMatchStats();
-
- const titleLabels={
-  "CHECKMATE":"SKAKMAT",
-  "TIME OUT":"WAKTU HABIS",
-  "RESIGN":"MENYERAH",
-  "DISCONNECT":"KONEKSI TERPUTUS",
-  "STALEMATE":"STALEMATE · REMIS",
-  "INSUFFICIENT MATERIAL":"MATERI BIDAK TIDAK CUKUP",
-  "THREEFOLD REPETITION":"PENGULANGAN TIGA KALI",
-  "50-MOVE RULE":"ATURAN 50 LANGKAH",
-  "DRAW":"PERMAINAN SERI"
- };
- resultTitle.textContent=titleLabels[title]||title;
- if(decisive&&winningColor){
-  if(modeEl.value==="two"||document.querySelector(".app")?.classList.contains("online-match")){
-   const winner=winningColor==="w"?"Putih":"Hitam",loser=winningColor==="w"?"Hitam":"Putih";
-   resultReason.textContent=winner+" MENANG · "+loser+" KALAH";
-  }else{
-   resultReason.textContent=viewerSide===winningColor?"SELAMAT, KAMU MENANG!":"PERMAINAN BERAKHIR, KAMU KALAH.";
-  }
- }else if(title==="STALEMATE"){
-  resultReason.textContent="Remis (seri). Tidak ada langkah legal, tetapi raja tidak sedang skak.";
- }else if(title==="INSUFFICIENT MATERIAL"){
-  resultReason.textContent="Remis (seri). Materi bidak tidak cukup untuk melakukan skakmat.";
- }else if(title==="THREEFOLD REPETITION"){
-  resultReason.textContent="Remis (seri). Posisi yang sama terulang tiga kali.";
- }else if(title==="50-MOVE RULE"){
-  resultReason.textContent="Remis (seri) berdasarkan aturan 50 langkah.";
- }else if(title==="DRAW"){
-  resultReason.textContent="Pertandingan berakhir seri.";
- }else{
-  resultReason.textContent=String(reason||"Permainan telah selesai.");
- }
+ resultTitle.textContent=title==="CHECKMATE"?"SKAKMAT":title==="TIME OUT"?"WAKTU HABIS":title==="RESIGN"?"MENYERAH":title==="DISCONNECT"?"KONEKSI TERPUTUS":title; const winningColor=String(reason).includes("WHITE")?"w":String(reason).includes("BLACK")?"b":null; const viewerSide=activeOnlineRoom?onlineColor:sideEl.value; resultReason.textContent=title==="CHECKMATE"?"Skakmat! Permainan selesai.":title==="TIME OUT"?"Waktu permainan habis.":title==="RESIGN"||title==="DISCONNECT"?(winningColor&&modeEl.value!=="two"?(viewerSide===winningColor?"Selamat, kamu menang!":"Permainan berakhir. Kamu kalah."):reason):reason==="DRAW"?"Permainan berakhir seri.":reason;
  resultOverlay.classList.toggle("is-win",isWin);
  resultOverlay.classList.toggle("is-draw",!isWin);
  resultOverlay.classList.toggle("is-checkmate",title==="CHECKMATE");
+ resultOverlay.style.display="none";
  resultShown=true;
  recordComputerResult(title,reason);
  if(title==="CHECKMATE"||modeEl.value==="two"||document.querySelector(".app")?.classList.contains("online-match"))paintOnlineOutcomeFlags(title,reason);
- resultOverlay.style.display="none";
- setTimeout(()=>{
-  if(!resultShown)return;
-  resultOverlay.style.display="flex";
-  playSound(title==="CHECKMATE"?"checkmate":(isWin?"win":"draw"));
- },2200);
+ setTimeout(()=>{resultOverlay.style.display="flex";playSound(title==="CHECKMATE"?"checkmate":(isWin?"win":"draw"));},2200);
 }
 
 function hideGameResult(){
@@ -2195,9 +2116,6 @@ function suppressNextClick(){
 }
 
 document.addEventListener("pointerdown",event=>{
- // Pada layar sentuh, gunakan ketukan pilih-tujuan; drag hanya untuk mouse.
- // Ini mencegah pointer gesture iOS mengambil alih click/tap pada kotak catur.
- if(event.pointerType!=="mouse")return;
  if(dragState || game.game_over() || clockFlagged || !isHumanTurn())return;
  const square=event.target.closest && event.target.closest("#board .square");
  if(!square)return;
@@ -2208,7 +2126,6 @@ document.addEventListener("pointerdown",event=>{
 
  unlockAudio();
  const floating=makePieceVisual(piece.type,piece.color,"drag-piece");
- floating.style.pointerEvents="none";
  floating.style.left=event.clientX+"px";
  floating.style.top=event.clientY+"px";
  document.body.appendChild(floating);
@@ -2707,22 +2624,7 @@ document.getElementById("reset").addEventListener("click",()=>{
  scheduleComputerTurn();
 });
 
-function syncSideColorButtons(){
- document.querySelectorAll("[data-side-choice]").forEach(button=>{
-  const active=button.dataset.sideChoice===sideEl.value;
-  button.classList.toggle("active",active);
-  button.setAttribute("aria-pressed",String(active));
- });
-}
-document.querySelectorAll("[data-side-choice]").forEach(button=>{
- button.addEventListener("click",()=>{
-  if(sideEl.value===button.dataset.sideChoice){syncSideColorButtons();return;}
-  sideEl.value=button.dataset.sideChoice;
-  sideEl.dispatchEvent(new Event("change"));
- });
-});
 sideEl.addEventListener("change",()=>{
- syncSideColorButtons();
  applyBoardOrientation();
  clearSelection();
  renderBoard();
@@ -2746,7 +2648,6 @@ modeEl.addEventListener("change",()=>{
  clockEnabled=!analysisMode&&!puzzleMode;
  clockPanel.style.display=clockEnabled?"block":"none";
  sideEl.closest(".side-picker").style.display=analysisMode?"flex":"none";
- syncSideColorButtons();
  document.getElementById("analysisControls").style.display=(modeEl.value==="two"||puzzleMode)?"none":"flex";
  document.getElementById("recommendationTitle").style.display=(modeEl.value==="two"||puzzleMode)?"none":"block";
  recommendationsEl.style.display=(modeEl.value==="two"||puzzleMode)?"none":"block";
@@ -3325,10 +3226,6 @@ function openGameMode(mode){
  document.getElementById("computerSetup").style.display="none";
  document.querySelector(".app").classList.add("active");
  modeEl.dispatchEvent(new Event("change"));
- const sidePicker=sideEl.closest(".side-picker");
- if(sidePicker)sidePicker.style.setProperty("display",mode==="analysis"?"flex":"none","important");
- syncSideColorButtons();
- renderBoard();
  updatePlayerProfile();
  if(mode==="puzzle"&&activePuzzle)statusEl.textContent=activePuzzle.prompt;
  playSound("start");
@@ -3390,8 +3287,8 @@ window.addEventListener("pagehide",()=>{
  saveGameState();
 });
 document.getElementById("backToMenu").addEventListener("click",()=>{
- try{saveGameState();}catch(error){console.warn("Penyimpanan saat kembali dilewati:",error);}
- try{stopClock();}catch(error){console.warn("Penghentian jam saat kembali:",error);}
+ saveGameState();
+ stopClock();
  if(computerTurnTimer){clearTimeout(computerTurnTimer);computerTurnTimer=null;}
  if(engineBusy)stopAnalysis();
  document.querySelector(".app").classList.remove("active");
@@ -3403,12 +3300,7 @@ document.getElementById("backToMenu").addEventListener("click",()=>{
 <script>
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./service-worker.js", { updateViaCache: "none" }).then(registration => {
-      // Periksa pembaruan setiap kali aplikasi dibuka agar Safari tidak tertahan di cache lama.
-      return registration.update().catch(error => {
-        console.warn("Pemeriksaan pembaruan PWA dilewati:", error);
-      });
-    }).catch(error => {
+    navigator.serviceWorker.register("./service-worker.js").catch(error => {
       console.warn("PWA service worker tidak dapat dipasang:", error);
     });
   });
@@ -4530,9 +4422,6 @@ window.addEventListener("load",()=>{
    seenIncomingInviteIds.add(snap.key);
    // Undangan tetap tersedia sampai diterima, ditolak, atau dibatalkan.
    showInviteToast({...data,id:snap.key});
-  },error=>{
-   console.error("Gagal membaca undangan teman:",error);
-   setInfo(playerError(error,"Undangan teman tidak dapat dimuat. Periksa izin Firebase dan koneksi internet."));
   });
   incomingInvitesRef.on("child_changed",snap=>{
    const data=snap.val();
@@ -4566,15 +4455,9 @@ window.addEventListener("load",()=>{
   renderInviteFriendList(unique);
  }
  if(friendListEl){friendListEl.addEventListener("click",event=>{
-  const target=event.target;
-  const button=target&&typeof target.closest==="function"?target.closest("button[data-invite-uid]"):null;
-  if(!button||button.disabled)return;
-  event.preventDefault();
-  const uid=button.getAttribute("data-invite-uid");
-  const name=button.getAttribute("data-invite-name")||"Teman";
-  if(!uid)return;
-  createRoomAndInvite(uid,name);
- });}
+  const button=event.target.closest("[data-invite-uid]");if(!button)return;
+  createRoomAndInvite(button.dataset.inviteUid,button.dataset.inviteName||"Teman");
+ });friendListEl.addEventListener("pointerdown",refreshInviteFriendList);}
  async function createRoomAndInvite(target,targetName){
    target=target||(friendSelect&&friendSelect.value);
    if(!target){setInfo("Pilih teman dari daftar pertemanan terlebih dahulu.");return;}
@@ -4590,8 +4473,6 @@ window.addEventListener("load",()=>{
     const inviteId=db.ref("friendInvites/"+target).push().key;
     const inviteRef=db.ref("friendInvites/"+target+"/"+inviteId);
     await inviteRef.set({fromUid:user.uid,toUid:target,fromUsername:profile.username||"Teman",toUsername:targetName||"Teman",roomCode,status:"pending",createdAt:Date.now()});
-    const savedInvite=(await inviteRef.once("value")).val();
-    if(!savedInvite||savedInvite.status!=="pending"||savedInvite.roomCode!==roomCode)throw new Error("Undangan tidak tersimpan dengan benar. Periksa aturan akses Firebase friendInvites.");
     outgoingInviteByUid[target]={id:inviteId,roomCode,status:"pending"};
     inviteStatusByUid[target]="pending";renderInviteFriendList(inviteFriendCache);
     if(outgoingInviteRef)outgoingInviteRef.off();
@@ -5073,7 +4954,7 @@ body{
 </style>
 <style id="multiplayer-two-player-board-polish">
 /* Papan dibuat selebar ruang layar; jam tetap berada setelah papan dan halaman dapat digulir. */
-.app.two-player-mode,.app.online-match{width:calc(100% + 24px);max-width:544px;margin-left:-12px;margin-right:-12px}
+.app.two-player-mode,.app.online-match{width:calc(100% + 8px);max-width:528px;margin-left:-4px;margin-right:-4px}
 .app.two-player-mode .board-wrap,.app.online-match .board-wrap{width:100%;max-width:100%;margin-left:auto;margin-right:auto}
 .app.two-player-mode #board,.app.online-match #board{width:100%}
 .app.two-player-mode .piece,.app.online-match .piece{font-size:clamp(29px,8.8vw,53px)}
@@ -5087,129 +4968,11 @@ body{
 #pieceThemePreview.pieces-chesscom .piece-preview-white{color:#f1f1eb;-webkit-text-stroke:1.4px #777d83;text-shadow:0 1px 2px #555b60}
 #pieceThemePreview.pieces-chesscom .piece-preview-black{color:#56595e;-webkit-text-stroke:1.2px #202328;text-shadow:0 1px 2px rgba(245,245,240,.35)}
 @media(max-width:380px){
- .app.two-player-mode,.app.online-match{width:calc(100% + 24px);max-width:544px;margin-left:-12px;margin-right:-12px}
- .app.two-player-mode .piece,.app.online-match .piece{font-size:clamp(29px,8.8vw,48px)}
+ .app.two-player-mode,.app.online-match{width:calc(100% + 6px);margin-left:-3px;margin-right:-3px}
+ .app.two-player-mode .piece,.app.online-match .piece{font-size:clamp(27px,8.6vw,45px)}
 }
 </style>
 
 <style id="piece-shape-sets">.piece-shape-svg{display:block;width:88%;height:88%;overflow:visible;color:inherit}.piece-shape-card-preview{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));align-items:center;justify-items:center;min-height:76px;padding:6px 3px;border-radius:8px;background:linear-gradient(145deg,#28232c,#17131a);color:#e7f2f8}.piece-shape-card-preview .piece{display:flex;width:100%;height:34px;align-items:center;justify-content:center;font-size:28px}.piece-shape-settings-preview .piece{display:inline-flex;align-items:center;justify-content:center}.piece-shape-settings-preview .piece-shape-svg{width:100%;height:100%}#pieceShapeGalleryGrid{grid-template-columns:repeat(2,minmax(0,1fr))}#pieceShapeGalleryGrid .selected{border-color:#8bcfff;background:#294655;box-shadow:0 0 12px rgba(72,166,211,.2)}#board .piece{display:flex;align-items:center;justify-content:center;line-height:1}.captured-pieces .captured-piece{width:17px;height:19px;display:inline-flex;align-items:center;justify-content:center}.captured-pieces .captured-piece .piece-shape-svg{width:100%;height:100%}</style>
-
-
-
-
-<style id="responsive-layout-all-devices">
-/* Penyesuaian tata letak lintas layar; tidak mengubah tema, label, atau fungsi kontrol. */
-html{width:100%;min-width:0}
-body{width:100%;min-width:0}
-#modeMenu,#computerSetup{box-sizing:border-box}
-.app,.menu-shell,.menu-pages,.menu-page{min-width:0}
-.app :is(.panel,.clock-panel,.game-extras,.evaluation-box,.history,.recommendations){min-width:0;max-width:100%;overflow-wrap:anywhere}
-.app :is(button,select,input,textarea){max-width:100%;min-width:0}
-.board-wrap,#board{min-width:0}
-#board{width:100%;height:auto;aspect-ratio:1}
-.menu-shell{width:100%;max-width:100%}
-.menu-pages{width:100%;min-width:0}
-.menu-page{width:100%;min-width:0}
-@media(min-width:700px){
- body{padding:clamp(20px,2.5vw,38px);padding-bottom:38px}
- #modeMenu{max-width:850px;padding:clamp(26px,3vw,42px)}
- #computerSetup{max-width:850px;padding:clamp(22px,2.6vw,36px)}
- .app{max-width:980px}
- .app:not(.two-player-mode):not(.online-match) .board-wrap{max-width:min(100%,700px)}
- .app.two-player-mode,.app.online-match{width:100%;max-width:980px;margin-left:auto;margin-right:auto}
- .app.two-player-mode .board-wrap,.app.online-match .board-wrap{max-width:min(100%,760px)}
-}
-@media(min-width:900px){
- body{padding:clamp(24px,3vw,46px);padding-bottom:40px}
- #modeMenu{max-width:900px;min-height:min(820px,calc(100vh - 80px));padding:42px 52px;gap:17px}
- #modeMenu .menu-shell{max-width:100%}
- #modeMenu .menu-pages{max-width:100%}
- #modeMenu .menu-page{max-width:100%}
- #computerSetup{max-width:900px;min-height:min(820px,calc(100vh - 80px));padding:34px 44px}
- .app,.app.active{width:100%;max-width:1240px;margin-left:auto;margin-right:auto}
- .app.active{display:grid!important;grid-template-columns:minmax(0,1.45fr) minmax(300px,.9fr);grid-auto-rows:min-content;column-gap:clamp(18px,2.2vw,30px);align-items:start}
- .app>.header,.app>.sound-volume,.app>#playerProfile,.app>#computerControls{grid-column:1/-1}
- .app>.header{grid-row:1}
- .app>.sound-volume{grid-row:2}
- .app>#playerProfile{grid-row:3}
- .app>.board-wrap{grid-column:1;grid-row:4;width:100%;max-width:min(100%,760px);justify-self:center}
- .app>#capturedBottom{grid-column:1;grid-row:5;width:100%;max-width:760px;justify-self:center}
- .app>.board-options{grid-column:1;grid-row:6;width:100%;max-width:760px;justify-self:center}
- .app>#clockPanel{grid-column:1;grid-row:7;width:100%;max-width:760px;justify-self:center}
- .app>.controls{grid-column:1;grid-row:8;width:100%;max-width:760px;justify-self:center}
- .app>.match-stats{grid-column:1;grid-row:9;width:100%;max-width:760px;justify-self:center}
- .app>#analysisControls{grid-column:2;grid-row:4;align-self:start}
- .app>#analysisPanel{grid-column:2;grid-row:5;align-self:start}
- .app>.panel:not(#analysisPanel){grid-column:2;align-self:start}
- .app>.panel:not(#analysisPanel)~.panel{grid-column:2}
- .app.two-player-mode,.app.online-match{width:100%;max-width:1240px;margin-left:auto;margin-right:auto}
- .app.two-player-mode .board-wrap,.app.online-match .board-wrap{max-width:min(100%,760px)}
- .app.two-player-mode .piece,.app.online-match .piece{font-size:clamp(34px,4.1vw,62px)}
- .app .header-right #mode{max-width:180px}
-}
-@media(min-width:1400px){
- .app,.app.active{max-width:1320px;grid-template-columns:minmax(0,1.55fr) minmax(340px,.85fr);column-gap:34px}
- .app>.board-wrap,.app>#capturedBottom,.app>.board-options,.app>#clockPanel,.app>.controls,.app>.match-stats{max-width:800px}
- .app.two-player-mode .board-wrap,.app.online-match .board-wrap{max-width:800px}
- #modeMenu{max-width:960px}
- #computerSetup{max-width:960px}
-}
-@media(max-width:699px){
- body{width:100%;padding-left:max(8px,env(safe-area-inset-left));padding-right:max(8px,env(safe-area-inset-right))}
- .app,.app.active{width:100%;max-width:100%;margin-left:auto;margin-right:auto}
- .app .board-wrap{width:100%;max-width:100%}
- #modeMenu,#computerSetup{width:100%;max-width:100%}
-}
-@media(max-width:360px){
- .header{gap:3px}
- .header-left,.header-right{gap:3px}
- .header-right #sound,.header-right #copyFen{width:34px;height:34px;min-width:34px;flex-basis:34px}
- h1{width:calc(100% - 88px);font-size:11px;letter-spacing:.6px}
-}
-@media(orientation:landscape) and (max-height:600px) and (max-width:899px){
- #modeMenu,#computerSetup{min-height:auto}
- .app{max-width:760px}
- .app .board-wrap{max-width:min(76vh,560px)}
-}
-</style>
-
-
-
-<style id="mobile-chess-touch-reliability">
-/* Interaksi sentuh iPhone/iPad: tap tetap menjadi click native, tanpa gesture drag paksa. */
-#board .square,.app button,.app select{
- touch-action:manipulation;
- -webkit-tap-highlight-color:transparent;
-}
-#board .square{cursor:pointer}
-.app button{cursor:pointer}
-</style>
-
-<script id="ios-touch-click-fallback">
-/* Cadangan ketukan untuk Safari iPhone: hanya membuat click jika click asli tidak muncul. */
-(()=>{
- "use strict";
- let pendingTouch=null;
- const isSameTarget=(a,b)=>a===b||(a&&b&&a.contains(b));
- document.addEventListener("click",event=>{
-  if(pendingTouch&&isSameTarget(pendingTouch.target,event.target))pendingTouch.nativeClick=true;
- },true);
- document.addEventListener("touchend",event=>{
-  const source=event.target;
-  const target=source&&source.closest?source.closest("button:not(:disabled),#board .square,summary,[role='button']"):null;
-  if(!target||target.disabled)return;
-  const token={target,nativeClick:false};
-  pendingTouch=token;
-  window.setTimeout(()=>{
-   if(pendingTouch!==token)return;
-   pendingTouch=null;
-   if(token.nativeClick||!target.isConnected||target.disabled)return;
-   target.dispatchEvent(new MouseEvent("click",{bubbles:true,cancelable:true,view:window}));
-  },450);
- },{capture:true,passive:true});
- document.addEventListener("touchcancel",()=>{pendingTouch=null;},{capture:true,passive:true});
-})();
-</script>
-
 </body>
 </html>
