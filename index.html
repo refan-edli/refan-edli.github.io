@@ -1488,7 +1488,7 @@ function showGameResult(title,reason){
  resultOverlay.style.display="none";
  resultShown=true;
  recordComputerResult(title,reason);
- if(title==="CHECKMATE"||document.querySelector(".app")?.classList.contains("online-match"))paintOnlineOutcomeFlags(title,reason);
+ paintOnlineOutcomeFlags(title,reason);
  setTimeout(()=>{resultOverlay.style.display="flex";playSound(title==="CHECKMATE"?"checkmate":(isWin?"win":"draw"));},2200);
 }
 
