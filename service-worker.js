@@ -1,5 +1,5 @@
 const CACHE_PREFIX = "ai-chess-companion-pwa-";
-const CACHE_NAME = "ai-chess-companion-pwa-v154";
+const CACHE_NAME = "ai-chess-companion-pwa-v155";
 const CORE_FILES = [
   "./",
   "./index.html",
@@ -12,12 +12,11 @@ const OPTIONAL_FILES = [
   "./queen-white.svg",
   "./queen-black.svg",
   "./stockfish-19-lite-single.js",
-  "./stockfish-19-lite-single.wasm"
+  "./stockfish-19-lite-single.wasm",
+  "./chess-0.10.3.js"
 ];
 
-const EXTERNAL_ASSETS = [
-  "https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"
-];
+const EXTERNAL_ASSETS = [];
 
 function isCacheableResponse(response, allowOpaque = false) {
   if (!response) return false;
