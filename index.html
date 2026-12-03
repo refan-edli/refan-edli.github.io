@@ -4089,32 +4089,33 @@ window.addEventListener("load",()=>{
  function confirmOnlineResign(){
   return new Promise(resolve=>{
    const overlay=document.createElement("div");
-   overlay.style.cssText="position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;padding:22px;background:rgba(0,0,0,.72);";
+   overlay.style.cssText="position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:22px;background:rgba(0,0,0,.72);pointer-events:auto;touch-action:manipulation;";
    const panel=document.createElement("div");
-   panel.style.cssText="width:min(340px,100%);padding:20px;border:1px solid rgba(132,202,236,.5);border-radius:16px;background:#241e25;color:#fff;box-shadow:0 12px 36px rgba(0,0,0,.5);text-align:center;";
+   panel.style.cssText="position:relative;z-index:1;width:min(340px,100%);padding:20px;border:1px solid rgba(132,202,236,.5);border-radius:16px;background:#241e25;color:#fff;box-shadow:0 12px 36px rgba(0,0,0,.5);text-align:center;pointer-events:auto;";
    const title=document.createElement("strong");title.textContent="Menyerah?";
    title.style.cssText="display:block;font-size:17px;color:#d9efff;margin-bottom:9px;";
    const message=document.createElement("p");message.textContent="Jika memilih Oke, lawan akan dinyatakan menang.";
    message.style.cssText="margin:0 0 18px;font-size:13px;line-height:1.5;color:#e3dce3;";
    const actions=document.createElement("div");actions.style.cssText="display:flex;gap:12px;width:100%;";
-   const cancel=document.createElement("button");cancel.type="button";cancel.textContent="Batal";cancel.dataset.resignChoice="cancel";
-   const ok=document.createElement("button");ok.type="button";ok.textContent="Oke";ok.dataset.resignChoice="confirm";
-   cancel.style.cssText="flex:1;min-width:0;min-height:44px;position:relative;z-index:1;touch-action:manipulation;pointer-events:auto;border:1px solid #66545d;border-radius:9px;background:#30262e;color:#fff;font-weight:700;";
-   ok.style.cssText="flex:1;min-width:0;min-height:44px;position:relative;z-index:1;touch-action:manipulation;pointer-events:auto;border:1px solid #79c5e8;border-radius:9px;background:#31556a;color:#fff;font-weight:700;";
    let settled=false;
    const finish=value=>{if(settled)return;settled=true;overlay.remove();resolve(value);};
-   const handleChoice=event=>{
-    const button=event.target&&event.target.closest?event.target.closest("button[data-resign-choice]"):null;
-    if(!button||!overlay.contains(button))return;
-    event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();
-    finish(button.dataset.resignChoice==="confirm");
+   const makeButton=(label,value,primary)=>{
+    const button=document.createElement("button");
+    button.type="button";button.textContent=label;
+    button.style.cssText="appearance:none;-webkit-appearance:none;display:block;flex:1;min-width:0;min-height:48px;margin:0;padding:12px 8px;position:relative;z-index:5;opacity:1;visibility:visible;pointer-events:auto;touch-action:manipulation;user-select:none;-webkit-user-select:none;border:1px solid "+(primary?"#79c5e8":"#66545d")+";border-radius:9px;background:"+(primary?"#31556a":"#30262e")+";color:#fff;font:700 14px system-ui,sans-serif;cursor:pointer;";
+    const choose=event=>{if(event){event.preventDefault();event.stopPropagation();}finish(value);};
+    // Tangani langsung pada tombol: sentuhan, pointer/mouse, dan click keyboard.
+    button.addEventListener("pointerdown",choose,{passive:false});
+    button.addEventListener("touchstart",choose,{passive:false});
+    button.addEventListener("click",choose);
+    button.onclick=choose;
+    return button;
    };
-   // Tangkap interaksi di overlay agar tidak bergantung pada click tombol yang bisa tertahan listener global.
-   overlay.addEventListener("pointerdown",handleChoice,true);
-   overlay.addEventListener("touchstart",handleChoice,{capture:true,passive:false});
-   overlay.addEventListener("click",handleChoice,true);
+   const cancel=makeButton("Batal",false,false);
+   const ok=makeButton("Oke",true,true);
    overlay.addEventListener("click",event=>{if(event.target===overlay)finish(false);});
-   actions.append(cancel,ok);panel.append(title,message,actions);overlay.append(panel);document.body.append(overlay);
+   actions.append(cancel,ok);panel.append(title,message,actions);overlay.append(panel);
+   document.body.appendChild(overlay);
   });
  }
  async function requestOnlineResign(){
