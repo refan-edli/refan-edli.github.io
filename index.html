@@ -5228,10 +5228,11 @@ body{width:100%;min-width:0}
    event.preventDefault();
    event.stopImmediatePropagation();
    if(mode==="computer"){
-    if(typeof updateComputerStats==="function")updateComputerStats();
-    if(typeof renderComputerLevels==="function")renderComputerLevels();
     const menu=document.getElementById("modeMenu"),setup=document.getElementById("computerSetup");
-    if(menu&&setup){menu.style.display="none";setup.style.display="flex";}
+    if(menu)menu.style.setProperty("display","none","important");
+    if(setup)setup.style.setProperty("display","flex","important");
+    try{if(typeof updateComputerStats==="function")updateComputerStats();}catch(error){console.warn("Statistik komputer dilewati:",error);}
+    try{if(typeof renderComputerLevels==="function")renderComputerLevels();}catch(error){console.warn("Daftar level komputer dilewati:",error);}
     return;
    }
    if(typeof openGameMode==="function")openGameMode(mode);
