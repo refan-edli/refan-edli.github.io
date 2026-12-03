@@ -4191,15 +4191,36 @@ window.addEventListener("load",()=>{
   statusEl.className="status";
   statusEl.textContent="Memproses penyerahan…";
   try{
+   // Ambil snapshot lebih dulu agar transaksi tidak batal hanya karena cache lokal Firebase belum berisi room.
+   const beforeSnap=await currentRoomRef.once("value"),roomBefore=beforeSnap.val();
+   if(!roomBefore)throw new Error("Room tidak ditemukan. Periksa koneksi internet.");
+   if(roomBefore.status!=="playing"){
+    if(roomBefore.status==="finished"&&roomBefore.result){
+     if(activeOnlineRoom)activeOnlineRoom.data=roomBefore;
+     const result=roomBefore.result,winnerText=result.winner==="w"?"WHITE WINS":"BLACK WINS";
+     const resultTitle=result.reason==="resign"?"RESIGN":result.reason==="timeout"?"TIME OUT":"DISCONNECT";
+     statusEl.className="status is-ended";
+     statusEl.textContent=result.reason==="resign"?(result.loser==="w"?"Putih":"Hitam")+" menyerah. "+(result.winner==="w"?"Putih":"Hitam")+" menang.":"Pertandingan sudah selesai.";
+     showGameResult(resultTitle,winnerText);
+     await releaseMultiplayerLock();
+    }else statusEl.textContent="Pertandingan belum berjalan atau sudah berubah. Coba lagi.";
+    return;
+   }
    const tx=await currentRoomRef.transaction(room=>{
-    if(!room||room.status!=="playing")return;
-    return {...room,status:"finished",result:{reason:"resign",loser,winner,endedAt:firebase.database.ServerValue.TIMESTAMP},updatedAt:firebase.database.ServerValue.TIMESTAMP};
+    const current=room||roomBefore;
+    if(!current||current.status!=="playing")return;
+    return {...current,status:"finished",result:{reason:"resign",loser,winner,endedAt:firebase.database.ServerValue.TIMESTAMP},updatedAt:firebase.database.ServerValue.TIMESTAMP};
    });
    if(!tx.committed){
     const latest=(await currentRoomRef.once("value")).val();
     if(latest&&latest.status==="finished"&&latest.result){
      if(activeOnlineRoom)activeOnlineRoom.data=latest;
-     statusEl.textContent="Pertandingan sudah selesai. Hasil sedang ditampilkan.";
+     const result=latest.result,winnerText=result.winner==="w"?"WHITE WINS":"BLACK WINS";
+     const resultTitle=result.reason==="resign"?"RESIGN":result.reason==="timeout"?"TIME OUT":"DISCONNECT";
+     statusEl.className="status is-ended";
+     statusEl.textContent=result.reason==="resign"?(result.loser==="w"?"Putih":"Hitam")+" menyerah. "+(result.winner==="w"?"Putih":"Hitam")+" menang.":"Pertandingan sudah selesai.";
+     showGameResult(resultTitle,winnerText);
+     await releaseMultiplayerLock();
     }else statusEl.textContent="Penyerahan belum tersimpan. Periksa koneksi internet lalu coba lagi.";
     return;
    }
@@ -4219,7 +4240,7 @@ window.addEventListener("load",()=>{
  window.onlineRequestResign=requestOnlineResign;
  const boardFlagObserver=new MutationObserver(()=>paintResignFlag()),boardForFlags=document.getElementById("board");
  if(boardForFlags)boardFlagObserver.observe(boardForFlags,{childList:true,subtree:true});
- document.addEventListener("click",event=>{const back=event.target&&event.target.closest?event.target.closest("#backToMenu"):null;if(!back||!activeOnlineRoom)return;event.preventDefault();event.stopImmediatePropagation();requestOnlineResign();},true);
+ document.addEventListener("click",event=>{const back=event.target&&event.target.closest?event.target.closest("#backToMenu"):null;if(!back||!activeOnlineRoom||activeOnlineRoom.data?.status!=="playing")return;event.preventDefault();event.stopImmediatePropagation();requestOnlineResign();},true);
  async function detachRoom(){
   clearDisconnectCountdown();
   if(currentRoomRef){currentRoomRef.off();currentRoomRef=null;}
@@ -4605,7 +4626,7 @@ window.addEventListener("load",()=>{
       outgoingInviteByUid[target].status=data.status;inviteStatusByUid[target]="";lobbyInvitePending=false;if(lobbyInviteTimer)clearTimeout(lobbyInviteTimer);lobbyInviteTimer=setTimeout(()=>{const b=document.getElementById("onlineLobbyInviteButton");if(b&&activeOnlineRoom&&onlineColor==="w"&&activeOnlineRoom.data?.status==="waiting"&&!activeOnlineRoom.data?.guestUid){b.hidden=false;b.disabled=false;b.textContent="+";}},5000);
       if(inviteCooldownTimers[target]){clearTimeout(inviteCooldownTimers[target]);delete inviteCooldownTimers[target];}
       renderInviteFriendList(inviteFriendCache);
-      setInfo(data.status==="rejected"?"Teman menolak undangan. Kamu bisa mengundang lagi.":"Undangan sudah tidak aktif. Kamu bisa mengundang lagi.");
+      setInfo(data.status==="rejected"?"Undangan ditolak. Kamu bisa mengundang lagi.":"Undangan sudah tidak aktif.");
      }
     });
     if(inviteCooldownTimers[target])clearTimeout(inviteCooldownTimers[target]);
@@ -4650,7 +4671,7 @@ window.addEventListener("load",()=>{
       if(!document.querySelector(".app")?.classList.contains("active"))showQueuedOutgoingInvite();
       else setInfo("Teman menerima undangan. Menyiapkan pertandingan…");
      }else if(["rejected","cancelled","expired"].includes(data.status)){
-      outgoingInviteByUid[target].status=data.status;lobbyInvitePending=false;
+      outgoingInviteByUid[target].status=data.status;lobbyInvitePending=false;setInfo(data.status==="rejected"?"Undangan ditolak. Kamu bisa mengundang lagi.":"Undangan sudah tidak aktif.");
       if(button){button.textContent="…";button.disabled=true;}
       if(lobbyInviteTimer)clearTimeout(lobbyInviteTimer);
       lobbyInviteTimer=setTimeout(()=>{if(button&&activeOnlineRoom&&onlineColor==="w"&&activeOnlineRoom.data?.status==="waiting"&&!activeOnlineRoom.data?.guestUid){button.hidden=false;button.textContent="+";button.disabled=false;}},5000);
