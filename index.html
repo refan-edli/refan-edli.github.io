@@ -884,6 +884,26 @@ body{
 .main-nav{position:fixed!important}
 </style>
 
+<style id="twoPlayerBoardFitStyles">
+/* Khusus 2 Players dan Online Multiplayer: papan sedikit lebih lebar,
+   sementara panel jam dan tombol Mulai tetap tepat di bawah papan. */
+.app:has(#mode option[value="two"]:checked){
+  width:calc(100% + 8px);
+  max-width:528px;
+  margin-left:-4px;
+  margin-right:-4px;
+}
+.app:has(#mode option[value="two"]:checked) .board-wrap{
+  width:100%;
+}
+.app:has(#mode option[value="two"]:checked) #board{
+  width:100%;
+  max-width:100%;
+}
+.app:has(#mode option[value="two"]:checked) .clock-panel{
+  margin-top:7px;
+}
+</style>
 </head>
 
 <body>
