@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#17131a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="AI Chess">
@@ -884,6 +884,37 @@ body{
 .main-nav{position:fixed!important}
 </style>
 
+<style id="all-device-responsive">
+/* Tata letak adaptif untuk HP, tablet, laptop, dan desktop */
+html,body{width:100%;max-width:100%;min-width:0}
+body{padding:clamp(8px,2vw,24px);padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+.app{width:100%;max-width:900px;margin-left:auto;margin-right:auto;min-width:0}
+#modeMenu,#computerSetup{width:100%;max-width:760px;margin-left:auto;margin-right:auto}
+.board-wrap{width:100%;max-width:680px;margin-left:auto;margin-right:auto}
+#board{width:100%;height:auto}
+img,video,canvas,svg{max-width:100%}
+input,select,textarea,button{max-width:100%;min-width:0}
+.header,.header-left,.header-right,.board-options,.clock-readouts,.setup-actions{min-width:0}
+@media(min-width:700px){
+ body{padding:clamp(18px,3vw,36px);padding-bottom:36px}
+ .app{max-width:900px}
+ #modeMenu,#computerSetup{max-width:760px}
+ .app:not(.two-player-mode):not(.online-match) .board-wrap{max-width: min(100%,680px)}
+ .app.two-player-mode,.app.online-match{width:100%;max-width:900px;margin-left:auto;margin-right:auto}
+ .app.two-player-mode .board-wrap,.app.online-match .board-wrap{max-width: min(100%,760px)}
+}
+@media(max-width:420px){
+ body{padding:8px;padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+ .app{width:100%}
+ .header{gap:4px}
+ .header-right{gap:4px}
+ h1{font-size:clamp(11px,3.6vw,15px);letter-spacing:1px}
+}
+@media(orientation:landscape) and (max-height:520px){
+ #modeMenu,#computerSetup{min-height:auto}
+ body{padding-top:8px;padding-bottom:24px}
+}
+</style>
 </head>
 
 <body>
