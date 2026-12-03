@@ -243,7 +243,7 @@ select{max-width:125px}
  box-shadow:0 0 5px #fff;
 }
 .piece{
- position:relative;z-index:2;font-family:"DejaVu Sans",serif;
+ position:relative;z-index:2;display:flex;align-items:center;justify-content:center;width:100%;height:100%;font-family:"DejaVu Sans",serif;
  font-size:clamp(27px,8vw,49px);
  line-height:1;font-weight:normal;
  -webkit-text-stroke:1px rgba(0,0,0,.35);
@@ -254,6 +254,7 @@ select{max-width:125px}
  -webkit-text-stroke:2.2px #fff;
  text-shadow:0 1px 1px #52758c,1px 2px 2px #52758c;
 }
+.piece svg{width:92%;height:92%;display:block;overflow:visible}.piece.white{color:var(--custom-piece-white,#bfe8ff)}.piece.black{color:var(--custom-piece-black,#77716e)}
 .piece.black{
  color:#77716e;
  -webkit-text-stroke:1.2px #211b19;
@@ -1851,11 +1852,38 @@ function applyBoardTheme(theme){
  try{localStorage.setItem(THEME_KEY,item.id);}catch(error){}
  updateThemeGallerySelection("board",item.id);
 }
+function pieceShapeSvg(type,shape,color){
+ const idx=Math.max(0,pieceShapeCatalog.findIndex(item=>item.id===shape));
+ if(idx===0)return symbols[color==="w"?type.toUpperCase():type];
+ const profiles=[
+  {w:34,b:15,top:14,base:9,curve:1},{w:39,b:18,top:12,base:10,curve:0},
+  {w:32,b:14,top:16,base:12,curve:2},{w:42,b:19,top:11,base:8,curve:1},
+  {w:29,b:13,top:18,base:13,curve:0},{w:36,b:16,top:13,base:11,curve:2},
+  {w:44,b:20,top:10,base:9,curve:0},{w:31,b:14,top:17,base:14,curve:1},
+  {w:37,b:17,top:12,base:8,curve:2}
+ ];
+ const p=profiles[idx-1],cx=50,fill="currentColor";
+ const base='<path d="M'+(cx-p.w/2)+' 84 Q50 '+(84+p.curve*2)+' '+(cx+p.w/2)+' 84 L'+(cx+p.w/2-3)+' 91 Q50 96 '+(cx-p.w/2+3)+' 91 Z"/>';
+ const body='<path d="M'+(50-p.b)+' 80 Q'+(50-p.w/2)+' 69 '+(50-p.b/2)+' 56 L'+(50-p.top/2)+' 35 L'+(50+p.top/2)+' 35 L'+(50+p.b/2)+' 56 Q'+(50+p.w/2)+' 69 '+(50+p.b)+' 80 Z"/>';
+ let crown="";
+ if(type==="p"){crown='<circle cx="50" cy="20" r="'+(p.top/2+3)+'"/>';}
+ if(type==="r"){crown='<path d="M'+(50-p.w/2)+' 38 V18 H'+(50-p.w/4)+' V27 H50 V16 H'+(50+p.w/4)+' V27 H'+(50+p.w/2)+' V38 Z"/>';}
+ if(type==="b"){crown='<path d="M50 8 C'+(50+p.top)+' 23 '+(50+p.top/2)+' 34 50 40 C'+(50-p.top/2)+' 34 '+(50-p.top)+' 23 50 8 Z"/><path d="M50 13 L50 34" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="3"/>';}
+ if(type==="n"){crown='<path d="M'+(50-p.w/2)+' 43 Q'+(50-p.w/2-4)+' 22 39 10 Q54 13 60 23 Q68 15 76 20 L69 42 Z"/><circle cx="61" cy="25" r="2.5" fill="#17131a"/>';}
+ if(type==="q"){crown='<path d="M'+(50-p.w/2)+' 39 L'+(50-p.w/2)+' 18 L'+(50-p.w/4)+' 30 L50 10 L'+(50+p.w/4)+' 30 L'+(50+p.w/2)+' 18 L'+(50+p.w/2)+' 39 Z"/>';}
+ if(type==="k"){crown='<path d="M46 7 H54 V19 H66 V27 H54 V38 H46 V27 H34 V19 H46 Z"/>';}
+ const svg='<svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><g fill="'+fill+'" stroke="currentColor" stroke-width="'+(idx===2?1.2:2.2)+'" stroke-linejoin="round">'+base+body+crown+'</g>'+(idx===2?'<g fill="none" stroke="white" stroke-opacity=".48" stroke-width="2"><path d="M'+(50-p.b/2)+' 58 Q50 49 '+(50+p.b/2)+' 58"/><path d="M'+(50-p.w/2+5)+' 86 H'+(50+p.w/2-5)+'"/></g>':"")+'</svg>';
+ return svg;
+}
+function updatePieceShapePreviews(){
+ const preview=document.getElementById("pieceShapePreview");
+ if(preview){const types=["k","q","r","b","n","p"];preview.innerHTML=types.map(type=>'<span class="piece-preview-white">'+pieceShapeSvg(type,pieceShape,"w")+'</span>').join("")+types.map(type=>'<span class="piece-preview-black">'+pieceShapeSvg(type,pieceShape,"b")+'</span>').join("");}
+}
 function applyPieceShape(shape){
  const item=pieceShapeCatalog.find(entry=>entry.id===shape)||pieceShapeCatalog[0];pieceShape=item.id;
  try{localStorage.setItem(PIECE_SHAPE_KEY,item.id);}catch(error){}
  const label=document.getElementById("pieceShapeCurrent");if(label)label.textContent=item.name;
- const preview=document.getElementById("pieceShapePreview");if(preview)preview.querySelectorAll("span").forEach(piece=>{piece.classList.remove(...pieceShapeCatalog.map(entry=>"shape-"+entry.id));piece.classList.add("shape-"+item.id);});
+ updatePieceShapePreviews();
  if(boardEl)boardEl.querySelectorAll(".piece").forEach(piece=>{piece.classList.remove(...pieceShapeCatalog.map(entry=>"shape-"+entry.id));piece.classList.add("shape-"+item.id);});
  const grid=document.getElementById("pieceShapeGalleryGrid");if(grid)grid.querySelectorAll(".theme-choice").forEach(card=>{const active=card.dataset.shapeId===item.id;card.classList.toggle("selected",active);card.setAttribute("aria-pressed",String(active));});
 }
@@ -1864,7 +1892,7 @@ function buildPieceShapeGallery(){
  const fragment=document.createDocumentFragment();pieceShapeCatalog.forEach(item=>{
   const card=document.createElement("button");card.type="button";card.className="theme-choice";card.dataset.shapeId=item.id;
   const preview=document.createElement("span");preview.className="theme-piece-swatch";
-  ["♔","♕","♖","♗","♘","♙","♚","♛","♜","♝","♞","♟"].forEach((symbol,index)=>{const piece=document.createElement("span");piece.className="theme-piece-symbol "+(index<6?"white":"black")+" shape-"+item.id;piece.textContent=symbol;preview.appendChild(piece);});
+  ["k","q","r","b","n","p","k","q","r","b","n","p"].forEach((type,index)=>{const piece=document.createElement("span");piece.className="theme-piece-symbol "+(index<6?"white":"black");piece.innerHTML=pieceShapeSvg(type,item.id,index<6?"w":"b");preview.appendChild(piece);});
   const name=document.createElement("span");name.className="theme-choice-name";name.textContent=item.name;card.append(preview,name);card.addEventListener("click",()=>{applyPieceShape(item.id);renderBoard();});fragment.appendChild(card);
  });grid.appendChild(fragment);grid.dataset.built="true";applyPieceShape(pieceShape);
 }
@@ -2310,9 +2338,7 @@ function renderBoard(){
    if(piece){
     const span = document.createElement("span");
     span.className = "piece "+(piece.color==="w"?"white":"black")+" shape-"+pieceShape;
-    span.textContent = symbols[
-     piece.color==="w" ? piece.type.toUpperCase() : piece.type
-    ];
+    span.innerHTML = pieceShapeSvg(piece.type,pieceShape,piece.color);
     square.appendChild(span);
    }
 
