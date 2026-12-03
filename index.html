@@ -902,8 +902,8 @@ body{
    <section id="menuHome" class="menu-page active">
     <p class="menu-kicker">PILIH MODE PERMAINAN</p>
     <div class="menu-welcome-card" aria-live="polite"><div><strong id="menuGreeting">Selamat datang</strong><small id="menuTodayLabel">AI Chess Companion</small></div><span id="menuConnectionState" class="menu-status-pill">Memeriksa koneksi…</span></div>
-    <div class="menu-overview-strip"><div><strong id="menuHomeGames">0</strong><span>Permainan</span></div><div><strong id="menuHomePuzzles">0</strong><span>Puzzle selesai</span></div><div><strong id="menuHomeWinRate">0%</strong><span>Win rate</span></div></div>
-    <button class="mode-choice" data-mode="analysis"><strong>Analisis</strong><span>Atur kedua warna dan analisis posisi.</span></button>
+    <div class="menu-overview-strip"><div><strong id="menuHomeGames">0</strong><span>Permainan</span></div><div><strong id="menuHomePuzzles">0</strong><span>Puzzle selesai</span></div><div><strong id="menuHomeWinRate">0%</strong><span>Tingkat kemenangan</span></div></div>
+    <button class="mode-choice" data-mode="analysis"><strong>Analisis</strong><span>Atur kedua warna sendiri dan analisis posisi catur.</span></button>
     <button class="mode-choice" data-mode="computer"><strong>Player vs Computer</strong><span>Bermain melawan komputer sesuai level yang dipilih.</span></button>
     <button class="mode-choice" data-mode="two"><strong>2 Players</strong><span>Bermain bergantian bersama pemain lain.</span></button>
     <button id="openOnlineMenu" class="mode-choice" type="button"><strong>Online Multiplayer</strong><span>Bermain dengan teman melalui internet menggunakan kode ruang.</span></button>
@@ -914,18 +914,18 @@ body{
     <div class="page-back-row"><button id="onlineBackHome" class="page-back-button" type="button" aria-label="Kembali" title="Kembali">‹</button><p class="menu-kicker">BERMAIN DENGAN TEMAN</p></div>
     <div class="online-panel">
      <h3>ONLINE MULTIPLAYER</h3>
-     <p>Bermain bersama teman.</p>
-     <button id="openCreateRoomPage" class="menu-primary-btn" type="button">Buat Room</button>
-     <button id="openJoinRoomPage" class="menu-primary-btn online-secondary-btn" type="button">Gabung Room</button>
+     <p>Pilih cara bermain bersama teman.</p>
+     <button id="openCreateRoomPage" class="menu-primary-btn" type="button">Buat Ruang</button>
+     <button id="openJoinRoomPage" class="menu-primary-btn online-secondary-btn" type="button">Gabung Ruang</button>
     </div>
    </section>
-   <section id="menuOnlineCreate" class="menu-page"><div class="page-back-row"><button id="onlineCreateBack" class="page-back-button" type="button" aria-label="Kembali" title="Kembali">‹</button><p class="menu-kicker">BUAT PERTANDINGAN BARU</p></div><div class="online-panel"><h3>BUAT ROOM</h3><p>Buat ruang untuk bermain bersama teman.</p><button id="onlineCreateRoom" class="menu-primary-btn" type="button">Buat Room</button><details class="online-invite-box" id="onlineInviteAccordion"><summary><span>Undang Teman</span><span class="online-invite-chevron" aria-hidden="true">⌄</span></summary><div id="onlineFriendList" class="online-friend-list"><p class="online-invite-hint">Memuat daftar teman…</p></div><p class="online-invite-hint">Pilih teman yang ingin kamu undang.</p></details><button id="onlineCopyCode" class="online-small-btn" type="button" style="display:none">Bagikan Link</button><div id="onlineRoomInfoCreate" class="online-room-info" role="status" aria-live="polite">Ruang siap dibuat.</div></div></section><section id="menuOnlineJoin" class="menu-page">
+   <section id="menuOnlineCreate" class="menu-page"><div class="page-back-row"><button id="onlineCreateBack" class="page-back-button" type="button" aria-label="Kembali" title="Kembali">‹</button><p class="menu-kicker">BUAT PERTANDINGAN BARU</p></div><div class="online-panel"><h3>BUAT RUANG</h3><p>Buat ruang pertandingan, lalu undang temanmu.</p><button id="onlineCreateRoom" class="menu-primary-btn" type="button">Buat Ruang</button><details class="online-invite-box" id="onlineInviteAccordion"><summary><span>Undang Teman</span><span class="online-invite-chevron" aria-hidden="true">⌄</span></summary><div id="onlineFriendList" class="online-friend-list"><p class="online-invite-hint">Memuat daftar teman…</p></div><p class="online-invite-hint">Pilih nama teman untuk mengirim undangan bermain.</p></details><button id="onlineCopyCode" class="online-small-btn" type="button" style="display:none">Bagikan Link</button><div id="onlineRoomInfoCreate" class="online-room-info" role="status" aria-live="polite">Ruang siap dibuat.</div></div></section><section id="menuOnlineJoin" class="menu-page">
     <div class="page-back-row"><button id="onlineJoinBack" class="page-back-button" type="button" aria-label="Kembali" title="Kembali">‹</button><p class="menu-kicker">MASUK KE PERTANDINGAN</p></div>
     <div class="online-panel">
-     <h3>GABUNG ROOM</h3>
+     <h3>GABUNG RUANG</h3>
      <p>Masukkan kode ruang dari temanmu.</p>
-     <div class="online-code-box"><label for="onlineRoomCode">Kode Room</label><input id="onlineRoomCode" type="text" maxlength="6" autocomplete="off" autocapitalize="characters" placeholder="CONTOH: A7K2QX"></div>
-     <button id="onlineJoinRoom" class="menu-primary-btn" type="button">Gabung Room</button>
+     <div class="online-code-box"><label for="onlineRoomCode">Kode Ruang</label><input id="onlineRoomCode" type="text" maxlength="6" autocomplete="off" autocapitalize="characters" placeholder="CONTOH: A7K2QX"></div>
+     <button id="onlineJoinRoom" class="menu-primary-btn" type="button">Gabung Ruang</button>
      <div id="onlineRoomInfoJoin" class="online-room-info" role="status" aria-live="polite">Masukkan kode ruang untuk bergabung.</div>
     </div>
    </section>
@@ -961,10 +961,10 @@ body{
     <p class="menu-kicker">RINGKASAN PERFORMA</p>
     <div class="menu-stats-grid">
      <div class="menu-stat-card"><strong id="menuGamesDrawn">0</strong><span>Seri / hasil lain</span></div>
-     <div class="menu-stat-card"><strong id="menuGamesPlayed">0</strong><span>Games Played</span></div>
-     <div class="menu-stat-card"><strong id="menuGamesWon">0</strong><span>Games Won</span></div>
-     <div class="menu-stat-card"><strong id="menuGamesLost">0</strong><span>Games Lost</span></div>
-     <div class="menu-stat-card"><strong id="menuWinRate">0%</strong><span>Win rate</span></div>
+     <div class="menu-stat-card"><strong id="menuGamesPlayed">0</strong><span>Game dimainkan</span></div>
+     <div class="menu-stat-card"><strong id="menuGamesWon">0</strong><span>Menang</span></div>
+     <div class="menu-stat-card"><strong id="menuGamesLost">0</strong><span>Kalah</span></div>
+     <div class="menu-stat-card"><strong id="menuWinRate">0%</strong><span>Tingkat kemenangan</span></div>
      <div class="menu-stat-card menu-stat-wide"><strong id="menuPuzzlesSolved">0</strong><span>Puzzle diselesaikan</span></div>
     </div>
     <div class="menu-performance" aria-label="Ringkasan hasil pertandingan"><div class="menu-performance-head"><strong>Ringkasan hasil</strong><small id="menuStatsSummary">Belum ada pertandingan tercatat</small></div><div class="menu-bar-row"><span>Menang</span><div><i id="menuWonBar"></i></div><b id="menuWonPercent">0%</b></div><div class="menu-bar-row"><span>Kalah</span><div><i id="menuLostBar"></i></div><b id="menuLostPercent">0%</b></div><div class="menu-bar-row"><span>Seri/lainnya</span><div><i id="menuDrawBar"></i></div><b id="menuDrawPercent">0%</b></div></div>
@@ -1029,9 +1029,9 @@ body{
      </div>
     </details>
     <details class="settings-category">
-     <summary><span><strong>Tema Bidak</strong><small>Warna dan efek warna bidak</small></span></summary>
+     <summary><span><strong>Bidak</strong><small>Pilihan tampilan bidak catur</small></span></summary>
      <div class="settings-category-content">
-      <div class="settings-group"><label>TEMA BIDAK · 100 PILIHAN</label><button id="openPieceThemeGallery" class="theme-gallery-open" type="button"><span><strong>Pilih Tema Bidak</strong><small id="pieceThemeCurrent">Klasik</small></span><span aria-hidden="true">›</span></button><select id="pieceTheme" class="theme-state-select" aria-hidden="true" tabindex="-1"><option value="classic">Klasik</option><option value="marble">Marmer</option><option value="neon">Neon</option></select><div id="pieceThemePreview" class="settings-piece-preview pieces-classic" aria-label="Pratinjau satu set bidak"><span class="piece-preview-white">♔</span><span class="piece-preview-white">♕</span><span class="piece-preview-white">♖</span><span class="piece-preview-white">♗</span><span class="piece-preview-white">♘</span><span class="piece-preview-white">♙</span><span class="piece-preview-black">♚</span><span class="piece-preview-black">♛</span><span class="piece-preview-black">♜</span><span class="piece-preview-black">♝</span><span class="piece-preview-black">♞</span><span class="piece-preview-black">♟</span></div></div><div class="settings-group"><label>BENTUK BIDAK · 10 DESAIN</label><button id="openPieceShapeGallery" class="theme-gallery-open" type="button"><span><strong>Pilih Bentuk Bidak</strong><small id="pieceShapeCurrent">Klasik</small></span><span aria-hidden="true">›</span></button><div id="pieceShapeSettingsPreview" class="settings-piece-preview piece-shape-settings-preview"></div></div>
+      <div class="settings-group"><label>TEMA BIDAK · 100 PILIHAN</label><button id="openPieceThemeGallery" class="theme-gallery-open" type="button"><span><strong>Pilih Tema Bidak</strong><small id="pieceThemeCurrent">Klasik</small></span><span aria-hidden="true">›</span></button><select id="pieceTheme" class="theme-state-select" aria-hidden="true" tabindex="-1"><option value="classic">Klasik</option><option value="marble">Marmer</option><option value="neon">Neon</option></select><div id="pieceThemePreview" class="settings-piece-preview pieces-classic" aria-label="Pratinjau satu set bidak"><span class="piece-preview-white">♔</span><span class="piece-preview-white">♕</span><span class="piece-preview-white">♖</span><span class="piece-preview-white">♗</span><span class="piece-preview-white">♘</span><span class="piece-preview-white">♙</span><span class="piece-preview-black">♚</span><span class="piece-preview-black">♛</span><span class="piece-preview-black">♜</span><span class="piece-preview-black">♝</span><span class="piece-preview-black">♞</span><span class="piece-preview-black">♟</span></div></div>
      </div>
     </details>
     <details class="settings-category">
@@ -1068,7 +1068,7 @@ body{
             <details class="menu-help-topic"><summary>Bagaimana cara memulai puzzle?</summary><p>Buka tab Puzzle, pilih level yang sudah terbuka, lalu tekan Mulai Level Terbuka atau pilih level yang tersedia.</p></details>
             <details class="menu-help-topic"><summary>Kenapa level berikutnya masih terkunci?</summary><p>Level dibuka berurutan. Selesaikan puzzle saat ini untuk membuka level berikutnya.</p></details>
             <details class="menu-help-topic"><summary>Apakah saya harus mengikuti satu langkah jawaban?</summary><p>Dalam mode puzzle, kamu dapat mencoba langkah legal sendiri. Hasil ditentukan dari apakah posisi benar-benar mencapai checkmate sesuai tantangan.</p></details>
-            <details class="menu-help-topic"><summary>Bagaimana cara mengganti tema papan atau bentuk bidak?</summary><p>Buka Settings, pilih Tampilan Papan atau Bentuk Bidak, lalu pilih tampilan yang kamu suka.</p></details>
+            <details class="menu-help-topic"><summary>Bagaimana cara mengganti tema papan atau bidak?</summary><p>Buka Settings, pilih kategori Tampilan Papan atau Bidak, lalu buka galeri tema untuk melihat pilihan yang tersedia.</p></details>
             <details class="menu-help-topic"><summary>Bagaimana cara mencadangkan data?</summary><p>Buka Settings → Data dan cadangan → Ekspor data. Simpan berkas JSON di tempat yang aman. Pulihkan data melalui menu yang sama.</p></details>
             <details class="menu-help-topic"><summary>Apakah progres tersimpan otomatis?</summary><p>Progres puzzle dan pengaturan disimpan di penyimpanan browser pada perangkat ini. Menghapus data situs atau browser dapat menghapusnya, jadi buat cadangan secara berkala.</p></details>
             <details class="menu-help-topic"><summary>Kenapa aplikasi kadang perlu internet?</summary><p>Beberapa berkas aplikasi disiapkan untuk penggunaan offline setelah tersimpan di cache. Pembaruan aplikasi dan berkas yang belum tersimpan mungkin tetap memerlukan koneksi.</p></details>
@@ -1130,7 +1130,7 @@ body{
     </div>
    </section>
    <section id="menuBoardThemes" class="menu-page theme-gallery-page"><div class="theme-gallery-header"><button class="theme-gallery-back" type="button" aria-label="Kembali ke Pengaturan">‹</button><div><strong>100 Tema Papan</strong><small>Pilih warna papan yang kamu suka</small></div></div><input id="boardThemeSearch" class="theme-gallery-search" type="search" placeholder="Cari tema papan..." aria-label="Cari tema papan"><div class="theme-gallery-search-meta"><small id="boardThemeResultCount" role="status" aria-live="polite">Memuat tema…</small><button id="boardThemeClearSearch" type="button">Hapus pencarian</button></div><div class="menu-gallery-tools"><select id="boardThemeSort" aria-label="Urutan tema"><option value="default">Urutan awal</option><option value="az">Nama A–Z</option><option value="za">Nama Z–A</option></select><button id="boardThemeRandom" type="button">Acak tema</button></div><div id="boardThemeGalleryGrid" class="theme-gallery-grid" aria-label="Daftar 100 tema papan"></div></section>
-   <section id="menuPieceThemes" class="menu-page theme-gallery-page"><div class="theme-gallery-header"><button class="theme-gallery-back" type="button" aria-label="Kembali ke Pengaturan">‹</button><div><strong>100 Tema Bidak</strong><small>Pilih warna dan efek warna bidak</small></div></div><input id="pieceThemeSearch" class="theme-gallery-search" type="search" placeholder="Cari bentuk bidak..." aria-label="Cari bentuk bidak"><div class="theme-gallery-search-meta"><small id="pieceThemeResultCount" role="status" aria-live="polite">Memuat tema…</small><button id="pieceThemeClearSearch" type="button">Hapus pencarian</button></div><div class="menu-gallery-tools"><select id="pieceThemeSort" aria-label="Urutan tema"><option value="default">Urutan awal</option><option value="az">Nama A–Z</option><option value="za">Nama Z–A</option></select><button id="pieceThemeRandom" type="button">Acak tema</button></div><div id="pieceThemeGalleryGrid" class="theme-gallery-grid" aria-label="Daftar 100 tema warna bidak"></div></section><section id="menuPieceShapes" class="menu-page theme-gallery-page"><div class="theme-gallery-header"><button class="theme-gallery-back" type="button" aria-label="Kembali ke Pengaturan">‹</button><div><strong>10 Bentuk Bidak</strong><small>Pilih desain siluet bidak catur</small></div></div><div id="pieceShapeGalleryGrid" class="theme-gallery-grid piece-shape-gallery"></div></section>
+   <section id="menuPieceThemes" class="menu-page theme-gallery-page"><div class="theme-gallery-header"><button class="theme-gallery-back" type="button" aria-label="Kembali ke Pengaturan">‹</button><div><strong>100 Tema Bidak</strong><small>Pilih gaya warna bidak catur</small></div></div><input id="pieceThemeSearch" class="theme-gallery-search" type="search" placeholder="Cari tema bidak..." aria-label="Cari tema bidak"><div class="theme-gallery-search-meta"><small id="pieceThemeResultCount" role="status" aria-live="polite">Memuat tema…</small><button id="pieceThemeClearSearch" type="button">Hapus pencarian</button></div><div class="menu-gallery-tools"><select id="pieceThemeSort" aria-label="Urutan tema"><option value="default">Urutan awal</option><option value="az">Nama A–Z</option><option value="za">Nama Z–A</option></select><button id="pieceThemeRandom" type="button">Acak tema</button></div><div id="pieceThemeGalleryGrid" class="theme-gallery-grid" aria-label="Daftar 100 tema bidak"></div></section>
   </div>
   <nav class="main-nav" aria-label="Navigasi utama">
    <button class="main-nav-item active" data-menu-tab="menuHome" type="button"><span>⌂</span><small>Home</small></button>
@@ -1146,7 +1146,7 @@ body{
  <h2>PLAYER VS COMPUTER</h2>
  <p>Atur sisi bermain dan tingkat kesulitan komputer.</p>
  <div class="setup-card">
-  <label>Play as</label>
+  <label>Bermain sebagai</label>
   <div class="play-as">
    <button type="button" data-play-as="w" class="active">♙ Putih</button>
    <button type="button" data-play-as="random">Acak</button>
@@ -1161,14 +1161,14 @@ body{
  </div>
  <div class="setup-card">
   <div class="stats-row">
-   <div class="stat"><strong id="gamesWon">0</strong><span>Games Won</span></div>
-   <div class="stat"><strong id="gamesPlayed">0</strong><span>Games Played</span></div>
-   <div class="stat"><strong id="gamesLost">0</strong><span>Games Lost</span></div>
-   <div class="stat"><strong id="winRate">0%</strong><span>Win rate</span></div>
+   <div class="stat"><strong id="gamesWon">0</strong><span>Menang</span></div>
+   <div class="stat"><strong id="gamesPlayed">0</strong><span>Pertandingan dimainkan</span></div>
+   <div class="stat"><strong id="gamesLost">0</strong><span>Kalah</span></div>
+   <div class="stat"><strong id="winRate">0%</strong><span>Tingkat kemenangan</span></div>
   </div>
  </div>
  <div class="setup-actions">
-  <button id="startComputer">Main</button>
+  <button id="startComputer">Mulai Bermain</button>
  </div>
 </div>
 <div class="app">
@@ -1229,8 +1229,8 @@ body{
   <button id="clockStart" class="clock-start" type="button">Mulai</button>
  </div>
  <div class="controls">
-  <button id="undo">Undo</button>
-  <button id="reset">Restart</button>
+  <button id="undo">Urungkan</button>
+  <button id="reset">Ulangi</button>
  </div>
  <div class="match-stats" aria-live="polite">
   <div class="match-stats-title">STATISTIK PERTANDINGAN</div>
@@ -1449,14 +1449,15 @@ function showGameResult(title,reason){
  if(isWin)matchResult=String(reason).includes("WHITE")?"Putih menang":(String(reason).includes("BLACK")?"Hitam menang":"Menang");
  else matchResult="Remis";
  updateMatchStats();
- resultTitle.textContent=title==="CHECKMATE"?"SKAKMAT":title==="TIME OUT"?"WAKTU HABIS":title==="RESIGN"?"MENYERAH":title==="DISCONNECT"?"KONEKSI TERPUTUS":title; const winningColor=String(reason).includes("WHITE")?"w":String(reason).includes("BLACK")?"b":null; const viewerSide=activeOnlineRoom?onlineColor:sideEl.value; resultReason.textContent=title==="CHECKMATE"?"Skakmat! Permainan selesai.":title==="TIME OUT"?"Waktu permainan habis.":title==="RESIGN"||title==="DISCONNECT"?(winningColor&&modeEl.value!=="two"?(viewerSide===winningColor?"Selamat, kamu menang!":"Permainan berakhir. Kamu kalah."):reason):reason==="DRAW"?"Permainan berakhir seri.":reason;
+ resultTitle.textContent=title;
+ resultReason.textContent=reason;
  resultOverlay.classList.toggle("is-win",isWin);
  resultOverlay.classList.toggle("is-draw",!isWin);
  resultOverlay.classList.toggle("is-checkmate",title==="CHECKMATE");
  resultOverlay.style.display="none";
  resultShown=true;
  recordComputerResult(title,reason);
- if(title==="CHECKMATE"||modeEl.value==="two"||document.querySelector(".app")?.classList.contains("online-match"))paintOnlineOutcomeFlags(title,reason);
+ if(title==="CHECKMATE"||document.querySelector(".app")?.classList.contains("online-match"))paintOnlineOutcomeFlags(title,reason);
  setTimeout(()=>{resultOverlay.style.display="flex";playSound(title==="CHECKMATE"?"checkmate":(isWin?"win":"draw"));},2200);
 }
 
@@ -1513,45 +1514,6 @@ let engineBusy = false;
 let analysisLines = {};
 let analysisResolve = null;
 let analysisTimer = null;
-
-
-const PIECE_SHAPE_KEY="aiChessCompanionPieceShapeV1";
-const pieceShapeCatalog=[["classic","Klasik"],["royal","Royal"],["modern","Modern"],["tournament","Turnamen"],["rounded","Rounded"],["slim","Slim"],["heritage","Heritage"],["geometric","Geometris"],["regal","Regal"],["minimal","Minimal"]].map(([id,name])=>({id,name}));
-let activePieceShape="classic";try{const v=localStorage.getItem(PIECE_SHAPE_KEY);if(pieceShapeCatalog.some(x=>x.id===v))activePieceShape=v;}catch(e){}
-function pieceShapeSvg(t,id){
- const n=pieceShapeCatalog.findIndex(x=>x.id===id),round=[1,4,8].includes(n),slim=[3,5,9].includes(n),base=slim?"M19 87 Q50 81 81 87 L77 94 Q50 98 23 94Z":n%3===2?"M12 86 Q50 78 88 86 L83 95 Q50 100 17 95Z":"M17 86 Q50 80 83 86 L78 95 Q50 99 22 95Z";
- let top="";
- if(t==="p")top=n%3===0?'<circle cx="50" cy="30" r="11"/>':n%3===1?'<path d="M50 17 Q64 22 60 34 Q57 44 50 45 Q43 44 40 34 Q36 22 50 17Z"/>':'<path d="M50 18 L62 30 L57 43 L43 43 L38 30Z"/>';
- if(t==="r")top='<path d="M29 22 H40 V31 H47 V22 H55 V31 H62 V22 H72 V49 H29Z"/>';
- if(t==="b")top='<path d="M50 13 Q68 31 59 47 Q55 53 50 53 Q45 53 41 47 Q32 31 50 13Z"/><path d="M45 24 L56 39" fill="none" stroke="var(--piece-cut,currentColor)" stroke-width="3"/>';
- if(t==="n")top=n%2?'<path d="M30 51 Q29 37 43 23 L56 15 L58 28 L73 38 L70 51Z"/>':'<path d="M29 51 Q31 36 45 25 L60 17 L57 31 L73 43 L68 52Z"/>';
- if(t==="q")top='<path d="M25 49 L19 25 L36 37 L50 15 L64 37 L81 25 L75 49Z"/><circle cx="19" cy="22" r="4"/><circle cx="50" cy="12" r="5"/><circle cx="81" cy="22" r="4"/>';
- if(t==="k")top='<path d="M46 13 H54 V25 H66 V33 H54 V46 H46 V33 H34 V25 H46Z"/>';
- if(n===6)top+='<path d="M35 43 Q50 50 65 43" fill="none" stroke="var(--piece-cut,currentColor)" stroke-width="2"/>';
- if(n===7)top+='<path d="M50 8 L54 15 L50 22 L46 15Z"/>';
- if(n===8)top+='<path d="M36 57 Q50 63 64 57" fill="none" stroke="var(--piece-cut,currentColor)" stroke-width="2"/>';
- const body=n===9?'<path d="M50 49 L68 81 H32Z"/>':slim?"<path d='M35 79 Q39 65 43 53 L57 53 Q61 65 65 79Z'/>":"<path d='M31 80 Q36 64 39 52 L61 52 Q64 64 69 80Z'/>";
- return '<svg viewBox="0 0 100 100" class="piece-shape-svg" aria-hidden="true"><g fill="currentColor" stroke="currentColor" stroke-width="'+(round?1.5:2.1)+'" stroke-linejoin="'+(round?"round":"miter")+'">'+top+body+'<path d="'+base+'"/></g></svg>';
-}
-function makePieceVisual(type,color,extra=""){
- const key=String(type).toLowerCase(),white=color==="w",sym=symbols[white?key.toUpperCase():key]||"";
- const visual=activePieceShape==="classic"?sym:pieceShapeSvg(key,activePieceShape);
- const el=document.createElement("span");el.className="piece "+(white?"white":"black")+" "+extra;el.dataset.pieceType=key;el.innerHTML=visual;return el;
-}
-function applyPieceShape(id){
- const item=pieceShapeCatalog.find(x=>x.id===id)||pieceShapeCatalog[0];activePieceShape=item.id;try{localStorage.setItem(PIECE_SHAPE_KEY,item.id);}catch(e){}
- const label=document.getElementById("pieceShapeCurrent");if(label)label.textContent=item.name;
- const preview=document.getElementById("pieceShapeSettingsPreview");if(preview){preview.innerHTML="";["k","q","r","b","n","p"].forEach(t=>preview.appendChild(makePieceVisual(t,"w")));}
- document.querySelectorAll("#board .piece").forEach(el=>{if(el.dataset.pieceType)el.replaceWith(makePieceVisual(el.dataset.pieceType,el.classList.contains("white")?"w":"b"));});
- document.querySelectorAll("#pieceShapeGalleryGrid .piece-shape-choice").forEach(el=>{el.classList.toggle("selected",el.dataset.shapeId===item.id);el.setAttribute("aria-pressed",String(el.dataset.shapeId===item.id));});
- if(typeof updateGameExtras==="function")updateGameExtras();
-}
-function buildPieceShapeGallery(){
- const grid=document.getElementById("pieceShapeGalleryGrid");if(!grid||grid.dataset.built)return;
- pieceShapeCatalog.forEach(item=>{const card=document.createElement("button");card.type="button";card.className="theme-choice piece-shape-choice";card.dataset.shapeId=item.id;const p=document.createElement("span");p.className="piece-shape-card-preview";["k","q","r","b","n","p"].forEach(t=>{const old=activePieceShape;activePieceShape=item.id;p.appendChild(makePieceVisual(t,"w"));activePieceShape=old;});const name=document.createElement("span");name.className="theme-choice-name";name.textContent=item.name;card.append(p,name);card.addEventListener("click",()=>{applyPieceShape(item.id);showMenuTab("menuSettings");});grid.appendChild(card);});
- grid.dataset.built="true";applyPieceShape(activePieceShape);
-}
-function openPieceShapeGallery(){buildPieceShapeGallery();showMenuTab("menuPieceShapes");document.body.classList.add("theme-gallery-open");}
 
 const symbols = {
  K:"♔",Q:"♕",R:"♖",B:"♗",N:"♘",P:"♙",
@@ -1801,7 +1763,6 @@ const boardThemeCatalog=[
 ];
 const pieceThemeCatalog=[
  {id:"classic",name:"Klasik",white:"#bfe8ff",whiteStroke:"#ffffff",black:"#77716e",blackStroke:"#211b19"},
- {id:"chesscom",name:"Chess.com Classic",white:"#f1f1eb",whiteStroke:"#6f7378",black:"#56595e",blackStroke:"#202328"},
  {id:"marble",name:"Marmer",white:"#f2eadb",whiteStroke:"#ffffff",black:"#45413f",blackStroke:"#171414"},
  {id:"neon",name:"Neon",white:"#8be7ff",whiteStroke:"#e8fbff",black:"#c4a4ff",blackStroke:"#271c3d"}
 ];
@@ -1809,7 +1770,7 @@ for(let i=0;i<95;i++){
  const hue=(i*137.508+18)%360,family=themeFamilies[Math.floor(i/10)],variant=String((i%10)+1).padStart(2,"0");
  boardThemeCatalog.push({id:"board-"+String(i+6).padStart(3,"0"),name:family+" "+variant,light:"hsl("+hue+" 34% 88%)",dark:"hsl("+hue+" 34% 43%)",border:"hsl("+hue+" 28% 34%)"});
 }
-for(let i=0;i<96;i++){
+for(let i=0;i<97;i++){
  const hue=(i*137.508+205)%360,family=themeFamilies[Math.floor(i/10)],variant=String((i%10)+1).padStart(2,"0");
  pieceThemeCatalog.push({id:"piece-"+String(i+4).padStart(3,"0"),name:family+" "+variant,white:"hsl("+hue+" 88% 78%)",whiteStroke:"hsl("+hue+" 75% 96%)",black:"hsl("+(hue+68)%360+" 54% 57%)",blackStroke:"hsl("+(hue+68)%360+" 45% 18%)"});
 }
@@ -1823,7 +1784,7 @@ function syncBoardThemePreview(theme){
 function syncPieceThemePreview(theme){
  const item=pieceThemeCatalog.find(entry=>entry.id===theme)||pieceThemeCatalog[0],preview=document.getElementById("pieceThemePreview");
  if(preview){
-  preview.className="settings-piece-preview"+(item.id==="classic"?" pieces-classic":item.id==="chesscom"?" pieces-chesscom":item.id==="marble"?" pieces-marble":item.id==="neon"?" pieces-neon":" pieces-custom");
+  preview.className="settings-piece-preview"+(item.id==="classic"?" pieces-classic":item.id==="marble"?" pieces-marble":item.id==="neon"?" pieces-neon":" pieces-custom");
   if(item.id.startsWith("piece-")){preview.style.setProperty("--custom-piece-white",item.white);preview.style.setProperty("--custom-piece-white-stroke",item.whiteStroke);preview.style.setProperty("--custom-piece-black",item.black);preview.style.setProperty("--custom-piece-black-stroke",item.blackStroke);}else preview.removeAttribute("style");
  }
  const label=document.getElementById("pieceThemeCurrent");if(label)label.textContent=item.name;
@@ -1843,7 +1804,7 @@ function applyBoardTheme(theme){
 }
 function applyPieceTheme(theme){
  const item=pieceThemeCatalog.find(entry=>entry.id===theme)||pieceThemeCatalog[0];
- boardEl.classList.remove("pieces-classic","pieces-chesscom","pieces-marble","pieces-neon","pieces-custom");
+ boardEl.classList.remove("pieces-classic","pieces-marble","pieces-neon","pieces-custom");
  if(item.id.startsWith("piece-")){boardEl.classList.add("pieces-custom");boardEl.style.setProperty("--custom-piece-white",item.white);boardEl.style.setProperty("--custom-piece-white-stroke",item.whiteStroke);boardEl.style.setProperty("--custom-piece-black",item.black);boardEl.style.setProperty("--custom-piece-black-stroke",item.blackStroke);}
  else{boardEl.classList.add("pieces-"+item.id);["--custom-piece-white","--custom-piece-white-stroke","--custom-piece-black","--custom-piece-black-stroke"].forEach(prop=>boardEl.style.removeProperty(prop));}
  const selector=document.getElementById("pieceTheme");if(selector)selector.value=item.id;
@@ -2024,8 +1985,6 @@ boardTheme.addEventListener("change",()=>applyBoardTheme(boardTheme.value));
 document.getElementById("pieceTheme").addEventListener("change",()=>applyPieceTheme(document.getElementById("pieceTheme").value));
 document.getElementById("openBoardThemeGallery").addEventListener("click",()=>openThemeGallery("board"));
 document.getElementById("openPieceThemeGallery").addEventListener("click",()=>openThemeGallery("piece"));
-document.getElementById("openPieceShapeGallery").addEventListener("click",openPieceShapeGallery);
-applyPieceShape(activePieceShape);
 document.querySelectorAll(".theme-gallery-back").forEach(button=>button.addEventListener("click",closeThemeGallery));
 animationSpeedEl.addEventListener("change",()=>applyAnimationSpeed(animationSpeedEl.value));
 coordinatesToggle.addEventListener("click",()=>applyCoordinates(coordinatesToggle.getAttribute("aria-pressed")!=="true"));
@@ -2125,7 +2084,9 @@ document.addEventListener("pointerdown",event=>{
  if(event.pointerType==="mouse" && event.button!==0)return;
 
  unlockAudio();
- const floating=makePieceVisual(piece.type,piece.color,"drag-piece");
+ const floating=document.createElement("span");
+ floating.className="piece "+(piece.color==="w"?"white":"black")+" drag-piece";
+ floating.textContent=symbols[piece.color==="w"?piece.type.toUpperCase():piece.type];
  floating.style.left=event.clientX+"px";
  floating.style.top=event.clientY+"px";
  document.body.appendChild(floating);
@@ -2204,8 +2165,12 @@ function animatePieceToSquare(from,to,moveResult){
  const destinationPiece=toSquare.querySelector(".piece");
  if(!destinationPiece)return;
 
+ const movingPiece=document.createElement("span");
+ const color=moveResult.color==="w"?"white":"black";
  const pieceType=moveResult.promotion||moveResult.piece;
- const movingPiece=makePieceVisual(pieceType,moveResult.color);
+ const symbolKey=moveResult.color==="w"?pieceType.toUpperCase():pieceType;
+ movingPiece.className="piece "+color;
+ movingPiece.textContent=symbols[symbolKey]||symbols[moveResult.color==="w"?"Q":"q"];
  movingPiece.style.position="fixed";
  movingPiece.style.left=(fromRect.left+fromRect.width/2)+"px";
  movingPiece.style.top=(fromRect.top+fromRect.height/2)+"px";
@@ -2275,7 +2240,12 @@ function renderBoard(){
    }
 
    if(piece){
-    square.appendChild(makePieceVisual(piece.type,piece.color));
+    const span = document.createElement("span");
+    span.className = "piece "+(piece.color==="w"?"white":"black");
+    span.textContent = symbols[
+     piece.color==="w" ? piece.type.toUpperCase() : piece.type
+    ];
+    square.appendChild(span);
    }
 
    if(game.in_check() && piece && piece.type==="k" && piece.color===game.turn()){
@@ -2348,7 +2318,8 @@ function updateGameExtras(){
   if(!pieces.length){const empty=document.createElement("span");empty.className="empty-capture";empty.textContent="—";element.appendChild(empty);return;}
   let previousType=null;
   pieces.forEach(type=>{
-   const piece=makePieceVisual(type,capturedColor,"captured-piece");piece.dataset.pieceType=type;
+   const piece=document.createElement("span");piece.className="captured-piece";piece.dataset.pieceType=type;
+   piece.textContent=symbols[capturedColor==="w"?type.toUpperCase():type];
    piece.style.color=capturedColor==="w"?"#f5f5f5":"#171717";
    piece.style.textShadow=capturedColor==="w"?"0 1px 2px rgba(0,0,0,.8)":"0 0 1px #fff, 0 0 2px rgba(255,255,255,.65)";
    if(previousType!==null&&previousType!==type)piece.classList.add("capture-group-start");
@@ -2382,7 +2353,7 @@ function handleSquareClick(square){
   if(move){
    if(modeEl.value==="puzzle"&&activePuzzle){
     const attempted=selectedSquare+square+(move.promotion||"");
-    if(attempted!==activePuzzle.answer){selectedSquare=null;legalMoves=[];renderBoard();statusEl.textContent="Belum tepat. Coba lagi.";return;}
+    if(attempted!==activePuzzle.answer){selectedSquare=null;legalMoves=[];renderBoard();statusEl.textContent="Belum tepat. Coba langkah lain.";return;}
    }
    tickClock();
    if(clockFlagged)return;
@@ -2402,7 +2373,7 @@ function handleSquareClick(square){
     switchClockToTurn();
     if(modeEl.value==="puzzle"&&activePuzzle&&!puzzleSolved){puzzleSolved=true;recordPuzzleSolved();}
     updateGameStatus();
-    if(modeEl.value==="puzzle")statusEl.textContent="Tepat! Tantangan berhasil diselesaikan.";
+    if(modeEl.value==="puzzle")statusEl.textContent="Tepat! Checkmate berhasil. Tantangan harian selesai.";
     scheduleComputerTurn();
     return;
    }
@@ -2521,7 +2492,9 @@ function updateGameStatus(){
  if(game.in_checkmate()){
   statusEl.classList.add("is-ended");
   const winner=game.turn()==="w"?"Hitam":"Putih";
-  statusEl.textContent="Skakmat! Permainan selesai.";
+  statusEl.textContent=
+   "PERMAINAN BERAKHIR: CHECKMATE! Raja "+(game.turn()==="w"?"Putih":"Hitam")+
+   " terkena skakmat. Pemenangnya adalah "+winner+".";
 
   showGameResult("CHECKMATE",winner.toUpperCase()+" WINS");
 
@@ -2637,8 +2610,6 @@ sideEl.addEventListener("change",()=>{
 });
 
 modeEl.addEventListener("change",()=>{
- const appRoot=document.querySelector(".app");
- if(appRoot)appRoot.classList.toggle("two-player-mode",modeEl.value==="two");
  const computerMode=isComputerMode();
  applyBoardOrientation();
  const analysisMode=modeEl.value==="analysis";
@@ -2840,7 +2811,7 @@ function startEngine(){
    analysisResolve=null;
    if(done)done("(none)");
    else if(wasStarting)reject(new Error("Tidak dapat memuat mesin Stockfish."));
-   statusEl.textContent="Koneksi analisis terputus. Silakan coba lagi.";
+   statusEl.textContent="Mesin Stockfish terputus. Silakan coba lagi.";
   };
 
   try{
@@ -2997,7 +2968,7 @@ async function playComputerTurn(){
   }
  }catch(error){
   if(modeEl.value===requestedMode && (!requestedFen || game.fen()===requestedFen)){
-   statusEl.textContent="Komputer tidak dapat melanjutkan langkah. Silakan coba lagi.";
+   statusEl.textContent="Komputer tidak dapat bergerak: "+(error.message||"kesalahan mesin.");
   }
  }finally{
   engineBusy=false;
@@ -3232,9 +3203,9 @@ function openGameMode(mode){
 }
 
 function showMenuTab(tabId){
- if(tabId!=="menuBoardThemes"&&tabId!=="menuPieceThemes"&&tabId!=="menuPieceShapes")document.body.classList.remove("theme-gallery-open");
+ if(tabId!=="menuBoardThemes"&&tabId!=="menuPieceThemes")document.body.classList.remove("theme-gallery-open");
  document.querySelectorAll(".menu-page").forEach(page=>page.classList.toggle("active",page.id===tabId));
- const navTabId=tabId==="menuBoardThemes"||tabId==="menuPieceThemes"||tabId==="menuPieceShapes"?"menuSettings":tabId;
+ const navTabId=tabId==="menuBoardThemes"||tabId==="menuPieceThemes"?"menuSettings":tabId;
  document.querySelectorAll(".main-nav-item").forEach(button=>{
   const active=button.dataset.menuTab===navTabId;
   button.classList.toggle("active",active);
@@ -3326,17 +3297,6 @@ window.addEventListener("load",()=>{
  "use strict";
  const root=document.getElementById("modeMenu");if(!root||root.dataset.enhancementsReady==="true")return;root.dataset.enhancementsReady="true";
  const $=id=>document.getElementById(id),PREF="aiChessCompanionMenuPrefsV1";
- function playerError(error,fallback){
-  const code=String(error&&error.code||"").toLowerCase();
-  const detail=String(error&&error.message||error||"").toLowerCase();
-  if(code.includes("unauthorized-domain")||detail.includes("auth/unauthorized-domain"))return "Domain aplikasi belum diizinkan untuk masuk dengan Google.";
-  if(code.includes("permission-denied")||detail.includes("permission_denied")||detail.includes("permission denied"))return "Akses tidak diizinkan.";
-  if(code.includes("network")||detail.includes("network-error")||detail.includes("network request failed"))return "Koneksi bermasalah. Periksa internet.";
-  if(code.includes("user-not-found")||detail.includes("user-not-found"))return "Akun tidak ditemukan.";
-  if(code.includes("room-not-found")||detail.includes("room-not-found"))return "Ruang permainan tidak ditemukan.";
-  if(code.includes("already-in-game")||detail.includes("already-in-game"))return "Akun ini sedang digunakan dalam permainan lain.";
-  return fallback||"Terjadi kesalahan. Silakan coba lagi.";
- }
  const KEYS=["aiChessCompanionSavedGameV1","aiChessCompanionBoardThemeV1","aiChessCompanionPieceThemeV1","aiChessCompanionPuzzleStatsV1","aiChessCompanionPuzzleProgressV2","aiChessCompanionPuzzleProgressV3","aiChessCompanionSoundEnabledV1","aiChessCompanionSoundCategoriesV1","aiChessCompanionVolumeV1","aiChessCompanionAnimationSpeedV1","aiChessCompanionCoordinatesV1","aiChessCompanionBoardOrientationV1","aiChessCompanionStatsV1","aiChessCompanionComputerProgressV1","aiChessMenuSettingsOpenV1","aiChessMenuHapticsV1","aiChessMenuConfirmResetV1",PREF];
  const readPrefs=()=>{try{const x=JSON.parse(localStorage.getItem(PREF)||"{}");return x&&typeof x==="object"?x:{}}catch(e){return {}}};
  let prefs=readPrefs();function savePrefs(){try{localStorage.setItem(PREF,JSON.stringify(prefs))}catch(e){}}
@@ -3512,8 +3472,8 @@ window.addEventListener("load",()=>{
    playSound("start");
   }catch(e){
    if(requestId!==startRequestId)return;
-   statusEl.textContent=playerError(e,"Puzzle gagal dimuat. Coba lagi.");
-   if($("puzzleLevelHint"))$("puzzleLevelHint").textContent=playerError(e,"Puzzle gagal dimuat. Coba lagi.");
+   statusEl.textContent=e.message||"Puzzle gagal dimuat.";
+   if($("puzzleLevelHint"))$("puzzleLevelHint").textContent=e.message||"Puzzle gagal dimuat.";
   }
  }
  function finishLevel(){
@@ -3539,10 +3499,10 @@ window.addEventListener("load",()=>{
  function failLevel(){
   if(puzzleSolved)return;
   puzzleSolved=true;selectedSquare=null;legalMoves=[];renderBoard();updateGameStatus();
-  statusEl.textContent="Belum tepat. Coba lagi.";
+  statusEl.textContent="Kamu gagal dalam menyelesaikan puzzle ini.";
   const nextButton=$("nextPuzzle");if(nextButton)nextButton.style.display="none";
   resultTitle.textContent="PUZZLE GAGAL";
-  resultReason.textContent="Belum tepat. Coba lagi.";
+  resultReason.textContent="Kamu gagal dalam menyelesaikan puzzle ini.";
   resultOverlay.classList.remove("is-win","is-checkmate");
   resultOverlay.classList.add("is-draw");
   resultOverlay.style.display="none";
@@ -3644,7 +3604,7 @@ window.addEventListener("load",()=>{
   if(event.target.closest&&event.target.closest("#reset")&&modeEl.value==="puzzle"){event.preventDefault();event.stopImmediatePropagation();startLevel(currentLevel);return;}
  },true);
  const originalShow=window.showMenuTab;
- window.showMenuTab=function(tab){startRequestId++;originalShow.call(this,tab);if(tab==="menuPuzzle"){renderLevels();loadBank().catch(e=>{if($("puzzleLevelHint"))$("puzzleLevelHint").textContent=playerError(e,"Puzzle gagal dimuat. Coba lagi.");if($("puzzleLevelResults"))$("puzzleLevelResults").textContent="Data puzzle gagal dimuat.";if($("puzzleLevelsGrid"))$("puzzleLevelsGrid").setAttribute("aria-busy","false");});}};
+ window.showMenuTab=function(tab){startRequestId++;originalShow.call(this,tab);if(tab==="menuPuzzle"){renderLevels();loadBank().catch(e=>{if($("puzzleLevelHint"))$("puzzleLevelHint").textContent=e.message;if($("puzzleLevelResults"))$("puzzleLevelResults").textContent="Data puzzle gagal dimuat.";if($("puzzleLevelsGrid"))$("puzzleLevelsGrid").setAttribute("aria-busy","false");});}};
  window.addEventListener("pagehide",()=>{if(replyTimer)clearTimeout(replyTimer);});
  // Muat daftar 500 level hanya saat tab Puzzle dibuka agar startup lebih ringan.
 })();
@@ -3946,7 +3906,7 @@ window.addEventListener("load",()=>{
   if(!activeOnlineRoom||onlineColor!=="w"||!currentRoomRef||!clockPaused||clockFlagged)return;
   const minutes=Number(clockPreset.value)||10,initialMs=minutes*60000;
   currentRoomRef.update({clock:{enabled:true,initialMs,remaining:{w:initialMs,b:initialMs},active:"w",running:true,startedAt:firebase.database.ServerValue.TIMESTAMP,updatedAt:firebase.database.ServerValue.TIMESTAMP,loser:null}})
-   .catch(error=>{statusEl.textContent=playerError(error,"Jam belum dapat dimulai. Coba lagi.");});
+   .catch(error=>{statusEl.textContent="Jam belum dapat dimulai: "+error.message;});
  };
  window.onlineSetClockPreset=value=>{
   if(!activeOnlineRoom||onlineColor!=="w"||!currentRoomRef)return;
@@ -3956,13 +3916,13 @@ window.addEventListener("load",()=>{
   resetClock();
   const initialMs=minutes*60000;
   currentRoomRef.update({clock:{enabled:true,initialMs,remaining:{w:initialMs,b:initialMs},active:"w",running:false,startedAt:0,updatedAt:firebase.database.ServerValue.TIMESTAMP,loser:null}})
-   .catch(error=>{statusEl.textContent=playerError(error,"Pengaturan waktu belum tersimpan. Coba lagi.");});
+   .catch(error=>{statusEl.textContent="Pengaturan waktu gagal disimpan: "+error.message;});
  };
  window.onlineFinishOnTime=loser=>{
   if(!activeOnlineRoom||!currentRoomRef)return;
   const winner=loser==="w"?"b":"w";
   currentRoomRef.update({status:"finished",clock:{enabled:true,initialMs:clockInitialMs,remaining:{w:clockRemaining.w,b:clockRemaining.b},active:loser,running:false,startedAt:0,updatedAt:firebase.database.ServerValue.TIMESTAMP,loser,winner,reason:"timeout"},updatedAt:firebase.database.ServerValue.TIMESTAMP})
-   .catch(error=>{statusEl.textContent=playerError(error,"Hasil pertandingan belum tersinkron. Periksa koneksi.");});
+   .catch(error=>{statusEl.textContent="Hasil waktu habis belum tersinkron: "+error.message;});
  };
  function applyOnlineClock(clockData){
   if(!activeOnlineRoom)return;
@@ -4044,7 +4004,7 @@ window.addEventListener("load",()=>{
   presenceConnectionRef.on("value",snapshot=>{if(snapshot.val()!==true||!presencePlayerRef)return;
    presencePlayerRef.onDisconnect().set({connected:false,disconnectedAt:firebase.database.ServerValue.TIMESTAMP});
    presencePlayerRef.update({connected:true,connectedAt:firebase.database.ServerValue.TIMESTAMP,disconnectedAt:null})
-    .catch(error=>{if(statusEl)statusEl.textContent=playerError(error,"Status koneksi belum tersimpan. Periksa internet.");});
+    .catch(error=>{if(statusEl)statusEl.textContent="Status koneksi belum tersimpan: "+error.message;});
   });
  }
  function beginDisconnectCountdown(roomData){
@@ -4109,7 +4069,7 @@ window.addEventListener("load",()=>{
    showGameResult("RESIGN",(winner==="w"?"WHITE":"BLACK")+" WINS");
    await releaseMultiplayerLock();
   }catch(error){
-   statusEl.textContent=playerError(error,"Tidak dapat menyelesaikan tindakan ini. Periksa koneksi.");
+   statusEl.textContent="Gagal menyerah: "+(error&&error.message||"periksa koneksi dan Rules Firebase.");
   }finally{
    resignRequestInProgress=false;
    if(backButton)backButton.disabled=false;
@@ -4137,7 +4097,7 @@ window.addEventListener("load",()=>{
   ensureAuth().then(async user=>{
    const busy=await readMultiplayerLock(user);
    setInfo(busy?lockMessage:"Terhubung. Kamu bisa membuat room atau bergabung dengan kode teman.");
-  }).catch(error=>setInfo(playerError(error,"Tidak dapat terhubung. Periksa internet lalu coba lagi.")));
+  }).catch(error=>setInfo("Gagal terhubung: "+(error.message||"periksa koneksi dan pengaturan Firebase.")));
  }
  function startOnlineGame(roomCode,color,roomData){
   activeOnlineRoom={code:roomCode,data:roomData};
@@ -4179,8 +4139,8 @@ window.addEventListener("load",()=>{
  }
  async function markGuestReady(){
   if(!activeOnlineRoom||onlineColor!=="b"||!currentRoomRef)return;
-  try{const tx=await currentRoomRef.transaction(room=>{if(!room||room.guestUid!==auth.currentUser.uid||room.status!=="waiting_ready")return;return {...room,guestReady:true,guestReadyAt:Date.now(),updatedAt:Date.now()};});if(!tx.committed)throw new Error("Menunggu lawan bersiap.");}
-  catch(e){setInfo(playerError(e,"Status kesiapan belum tersimpan. Coba lagi."));}
+  try{const tx=await currentRoomRef.transaction(room=>{if(!room||room.guestUid!==auth.currentUser.uid||room.status!=="waiting_ready")return;return {...room,guestReady:true,guestReadyAt:Date.now(),updatedAt:Date.now()};});if(!tx.committed)throw new Error("Room sudah berubah atau tidak lagi menunggu kesiapan.");}
+  catch(e){setInfo("Status siap belum tersimpan: "+e.message);}
  }
  async function hostStartMatch(){
   if(!activeOnlineRoom||onlineColor!=="w"||!currentRoomRef)return;
@@ -4189,13 +4149,13 @@ window.addEventListener("load",()=>{
     if(!room||room.hostUid!==auth.currentUser.uid||room.status!=="waiting_ready"||room.guestReady!==true)return;
     return {...room,status:"playing",startedAt:Date.now(),updatedAt:Date.now()};
    });
-   if(!tx.committed)throw new Error("Menunggu lawan bersiap.");
+   if(!tx.committed)throw new Error("Tunggu sampai pemain kedua menekan Siap.");
    const startedRoom=tx.snapshot.val();
    if(startedRoom&&startedRoom.status==="playing"&&!onlineGameStarted){
     startOnlineGame(activeOnlineRoom.code,"w",startedRoom);
    }
    setInfo("Pertandingan dimulai. Menghubungkan kedua pemain ke papan catur…");
-  }catch(e){setInfo(playerError(e,"Pertandingan belum bisa dimulai. Coba lagi."));}
+  }catch(e){setInfo("Pertandingan belum bisa dimulai: "+e.message);}
  }
  function watchRoom(roomCode,color){
   activeOnlineRoom={code:roomCode,data:null};onlineColor=color;onlineGameStarted=false;
@@ -4233,12 +4193,12 @@ window.addEventListener("load",()=>{
     }
     if(data.status==="finished"){
      clearDisconnectCountdown();
-     if(data.result&&data.result.reason){const winner=data.result.winner==="w"?"Putih":"Hitam",loser=data.result.loser==="w"?"Putih":"Hitam",winnerText=data.result.winner==="w"?"WHITE WINS":"BLACK WINS";statusEl.className="status is-ended";if(data.result.reason==="resign"){statusEl.textContent=loser+" menyerah. "+winner+" menang.";showGameResult("RESIGN",winnerText);}else if(data.result.reason==="timeout"){statusEl.textContent="Waktu permainan habis.";showGameResult("TIME OUT",winnerText);}else{statusEl.textContent=loser+" terputus selama 30 detik. "+winner+" menang.";showGameResult("DISCONNECT",winnerText);}paintOnlineOutcomeFlags(data.result.reason==="resign"?"RESIGN":data.result.reason==="timeout"?"TIME OUT":"DISCONNECT",winnerText);}
+     if(data.result&&data.result.reason){const winner=data.result.winner==="w"?"Putih":"Hitam",loser=data.result.loser==="w"?"Putih":"Hitam",winnerText=data.result.winner==="w"?"WHITE WINS":"BLACK WINS";statusEl.className="status is-ended";if(data.result.reason==="resign"){statusEl.textContent=loser+" menyerah. "+winner+" menang.";showGameResult("RESIGN",winnerText);}else if(data.result.reason==="timeout"){statusEl.textContent="Waktu "+loser+" habis. "+winner+" menang.";showGameResult("TIME OUT",winnerText);}else{statusEl.textContent=loser+" terputus selama 30 detik. "+winner+" menang.";showGameResult("DISCONNECT",winnerText);}paintOnlineOutcomeFlags(data.result.reason==="resign"?"RESIGN":data.result.reason==="timeout"?"TIME OUT":"DISCONNECT",winnerText);}
      else if(!(data.clock&&data.clock.loser))statusEl.textContent="Permainan online selesai.";
      releaseMultiplayerLock();
     }else if(activeOnlineRoom){beginDisconnectCountdown(data);if(!disconnectTarget)statusEl.textContent="Online Multiplayer · "+(game.turn()===onlineColor?"Giliranmu.":"Menunggu langkah lawan.")+" Room "+roomCode+".";}
    }
-  },error=>setInfo(playerError(error,"Ruang permainan tidak dapat dibuka. Periksa koneksi.")));
+  },error=>setInfo("Tidak dapat membaca room: "+error.message));
  }
  async function createRoom(options={}){
   try{
@@ -4262,7 +4222,7 @@ window.addEventListener("load",()=>{
    showMenuTab("menuOnlineRoom");
    watchRoom(code,"w");
    return code;
-  }catch(error){await releaseMultiplayerLock();setInfo(playerError(error,"Ruang permainan gagal dibuat. Coba lagi."));if(options.forInvite)throw error;return null;}
+  }catch(error){await releaseMultiplayerLock();setInfo("Room gagal dibuat: "+error.message);if(options.forInvite)throw error;return null;}
  }
  async function joinRoom(){
   const input=codeInput();
@@ -4316,7 +4276,7 @@ window.addEventListener("load",()=>{
   const finished=game.game_over();
   const clockUpdate=clockEnabled?{clock:{enabled:true,initialMs:clockInitialMs,remaining:{w:clockRemaining.w,b:clockRemaining.b},active:game.turn(),running:!finished&&!clockPaused,startedAt:firebase.database.ServerValue.TIMESTAMP,updatedAt:firebase.database.ServerValue.TIMESTAMP,loser:null}}:{};
   currentRoomRef.update({fen:game.fen(),turn:game.turn(),lastMove:move.san||"",status:finished?"finished":"playing",...clockUpdate,updatedAt:Date.now()})
-   .catch(error=>{statusEl.textContent=playerError(error,"Langkah belum tersinkron. Periksa koneksi.");});
+   .catch(error=>{statusEl.textContent="Langkah belum tersinkron: "+error.message;});
  };
 
  // Undangan teman langsung: pemberitahuan ringan di seluruh halaman aplikasi.
@@ -4376,7 +4336,7 @@ window.addEventListener("load",()=>{
    setInfo("Undangan diterima. Selesaikan permainanmu, lalu tekan Lanjutkan.");
    return;
   }
-  try{await continueFriendInvite(item);}catch(e){setInfo(playerError(e,"Undangan belum dapat diterima. Coba lagi."));showNextInviteToast();}
+  try{await continueFriendInvite(item);}catch(e){setInfo("Undangan belum dapat diterima: "+e.message);showNextInviteToast();}
  }
  async function continueFriendInvite(item){
   if(!item||!item.roomCode)return;
@@ -4392,12 +4352,12 @@ window.addEventListener("load",()=>{
  function showQueuedInvite(){
   if(!queuedInvite)return;
   const item=queuedInvite;queuedInvite=null;
-  continueFriendInvite(item).catch(e=>{queuedInvite=item;setInfo(playerError(e,"Undangan belum dapat dibuka. Coba lagi."));});
+  continueFriendInvite(item).catch(e=>{queuedInvite=item;setInfo("Undangan belum dapat dibuka: "+e.message);});
  }
  function showQueuedOutgoingInvite(){
   if(!queuedOutgoingInvite)return;
   const item=queuedOutgoingInvite;queuedOutgoingInvite=null;
-  continueOutgoingInvite(item).catch(e=>{queuedOutgoingInvite=item;setInfo(playerError(e,"Pertandingan belum dapat dibuka. Coba lagi."));});
+  continueOutgoingInvite(item).catch(e=>{queuedOutgoingInvite=item;setInfo("Pertandingan belum dapat dibuka: "+e.message);});
  }
  async function continueOutgoingInvite(item){
   if(!item||!item.roomCode)return;
@@ -4412,7 +4372,7 @@ window.addEventListener("load",()=>{
    showMenuTab("menuOnlineRoom");
    setInfo("Menghubungkan ke pertandingan teman…");
    watchRoom(item.roomCode,"w");
-  }catch(e){setInfo(playerError(e,"Belum dapat melanjutkan pertandingan. Coba lagi."));queuedOutgoingInvite=item;}
+  }catch(e){setInfo("Belum dapat melanjutkan pertandingan: "+e.message);queuedOutgoingInvite=item;}
  }
  function watchFriendInvites(user){
   if(incomingInvitesRef)incomingInvitesRef.off();
@@ -4510,7 +4470,7 @@ window.addEventListener("load",()=>{
     setInfo("Undangan terkirim. Menunggu teman menerima undangan…");
    }catch(e){
     inviteStatusByUid[target]="";renderInviteFriendList(inviteFriendCache);
-    setInfo(playerError(e,"Undangan gagal dikirim. Periksa koneksi lalu coba lagi."));
+    setInfo("Undangan gagal dikirim: "+(e&&e.message||e)+". Periksa Rules Firebase pada friendInvites dan rooms.");
    }
   }
   
@@ -4548,7 +4508,7 @@ window.addEventListener("load",()=>{
    document.getElementById("openOnlineMenu").click();
    setInfo("Undangan ditemukan. Menghubungkan ke ruang tunggu…");
    // Tunggu halaman Multiplayer selesai dibuka, lalu jalankan proses gabung yang sama
-   // dengan tombol Gabung Room agar validasi room dan status pemain tetap diterapkan.
+   // dengan tombol Gabung Ruang agar validasi room dan status pemain tetap diterapkan.
    setTimeout(()=>{
     if(codeInput().value===roomCode)joinRoom();
    },350);
@@ -4625,7 +4585,7 @@ window.addEventListener("load",()=>{
    syncMessage("Progres akun berhasil dipulihkan dan sinkronisasi aktif.");
    ref.off("value",onCloudProgress);
    ref.on("value",onCloudProgress);
-  }catch(e){syncMessage(playerError(e,"Akun aktif, tetapi sinkronisasi gagal. Periksa koneksi."));}
+  }catch(e){syncMessage("Akun aktif, sinkronisasi gagal: "+(e.message||"periksa aturan Firebase."));}
   finally{syncBusy=false;}
  }
  function onCloudProgress(snapshot){
@@ -4648,13 +4608,13 @@ window.addEventListener("load",()=>{
    const fresh=readLocal(),cloudSnap=await ref.once("value"),cloudData=cloudSnap.val()&&cloudSnap.val().data||{},merged=mergeProgressData(fresh,cloudData);
    writeLocal(merged);lastSnapshot=stableProgressString(cloudData);notifyProgressRefresh();
    syncMessage("Progres tersimpan otomatis.");
-  }catch(e){syncMessage(playerError(e,"Progres gagal disimpan. Periksa koneksi."));}
+  }catch(e){syncMessage("Gagal menyimpan progres: "+(e.message||"periksa koneksi."));}
   finally{syncBusy=false;}
  }
  let signingInUid="",signingInPromise=null,signedInUid="";
- async function signedIn(user){if(!user||user.isAnonymous){currentUid=null;showOut();return;}if(signedInUid===user.uid&&!$("accountSignedIn").hidden)return;if(signingInUid===user.uid&&signingInPromise)return signingInPromise;signingInUid=user.uid;signingInPromise=(async()=>{currentUid=user.uid;try{const snap=await db.ref("users/"+user.uid+"/profile").once("value");let p=snap.val();if(!p||!p.username){$("accountSignedOut").hidden=false;$("accountSignedIn").hidden=true;$("accountLoginOptions").hidden=true;$("accountUsernameSetup").hidden=false;$("accountHeading").textContent="Pilih Nama Pengguna";$("accountDescription").textContent="Login berhasil. Sekarang tentukan nama unik yang akan terlihat oleh pemain lain.";$("accountUsernameAfterLogin").value=user.displayName||"";message("Login berhasil. Silakan buat nama pengguna.");signedInUid=user.uid;$("accountSaveUsername").onclick=async()=>{const btn=$("accountSaveUsername");try{btn.disabled=true;const value=$("accountUsernameAfterLogin").value.trim();$("accountUsername").value=value;const profile=await claimName(user);showIn(user,profile);signedInUid=user.uid;await sync(user);message("Nama pengguna berhasil disimpan.");}catch(e){message(playerError(e,"Nama pengguna gagal disimpan. Coba lagi."));}finally{btn.disabled=false;}};return;}showIn(user,p);signedInUid=user.uid;await sync(user);message("Kamu sudah masuk. Progres tersimpan otomatis.");}catch(e){currentUid=null;message(playerError(e,"Profil gagal dimuat. Periksa koneksi lalu coba lagi."));}})();try{return await signingInPromise;}finally{signingInUid="";signingInPromise=null;}}
- async function register(){try{if(!init())throw Error("Firebase belum termuat.");await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);const name=$("accountUsername").value.trim(),email=$("accountEmail").value.trim(),pw=$("accountPassword").value;if(!/^[A-Za-z0-9_]{3,20}$/.test(name)){ $("accountEmailUsernameField").hidden=false;throw Error("Isi nama pengguna 3–20 karakter, huruf, angka, atau garis bawah.");}if(pw.length<6)throw Error("Kata sandi minimal 6 karakter.");const c=await auth.createUserWithEmailAndPassword(email,pw);await claimName(c.user);await signedIn(c.user);}catch(e){message(playerError(e,"Pendaftaran gagal. Periksa data lalu coba lagi."));}}
- async function login(){try{if(!init())throw Error("Firebase belum termuat.");await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);const c=await auth.signInWithEmailAndPassword($("accountEmail").value.trim(),$("accountPassword").value);await signedIn(c.user);}catch(e){message(playerError(e,"Tidak dapat masuk. Silakan coba lagi."));}}
+ async function signedIn(user){if(!user||user.isAnonymous){currentUid=null;showOut();return;}if(signedInUid===user.uid&&!$("accountSignedIn").hidden)return;if(signingInUid===user.uid&&signingInPromise)return signingInPromise;signingInUid=user.uid;signingInPromise=(async()=>{currentUid=user.uid;try{const snap=await db.ref("users/"+user.uid+"/profile").once("value");let p=snap.val();if(!p||!p.username){$("accountSignedOut").hidden=false;$("accountSignedIn").hidden=true;$("accountLoginOptions").hidden=true;$("accountUsernameSetup").hidden=false;$("accountHeading").textContent="Pilih Nama Pengguna";$("accountDescription").textContent="Login berhasil. Sekarang tentukan nama unik yang akan terlihat oleh pemain lain.";$("accountUsernameAfterLogin").value=user.displayName||"";message("Login berhasil. Silakan buat nama pengguna.");signedInUid=user.uid;$("accountSaveUsername").onclick=async()=>{const btn=$("accountSaveUsername");try{btn.disabled=true;const value=$("accountUsernameAfterLogin").value.trim();$("accountUsername").value=value;const profile=await claimName(user);showIn(user,profile);signedInUid=user.uid;await sync(user);message("Nama pengguna berhasil disimpan.");}catch(e){message(e.message||"Gagal menyimpan nama.");}finally{btn.disabled=false;}};return;}showIn(user,p);signedInUid=user.uid;await sync(user);message("Kamu sudah masuk. Progres tersimpan otomatis.");}catch(e){currentUid=null;message("Gagal memuat profil: "+(e.message||"periksa koneksi."));}})();try{return await signingInPromise;}finally{signingInUid="";signingInPromise=null;}}
+ async function register(){try{if(!init())throw Error("Firebase belum termuat.");await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);const name=$("accountUsername").value.trim(),email=$("accountEmail").value.trim(),pw=$("accountPassword").value;if(!/^[A-Za-z0-9_]{3,20}$/.test(name)){ $("accountEmailUsernameField").hidden=false;throw Error("Isi nama pengguna 3–20 karakter, huruf, angka, atau garis bawah.");}if(pw.length<6)throw Error("Kata sandi minimal 6 karakter.");const c=await auth.createUserWithEmailAndPassword(email,pw);await claimName(c.user);await signedIn(c.user);}catch(e){message(e.message||"Pendaftaran gagal.");}}
+ async function login(){try{if(!init())throw Error("Firebase belum termuat.");await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);const c=await auth.signInWithEmailAndPassword($("accountEmail").value.trim(),$("accountPassword").value);await signedIn(c.user);}catch(e){message(e.message||"Login gagal.");}}
  async function google(){
   try{
    if(!init())throw Error("Firebase belum termuat.");
@@ -4678,12 +4638,12 @@ window.addEventListener("load",()=>{
      return;
     }catch(redirectError){e=redirectError;}
    }
-   message(playerError(e,"Tidak dapat masuk dengan Google. Silakan coba lagi."));
+   message((e.code?e.code+": ":"")+(e.message||"Login Google gagal. Periksa koneksi dan pengaturan Google di Firebase."));
   }
  }
- async function facebook(){try{if(!init())throw Error("Firebase belum termuat.");await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);const p=new firebase.auth.FacebookAuthProvider();p.setCustomParameters({display:"popup"});await auth.signInWithRedirect(p);}catch(e){message(playerError(e,"Tidak dapat masuk dengan Facebook. Silakan coba lagi."));}}
- async function apple(){try{if(!init())throw Error("Firebase belum termuat.");await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);const p=new firebase.auth.OAuthProvider("apple.com");p.addScope("email");p.addScope("name");await auth.signInWithRedirect(p);}catch(e){message(playerError(e,"Tidak dapat masuk dengan Apple. Silakan coba lagi."));}}
- async function start(){if(!init()){message("Firebase belum termuat. Periksa koneksi.");return;}try{await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);}catch(e){message(playerError(e,"Sesi akun tidak dapat disimpan. Periksa pengaturan browser."));}$("accountEmailRegister").addEventListener("click",register);$("accountEmailLogin").addEventListener("click",login);$("accountGoogleLogin").addEventListener("click",google);$("accountFacebookLogin").addEventListener("click",facebook);$("accountAppleLogin").addEventListener("click",apple);$("accountLogout").addEventListener("click",async()=>{try{await persist();await auth.signOut();currentUid=null;lastSnapshot="";showOut();message("Kamu sudah keluar dari akun.");}catch(e){message(playerError(e,"Tidak dapat keluar dari akun. Coba lagi."));}});try{const result=await auth.getRedirectResult();if(result&&result.user&&!result.user.isAnonymous)await signedIn(result.user);else if(auth.currentUser&&!auth.currentUser.isAnonymous)await signedIn(auth.currentUser);}catch(e){message(playerError(e,"Login Google gagal dipulihkan. Silakan coba lagi."));if(auth.currentUser&&!auth.currentUser.isAnonymous)await signedIn(auth.currentUser);}auth.onAuthStateChanged(u=>{if(u&&!u.isAnonymous)signedIn(u);else{currentUid=null;showOut();}});setInterval(persist,8000);}
+ async function facebook(){try{if(!init())throw Error("Firebase belum termuat.");await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);const p=new firebase.auth.FacebookAuthProvider();p.setCustomParameters({display:"popup"});await auth.signInWithRedirect(p);}catch(e){message(e.message||"Login Facebook gagal. Aktifkan Facebook di Firebase Authentication dan lengkapi App ID serta App Secret.");}}
+ async function apple(){try{if(!init())throw Error("Firebase belum termuat.");await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);const p=new firebase.auth.OAuthProvider("apple.com");p.addScope("email");p.addScope("name");await auth.signInWithRedirect(p);}catch(e){message(e.message||"Login Apple gagal. Aktifkan Apple di Firebase Authentication dan lengkapi pengaturan Apple Developer.");}}
+ async function start(){if(!init()){message("Firebase belum termuat. Periksa koneksi.");return;}try{await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);}catch(e){message("Penyimpanan sesi akun gagal: "+(e.message||"periksa pengaturan Safari."));}$("accountEmailRegister").addEventListener("click",register);$("accountEmailLogin").addEventListener("click",login);$("accountGoogleLogin").addEventListener("click",google);$("accountFacebookLogin").addEventListener("click",facebook);$("accountAppleLogin").addEventListener("click",apple);$("accountLogout").addEventListener("click",async()=>{try{await persist();await auth.signOut();currentUid=null;lastSnapshot="";showOut();message("Kamu sudah keluar dari akun.");}catch(e){message("Tidak dapat keluar: "+e.message);}});try{const result=await auth.getRedirectResult();if(result&&result.user&&!result.user.isAnonymous)await signedIn(result.user);else if(auth.currentUser&&!auth.currentUser.isAnonymous)await signedIn(auth.currentUser);}catch(e){message((e.code?e.code+": ":"")+(e.message||"Login Google gagal saat memulihkan sesi."));if(auth.currentUser&&!auth.currentUser.isAnonymous)await signedIn(auth.currentUser);}auth.onAuthStateChanged(u=>{if(u&&!u.isAnonymous)signedIn(u);else{currentUid=null;showOut();}});setInterval(persist,8000);}
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
 })();
 </script>
@@ -4756,7 +4716,7 @@ window.addEventListener("load",()=>{
    else if(old.exists()&&old.val().status==="accepted")action='<button type="button" disabled>Sudah berteman</button>';
    else if(reverse.exists()&&reverse.val().status==="pending")action='<button type="button" disabled>Periksa permintaan masuk</button>';
    result.innerHTML=personCard(p,"Pemain ditemukan • "+(p.playerId?p.playerId.replace(/^ACC/i,""):"ID belum tersedia"),action);
-  }catch(e){result.innerHTML=empty(playerError(e,"Pencarian gagal. Periksa koneksi lalu coba lagi."));}
+  }catch(e){result.innerHTML=empty("Pencarian gagal: "+(e.message||"periksa koneksi atau Rules Firebase."));}
  }
  async function sendRequest(){
   if(!uid||!searchTarget)return;
@@ -4773,13 +4733,13 @@ window.addEventListener("load",()=>{
    say("Permintaan pertemanan berhasil dikirim.");
    $("friendSearchResult").innerHTML=personCard(target.profile,"Permintaan terkirim",'<button type="button" disabled>Menunggu</button>');
    searchTarget=null;
-  }catch(e){say(playerError(e,"Permintaan pertemanan gagal dikirim. Coba lagi."));}
+  }catch(e){say("Gagal mengirim permintaan: "+(e.message||"periksa Rules Firebase."));}
  }
  async function respond(fromUid,status){
   try{
    await db.ref("friendRequests/"+uid+"/"+fromUid).update({status:status,respondedAt:firebase.database.ServerValue.TIMESTAMP});
    say(status==="accepted"?"Permintaan diterima. Kalian sekarang berteman.":"Permintaan ditolak.");
-  }catch(e){say(playerError(e,"Permintaan pertemanan tidak dapat diproses. Coba lagi."));}
+  }catch(e){say("Tidak dapat memproses permintaan: "+(e.message||"periksa Rules Firebase."));}
  }
  async function renderIncoming(snapshot){
   const requests=snapshot.val()||{},pending=[],accepted=[];
@@ -4850,21 +4810,21 @@ window.addEventListener("load",()=>{
   profileRef.on("value",async snap=>{
    const p=snap.val();if(!p||!p.username)return;
    myProfile=p;
-   panel.hidden=false;try{await publishProfile(user,p);}catch(e){say(playerError(e,"Profil teman belum dapat disiapkan. Coba lagi."));}
+   panel.hidden=false;try{await publishProfile(user,p);}catch(e){say("ID/Profil teman belum dapat disiapkan: "+(e.message||"periksa Rules Firebase."));}
    const invite=new URLSearchParams(location.search).get("friendInvite");
    if(invite&&/^(?:ACC)?[0-9]{8}$/i.test(invite)&&inviteHandledFor!==uid){inviteHandledFor=uid;$("friendSearchInput").value=invite.toUpperCase().replace(/^ACC/,"");doSearch();}
    if(!incomingRef){
     incomingRef=db.ref("friendRequests/"+uid);
     sentRef=db.ref("users/"+uid+"/sentRequests");
-    incomingRef.on("value",renderIncoming,e=>say(playerError(e,"Permintaan masuk gagal dimuat. Periksa koneksi.")));
-    sentRef.on("value",renderSent,e=>say(playerError(e,"Aktivitas teman gagal dimuat. Periksa koneksi.")));
+    incomingRef.on("value",renderIncoming,e=>say("Gagal memuat permintaan masuk: "+e.message));
+    sentRef.on("value",renderSent,e=>say("Gagal memuat aktivitas teman: "+e.message));
    }
-  },e=>say(playerError(e,"Profil teman tidak dapat dibaca. Periksa koneksi.")));
+  },e=>say("Gagal membaca profil untuk ID teman: "+(e.message||"izin Firebase ditolak.")));
  }
  $("friendSearchButton").addEventListener("click",doSearch);
  $("friendSearchInput").addEventListener("keydown",e=>{if(e.key==="Enter")doSearch();});
  $("copyPlayerId").addEventListener("click",async()=>{const id=$("accountPlayerId").textContent;if(!/^[0-9]{8}$/.test(id)){say("ID pemain sedang disiapkan.");return;}try{await navigator.clipboard.writeText(id);say("ID pemain berhasil disalin.");}catch(e){say("Tidak dapat menyalin otomatis. Catat ID: "+id);}});
- $("shareFriendInvite").addEventListener("click",async()=>{const id=$("accountPlayerId").textContent;if(!/^[0-9]{8}$/.test(id)){say("ID pemain sedang disiapkan.");return;}const link=location.origin+location.pathname+"?friendInvite="+id;try{if(navigator.share){await navigator.share({title:"Undangan Teman AI Chess Companion",text:"Ayo berteman di AI Chess Companion!",url:link});}else{await navigator.clipboard.writeText(link);say("Link undangan berhasil disalin. Bagikan kepada temanmu.");}}catch(e){if(e&&e.name!=="AbortError")say(playerError(e,"Link undangan gagal dibagikan. Coba lagi."));}});
+ $("shareFriendInvite").addEventListener("click",async()=>{const id=$("accountPlayerId").textContent;if(!/^[0-9]{8}$/.test(id)){say("ID pemain sedang disiapkan.");return;}const link=location.origin+location.pathname+"?friendInvite="+id;try{if(navigator.share){await navigator.share({title:"Undangan Teman AI Chess Companion",text:"Ayo berteman di AI Chess Companion!",url:link});}else{await navigator.clipboard.writeText(link);say("Link undangan berhasil disalin. Bagikan kepada temanmu.");}}catch(e){if(e&&e.name!=="AbortError")say("Gagal membagikan link: "+(e.message||"coba salin ID."));}});
  $("friendSearchResult").addEventListener("click",e=>{const b=e.target.closest("button[data-action='send']");if(b)sendRequest();});
  $("friendIncomingList").addEventListener("click",e=>{
   const b=e.target.closest("button[data-action]");if(!b)return;
@@ -4952,27 +4912,5 @@ body{
 #inviteToastAccept{background:#31556a;border-color:#79c5e8}
 @media(max-width:420px){#onlineFriendInviteToast{align-items:flex-start}.invite-toast-actions{flex-direction:column}}
 </style>
-<style id="multiplayer-two-player-board-polish">
-/* Papan dibuat selebar ruang layar; jam tetap berada setelah papan dan halaman dapat digulir. */
-.app.two-player-mode,.app.online-match{width:calc(100% + 8px);max-width:528px;margin-left:-4px;margin-right:-4px}
-.app.two-player-mode .board-wrap,.app.online-match .board-wrap{width:100%;max-width:100%;margin-left:auto;margin-right:auto}
-.app.two-player-mode #board,.app.online-match #board{width:100%}
-.app.two-player-mode .piece,.app.online-match .piece{font-size:clamp(29px,8.8vw,53px)}
-.app.two-player-mode .player-profile,.app.online-match .player-profile{margin-bottom:6px;padding:7px 10px}
-.app.two-player-mode .captured-row,.app.online-match .captured-row{min-height:18px;margin-top:1px;margin-bottom:2px}
-.app.two-player-mode .clock-panel,.app.online-match .clock-panel{margin-top:7px;padding:8px}
-.app.two-player-mode .clock-card,.app.online-match .clock-card{padding:6px 8px}
-.app.two-player-mode .clock-card strong,.app.online-match .clock-card strong{font-size:19px}
-#board.pieces-chesscom .piece.white{color:#f1f1eb;-webkit-text-fill-color:#f1f1eb;-webkit-text-stroke:1.8px #777d83;text-shadow:0 1px 1px #555b60,1px 2px 2px rgba(30,35,40,.55)}
-#board.pieces-chesscom .piece.black{color:#56595e;-webkit-text-fill-color:#56595e;-webkit-text-stroke:1.4px #202328;text-shadow:0 1px 1px rgba(245,245,240,.42),1px 2px 2px rgba(0,0,0,.38)}
-#pieceThemePreview.pieces-chesscom .piece-preview-white{color:#f1f1eb;-webkit-text-stroke:1.4px #777d83;text-shadow:0 1px 2px #555b60}
-#pieceThemePreview.pieces-chesscom .piece-preview-black{color:#56595e;-webkit-text-stroke:1.2px #202328;text-shadow:0 1px 2px rgba(245,245,240,.35)}
-@media(max-width:380px){
- .app.two-player-mode,.app.online-match{width:calc(100% + 6px);margin-left:-3px;margin-right:-3px}
- .app.two-player-mode .piece,.app.online-match .piece{font-size:clamp(27px,8.6vw,45px)}
-}
-</style>
-
-<style id="piece-shape-sets">.piece-shape-svg{display:block;width:88%;height:88%;overflow:visible;color:inherit}.piece-shape-card-preview{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));align-items:center;justify-items:center;min-height:76px;padding:6px 3px;border-radius:8px;background:linear-gradient(145deg,#28232c,#17131a);color:#e7f2f8}.piece-shape-card-preview .piece{display:flex;width:100%;height:34px;align-items:center;justify-content:center;font-size:28px}.piece-shape-settings-preview .piece{display:inline-flex;align-items:center;justify-content:center}.piece-shape-settings-preview .piece-shape-svg{width:100%;height:100%}#pieceShapeGalleryGrid{grid-template-columns:repeat(2,minmax(0,1fr))}#pieceShapeGalleryGrid .selected{border-color:#8bcfff;background:#294655;box-shadow:0 0 12px rgba(72,166,211,.2)}#board .piece{display:flex;align-items:center;justify-content:center;line-height:1}.captured-pieces .captured-piece{width:17px;height:19px;display:inline-flex;align-items:center;justify-content:center}.captured-pieces .captured-piece .piece-shape-svg{width:100%;height:100%}</style>
 </body>
 </html>
