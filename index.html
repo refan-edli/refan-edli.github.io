@@ -5132,30 +5132,54 @@ body{width:100%;min-width:0}
 <script id="menuNavigationTapRecovery">
 (function(){
  "use strict";
+ function showTab(tabId){
+  const pages=document.querySelectorAll("#modeMenu .menu-page");
+  let found=false;
+  pages.forEach(page=>{const active=page.id===tabId;page.classList.toggle("active",active);if(active)found=true;});
+  if(!found)return;
+  const navTab=(tabId==="menuBoardThemes"||tabId==="menuPieceThemes"||tabId==="menuPieceShapes")?"menuSettings":tabId;
+  document.querySelectorAll("#modeMenu .main-nav-item").forEach(button=>{
+   const active=button.dataset.menuTab===navTab;
+   button.classList.toggle("active",active);
+   button.setAttribute("aria-selected",String(active));
+  });
+  if(tabId==="menuStats"&&typeof window.updateMenuStats==="function")window.updateMenuStats();
+  if(tabId==="menuSettings"&&typeof window.syncSettingsSound==="function")window.syncSettingsSound();
+  if(typeof window.showMenuTab==="function"&&tabId!=="menuStats"&&tabId!=="menuSettings") {
+   try{window.showMenuTab(tabId);}catch(error){console.warn("Navigasi menu:",error);}
+  }
+ }
  document.addEventListener("click",function(event){
-  const nav=event.target.closest&&event.target.closest("#modeMenu .main-nav-item[data-menu-tab]");
+  const target=event.target;
+  if(!target||typeof target.closest!=="function")return;
+  const nav=target.closest("#modeMenu .main-nav-item[data-menu-tab]");
   if(nav){
-   event.preventDefault();
-   event.stopImmediatePropagation();
-   if(typeof window.showMenuTab==="function") window.showMenuTab(nav.dataset.menuTab);
+   event.preventDefault();event.stopImmediatePropagation();
+   showTab(nav.dataset.menuTab);
    return;
   }
-  const choice=event.target.closest&&event.target.closest("#modeMenu .mode-choice[data-mode]");
+  const choice=target.closest("#modeMenu .mode-choice[data-mode]");
   if(!choice)return;
   const mode=choice.dataset.mode;
   if(!mode)return;
-  event.preventDefault();
-  event.stopImmediatePropagation();
-  if(mode==="computer"){
-   if(typeof window.updateComputerStats==="function")window.updateComputerStats();
-   if(typeof window.renderComputerLevels==="function")window.renderComputerLevels();
-   const menu=document.getElementById("modeMenu");
-   const setup=document.getElementById("computerSetup");
-   if(menu)menu.style.display="none";
-   if(setup)setup.style.display="flex";
-   return;
-  }
-  if(typeof window.openGameMode==="function")window.openGameMode(mode);
+  event.preventDefault();event.stopImmediatePropagation();
+  try{
+   if(mode==="computer"){
+    if(typeof window.updateComputerStats==="function")window.updateComputerStats();
+    if(typeof window.renderComputerLevels==="function")window.renderComputerLevels();
+    document.getElementById("modeMenu").style.display="none";
+    document.getElementById("computerSetup").style.display="flex";
+    return;
+   }
+   if(typeof window.openGameMode==="function"){window.openGameMode(mode);return;}
+   const modeEl=document.getElementById("mode");
+   const app=document.querySelector(".app");
+   if(!modeEl||!app)throw new Error("Komponen permainan belum siap.");
+   document.getElementById("modeMenu").style.display="none";
+   document.getElementById("computerSetup").style.display="none";
+   modeEl.value=mode;app.classList.add("active");
+   modeEl.dispatchEvent(new Event("change",{bubbles:true}));
+  }catch(error){console.error("Gagal membuka mode:",error);alert("Menu belum dapat dibuka. Muat ulang halaman lalu coba lagi.");}
  },true);
 })();
 </script>
