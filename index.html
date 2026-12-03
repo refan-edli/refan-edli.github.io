@@ -1445,19 +1445,58 @@ function paintOnlineOutcomeFlags(title,reason){
 }
 function showGameResult(title,reason){
  if(resultShown)return;
- const isWin=title==="CHECKMATE"||title==="TIME OUT"||title==="RESIGN"||title==="DISCONNECT";
- if(isWin)matchResult=String(reason).includes("WHITE")?"Putih menang":(String(reason).includes("BLACK")?"Hitam menang":"Menang");
+ const decisive=["CHECKMATE","TIME OUT","RESIGN","DISCONNECT"].includes(title);
+ const winningColor=String(reason).includes("WHITE")?"w":String(reason).includes("BLACK")?"b":null;
+ const viewerSide=activeOnlineRoom?onlineColor:sideEl.value;
+ const isWin=decisive;
+ if(isWin)matchResult=winningColor==="w"?"Putih menang":winningColor==="b"?"Hitam menang":"Menang";
  else matchResult="Remis";
  updateMatchStats();
- resultTitle.textContent=title==="CHECKMATE"?"SKAKMAT":title==="TIME OUT"?"WAKTU HABIS":title==="RESIGN"?"MENYERAH":title==="DISCONNECT"?"KONEKSI TERPUTUS":title; const winningColor=String(reason).includes("WHITE")?"w":String(reason).includes("BLACK")?"b":null; const viewerSide=activeOnlineRoom?onlineColor:sideEl.value; resultReason.textContent=title==="CHECKMATE"?"Skakmat! Permainan selesai.":title==="TIME OUT"?"Waktu permainan habis.":title==="RESIGN"||title==="DISCONNECT"?(winningColor&&modeEl.value!=="two"?(viewerSide===winningColor?"Selamat, kamu menang!":"Permainan berakhir. Kamu kalah."):reason):reason==="DRAW"?"Permainan berakhir seri.":reason;
+
+ const titleLabels={
+  "CHECKMATE":"SKAKMAT",
+  "TIME OUT":"WAKTU HABIS",
+  "RESIGN":"MENYERAH",
+  "DISCONNECT":"KONEKSI TERPUTUS",
+  "STALEMATE":"STALEMATE · REMIS",
+  "INSUFFICIENT MATERIAL":"MATERI BIDAK TIDAK CUKUP",
+  "THREEFOLD REPETITION":"PENGULANGAN TIGA KALI",
+  "50-MOVE RULE":"ATURAN 50 LANGKAH",
+  "DRAW":"PERMAINAN SERI"
+ };
+ resultTitle.textContent=titleLabels[title]||title;
+ if(decisive&&winningColor){
+  if(modeEl.value==="two"||document.querySelector(".app")?.classList.contains("online-match")){
+   const winner=winningColor==="w"?"Putih":"Hitam",loser=winningColor==="w"?"Hitam":"Putih";
+   resultReason.textContent=winner+" MENANG · "+loser+" KALAH";
+  }else{
+   resultReason.textContent=viewerSide===winningColor?"SELAMAT, KAMU MENANG!":"PERMAINAN BERAKHIR, KAMU KALAH.";
+  }
+ }else if(title==="STALEMATE"){
+  resultReason.textContent="Remis (seri). Tidak ada langkah legal, tetapi raja tidak sedang skak.";
+ }else if(title==="INSUFFICIENT MATERIAL"){
+  resultReason.textContent="Remis (seri). Materi bidak tidak cukup untuk melakukan skakmat.";
+ }else if(title==="THREEFOLD REPETITION"){
+  resultReason.textContent="Remis (seri). Posisi yang sama terulang tiga kali.";
+ }else if(title==="50-MOVE RULE"){
+  resultReason.textContent="Remis (seri) berdasarkan aturan 50 langkah.";
+ }else if(title==="DRAW"){
+  resultReason.textContent="Pertandingan berakhir seri.";
+ }else{
+  resultReason.textContent=String(reason||"Permainan telah selesai.");
+ }
  resultOverlay.classList.toggle("is-win",isWin);
  resultOverlay.classList.toggle("is-draw",!isWin);
  resultOverlay.classList.toggle("is-checkmate",title==="CHECKMATE");
- resultOverlay.style.display="none";
  resultShown=true;
  recordComputerResult(title,reason);
  if(title==="CHECKMATE"||modeEl.value==="two"||document.querySelector(".app")?.classList.contains("online-match"))paintOnlineOutcomeFlags(title,reason);
- setTimeout(()=>{resultOverlay.style.display="flex";playSound(title==="CHECKMATE"?"checkmate":(isWin?"win":"draw"));},2200);
+ resultOverlay.style.display="none";
+ setTimeout(()=>{
+  if(!resultShown)return;
+  resultOverlay.style.display="flex";
+  playSound(title==="CHECKMATE"?"checkmate":(isWin?"win":"draw"));
+ },2200);
 }
 
 function hideGameResult(){
