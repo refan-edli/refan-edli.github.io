@@ -2231,17 +2231,26 @@ document.addEventListener("pointermove",event=>{
 });
 
 document.addEventListener("pointerup",event=>{
- if(!dragState || event.pointerId!==dragState.pointerId)return;
+ const target=event.target;
+ const tappedSquare=target&&target.closest?target.closest("#board .square"):null;
+ if(!dragState){
+  if(tappedSquare){
+   handleSquareClick(tappedSquare.dataset.square);
+   suppressNextClick();
+  }
+  return;
+ }
+ if(event.pointerId!==dragState.pointerId)return;
  const drag=dragState;
  dragState=null;
  drag.floating.remove();
  drag.origin.classList.remove("drag-origin");
 
- const target=document.elementFromPoint(event.clientX,event.clientY);
- const square=target && target.closest ? target.closest("#board .square") : null;
- const to=square ? square.dataset.square : null;
+ const pointTarget=document.elementFromPoint(event.clientX,event.clientY);
+ const square=pointTarget&&pointTarget.closest?pointTarget.closest("#board .square"):null;
+ const to=square?square.dataset.square:null;
 
- if(drag.moved && to && to!==drag.from){
+ if(drag.moved&&to&&to!==drag.from){
   tickClock();
   if(clockFlagged)return;
   const result=game.move({from:drag.from,to,promotion:"q"});
@@ -2262,6 +2271,9 @@ document.addEventListener("pointerup",event=>{
  if(drag.moved){
   suppressNextClick();
   renderBoard();
+ }else{
+  handleSquareClick(drag.from);
+  suppressNextClick();
  }
 });
 
@@ -3425,6 +3437,35 @@ window.addEventListener("load",()=>{
 });
 </script>
 
+<script id="iosBoardAndBackRecovery">
+// Navigasi kembali yang tahan terhadap tap iOS dan kegagalan penyimpanan.
+let backPointerHandledAt=0;
+function returnToModeMenuSafely(){
+ const app=document.querySelector(".app"),menu=document.getElementById("modeMenu"),setup=document.getElementById("computerSetup");
+ try{saveGameState();}catch(error){console.warn("Simpan permainan dilewati saat kembali:",error);}
+ try{stopClock();}catch(error){console.warn(error);}
+ if(computerTurnTimer){clearTimeout(computerTurnTimer);computerTurnTimer=null;}
+ if(engineBusy){try{stopAnalysis();}catch(error){console.warn(error);}}
+ if(app)app.classList.remove("active","online-match");
+ if(setup)setup.style.display="none";
+ if(menu)menu.style.display="flex";
+ try{if(typeof showMenuTab==="function")showMenuTab("menuHome");}catch(error){console.warn("Menu utama:",error);}
+}
+document.addEventListener("pointerup",event=>{
+ const button=event.target&&event.target.closest?event.target.closest("#backToMenu"):null;
+ if(!button||modeEl.value==="puzzle")return;
+ event.preventDefault();
+ backPointerHandledAt=Date.now();
+ returnToModeMenuSafely();
+},true);
+document.addEventListener("click",event=>{
+ const button=event.target&&event.target.closest?event.target.closest("#backToMenu"):null;
+ if(!button||modeEl.value==="puzzle")return;
+ event.preventDefault();event.stopImmediatePropagation();
+ if(Date.now()-backPointerHandledAt>700)returnToModeMenuSafely();
+},true);
+
+</script>
 <script id="menuEnhancementPack">
 (()=>{
  "use strict";
