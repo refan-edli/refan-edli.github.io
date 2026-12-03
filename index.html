@@ -4496,7 +4496,7 @@ window.addEventListener("load",()=>{
  if(friendListEl){friendListEl.addEventListener("click",event=>{
   const button=event.target.closest("[data-invite-uid]");if(!button)return;
   createRoomAndInvite(button.dataset.inviteUid,button.dataset.inviteName||"Teman");
- });friendListEl.addEventListener("pointerdown",refreshInviteFriendList);}
+ });}
  async function createRoomAndInvite(target,targetName){
    target=target||(friendSelect&&friendSelect.value);
    if(!target){setInfo("Pilih teman dari daftar pertemanan terlebih dahulu.");return;}
