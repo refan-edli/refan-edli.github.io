@@ -885,24 +885,33 @@ body{
 </style>
 
 <style id="twoPlayerBoardFitStyles">
-/* Khusus 2 Players dan Online Multiplayer: papan diperbesar,
-   jam dan tombol Mulai tetap berada di bawah papan dalam alur normal. */
-.app:has(#mode option[value="two"]:checked){
+/* Papan 2 Players dan Online Multiplayer dibuat lebih lebar.
+   Jam dan tombol Mulai tetap di bawah papan, tidak menimpa papan. */
+.app:has(#mode option[value="two"]:checked),
+.app.online-match{
   width:calc(100% + 16px);
   max-width:536px;
   margin-left:-8px;
   margin-right:-8px;
 }
-.app:has(#mode option[value="two"]:checked) .board-wrap{
-  width:100%;
+.app:has(#mode option[value="two"]:checked) .board-wrap,
+.app.online-match .board-wrap{
+  width:calc(100% + 8px);
+  max-width:560px;
+  margin-left:-4px;
+  margin-right:-4px;
 }
-.app:has(#mode option[value="two"]:checked) #board{
+.app:has(#mode option[value="two"]:checked) #board,
+.app.online-match #board{
   width:100%;
   max-width:100%;
 }
-.app:has(#mode option[value="two"]:checked) #clockPanel{
+.app:has(#mode option[value="two"]:checked) #clockPanel,
+.app.online-match #clockPanel{
   position:relative;
   z-index:1;
+  width:calc(100% + 8px);
+  margin-left:-4px;
   margin-top:7px;
 }
 </style>
