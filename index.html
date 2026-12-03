@@ -4344,7 +4344,35 @@ window.addEventListener("load",()=>{
     if(!onlineGameStarted){copyBtn.style.display="block";await renderOnlineLobby(color,data);setInfo(data.status==="waiting"?"Room "+roomCode+" dibuat. Menunggu teman bergabung…":(data.guestReady?"Kedua pemain siap. Pembuat room dapat menekan Mulai.":"Teman sudah bergabung. Menunggu penerima menekan Siap…"));if(data.status==="waiting")startRoomJoinCountdown(roomCode);else clearRoomJoinCountdown();}
     return;
    }
-   if(data.status==="playing"||data.status==="finished"){
+   if(data.status==="finished"){
+    // Hasil akhir tidak perlu menunggu penguncian sesi baru.
+    // Menunggu claimMultiplayerLock di sini dapat menahan pembaruan hasil
+    // pada perangkat yang belum selesai menginisialisasi pertandingan.
+    copyBtn.style.display="none";
+    clearRoomJoinCountdown();
+    if(!onlineGameStarted)startOnlineGame(roomCode,color,data);
+    if(activeOnlineRoom)activeOnlineRoom.data=data;
+    if(data.clock)applyOnlineClock(data.clock);
+    if(data.fen&&game.fen()!==data.fen){
+     game.load(data.fen);selectedSquare=null;legalMoves=[];renderBoard();updateHistory();updateGameStatus();
+    }
+    if(data.result&&data.result.reason){
+     const winner=data.result.winner==="w"?"Putih":"Hitam";
+     const loser=data.result.loser==="w"?"Putih":"Hitam";
+     const winnerText=data.result.winner==="w"?"WHITE WINS":"BLACK WINS";
+     const title=data.result.reason==="resign"?"RESIGN":data.result.reason==="timeout"?"TIME OUT":"DISCONNECT";
+     statusEl.className="status is-ended";
+     statusEl.textContent=data.result.reason==="resign"?loser+" menyerah. "+winner+" menang.":data.result.reason==="timeout"?"Waktu "+loser+" habis. "+winner+" menang.":loser+" terputus selama 30 detik. "+winner+" menang.";
+     showGameResult(title,winnerText);
+     paintOnlineOutcomeFlags(title,winnerText);
+    }else if(!(data.clock&&data.clock.loser)){
+     statusEl.textContent="Permainan online selesai.";
+    }
+    clearDisconnectCountdown();
+    releaseMultiplayerLock();
+    return;
+   }
+   if(data.status==="playing"){
     copyBtn.style.display="none";
     clearRoomJoinCountdown();
     if(!onlineGameStarted){
