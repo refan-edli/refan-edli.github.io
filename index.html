@@ -5047,5 +5047,82 @@ body{
 
 
 
+
+<style id="responsive-layout-all-devices">
+/* Penyesuaian tata letak lintas layar; tidak mengubah tema, label, atau fungsi kontrol. */
+html{width:100%;min-width:0}
+body{width:100%;min-width:0}
+#modeMenu,#computerSetup{box-sizing:border-box}
+.app,.menu-shell,.menu-pages,.menu-page{min-width:0}
+.app :is(.panel,.clock-panel,.game-extras,.evaluation-box,.history,.recommendations){min-width:0;max-width:100%;overflow-wrap:anywhere}
+.app :is(button,select,input,textarea){max-width:100%;min-width:0}
+.board-wrap,#board{min-width:0}
+#board{width:100%;height:auto;aspect-ratio:1}
+.menu-shell{width:100%;max-width:100%}
+.menu-pages{width:100%;min-width:0}
+.menu-page{width:100%;min-width:0}
+@media(min-width:700px){
+ body{padding:clamp(20px,2.5vw,38px);padding-bottom:38px}
+ #modeMenu{max-width:850px;padding:clamp(26px,3vw,42px)}
+ #computerSetup{max-width:850px;padding:clamp(22px,2.6vw,36px)}
+ .app{max-width:980px}
+ .app:not(.two-player-mode):not(.online-match) .board-wrap{max-width:min(100%,700px)}
+ .app.two-player-mode,.app.online-match{width:100%;max-width:980px;margin-left:auto;margin-right:auto}
+ .app.two-player-mode .board-wrap,.app.online-match .board-wrap{max-width:min(100%,760px)}
+}
+@media(min-width:900px){
+ body{padding:clamp(24px,3vw,46px);padding-bottom:40px}
+ #modeMenu{max-width:900px;min-height:min(820px,calc(100vh - 80px));padding:42px 52px;gap:17px}
+ #modeMenu .menu-shell{max-width:100%}
+ #modeMenu .menu-pages{max-width:100%}
+ #modeMenu .menu-page{max-width:100%}
+ #computerSetup{max-width:900px;min-height:min(820px,calc(100vh - 80px));padding:34px 44px}
+ .app,.app.active{width:100%;max-width:1240px;margin-left:auto;margin-right:auto}
+ .app.active{display:grid!important;grid-template-columns:minmax(0,1.45fr) minmax(300px,.9fr);grid-auto-rows:min-content;column-gap:clamp(18px,2.2vw,30px);align-items:start}
+ .app>.header,.app>.sound-volume,.app>#playerProfile,.app>#computerControls{grid-column:1/-1}
+ .app>.header{grid-row:1}
+ .app>.sound-volume{grid-row:2}
+ .app>#playerProfile{grid-row:3}
+ .app>.board-wrap{grid-column:1;grid-row:4;width:100%;max-width:min(100%,760px);justify-self:center}
+ .app>#capturedBottom{grid-column:1;grid-row:5;width:100%;max-width:760px;justify-self:center}
+ .app>.board-options{grid-column:1;grid-row:6;width:100%;max-width:760px;justify-self:center}
+ .app>#clockPanel{grid-column:1;grid-row:7;width:100%;max-width:760px;justify-self:center}
+ .app>.controls{grid-column:1;grid-row:8;width:100%;max-width:760px;justify-self:center}
+ .app>.match-stats{grid-column:1;grid-row:9;width:100%;max-width:760px;justify-self:center}
+ .app>#analysisControls{grid-column:2;grid-row:4;align-self:start}
+ .app>#analysisPanel{grid-column:2;grid-row:5;align-self:start}
+ .app>.panel:not(#analysisPanel){grid-column:2;align-self:start}
+ .app>.panel:not(#analysisPanel)~.panel{grid-column:2}
+ .app.two-player-mode,.app.online-match{width:100%;max-width:1240px;margin-left:auto;margin-right:auto}
+ .app.two-player-mode .board-wrap,.app.online-match .board-wrap{max-width:min(100%,760px)}
+ .app.two-player-mode .piece,.app.online-match .piece{font-size:clamp(34px,4.1vw,62px)}
+ .app .header-right #mode{max-width:180px}
+}
+@media(min-width:1400px){
+ .app,.app.active{max-width:1320px;grid-template-columns:minmax(0,1.55fr) minmax(340px,.85fr);column-gap:34px}
+ .app>.board-wrap,.app>#capturedBottom,.app>.board-options,.app>#clockPanel,.app>.controls,.app>.match-stats{max-width:800px}
+ .app.two-player-mode .board-wrap,.app.online-match .board-wrap{max-width:800px}
+ #modeMenu{max-width:960px}
+ #computerSetup{max-width:960px}
+}
+@media(max-width:699px){
+ body{width:100%;padding-left:max(8px,env(safe-area-inset-left));padding-right:max(8px,env(safe-area-inset-right))}
+ .app,.app.active{width:100%;max-width:100%;margin-left:auto;margin-right:auto}
+ .app .board-wrap{width:100%;max-width:100%}
+ #modeMenu,#computerSetup{width:100%;max-width:100%}
+}
+@media(max-width:360px){
+ .header{gap:3px}
+ .header-left,.header-right{gap:3px}
+ .header-right #sound,.header-right #copyFen{width:34px;height:34px;min-width:34px;flex-basis:34px}
+ h1{width:calc(100% - 88px);font-size:11px;letter-spacing:.6px}
+}
+@media(orientation:landscape) and (max-height:600px) and (max-width:899px){
+ #modeMenu,#computerSetup{min-height:auto}
+ .app{max-width:760px}
+ .app .board-wrap{max-width:min(76vh,560px)}
+}
+</style>
+
 </body>
 </html>
