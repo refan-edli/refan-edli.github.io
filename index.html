@@ -4194,16 +4194,25 @@ window.addEventListener("load",()=>{
  async function renderOnlineLobby(color,data){
   const lobby=document.getElementById("onlineRoomLobby");if(!lobby)return;lobby.hidden=false;
   const token=++lobbyRenderToken;
-  const [hostSnap,guestSnap]=await Promise.all([db.ref("publicProfiles/"+data.hostUid).once("value"),data.guestUid?db.ref("publicProfiles/"+data.guestUid).once("value"):Promise.resolve(null)]);
-  if(token!==lobbyRenderToken)return;
-  document.getElementById("onlineHostName").textContent=data.hostUsername||(hostSnap.val()||{}).username||"Pemain";
-  document.getElementById("onlineGuestName").textContent=data.guestUid?(data.guestUsername||(guestSnap&&guestSnap.val()||{}).username||"Pemain"):"Menunggu pemain…";
-  document.getElementById("onlineGuestCaption").textContent=data.guestUid?(data.guestReady?"Sudah siap":"Penerima undangan"):"Menunggu penerima undangan";
+  // Tampilkan dan perbarui tombol ruang tunggu sebelum membaca profil.
+  // Kegagalan/kelambatan membaca nama profil tidak boleh menyembunyikan tombol Siap/Mulai.
+  const guestBtn=document.getElementById("onlineGuestReadyButton"),startBtn=document.getElementById("onlineHostStartButton");
+  guestBtn.hidden=color!=="b"||!data.guestUid||data.status==="playing";
+  guestBtn.disabled=!!data.guestReady;
+  guestBtn.textContent=data.guestReady?"✓ Kamu Siap":"Siap";
+  startBtn.hidden=color!=="w"||!data.guestUid||data.status==="playing";
+  startBtn.disabled=!data.guestReady;
+  startBtn.textContent=data.guestReady?"Mulai":"Menunggu lawan siap…";
   const mark=document.getElementById("onlineGuestReady");mark.textContent=data.guestReady?"✓":"…";mark.classList.toggle("is-waiting",!data.guestReady);
   document.getElementById("onlineHostReady").textContent="✓";
-  const guestBtn=document.getElementById("onlineGuestReadyButton"),startBtn=document.getElementById("onlineHostStartButton");
-  guestBtn.hidden=color!=="b"||!data.guestUid||data.status==="playing";guestBtn.disabled=!!data.guestReady;guestBtn.textContent=data.guestReady?"✓ Kamu Siap":"Siap";
-  startBtn.hidden=color!=="w"||!data.guestUid||data.status==="playing";startBtn.disabled=!data.guestReady;startBtn.textContent=data.guestReady?"Mulai":"Menunggu lawan siap…";
+  const [hostSnap,guestSnap]=await Promise.all([
+   db.ref("publicProfiles/"+data.hostUid).once("value").catch(()=>null),
+   data.guestUid?db.ref("publicProfiles/"+data.guestUid).once("value").catch(()=>null):Promise.resolve(null)
+  ]);
+  if(token!==lobbyRenderToken)return;
+  document.getElementById("onlineHostName").textContent=data.hostUsername||((hostSnap&&hostSnap.val())||{}).username||"Pemain";
+  document.getElementById("onlineGuestName").textContent=data.guestUid?(data.guestUsername||((guestSnap&&guestSnap.val())||{}).username||"Pemain"):"Menunggu pemain…";
+  document.getElementById("onlineGuestCaption").textContent=data.guestUid?(data.guestReady?"Sudah siap":"Penerima undangan"):"Menunggu penerima undangan";
  }
  async function markGuestReady(){
   if(!activeOnlineRoom||onlineColor!=="b"||!currentRoomRef)return;
