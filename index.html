@@ -2195,6 +2195,9 @@ function suppressNextClick(){
 }
 
 document.addEventListener("pointerdown",event=>{
+ // Pada layar sentuh, gunakan ketukan pilih-tujuan; drag hanya untuk mouse.
+ // Ini mencegah pointer gesture iOS mengambil alih click/tap pada kotak catur.
+ if(event.pointerType!=="mouse")return;
  if(dragState || game.game_over() || clockFlagged || !isHumanTurn())return;
  const square=event.target.closest && event.target.closest("#board .square");
  if(!square)return;
@@ -5171,5 +5174,15 @@ body{width:100%;min-width:0}
 </style>
 
 
+
+<style id="mobile-chess-touch-reliability">
+/* Interaksi sentuh iPhone/iPad: tap tetap menjadi click native, tanpa gesture drag paksa. */
+#board .square,.app button,.app select{
+ touch-action:manipulation;
+ -webkit-tap-highlight-color:transparent;
+}
+#board .square{cursor:pointer}
+.app button{cursor:pointer}
+</style>
 </body>
 </html>
