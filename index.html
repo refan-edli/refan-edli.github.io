@@ -2154,7 +2154,7 @@ document.addEventListener("pointerdown",event=>{
  unlockAudio();
  const floating=document.createElement("span");
  floating.className="piece "+(piece.color==="w"?"white":"black")+" drag-piece";
- floating.innerHTML=pieceShapeSvg(piece.type,pieceShape,piece.color);
+ floating.textContent=symbols[piece.color==="w"?piece.type.toUpperCase():piece.type];
  floating.style.left=event.clientX+"px";
  floating.style.top=event.clientY+"px";
  document.body.appendChild(floating);
@@ -2238,7 +2238,7 @@ function animatePieceToSquare(from,to,moveResult){
  const pieceType=moveResult.promotion||moveResult.piece;
  const symbolKey=moveResult.color==="w"?pieceType.toUpperCase():pieceType;
  movingPiece.className="piece "+color;
- movingPiece.innerHTML=pieceShapeSvg(pieceType,pieceShape,moveResult.color);
+ movingPiece.textContent=symbols[symbolKey]||symbols[moveResult.color==="w"?"Q":"q"];
  movingPiece.style.position="fixed";
  movingPiece.style.left=(fromRect.left+fromRect.width/2)+"px";
  movingPiece.style.top=(fromRect.top+fromRect.height/2)+"px";
@@ -2310,7 +2310,9 @@ function renderBoard(){
    if(piece){
     const span = document.createElement("span");
     span.className = "piece "+(piece.color==="w"?"white":"black")+" shape-"+pieceShape;
-    span.innerHTML = pieceShapeSvg(piece.type,pieceShape,piece.color);
+    span.textContent = symbols[
+     piece.color==="w" ? piece.type.toUpperCase() : piece.type
+    ];
     square.appendChild(span);
    }
 
