@@ -4198,7 +4198,7 @@ window.addEventListener("load",()=>{
   statusEl.textContent="Memproses penyerahan…";
   try{
    await roomRef.update({status:"finished",result:result,clock:frozenClock,updatedAt:firebase.database.ServerValue.TIMESTAMP});
-   if(activeOnlineRoom&&activeOnlineRoom.code===roomCode)activeOnlineRoom.data={...(activeOnlineRoom.data||{}),status:"finished",result:result};
+   if(activeOnlineRoom&&activeOnlineRoom.code===roomCode)activeOnlineRoom.data={...(activeOnlineRoom.data||{}),status:"finished",result:result,clock:frozenClock};
    const winnerText=winner==="w"?"WHITE WINS":"BLACK WINS";
    statusEl.className="status is-ended";
    statusEl.textContent=(loser==="w"?"Putih":"Hitam")+" menyerah. "+(winner==="w"?"Putih":"Hitam")+" menang.";
