@@ -5184,5 +5184,32 @@ body{width:100%;min-width:0}
 #board .square{cursor:pointer}
 .app button{cursor:pointer}
 </style>
+
+<script id="ios-touch-click-fallback">
+/* Cadangan ketukan untuk Safari iPhone: hanya membuat click jika click asli tidak muncul. */
+(()=>{
+ "use strict";
+ let pendingTouch=null;
+ const isSameTarget=(a,b)=>a===b||(a&&b&&a.contains(b));
+ document.addEventListener("click",event=>{
+  if(pendingTouch&&isSameTarget(pendingTouch.target,event.target))pendingTouch.nativeClick=true;
+ },true);
+ document.addEventListener("touchend",event=>{
+  const source=event.target;
+  const target=source&&source.closest?source.closest("button:not(:disabled),#board .square,summary,[role='button']"):null;
+  if(!target||target.disabled)return;
+  const token={target,nativeClick:false};
+  pendingTouch=token;
+  window.setTimeout(()=>{
+   if(pendingTouch!==token)return;
+   pendingTouch=null;
+   if(token.nativeClick||!target.isConnected||target.disabled)return;
+   target.dispatchEvent(new MouseEvent("click",{bubbles:true,cancelable:true,view:window}));
+  },450);
+ },{capture:true,passive:true});
+ document.addEventListener("touchcancel",()=>{pendingTouch=null;},{capture:true,passive:true});
+})();
+</script>
+
 </body>
 </html>
