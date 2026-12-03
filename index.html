@@ -4634,6 +4634,7 @@ window.addEventListener("load",()=>{
    try{
     lobbyInvitePending=true;if(button){button.textContent="✓";button.disabled=true;}
     const previous=outgoingInviteByUid[target];
+    if(outgoingInviteRef){outgoingInviteRef.off();outgoingInviteRef=null;}
     if(previous&&previous.status==="pending")await db.ref("friendInvites/"+target+"/"+previous.id).update({status:"cancelled",respondedAt:firebase.database.ServerValue.TIMESTAMP});
     const user=await ensureAuth(),profileSnap=await db.ref("publicProfiles/"+user.uid).once("value"),profile=profileSnap.val()||{};
     const inviteId=db.ref("friendInvites/"+target).push().key,inviteRef=db.ref("friendInvites/"+target+"/"+inviteId);
