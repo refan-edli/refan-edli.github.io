@@ -4060,9 +4060,9 @@ window.addEventListener("load",()=>{
   try{await ref.transaction(lock=>lock&&lock.sessionId===multiplayerSessionId?null:undefined);}catch(e){}
  }
  function isOnlineRoomHost(){return !!(activeOnlineRoom&&auth&&auth.currentUser&&activeOnlineRoom.data&&activeOnlineRoom.data.hostUid===auth.currentUser.uid);}
- window.onlineCanControlClock=()=>!activeOnlineRoom||isOnlineRoomHost();
+ window.onlineCanControlClock=()=>!activeOnlineRoom||onlineColor==="b";
  window.onlineStartClock=()=>{
-  if(!activeOnlineRoom||!isOnlineRoomHost()||!currentRoomRef||!clockPaused||clockFlagged)return;
+  if(!activeOnlineRoom||onlineColor!=="b"||!currentRoomRef||!clockPaused||clockFlagged)return;
   const minutes=Number(clockPreset.value)||10,initialMs=minutes*60000;
   currentRoomRef.update({clock:{enabled:true,initialMs,remaining:{w:initialMs,b:initialMs},active:"w",running:true,startedAt:firebase.database.ServerValue.TIMESTAMP,updatedAt:firebase.database.ServerValue.TIMESTAMP,loser:null}})
    .catch(error=>{statusEl.textContent="Jam belum dapat dimulai: "+error.message;});
@@ -4269,7 +4269,7 @@ window.addEventListener("load",()=>{
   applyOnlineClock(roomData.clock);
   statusEl.textContent=roomData.clock&&roomData.clock.running
    ?"Online Multiplayer · Room "+roomCode+" · Kamu bermain sebagai "+(color==="w"?"Putih":"Hitam")+"."
-   :"Kedua pemain sudah masuk. Pembuat room tekan Mulai pada jam pertandingan sebelum langkah pertama.";
+   :"Kedua pemain sudah masuk. Pemain bidak Hitam tekan Mulai pada jam pertandingan sebelum langkah pertama.";
   renderBoard();updateHistory();
  }
  let lobbyRenderToken=0;
