@@ -3321,6 +3321,10 @@ function openGameMode(mode){
  document.getElementById("computerSetup").style.display="none";
  document.querySelector(".app").classList.add("active");
  modeEl.dispatchEvent(new Event("change"));
+ const sidePicker=sideEl.closest(".side-picker");
+ if(sidePicker)sidePicker.style.setProperty("display",mode==="analysis"?"flex":"none","important");
+ syncSideColorButtons();
+ renderBoard();
  updatePlayerProfile();
  if(mode==="puzzle"&&activePuzzle)statusEl.textContent=activePuzzle.prompt;
  playSound("start");
