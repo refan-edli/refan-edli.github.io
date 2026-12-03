@@ -2205,6 +2205,7 @@ document.addEventListener("pointerdown",event=>{
 
  unlockAudio();
  const floating=makePieceVisual(piece.type,piece.color,"drag-piece");
+ floating.style.pointerEvents="none";
  floating.style.left=event.clientX+"px";
  floating.style.top=event.clientY+"px";
  document.body.appendChild(floating);
@@ -3386,8 +3387,8 @@ window.addEventListener("pagehide",()=>{
  saveGameState();
 });
 document.getElementById("backToMenu").addEventListener("click",()=>{
- saveGameState();
- stopClock();
+ try{saveGameState();}catch(error){console.warn("Penyimpanan saat kembali dilewati:",error);}
+ try{stopClock();}catch(error){console.warn("Penghentian jam saat kembali:",error);}
  if(computerTurnTimer){clearTimeout(computerTurnTimer);computerTurnTimer=null;}
  if(engineBusy)stopAnalysis();
  document.querySelector(".app").classList.remove("active");
