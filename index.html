@@ -4183,59 +4183,26 @@ window.addEventListener("load",()=>{
  }
  async function requestOnlineResign(){
   if(!activeOnlineRoom||!currentRoomRef||resignRequestInProgress)return;
-  if(!(await confirmOnlineResign()))return;
+  if(!window.confirm("Menyerah?\\n\\nJika memilih Oke, lawan akan dinyatakan menang."))return;
   resignRequestInProgress=true;
   const roomRef=currentRoomRef,roomCode=activeOnlineRoom.code;
   const loser=onlineColor,winner=loser==="w"?"b":"w";
-  const waitFor=(promise,label)=>new Promise((resolve,reject)=>{
-   const timer=setTimeout(()=>reject(new Error(label+" melewati batas waktu. Periksa koneksi internet lalu coba lagi.")),12000);
-   Promise.resolve(promise).then(value=>{clearTimeout(timer);resolve(value);},error=>{clearTimeout(timer);reject(error);});
-  });
-  const presentResult=async room=>{
-   if(!room||room.status!=="finished"||!room.result)return false;
-   if(activeOnlineRoom&&activeOnlineRoom.code===roomCode)activeOnlineRoom.data=room;
-   const result=room.result,winnerText=result.winner==="w"?"WHITE WINS":"BLACK WINS";
-   const title=result.reason==="resign"?"RESIGN":result.reason==="timeout"?"TIME OUT":"DISCONNECT";
-   const winnerName=result.winner==="w"?"Putih":"Hitam",loserName=result.loser==="w"?"Putih":"Hitam";
-   statusEl.className="status is-ended";
-   statusEl.textContent=result.reason==="resign"?loserName+" menyerah. "+winnerName+" menang.":result.reason==="timeout"?"Waktu "+loserName+" habis. "+winnerName+" menang.":loserName+" terputus. "+winnerName+" menang.";
-   showGameResult(title,winnerText);
-   paintOnlineOutcomeFlags(title,winnerText);
-   clearDisconnectCountdown();
-   await releaseMultiplayerLock();
-   return true;
-  };
+  const result={reason:"resign",loser,winner,endedAt:Date.now()};
   statusEl.className="status";
   statusEl.textContent="Memproses penyerahan…";
   try{
-   const beforeSnap=await waitFor(roomRef.once("value"),"Membaca data pertandingan");
-   const roomBefore=beforeSnap.val();
-   if(!roomBefore)throw new Error("Room tidak ditemukan.");
-   if(roomBefore.status==="finished"){
-    await presentResult(roomBefore);
-    return;
-   }
-   if(roomBefore.status!=="playing")throw new Error("Pertandingan belum dimulai atau sudah berubah.");
-   const endedAt=Date.now();
-   const tx=await waitFor(roomRef.transaction(room=>{
-    const current=room||roomBefore;
-    if(!current||current.status!=="playing")return;
-    return {...current,status:"finished",result:{reason:"resign",loser,winner,endedAt},updatedAt:endedAt};
-   }),"Menyimpan hasil menyerah");
-   if(tx.committed){
-    await presentResult(tx.snapshot.val());
-   }else{
-    const latest=(await waitFor(roomRef.once("value"),"Memeriksa hasil pertandingan")).val();
-    if(!(await presentResult(latest)))throw new Error("Hasil menyerah belum tersimpan. Coba lagi.");
-   }
+   await roomRef.update({status:"finished",result:result,updatedAt:firebase.database.ServerValue.TIMESTAMP});
+   if(activeOnlineRoom&&activeOnlineRoom.code===roomCode)activeOnlineRoom.data={...(activeOnlineRoom.data||{}),status:"finished",result:result};
+   const winnerText=winner==="w"?"WHITE WINS":"BLACK WINS";
+   statusEl.className="status is-ended";
+   statusEl.textContent=(loser==="w"?"Putih":"Hitam")+" menyerah. "+(winner==="w"?"Putih":"Hitam")+" menang.";
+   showGameResult("RESIGN",winnerText);
+   paintOnlineOutcomeFlags("RESIGN",winnerText);
+   clearDisconnectCountdown();
+   releaseMultiplayerLock();
   }catch(error){
    statusEl.className="status";
    statusEl.textContent="Gagal menyerah: "+(error&&error.message||"periksa koneksi internet dan Rules Firebase.");
-   // Jika hasil sebenarnya sudah masuk ke server, tetap tampilkan hasilnya.
-   try{
-    const latest=(await waitFor(roomRef.once("value"),"Memeriksa hasil pertandingan")).val();
-    await presentResult(latest);
-   }catch(checkError){}
   }finally{
    resignRequestInProgress=false;
   }
