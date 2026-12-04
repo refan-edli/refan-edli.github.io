@@ -1018,6 +1018,29 @@ body{
  #modeMenu, #computerSetup { width: 100%; }
 }
 </style>
+<style id="theme-reference-page-styles">
+.theme-hub-page{gap:10px!important;max-height:min(78vh,820px);overflow-y:auto!important;padding:0 2px 12px!important}
+.theme-hub-header{padding:7px 0 8px!important}
+.theme-hub-preview-board{width:100%;aspect-ratio:1/1;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));overflow:hidden;border:3px solid #39252c;border-radius:4px;background:#e8c69b;box-shadow:0 4px 16px rgba(0,0,0,.25)}
+.theme-hub-preview-square{display:grid;place-items:center;min-width:0;min-height:0;font-family:"DejaVu Sans","Noto Sans Symbols 2",serif;font-size:clamp(17px,5vw,28px);line-height:1}
+.theme-hub-preview-square.light{background:#e8c69b}.theme-hub-preview-square.dark{background:#54232e}
+.theme-hub-preview-square.white-piece{color:#bfe8ff;-webkit-text-stroke:.6px #fff;text-shadow:0 1px 2px #333}
+.theme-hub-preview-square.black-piece{color:#77716e;-webkit-text-stroke:.6px #211b19;text-shadow:0 1px 2px #000}
+.theme-hub-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;border-bottom:1px solid #71656b;margin-top:2px}
+.theme-hub-tabs button{border:0;border-radius:0;background:transparent;color:#eee8eb;padding:12px 8px 10px;font-weight:700;font-size:13px;border-bottom:3px solid transparent}
+.theme-hub-tabs button.active{border-bottom-color:#d8d8d8;color:#fff}
+.theme-hub-panel h3{margin:10px 0 13px;text-align:center;font-size:13px;color:#ddd6d9;font-weight:700}
+.theme-hub-board-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;padding:0 8px 12px}
+.theme-hub-board-choice{aspect-ratio:1/1;min-width:0;padding:0;border:1px solid rgba(255,255,255,.13);border-radius:7px;overflow:hidden;background:transparent;box-shadow:0 2px 5px rgba(0,0,0,.22)}
+.theme-hub-board-choice.selected{outline:2px solid #8bcfff;outline-offset:2px}
+.theme-hub-board-swatch{display:grid;width:100%;height:100%;grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(2,1fr)}
+.theme-hub-board-swatch span:nth-child(1),.theme-hub-board-swatch span:nth-child(4){background:var(--swatch-light)}
+.theme-hub-board-swatch span:nth-child(2),.theme-hub-board-swatch span:nth-child(3){background:var(--swatch-dark)}
+#themeHubPiecesPanel .theme-gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+#themeHubPiecesPanel #pieceShapeGalleryGrid{display:flex;flex-wrap:nowrap;overflow-x:auto}
+#themeHubPiecesPanel #pieceThemeGalleryGrid{display:grid;grid-template-columns:1fr}
+@media(max-width:370px){.theme-hub-board-grid{gap:7px;padding-left:5px;padding-right:5px}}
+</style>
 </head>
 
 <body>
@@ -1265,7 +1288,21 @@ body{
      <p id="accountMessage" class="account-message" role="status" aria-live="polite">Progres puzzle, level komputer, statistik, dan pengaturan akan disimpan ke akun.</p>
     </div>
    </section>
-   <section id="menuTheme" class="menu-page"><div class="theme-gallery-header"><button id="themeSettingsBack" class="page-back-button" type="button" aria-label="Kembali ke Settings">‹</button><div><strong>Theme</strong></div></div><div class="settings-group"><strong>Board</strong></div><div class="settings-group"><strong>Pieces</strong></div></section>
+   <section id="menuTheme" class="menu-page theme-hub-page">
+    <div class="theme-gallery-header theme-hub-header"><button id="themeSettingsBack" class="page-back-button" type="button" aria-label="Kembali ke Settings">‹</button><div><strong>Theme</strong></div></div>
+    <div id="themeHubPreviewBoard" class="theme-hub-preview-board" aria-label="Pratinjau papan catur"></div>
+    <div class="theme-hub-tabs" role="tablist" aria-label="Kategori Theme">
+     <button id="themeTabBoard" class="active" type="button" role="tab" aria-selected="true">Board</button>
+     <button id="themeTabPieces" type="button" role="tab" aria-selected="false">Pieces</button>
+    </div>
+    <section id="themeHubBoardPanel" class="theme-hub-panel">
+     <h3>Green</h3><div id="themeHubBoardGrid" class="theme-hub-board-grid" aria-label="Pilihan tema papan"></div>
+    </section>
+    <section id="themeHubPiecesPanel" class="theme-hub-panel" hidden>
+     <h3>Bentuk Bidak</h3><div id="themeHubShapeMount"></div>
+     <h3>Tema Bidak</h3><div id="themeHubPieceThemeMount"></div>
+    </section>
+   </section>
    <section id="menuBoardThemes" class="menu-page theme-gallery-page"><div class="theme-gallery-header"><button class="theme-gallery-back" type="button" aria-label="Kembali ke Pengaturan">‹</button><div><strong>100 Tema Papan</strong><small>Pilih warna papan yang kamu suka</small></div></div><input id="boardThemeSearch" class="theme-gallery-search" type="search" placeholder="Cari tema papan..." aria-label="Cari tema papan"><div class="theme-gallery-search-meta"><small id="boardThemeResultCount" role="status" aria-live="polite">Memuat tema…</small><button id="boardThemeClearSearch" type="button">Hapus pencarian</button></div><div class="menu-gallery-tools"><select id="boardThemeSort" aria-label="Urutan tema"><option value="default">Urutan awal</option><option value="az">Nama A–Z</option><option value="za">Nama Z–A</option></select><button id="boardThemeRandom" type="button">Acak tema</button></div><div id="boardThemeGalleryGrid" class="theme-gallery-grid" aria-label="Daftar 100 tema papan"></div></section>
    <section id="menuPieceShapes" class="menu-page theme-gallery-page"><div class="theme-gallery-header"><button class="theme-gallery-back" type="button" aria-label="Kembali ke Pengaturan">‹</button><div><strong>10 Bentuk Bidak</strong><small>Pilih gaya tampilan bentuk bidak catur</small></div></div><div id="pieceShapeGalleryGrid" class="theme-gallery-grid" aria-label="Daftar 10 bentuk bidak"></div></section>
    <section id="menuPieceThemes" class="menu-page theme-gallery-page"><div class="theme-gallery-header"><button class="theme-gallery-back" type="button" aria-label="Kembali ke Pengaturan">‹</button><div><strong>10 Tema Bidak</strong><small>Pilih gaya warna bidak catur</small></div></div><input id="pieceThemeSearch" class="theme-gallery-search" type="search" placeholder="Cari tema bidak..." aria-label="Cari tema bidak"><div class="theme-gallery-search-meta"><small id="pieceThemeResultCount" role="status" aria-live="polite">Memuat tema…</small><button id="pieceThemeClearSearch" type="button">Hapus pencarian</button></div><div class="menu-gallery-tools"><select id="pieceThemeSort" aria-label="Urutan tema"><option value="default">Urutan awal</option><option value="az">Nama A–Z</option><option value="za">Nama Z–A</option></select><button id="pieceThemeRandom" type="button">Acak tema</button></div><div id="pieceThemeGalleryGrid" class="theme-gallery-grid" aria-label="Daftar 10 tema bidak"></div></section>
@@ -1914,10 +1951,14 @@ const pieceThemeCatalog=[
  {id:"piece-silver",name:"Perak",white:"#f1f3f5",whiteStroke:"#ffffff",black:"#737b85",blackStroke:"#252a31"},
  {id:"piece-bronze",name:"Cokelat Susu & Cream",white:"#f4e5cf",whiteStroke:"#fff8ec",black:"#80583f",blackStroke:"#3e281d"}
 ];
-for(let i=0;i<95;i++){
- const hue=(i*137.508+18)%360,family=themeFamilies[Math.floor(i/10)],variant=String((i%10)+1).padStart(2,"0");
- boardThemeCatalog.push({id:"board-"+String(i+6).padStart(3,"0"),name:family+" "+variant,light:"hsl("+hue+" 34% 88%)",dark:"hsl("+hue+" 34% 43%)",border:"hsl("+hue+" 28% 34%)"});
-}
+const photoBoardPalette=[
+ ["Green 01","#f4f5e8","#8dce2c"],["Wood 02","#f6d58d","#a66a20"],["Blue 03","#9db9d9","#173c60"],["Orange 04","#fff0cc","#f5a447"],["Sky 05","#e5f0f8","#81b9dc"],
+ ["Silver 06","#f0f0f0","#a9adb2"],["Wood 07","#f4d5a2","#9b602c"],["Ice 08","#eef5fa","#a9d3ed"],["Stone 09","#e8e8e8","#aeb1b3"],["Charcoal 10","#e8e8e8","#42464b"],
+ ["Amber 11","#ffe2b3","#f27c12"],["Lime 12","#f5f5f5","#7fc91e"],["Sand 13","#e9e2d3","#aaa092"],["Royal Blue 14","#e8eafa","#365fe5"],["Gray 15","#e5e7e9","#9ca1a6"],
+ ["Pearl 16","#f0f0f0","#a8aaad"],["Emerald 17","#e8f4ed","#16875d"],["Gold 18","#e9a51c","#65320b"],["Marble 19","#f0d5b3","#a94b20"],["Ocean 20","#e8f4fb","#1688ce"],
+ ["Rose 21","#fff0f2","#efc4ce"],["Red 22","#f0443e","#25262c"],["Pastel 23","#d9e6ed","#f0b85e"],["Lavender 24","#cbdaf1","#f4f3f0"],["Blue Marble 25","#e1efff","#1764c7"]
+];
+photoBoardPalette.forEach((entry,index)=>boardThemeCatalog.push({id:"board-"+String(index+6).padStart(3,"0"),name:entry[0],light:entry[1],dark:entry[2],border:entry[2]}));
 boardTheme.innerHTML=boardThemeCatalog.map(item=>`<option value="${item.id}">${item.name}</option>`).join("");
 document.getElementById("pieceTheme").innerHTML=pieceThemeCatalog.map(item=>`<option value="${item.id}">${item.name}</option>`).join("");
 function syncBoardThemePreview(theme){
@@ -5555,5 +5596,51 @@ body{
 #inviteToastAccept{background:#31556a;border-color:#79c5e8}
 @media(max-width:420px){#onlineFriendInviteToast{align-items:flex-start}.invite-toast-actions{flex-direction:column}}
 </style>
+<script id="theme-reference-page-script">
+(function(){
+ "use strict";
+ const $=id=>document.getElementById(id);
+ const board=$("themeHubPreviewBoard"),boardGrid=$("themeHubBoardGrid");
+ if(!board||!boardGrid||board.dataset.ready==="true")return;
+ const rows=["rnbqkbnr","pppppppp","........","........","........","........","PPPPPPPP","RNBQKBNR"];
+ const glyph={K:"♔",Q:"♕",R:"♖",B:"♗",N:"♘",P:"♙",k:"♚",q:"♛",r:"♜",b:"♝",n:"♞",p:"♟"};
+ rows.forEach((row,r)=>[...row].forEach((piece,c)=>{
+  const cell=document.createElement("div");cell.className="theme-hub-preview-square "+(((r+c)%2)?"dark":"light");
+  if(piece!=="."){cell.textContent=glyph[piece];cell.classList.add(piece===piece.toUpperCase()?"white-piece":"black-piece");}
+  board.appendChild(cell);
+ }));
+ board.dataset.ready="true";
+ const drawBoardOptions=()=>{
+  boardThemeCatalog.forEach(item=>{
+   const button=document.createElement("button");button.type="button";button.className="theme-hub-board-choice";button.dataset.themeId=item.id;button.setAttribute("aria-label",item.name);
+   const swatch=document.createElement("span");swatch.className="theme-hub-board-swatch";swatch.style.setProperty("--swatch-light",item.light);swatch.style.setProperty("--swatch-dark",item.dark);
+   for(let i=0;i<4;i++)swatch.appendChild(document.createElement("span"));
+   button.appendChild(swatch);
+   button.addEventListener("click",()=>{applyBoardTheme(item.id);syncBoardChoice();syncPreview();});
+   boardGrid.appendChild(button);
+  });
+  syncBoardChoice();
+ };
+ const syncBoardChoice=()=>boardGrid.querySelectorAll("button").forEach(b=>b.classList.toggle("selected",b.dataset.themeId===boardTheme.value));
+ const syncPreview=()=>{
+  const item=boardThemeCatalog.find(x=>x.id===boardTheme.value)||boardThemeCatalog[0];
+  board.querySelectorAll(".theme-hub-preview-square").forEach((cell,i)=>{cell.style.background=((Math.floor(i/8)+(i%8))%2)?item.dark:item.light;});
+  board.style.borderColor=item.border;
+ };
+ const boardTab=$("themeTabBoard"),piecesTab=$("themeTabPieces"),boardPanel=$("themeHubBoardPanel"),piecesPanel=$("themeHubPiecesPanel");
+ function chooseTab(which){
+  const isBoard=which==="board";boardTab.classList.toggle("active",isBoard);piecesTab.classList.toggle("active",!isBoard);
+  boardTab.setAttribute("aria-selected",String(isBoard));piecesTab.setAttribute("aria-selected",String(!isBoard));
+  boardPanel.hidden=!isBoard;piecesPanel.hidden=isBoard;
+ }
+ boardTab.addEventListener("click",()=>chooseTab("board"));piecesTab.addEventListener("click",()=>chooseTab("pieces"));
+ drawBoardOptions();syncPreview();
+ const shapeGrid=$("pieceShapeGalleryGrid"),pieceGrid=$("pieceThemeGalleryGrid");
+ if(shapeGrid)$("themeHubShapeMount").appendChild(shapeGrid);
+ if(pieceGrid)$("themeHubPieceThemeMount").appendChild(pieceGrid);
+ $("themeHubPiecesPanel").addEventListener("click",()=>{if(typeof buildPieceShapeGallery==="function")buildPieceShapeGallery();if(typeof buildThemeGallery==="function")buildThemeGallery("piece");});
+ $("themeSettingsBack").addEventListener("click",()=>showMenuTab("menuSettings"));
+})();
+</script>
 </body>
 </html>
