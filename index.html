@@ -4414,7 +4414,7 @@ window.addEventListener("load",()=>{
    if(!activeOnlineRoom||activeOnlineRoom.code!==roomCode||!onlineGameStarted||!db)return;
    const room=activeOnlineRoom.data,opponent=color==="w"?"b":"w",peer=room&&room.presence&&room.presence[opponent],heartbeat=Number(peer&&peer.heartbeatAt)||0;
    const now=Date.now()+onlineServerTimeOffset;
-   if(!peer||peer.connected!==true||!heartbeat||now-heartbeat<=8000)return;
+   if(!peer||peer.connected!==true||!heartbeat||now-heartbeat<=5000)return;
    try{await db.ref("rooms/"+roomCode).transaction(current=>{
     if(!current||current.status!=="playing")return;
     const p=current.presence&&current.presence[opponent];
