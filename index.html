@@ -5633,7 +5633,7 @@ body{
   boardTab.setAttribute("aria-selected",String(isBoard));piecesTab.setAttribute("aria-selected",String(!isBoard));
   boardPanel.hidden=!isBoard;piecesPanel.hidden=isBoard;
  }
- boardTab.addEventListener("click",()=>chooseTab("board"));piecesTab.addEventListener("click",()=>chooseTab("pieces"));
+ boardTab.addEventListener("click",()=>chooseTab("board"));piecesTab.addEventListener("click",()=>{chooseTab("pieces");if(typeof buildPieceShapeGallery==="function")buildPieceShapeGallery();if(typeof buildThemeGallery==="function")buildThemeGallery("piece");});
  drawBoardOptions();syncPreview();
  const shapeGrid=$("pieceShapeGalleryGrid"),pieceGrid=$("pieceThemeGalleryGrid");
  if(shapeGrid)$("themeHubShapeMount").appendChild(shapeGrid);
