@@ -4415,15 +4415,20 @@ window.addEventListener("load",()=>{
    if(!activeOnlineRoom||activeOnlineRoom.code!==roomCode||!onlineGameStarted||!db)return;
    const room=activeOnlineRoom.data,opponent=color==="w"?"b":"w",peer=room&&room.presence&&room.presence[opponent],heartbeat=Number(peer&&peer.heartbeatAt)||0;
    const now=Date.now()+onlineServerTimeOffset;
-   if(!peer||peer.connected!==true||!heartbeat||now-heartbeat<=5000)return;
+   const heartbeatExpired=!!(peer&&peer.connected===true&&heartbeat&&now-heartbeat>5000);
+   const disconnectStampMissing=!!(peer&&peer.connected===false&&!Number(peer.disconnectedAt));
+   if(!heartbeatExpired&&!disconnectStampMissing)return;
    try{await db.ref("rooms/"+roomCode).transaction(current=>{
     if(!current||current.status!=="playing")return;
-    const p=current.presence&&current.presence[opponent];
-    if(!p||p.connected!==true||Number(p.heartbeatAt)!==heartbeat)return;
+    const p=current.presence&&current.presence[opponent];if(!p)return;
+    const stillExpired=p.connected===true&&Number(p.heartbeatAt)===heartbeat&&heartbeat&&((Date.now()+onlineServerTimeOffset)-heartbeat>5000);
+    const stillMissingStamp=p.connected===false&&!Number(p.disconnectedAt);
+    if(!stillExpired&&!stillMissingStamp)return;
     const stamp=Date.now()+onlineServerTimeOffset,c=current.clock||{},remaining={w:Number(c.remaining?.w)||0,b:Number(c.remaining?.b)||0};
-    if(c.running){const active=c.active==="b"?"b":"w",started=Number(c.startedAt)||stamp;remaining[active]=Math.max(0,remaining[active]-Math.max(0,stamp-started));}
-    const presence={...(current.presence||{}),[opponent]:{...p,connected:false,disconnectedAt:stamp}};
-    return {...current,presence,clock:{...c,remaining,running:false,startedAt:0,pausedByDisconnect:{color:opponent,at:stamp,wasRunning:!!c.running},updatedAt:stamp},updatedAt:stamp};
+    if(!c.pausedByDisconnect&&c.running){const active=c.active==="b"?"b":"w",started=Number(c.startedAt)||stamp;remaining[active]=Math.max(0,remaining[active]-Math.max(0,stamp-started));}
+    const presence={...(current.presence||{}),[opponent]:{...p,connected:false,disconnectedAt:Number(p.disconnectedAt)||stamp}};
+    const paused=c.pausedByDisconnect||{color:opponent,at:stamp,wasRunning:!!c.running};
+    return {...current,presence,clock:{...c,remaining,running:false,startedAt:0,pausedByDisconnect:paused,updatedAt:stamp},updatedAt:stamp};
    });}catch(e){}
   },1000);
  }
