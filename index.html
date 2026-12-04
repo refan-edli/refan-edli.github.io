@@ -2246,11 +2246,23 @@ document.addEventListener("pointerdown",event=>{
  if(event.pointerType==="mouse" && event.button!==0)return;
 
  unlockAudio();
- const floating=document.createElement("span");
  const sourcePiece=square.querySelector(".piece");
- floating.className=(sourcePiece?sourcePiece.className:"piece "+(piece.color==="w"?"white":"black")+" shape-"+pieceShape)+" drag-piece";
- floating.textContent=symbols[piece.color==="w"?piece.type.toUpperCase():piece.type];
- copyPieceVisual(sourcePiece,floating);
+ let floating;
+ if(onlineGameStarted&&sourcePiece){
+  // Multiplayer: klon visual asli agar bentuk dan seluruh efek tema tetap sama saat bidak diangkat.
+  floating=sourcePiece.cloneNode(true);
+  floating.classList.add("drag-piece");
+  const visualStyle=getComputedStyle(sourcePiece);
+  for(let i=0;i<visualStyle.length;i++){
+   const property=visualStyle[i];
+   floating.style.setProperty(property,visualStyle.getPropertyValue(property),visualStyle.getPropertyPriority(property));
+  }
+ }else{
+  floating=document.createElement("span");
+  floating.className=(sourcePiece?sourcePiece.className:"piece "+(piece.color==="w"?"white":"black")+" shape-"+pieceShape)+" drag-piece";
+  floating.textContent=symbols[piece.color==="w"?piece.type.toUpperCase():piece.type];
+  copyPieceVisual(sourcePiece,floating);
+ }
  floating.style.left=event.clientX+"px";
  floating.style.top=event.clientY+"px";
  document.body.appendChild(floating);
