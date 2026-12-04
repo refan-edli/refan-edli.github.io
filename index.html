@@ -4711,6 +4711,7 @@ window.addEventListener("load",()=>{
     const resolvedColor=data.hostUid===auth.currentUser?.uid?(data.colors?.host||color):data.guestUid===auth.currentUser?.uid?(data.colors?.guest||color):color;
     onlineColor=resolvedColor;
     if(!onlineGameStarted)startOnlineGame(roomCode,resolvedColor,data);
+    clearOnlineResume(roomCode);
     if(activeOnlineRoom)activeOnlineRoom.data=data;
     if(data.clock)applyOnlineClock(data.clock);
     syncRemoteOnlinePosition(data);
@@ -4720,7 +4721,7 @@ window.addEventListener("load",()=>{
      const winnerText=data.result.winner==="w"?"WHITE WINS":"BLACK WINS";
      const title=data.result.reason==="resign"?"RESIGN":data.result.reason==="timeout"?"TIME OUT":"DISCONNECT";
      statusEl.className="status is-ended";
-     statusEl.textContent=data.result.reason==="resign"?loser+" menyerah. "+winner+" menang.":data.result.reason==="timeout"?"Waktu "+loser+" habis. "+winner+" menang.":loser+" terputus selama 30 detik. "+winner+" menang.";
+     statusEl.textContent=data.result.reason==="resign"?loser+" menyerah. "+winner+" menang.":data.result.reason==="timeout"?"Waktu "+loser+" habis. "+winner+" menang.":loser+" tidak melanjutkan permainan. "+winner+" menang.";
      showGameResult(title,winnerText);
      paintOnlineOutcomeFlags(title,winnerText);
     }else if(!(data.clock&&data.clock.loser)){
@@ -4759,7 +4760,7 @@ window.addEventListener("load",()=>{
     }
     if(data.status==="finished"){
      clearDisconnectCountdown();
-     if(data.result&&data.result.reason){const winner=data.result.winner==="w"?"Putih":"Hitam",loser=data.result.loser==="w"?"Putih":"Hitam",winnerText=data.result.winner==="w"?"WHITE WINS":"BLACK WINS";statusEl.className="status is-ended";if(data.result.reason==="resign"){statusEl.textContent=loser+" menyerah. "+winner+" menang.";showGameResult("RESIGN",winnerText);}else if(data.result.reason==="timeout"){statusEl.textContent="Waktu "+loser+" habis. "+winner+" menang.";showGameResult("TIME OUT",winnerText);}else{statusEl.textContent=loser+" terputus selama 30 detik. "+winner+" menang.";showGameResult("DISCONNECT",winnerText);}paintOnlineOutcomeFlags(data.result.reason==="resign"?"RESIGN":data.result.reason==="timeout"?"TIME OUT":"DISCONNECT",winnerText);}
+     if(data.result&&data.result.reason){const winner=data.result.winner==="w"?"Putih":"Hitam",loser=data.result.loser==="w"?"Putih":"Hitam",winnerText=data.result.winner==="w"?"WHITE WINS":"BLACK WINS";statusEl.className="status is-ended";if(data.result.reason==="resign"){statusEl.textContent=loser+" menyerah. "+winner+" menang.";showGameResult("RESIGN",winnerText);}else if(data.result.reason==="timeout"){statusEl.textContent="Waktu "+loser+" habis. "+winner+" menang.";showGameResult("TIME OUT",winnerText);}else{statusEl.textContent=loser+" tidak melanjutkan permainan. "+winner+" menang.";showGameResult("DISCONNECT",winnerText);}paintOnlineOutcomeFlags(data.result.reason==="resign"?"RESIGN":data.result.reason==="timeout"?"TIME OUT":"DISCONNECT",winnerText);}
      else if(!(data.clock&&data.clock.loser))statusEl.textContent="Permainan online selesai.";
      releaseMultiplayerLock();
     }else if(activeOnlineRoom){beginDisconnectCountdown(data);if(!disconnectTarget)statusEl.textContent="Online Multiplayer · "+(game.turn()===onlineColor?"Giliranmu.":"Menunggu langkah lawan.")+" Room "+roomCode+".";}
