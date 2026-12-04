@@ -4278,7 +4278,7 @@ window.addEventListener("load",()=>{
   const token=++lobbyRenderToken;
   if(data.guestUid){lobbyInvitePending=false;if(lobbyInviteTimer)clearTimeout(lobbyInviteTimer);}
   const lobbyInviteButton=document.getElementById("onlineLobbyInviteButton");
-  if(lobbyInviteButton){lobbyInviteButton.hidden=color!=="w"||!!data.guestUid||data.status!=="waiting"||!lastRoomInviteTarget;lobbyInviteButton.disabled=!!lobbyInvitePending;lobbyInviteButton.textContent=lobbyInvitePending?"✓":"+";}
+  if(lobbyInviteButton){lobbyInviteButton.hidden=!isOnlineRoomHost()||!!data.guestUid||data.status!=="waiting"||!lastRoomInviteTarget;lobbyInviteButton.disabled=!!lobbyInvitePending;lobbyInviteButton.textContent=lobbyInvitePending?"✓":"+";}
   // Tampilkan dan perbarui tombol ruang tunggu sebelum membaca profil.
   // Kegagalan/kelambatan membaca nama profil tidak boleh menyembunyikan tombol Siap/Mulai.
   const guestBtn=document.getElementById("onlineGuestReadyButton"),startBtn=document.getElementById("onlineHostStartButton");
@@ -4644,7 +4644,7 @@ window.addEventListener("load",()=>{
       else setInfo("Teman menerima undangan. Selesaikan permainanmu untuk masuk otomatis ke pertandingan.");
      }else if(["rejected","cancelled","expired"].includes(data.status)){
       if(queuedOutgoingInvite&&queuedOutgoingInvite.id===inviteId)queuedOutgoingInvite=null;
-      outgoingInviteByUid[target].status=data.status;inviteStatusByUid[target]="";lobbyInvitePending=false;if(lobbyInviteTimer)clearTimeout(lobbyInviteTimer);lobbyInviteTimer=setTimeout(()=>{const b=document.getElementById("onlineLobbyInviteButton");if(b&&activeOnlineRoom&&onlineColor==="w"&&activeOnlineRoom.data?.status==="waiting"&&!activeOnlineRoom.data?.guestUid){b.hidden=false;b.disabled=false;b.textContent="+";}},5000);
+      outgoingInviteByUid[target].status=data.status;inviteStatusByUid[target]="";lobbyInvitePending=false;if(lobbyInviteTimer)clearTimeout(lobbyInviteTimer);lobbyInviteTimer=setTimeout(()=>{const b=document.getElementById("onlineLobbyInviteButton");if(b&&activeOnlineRoom&&isOnlineRoomHost()&&activeOnlineRoom.data?.status==="waiting"&&!activeOnlineRoom.data?.guestUid){b.hidden=false;b.disabled=false;b.textContent="+";}},5000);
       if(inviteCooldownTimers[target]){clearTimeout(inviteCooldownTimers[target]);delete inviteCooldownTimers[target];}
       renderInviteFriendList(inviteFriendCache);
       setInfo(data.status==="rejected"?"Undangan ditolak. Kamu bisa mengundang lagi.":"Undangan sudah tidak aktif.");
@@ -4653,7 +4653,7 @@ window.addEventListener("load",()=>{
     if(inviteCooldownTimers[target])clearTimeout(inviteCooldownTimers[target]);
     inviteCooldownTimers[target]=setTimeout(()=>{
      if(inviteStatusByUid[target]==="pending"){
-      inviteStatusByUid[target]="";lobbyInvitePending=false;const lobbyButton=document.getElementById("onlineLobbyInviteButton");if(lobbyButton&&activeOnlineRoom&&onlineColor==="w"&&activeOnlineRoom.data?.status==="waiting"&&!activeOnlineRoom.data?.guestUid){lobbyButton.hidden=false;lobbyButton.disabled=false;lobbyButton.textContent="+";}renderInviteFriendList(inviteFriendCache);
+      inviteStatusByUid[target]="";lobbyInvitePending=false;const lobbyButton=document.getElementById("onlineLobbyInviteButton");if(lobbyButton&&activeOnlineRoom&&isOnlineRoomHost()&&activeOnlineRoom.data?.status==="waiting"&&!activeOnlineRoom.data?.guestUid){lobbyButton.hidden=false;lobbyButton.disabled=false;lobbyButton.textContent="+";}renderInviteFriendList(inviteFriendCache);
       setInfo("Teman belum bergabung setelah 5 detik. Kamu sekarang bisa mengundang ulang.");
      }
      delete inviteCooldownTimers[target];
@@ -4695,11 +4695,11 @@ window.addEventListener("load",()=>{
       outgoingInviteByUid[target].status=data.status;lobbyInvitePending=false;setInfo(data.status==="rejected"?"Undangan ditolak. Kamu bisa mengundang lagi.":"Undangan sudah tidak aktif.");
       if(button){button.textContent="…";button.disabled=true;}
       if(lobbyInviteTimer)clearTimeout(lobbyInviteTimer);
-      lobbyInviteTimer=setTimeout(()=>{if(button&&activeOnlineRoom&&onlineColor==="w"&&activeOnlineRoom.data?.status==="waiting"&&!activeOnlineRoom.data?.guestUid){button.hidden=false;button.textContent="+";button.disabled=false;}},5000);
+      lobbyInviteTimer=setTimeout(()=>{if(button&&activeOnlineRoom&&isOnlineRoomHost()&&activeOnlineRoom.data?.status==="waiting"&&!activeOnlineRoom.data?.guestUid){button.hidden=false;button.textContent="+";button.disabled=false;}},5000);
      }
     });
     if(lobbyInviteTimer)clearTimeout(lobbyInviteTimer);
-    lobbyInviteTimer=setTimeout(()=>{if(lobbyInvitePending){lobbyInvitePending=false;if(button&&activeOnlineRoom&&onlineColor==="w"&&activeOnlineRoom.data?.status==="waiting"&&!activeOnlineRoom.data?.guestUid){button.hidden=false;button.textContent="+";button.disabled=false;}}},5000);
+    lobbyInviteTimer=setTimeout(()=>{if(lobbyInvitePending){lobbyInvitePending=false;if(button&&activeOnlineRoom&&isOnlineRoomHost()&&activeOnlineRoom.data?.status==="waiting"&&!activeOnlineRoom.data?.guestUid){button.hidden=false;button.textContent="+";button.disabled=false;}}},5000);
     setInfo("Undangan dikirim ulang. Menunggu jawaban teman…");
    }catch(e){lobbyInvitePending=false;if(button){button.textContent="+";button.disabled=false;button.hidden=false;}setInfo("Undangan ulang gagal dikirim: "+(e&&e.message||e));}
   }
