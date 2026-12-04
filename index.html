@@ -2123,7 +2123,8 @@ function restoreSavedGame(){
  clockRemaining=restoredClockRemaining(data,clockInitialMs);
  clockActiveColor=game.turn();
  applyBoardTheme(data.theme||"classic");
- applyPieceTheme((pieceThemeCatalog.some(item=>item.id===data.pieceTheme)?data.pieceTheme:null)||localStorage.getItem(PIECE_THEME_KEY)||"classic");
+ applyPieceShape(localStorage.getItem(PIECE_SHAPE_KEY)||"classic");
+ applyPieceTheme(localStorage.getItem(PIECE_THEME_KEY)||"classic");
  document.getElementById("modeMenu").style.display="none";
  document.getElementById("computerSetup").style.display="none";
  document.querySelector(".app").classList.add("active");
@@ -4331,6 +4332,21 @@ window.addEventListener("load",()=>{
    setInfo(busy?lockMessage:"Terhubung. Kamu bisa membuat room atau bergabung dengan kode teman.");
   }).catch(error=>setInfo("Gagal terhubung: "+(error.message||"periksa koneksi dan pengaturan Firebase.")));
  }
+ function loadOnlineGamePosition(data){
+  const moves=Array.isArray(data&&data.moves)?data.moves:[];
+  if(moves.length){
+   game.reset();
+   let valid=true;
+   for(const move of moves){
+    const applied=game.move({from:move.from,to:move.to,promotion:move.promotion||"q"});
+    if(!applied){valid=false;break;}
+   }
+   if(valid&&(!data.fen||game.fen()===data.fen))return true;
+  }
+  if(data&&data.fen)game.load(data.fen);
+  else game.reset();
+  return false;
+ }
  function startOnlineGame(roomCode,color,roomData){
   activeOnlineRoom={code:roomCode,data:roomData};
   onlineColor=color;onlineGameStarted=true;
@@ -4343,7 +4359,7 @@ window.addEventListener("load",()=>{
   modeEl.value="two";sideEl.value=color;
   applyPieceShape(localStorage.getItem(PIECE_SHAPE_KEY)||pieceShape);
   applyPieceTheme(localStorage.getItem(PIECE_THEME_KEY)||"classic");
-  game.load(roomData.fen||new Chess().fen());
+  loadOnlineGamePosition(roomData);
   selectedSquare=null;legalMoves=[];
   modeEl.dispatchEvent(new Event("change"));
   // Mode 2 Players defaults to White orientation; online must follow each player color.
@@ -4426,7 +4442,7 @@ window.addEventListener("load",()=>{
     if(activeOnlineRoom)activeOnlineRoom.data=data;
     if(data.clock)applyOnlineClock(data.clock);
     if(data.fen&&game.fen()!==data.fen){
-     game.load(data.fen);selectedSquare=null;legalMoves=[];renderBoard();updateHistory();updateGameStatus();
+     loadOnlineGamePosition(data);selectedSquare=null;legalMoves=[];renderBoard();updateHistory();updateGameStatus();
     }
     if(data.result&&data.result.reason){
      const winner=data.result.winner==="w"?"Putih":"Hitam";
@@ -4554,7 +4570,7 @@ window.addEventListener("load",()=>{
   if(game.turn()!== (onlineColor==="w"?"b":"w"))return;
   const finished=game.game_over();
   const clockUpdate=clockEnabled?{clock:{enabled:true,initialMs:clockInitialMs,remaining:{w:clockRemaining.w,b:clockRemaining.b},active:game.turn(),running:!finished&&!clockPaused,startedAt:firebase.database.ServerValue.TIMESTAMP,updatedAt:firebase.database.ServerValue.TIMESTAMP,loser:null}}:{};
-  currentRoomRef.update({fen:game.fen(),turn:game.turn(),lastMove:move.san||"",status:finished?"finished":"playing",...clockUpdate,updatedAt:Date.now()})
+  currentRoomRef.update({fen:game.fen(),moves:game.history({verbose:true}).map(item=>({from:item.from,to:item.to,promotion:item.promotion||"q"})),turn:game.turn(),lastMove:move.san||"",status:finished?"finished":"playing",...clockUpdate,updatedAt:Date.now()})
    .catch(error=>{statusEl.textContent="Langkah belum tersinkron: "+error.message;});
  };
 
