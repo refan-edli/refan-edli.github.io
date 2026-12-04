@@ -1300,8 +1300,8 @@ body{
      <h3 id="themeHubBoardTitle">Klasik</h3><div id="themeHubBoardGrid" class="theme-hub-board-grid" aria-label="Pilihan tema papan"></div>
     </section>
     <section id="themeHubPiecesPanel" class="theme-hub-panel" hidden>
-     <h3>Bentuk Bidak</h3><div id="themeHubShapeMount"></div>
-     <h3>Tema Bidak</h3><div id="themeHubPieceThemeMount"></div>
+     <div id="themeHubShapeMount"></div>
+     <div id="themeHubPieceThemeMount"></div>
     </section>
    </section>
    <section id="menuBoardThemes" class="menu-page theme-gallery-page"><div class="theme-gallery-header"><button class="theme-gallery-back" type="button" aria-label="Kembali ke Pengaturan">‹</button><div><strong>100 Tema Papan</strong><small>Pilih warna papan yang kamu suka</small></div></div><input id="boardThemeSearch" class="theme-gallery-search" type="search" placeholder="Cari tema papan..." aria-label="Cari tema papan"><div class="theme-gallery-search-meta"><small id="boardThemeResultCount" role="status" aria-live="polite">Memuat tema…</small><button id="boardThemeClearSearch" type="button">Hapus pencarian</button></div><div class="menu-gallery-tools"><select id="boardThemeSort" aria-label="Urutan tema"><option value="default">Urutan awal</option><option value="az">Nama A–Z</option><option value="za">Nama Z–A</option></select><button id="boardThemeRandom" type="button">Acak tema</button></div><div id="boardThemeGalleryGrid" class="theme-gallery-grid" aria-label="Daftar 100 tema papan"></div></section>
@@ -5657,12 +5657,8 @@ body{
   boardTab.setAttribute("aria-selected",String(isBoard));piecesTab.setAttribute("aria-selected",String(!isBoard));
   boardPanel.hidden=!isBoard;piecesPanel.hidden=isBoard;
  }
- boardTab.addEventListener("click",()=>chooseTab("board"));piecesTab.addEventListener("click",()=>{chooseTab("pieces");if(typeof buildPieceShapeGallery==="function")buildPieceShapeGallery();if(typeof buildThemeGallery==="function")buildThemeGallery("piece");});
+ boardTab.addEventListener("click",()=>chooseTab("board"));piecesTab.addEventListener("click",()=>chooseTab("pieces"));
  drawBoardOptions();syncPreview();
- const shapeGrid=$("pieceShapeGalleryGrid"),pieceGrid=$("pieceThemeGalleryGrid");
- if(shapeGrid)$("themeHubShapeMount").appendChild(shapeGrid);
- if(pieceGrid)$("themeHubPieceThemeMount").appendChild(pieceGrid);
- $("themeHubPiecesPanel").addEventListener("click",()=>{if(typeof buildPieceShapeGallery==="function")buildPieceShapeGallery();if(typeof buildThemeGallery==="function")buildThemeGallery("piece");});
  $("themeSettingsBack").addEventListener("click",()=>showMenuTab("menuSettings"));
 })();
 </script>
