@@ -4453,13 +4453,28 @@ window.addEventListener("load",()=>{
  async function markGuestReady(){
   if(!activeOnlineRoom||!auth.currentUser||!currentRoomRef)return;
   try{
+   // Ambil snapshot server lebih dulu: transaksi Firebase dapat menerima null
+   // dari cache lokal pada percobaan pertama dan langsung membatalkan penulisan.
+   const roomBefore=(await currentRoomRef.once("value")).val();
+   if(!roomBefore)throw new Error("Room tidak ditemukan. Muat ulang undangan.");
+   if(roomBefore.guestUid!==auth.currentUser.uid)throw new Error("Akun ini bukan penerima room.");
+   if(roomBefore.status!=="waiting_ready")throw new Error("Room tidak lagi menunggu kesiapan pemain.");
+   if(roomBefore.guestReady===true){
+    if(activeOnlineRoom)activeOnlineRoom.data=roomBefore;
+    await renderOnlineLobby("b",roomBefore);
+    return;
+   }
    const tx=await currentRoomRef.transaction(room=>{
-    if(!room||room.guestUid!==auth.currentUser.uid||room.status!=="waiting_ready")return;
-    return {...room,guestReady:true,guestReadyAt:Date.now(),updatedAt:Date.now()};
-   });
-   if(!tx.committed)throw new Error("Room berubah atau akun ini bukan penerima yang sedang menunggu Siap.");
-   if(activeOnlineRoom)activeOnlineRoom.data=tx.snapshot.val();
-   await renderOnlineLobby("b",tx.snapshot.val());
+    const current=room===null?roomBefore:room;
+    if(!current||current.guestUid!==auth.currentUser.uid||current.status!=="waiting_ready")return;
+    return {...current,guestReady:true,guestReadyAt:Date.now(),updatedAt:Date.now()};
+   },undefined,false);
+   if(!tx.committed)throw new Error("Firebase menolak status Siap. Periksa izin tulis room.");
+   const confirmed=(await currentRoomRef.once("value")).val();
+   if(!confirmed||confirmed.guestUid!==auth.currentUser.uid||confirmed.guestReady!==true)
+    throw new Error("Firebase belum mengonfirmasi status Siap.");
+   if(activeOnlineRoom)activeOnlineRoom.data=confirmed;
+   await renderOnlineLobby("b",confirmed);
   }catch(e){setInfo("Status siap belum tersimpan: "+e.message);}
  }
  async function hostStartMatch(){
