@@ -4378,7 +4378,7 @@ window.addEventListener("load",()=>{
   const token=++lobbyRenderToken;
   if(data.guestUid){lobbyInvitePending=false;if(lobbyInviteTimer)clearTimeout(lobbyInviteTimer);}
   const lobbyInviteButton=document.getElementById("onlineLobbyInviteButton");
-  if(lobbyInviteButton){lobbyInviteButton.hidden=!isOnlineRoomHost()||!!data.guestUid||data.status!=="waiting"||!lastRoomInviteTarget;lobbyInviteButton.disabled=!!lobbyInvitePending;lobbyInviteButton.textContent=lobbyInvitePending?"✓":"+";syncLobbyInviteButtonState();}
+  if(lobbyInviteButton){lobbyInviteButton.hidden=!isOnlineRoomHost()||!data.inviteMode||!!data.guestUid||data.status!=="waiting"||!lastRoomInviteTarget;lobbyInviteButton.disabled=!!lobbyInvitePending;lobbyInviteButton.textContent=lobbyInvitePending?"✓":"+";syncLobbyInviteButtonState();}
   // Tampilkan dan perbarui tombol ruang tunggu sebelum membaca profil.
   // Kegagalan/kelambatan membaca nama profil tidak boleh menyembunyikan tombol Siap/Mulai.
   const guestBtn=document.getElementById("onlineGuestReadyButton"),startBtn=document.getElementById("onlineHostStartButton");
@@ -4507,7 +4507,7 @@ window.addEventListener("load",()=>{
    const [publicProfileSnap,privateProfileSnap]=await Promise.all([db.ref("publicProfiles/"+user.uid).once("value"),db.ref("users/"+user.uid+"/profile").once("value")]);
    const profile=publicProfileSnap.val()||{},privateProfile=privateProfileSnap.val()||{};
    const ownUsername=profile.username||privateProfile.username||"Pemain";
-   const room={hostUid:user.uid,hostUsername:ownUsername,guestUid:null,guestUsername:null,guestReady:false,status:"waiting",fen:initialFen,turn:"w",lastMove:"",presence:{w:{connected:true,connectedAt:Date.now()},b:{connected:false}},clock:{enabled:true,initialMs:initialClockMs,remaining:{w:initialClockMs,b:initialClockMs},active:"w",running:false,startedAt:0,updatedAt:Date.now(),loser:null},createdAt:Date.now(),updatedAt:Date.now()};
+   const room={hostUid:user.uid,hostUsername:ownUsername,guestUid:null,guestUsername:null,guestReady:false,inviteMode:!!options.forInvite,status:"waiting",fen:initialFen,turn:"w",lastMove:"",presence:{w:{connected:true,connectedAt:Date.now()},b:{connected:false}},clock:{enabled:true,initialMs:initialClockMs,remaining:{w:initialClockMs,b:initialClockMs},active:"w",running:false,startedAt:0,updatedAt:Date.now(),loser:null},createdAt:Date.now(),updatedAt:Date.now()};
    await ref.set(room);
    codeInput().value=code;
    const codeCard=document.getElementById("onlineCreatedRoomCode"),codeText=document.getElementById("onlineCreatedRoomCodeValue");
