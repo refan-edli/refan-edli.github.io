@@ -5163,9 +5163,9 @@ window.addEventListener("load",()=>{
  document.getElementById("onlineHostStartButton").addEventListener("click",hostStartMatch);
  document.getElementById("onlineLobbyInviteButton").addEventListener("click",resendInviteFromLobby);
  document.getElementById("onlineBackHome").addEventListener("click",()=>{detachRoom();showMenuTab("menuHome");});
- document.getElementById("onlineCreateBack").addEventListener("click",()=>{detachRoom();const codeCard=document.getElementById("onlineCreatedRoomCode");if(codeCard)codeCard.hidden=true;copyBtn.style.display="none";showMenuTab("menuOnline");});
+ document.getElementById("onlineCreateBack").addEventListener("click",async()=>{await detachRoom();const codeCard=document.getElementById("onlineCreatedRoomCode");if(codeCard)codeCard.hidden=true;copyBtn.style.display="none";showMenuTab("menuOnline");});
  document.getElementById("onlineJoinBack").addEventListener("click",()=>{showMenuTab("menuOnline");});
- document.getElementById("onlineRoomBack").addEventListener("click",()=>{showMenuTab("menuOnline");if(activeOnlineRoom&&!onlineGameStarted)copyBtn.style.display="block";});
+ document.getElementById("onlineRoomBack").addEventListener("click",async()=>{await detachRoom();const codeCard=document.getElementById("onlineCreatedRoomCode");if(codeCard)codeCard.hidden=true;copyBtn.style.display="none";showMenuTab("menuOnline");});
   copyBtn.addEventListener("click",async()=>{
   const code=codeInput().value||activeOnlineRoom&&activeOnlineRoom.code;if(!code)return;
   const inviteUrl=new URL(window.location.href);inviteUrl.searchParams.set("room",code);inviteUrl.hash="";
