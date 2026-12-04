@@ -4332,6 +4332,15 @@ window.addEventListener("load",()=>{
    setInfo(busy?lockMessage:"Terhubung. Kamu bisa membuat room atau bergabung dengan kode teman.");
   }).catch(error=>setInfo("Gagal terhubung: "+(error.message||"periksa koneksi dan pengaturan Firebase.")));
  }
+ function openRoomWaitingPage(roomCode){
+  document.getElementById("modeMenu").style.display="flex";
+  document.querySelector(".app").classList.remove("active");
+  document.getElementById("computerSetup").style.display="none";
+  const code=String(roomCode||"").toUpperCase();
+  if(code){codeInput().value=code;const card=document.getElementById("onlineCreatedRoomCode"),value=document.getElementById("onlineCreatedRoomCodeValue");if(card)card.hidden=false;if(value)value.textContent=code;}
+  showMenuTab("menuOnlineRoom");
+  const lobby=document.getElementById("onlineRoomLobby");if(lobby)lobby.hidden=false;
+ }
  function watchSharedInviteForHost(roomCode){
   if(sharedInviteRoomRef){sharedInviteRoomRef.off();sharedInviteRoomRef=null;}
   const user=auth&&auth.currentUser;if(!user||!db)return;
@@ -4342,17 +4351,14 @@ window.addEventListener("load",()=>{
    if(!data.guestUid||data.status!=="waiting_ready")return;
    if(activeOnlineRoom&&activeOnlineRoom.code!==roomCode)return;
    ref.off();if(sharedInviteRoomRef===ref)sharedInviteRoomRef=null;
-   document.getElementById("modeMenu").style.display="flex";
-   document.querySelector(".app").classList.remove("active");
-   document.getElementById("computerSetup").style.display="none";
-   showMenuTab("menuOnlineRoom");
+   openRoomWaitingPage(roomCode);
    if(activeOnlineRoom&&activeOnlineRoom.code===roomCode&&currentRoomRef){
-    document.getElementById("onlineRoomLobby").hidden=false;
-    setInfo("Teman membuka link undangan. Silakan tunggu di ruang tunggu.");
+    activeOnlineRoom.data=data;
+    renderOnlineLobby("w",data);
    }else{
     watchRoom(roomCode,"w");
-    setInfo("Teman membuka link undangan. Silakan tunggu di ruang tunggu.");
    }
+   setInfo("Teman membuka link undangan. Silakan tunggu di ruang tunggu.");
   },error=>setInfo("Gagal memantau link undangan: "+(error.message||"periksa koneksi internet.")));
  }
  function loadOnlineGamePosition(data){
@@ -4418,7 +4424,8 @@ window.addEventListener("load",()=>{
    data.guestUid?db.ref("publicProfiles/"+data.guestUid).once("value").catch(()=>null):Promise.resolve(null)
   ]);
   if(token!==lobbyRenderToken)return;
-  document.getElementById("onlineHostName").textContent=data.hostUsername||((hostSnap&&hostSnap.val())||{}).username||"Pemain";
+  document.getElementById("onlineHostName").textContent=data.hostUsername||data.roomName||((hostSnap&&hostSnap.val())||{}).username||"Pengundang";
+  const hostCaption=document.getElementById("onlineHostName").parentElement.querySelector("small");if(hostCaption)hostCaption.textContent="Pengundang";
   document.getElementById("onlineGuestName").textContent=data.guestUid?(data.guestUsername||((guestSnap&&guestSnap.val())||{}).username||"Pemain"):"Menunggu pemain…";
   document.getElementById("onlineGuestCaption").textContent=data.guestUid?(data.guestReady?"Sudah siap":"Penerima undangan"):"Menunggu penerima undangan";
  }
@@ -4538,7 +4545,7 @@ window.addEventListener("load",()=>{
    const [publicProfileSnap,privateProfileSnap]=await Promise.all([db.ref("publicProfiles/"+user.uid).once("value"),db.ref("users/"+user.uid+"/profile").once("value")]);
    const profile=publicProfileSnap.val()||{},privateProfile=privateProfileSnap.val()||{};
    const ownUsername=profile.username||privateProfile.username||"Pemain";
-   const room={hostUid:user.uid,hostUsername:ownUsername,guestUid:null,guestUsername:null,guestReady:false,inviteMode:!!options.forInvite,status:"waiting",fen:initialFen,turn:"w",lastMove:"",presence:{w:{connected:true,connectedAt:Date.now()},b:{connected:false}},clock:{enabled:true,initialMs:initialClockMs,remaining:{w:initialClockMs,b:initialClockMs},active:"w",running:false,startedAt:0,updatedAt:Date.now(),loser:null},createdAt:Date.now(),updatedAt:Date.now()};
+   const room={hostUid:user.uid,hostUsername:ownUsername,roomName:ownUsername,guestUid:null,guestUsername:null,guestReady:false,inviteMode:!!options.forInvite,status:"waiting",fen:initialFen,turn:"w",lastMove:"",presence:{w:{connected:true,connectedAt:Date.now()},b:{connected:false}},clock:{enabled:true,initialMs:initialClockMs,remaining:{w:initialClockMs,b:initialClockMs},active:"w",running:false,startedAt:0,updatedAt:Date.now(),loser:null},createdAt:Date.now(),updatedAt:Date.now()};
    await ref.set(room);
    codeInput().value=code;
    const codeCard=document.getElementById("onlineCreatedRoomCode"),codeText=document.getElementById("onlineCreatedRoomCodeValue");
@@ -4598,10 +4605,7 @@ window.addEventListener("load",()=>{
     await releaseMultiplayerLock();
     return;
    }
-   document.getElementById("modeMenu").style.display="flex";
-   document.querySelector(".app").classList.remove("active");
-   document.getElementById("computerSetup").style.display="none";
-   showMenuTab("menuOnlineRoom");
+   openRoomWaitingPage(code);
    watchRoom(code,"b");
   }catch(error){
    await releaseMultiplayerLock();
@@ -4909,11 +4913,7 @@ window.addEventListener("load",()=>{
   if(invitedRoom&&/^[A-Z0-9]{6}$/i.test(invitedRoom)){
    const roomCode=invitedRoom.toUpperCase();
    codeInput().value=roomCode;
-   document.getElementById("modeMenu").style.display="flex";
-   document.querySelector(".app").classList.remove("active");
-   document.getElementById("computerSetup").style.display="none";
-   showMenuTab("menuOnlineRoom");
-   document.getElementById("onlineRoomLobby").hidden=false;
+   openRoomWaitingPage(roomCode);
    setInfo("Undangan ditemukan. Menghubungkan langsung ke ruang tunggu…");
    (async()=>{
     try{
