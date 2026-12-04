@@ -2241,14 +2241,9 @@ document.addEventListener("pointerdown",event=>{
  const sourcePiece=square.querySelector(".piece");
  let floating;
  if(onlineGameStarted&&sourcePiece){
-  // Multiplayer: klon visual asli agar bentuk dan seluruh efek tema tetap sama saat bidak diangkat.
+  // Pertahankan class dan selector tema asli saat bidak diangkat di Multiplayer.
   floating=sourcePiece.cloneNode(true);
   floating.classList.add("drag-piece");
-  const visualStyle=getComputedStyle(sourcePiece);
-  for(let i=0;i<visualStyle.length;i++){
-   const property=visualStyle[i];
-   floating.style.setProperty(property,visualStyle.getPropertyValue(property),visualStyle.getPropertyPriority(property));
-  }
  }else{
   floating=document.createElement("span");
   floating.className=(sourcePiece?sourcePiece.className:"piece "+(piece.color==="w"?"white":"black")+" shape-"+pieceShape)+" drag-piece";
@@ -2257,7 +2252,7 @@ document.addEventListener("pointerdown",event=>{
  }
  floating.style.left=event.clientX+"px";
  floating.style.top=event.clientY+"px";
- document.body.appendChild(floating);
+ (onlineGameStarted?boardEl:document.body).appendChild(floating);
  square.classList.add("drag-origin");
  dragState={
   from,
@@ -2366,7 +2361,7 @@ function animatePieceToSquare(from,to,moveResult){
  movingFrame.style.margin="0";
  movingFrame.style.transform="translate(-50%,-50%)";
  movingFrame.appendChild(movingPiece);
- boardEl.appendChild(movingFrame);
+ (onlineGameStarted?boardEl:document.body).appendChild(movingFrame);
 
  destinationPiece.style.visibility="hidden";
  const dx=(toRect.left+toRect.width/2)-(fromRect.left+fromRect.width/2);
