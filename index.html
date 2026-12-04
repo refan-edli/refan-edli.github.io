@@ -4607,10 +4607,12 @@ window.addEventListener("load",()=>{
    const myUsername=publicProfile.username||privateProfile.username||"Pemain";
    await claimMultiplayerLock(user);
    const result=await ref.transaction(room=>{
-    // Gunakan data room yang sedang diproses Firebase, bukan snapshot lama.
-    // Ini mencegah data lama menimpa perubahan room dari perangkat lain.
-    if(!room||room.guestUid||room.hostUid===user.uid||room.status!=="waiting")return;
-    return {...room,guestUid:user.uid,guestUsername:myUsername,guestReady:false,status:"waiting_ready",presence:{...(room.presence||{}),b:{connected:true,connectedAt:Date.now(),disconnectedAt:null}},updatedAt:Date.now()};
+    // Firebase dapat memanggil callback pertama kali dengan null dari cache lokal.
+    // Gunakan snapshot yang baru saja dibaca sebagai nilai awal; bila server memiliki
+    // perubahan yang lebih baru, Firebase akan mengulang callback dengan data server.
+    const current=room===null?roomBefore:room;
+    if(!current||current.guestUid||current.hostUid===user.uid||current.status!=="waiting")return;
+    return {...current,guestUid:user.uid,guestUsername:myUsername,guestReady:false,status:"waiting_ready",presence:{...(current.presence||{}),b:{connected:true,connectedAt:Date.now(),disconnectedAt:null}},updatedAt:Date.now()};
    },undefined,false);
    if(!result.committed){
     const after=(await ref.once("value")).val();
