@@ -2000,7 +2000,7 @@ function openThemeGallery(kind){
  buildThemeGallery(kind);showMenuTab(kind==="board"?"menuBoardThemes":"menuPieceThemes");document.body.classList.add("theme-gallery-open");
 
 }
-function closeThemeGallery(){document.body.classList.remove("theme-gallery-open");const active=document.querySelector(".menu-page.active");showMenuTab(active&&(active.id==="menuPieceThemes"||active.id==="menuPieceShapes")?"menuThemePieces":"menuTheme");}
+function closeThemeGallery(){document.body.classList.remove("theme-gallery-open");const active=document.querySelector(".menu-page.active");const target=!active||active.id==="menuTheme"?"menuSettings":active.id==="menuThemePieces"?"menuTheme":active.id==="menuPieceThemes"||active.id==="menuPieceShapes"?"menuThemePieces":"menuTheme";showMenuTab(target);}
 function applyAnimationSpeed(speed){
  const allowed={slow:{duration:570,land:0.87},normal:{duration:380,land:0.58},fast:{duration:240,land:0.38}};
  const chosen=Object.prototype.hasOwnProperty.call(allowed,speed)?speed:"normal";
