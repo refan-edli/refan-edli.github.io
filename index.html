@@ -4547,7 +4547,7 @@ window.addEventListener("load",()=>{
   const token=++lobbyRenderToken;
   if(data.guestUid){lobbyInvitePending=false;if(lobbyInviteTimer)clearTimeout(lobbyInviteTimer);}
   const lobbyInviteButton=document.getElementById("onlineLobbyInviteButton");
-  if(lobbyInviteButton){lobbyInviteButton.hidden=!isOnlineRoomHost()||!data.inviteMode||!!data.guestUid||data.status!=="waiting"||!lastRoomInviteTarget;lobbyInviteButton.disabled=!!lobbyInvitePending;lobbyInviteButton.textContent=lobbyInvitePending?"✓":"+";syncLobbyInviteButtonState();}
+  if(lobbyInviteButton){if(isOnlineRoomHost()&&data.inviteMode&&data.inviteTargetUid){lastRoomInviteTarget=data.inviteTargetUid;lastRoomInviteName=data.inviteTargetName||lastRoomInviteName;}const sentAt=Number(data.inviteSentAt)||0;const invitePending=data.inviteStatus==="pending"&&sentAt>0&&(Date.now()-sentAt)<5000;const canInvite=!!(data.inviteMode&&!data.guestUid&&data.status==="waiting"&&lastRoomInviteTarget);lobbyInvitePending=invitePending;lobbyInviteButton.hidden=!isOnlineRoomHost()||!canInvite||invitePending;lobbyInviteButton.disabled=invitePending;lobbyInviteButton.textContent=invitePending?"✓":"+";if(invitePending&&lobbyInviteTimer)clearTimeout(lobbyInviteTimer);if(invitePending){lobbyInviteTimer=setTimeout(async()=>{try{const fresh=(await currentRoomRef.once("value")).val();if(fresh&&fresh.inviteStatus==="pending"&&!fresh.guestUid){await currentRoomRef.update({inviteStatus:"expired",inviteExpiredAt:Date.now()});}if(activeOnlineRoom&&activeOnlineRoom.data)activeOnlineRoom.data={...activeOnlineRoom.data,inviteStatus:"expired"};await renderOnlineLobby(color,{...fresh,inviteStatus:"expired"});}catch(e){}},Math.max(0,5000-(Date.now()-sentAt)));}syncLobbyInviteButtonState();}
   // Tampilkan dan perbarui tombol ruang tunggu sebelum membaca profil.
   // Kegagalan/kelambatan membaca nama profil tidak boleh menyembunyikan tombol Siap/Mulai.
   const guestBtn=document.getElementById("onlineGuestReadyButton"),startBtn=document.getElementById("onlineHostStartButton");
@@ -5075,7 +5075,7 @@ window.addEventListener("load",()=>{
     const profile=(await db.ref("publicProfiles/"+user.uid).once("value")).val()||{};
     const inviteId=db.ref("friendInvites/"+target).push().key;
     const inviteRef=db.ref("friendInvites/"+target+"/"+inviteId);
-    await inviteRef.set({fromUid:user.uid,toUid:target,fromUsername:profile.username||"Teman",toUsername:targetName||"Teman",roomCode,status:"pending",createdAt:Date.now()});
+    const inviteCreatedAt=Date.now();await inviteRef.set({fromUid:user.uid,toUid:target,fromUsername:profile.username||"Teman",toUsername:targetName||"Teman",roomCode,status:"pending",createdAt:inviteCreatedAt});await db.ref("rooms/"+roomCode).update({inviteTargetUid:target,inviteTargetName:targetName||"Teman",inviteSentAt:inviteCreatedAt,inviteStatus:"pending"});
     outgoingInviteByUid[target]={id:inviteId,roomCode,status:"pending"};
     lobbyInvitePending=true;const lobbyInviteButton=document.getElementById("onlineLobbyInviteButton");if(lobbyInviteButton){lobbyInviteButton.hidden=true;lobbyInviteButton.textContent="✓";lobbyInviteButton.disabled=true;}
     inviteStatusByUid[target]="pending";renderInviteFriendList(inviteFriendCache);
@@ -5084,7 +5084,7 @@ window.addEventListener("load",()=>{
     outgoingInviteRef.on("value",snap=>{
      const data=snap.val();if(!data)return;
      if(data.status==="accepted"){
-      outgoingInviteByUid[target].status="accepted";
+      outgoingInviteByUid[target].status="accepted";db.ref("rooms/"+roomCode).update({inviteStatus:"accepted",inviteRespondedAt:Date.now()}).catch(()=>{});
       if(inviteCooldownTimers[target]){clearTimeout(inviteCooldownTimers[target]);delete inviteCooldownTimers[target];}
       inviteStatusByUid[target]="";renderInviteFriendList(inviteFriendCache);
       queuedOutgoingInvite={id:inviteId,toUid:target,toUsername:data.toUsername||"Teman",roomCode};
@@ -5092,7 +5092,7 @@ window.addEventListener("load",()=>{
       else setInfo("Teman menerima undangan. Selesaikan permainanmu untuk masuk otomatis ke pertandingan.");
      }else if(["rejected","cancelled","expired"].includes(data.status)){
       if(queuedOutgoingInvite&&queuedOutgoingInvite.id===inviteId)queuedOutgoingInvite=null;
-      outgoingInviteByUid[target].status=data.status;inviteStatusByUid[target]="";lobbyInvitePending=false;if(lobbyInviteTimer)clearTimeout(lobbyInviteTimer);lobbyInviteTimer=setTimeout(()=>{const b=document.getElementById("onlineLobbyInviteButton");if(b&&activeOnlineRoom&&isOnlineRoomHost()&&activeOnlineRoom.data?.status==="waiting"&&!activeOnlineRoom.data?.guestUid){b.hidden=false;b.disabled=false;b.textContent="+";syncLobbyInviteButtonState();}},5000);
+      outgoingInviteByUid[target].status=data.status;db.ref("rooms/"+roomCode).update({inviteStatus:data.status,inviteRespondedAt:Date.now()}).catch(()=>{});inviteStatusByUid[target]="";lobbyInvitePending=false;if(lobbyInviteTimer)clearTimeout(lobbyInviteTimer);lobbyInviteTimer=setTimeout(()=>{const b=document.getElementById("onlineLobbyInviteButton");if(b&&activeOnlineRoom&&isOnlineRoomHost()&&activeOnlineRoom.data?.status==="waiting"&&!activeOnlineRoom.data?.guestUid){b.hidden=false;b.disabled=false;b.textContent="+";syncLobbyInviteButtonState();}},5000);
       if(inviteCooldownTimers[target]){clearTimeout(inviteCooldownTimers[target]);delete inviteCooldownTimers[target];}
       renderInviteFriendList(inviteFriendCache);
       setInfo(data.status==="rejected"?"Undangan ditolak. Kamu bisa mengundang lagi.":"Undangan sudah tidak aktif.");
@@ -5101,7 +5101,7 @@ window.addEventListener("load",()=>{
     if(inviteCooldownTimers[target])clearTimeout(inviteCooldownTimers[target]);
     inviteCooldownTimers[target]=setTimeout(()=>{
      if(inviteStatusByUid[target]==="pending"){
-      inviteStatusByUid[target]="";lobbyInvitePending=false;const lobbyButton=document.getElementById("onlineLobbyInviteButton");if(lobbyButton&&activeOnlineRoom&&isOnlineRoomHost()&&activeOnlineRoom.data?.status==="waiting"&&!activeOnlineRoom.data?.guestUid){lobbyButton.hidden=false;lobbyButton.disabled=false;lobbyButton.textContent="+";}syncLobbyInviteButtonState();renderInviteFriendList(inviteFriendCache);
+      inviteStatusByUid[target]="";lobbyInvitePending=false;db.ref("rooms/"+roomCode).update({inviteStatus:"expired",inviteExpiredAt:Date.now()}).catch(()=>{});const lobbyButton=document.getElementById("onlineLobbyInviteButton");if(lobbyButton&&activeOnlineRoom&&isOnlineRoomHost()&&activeOnlineRoom.data?.status==="waiting"&&!activeOnlineRoom.data?.guestUid){lobbyButton.hidden=false;lobbyButton.disabled=false;lobbyButton.textContent="+";}syncLobbyInviteButtonState();renderInviteFriendList(inviteFriendCache);
       setInfo("Teman belum bergabung setelah 5 detik. Kamu sekarang bisa mengundang ulang.");
      }
      delete inviteCooldownTimers[target];
