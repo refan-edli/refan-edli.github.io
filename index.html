@@ -4202,10 +4202,14 @@ window.addEventListener("load",()=>{
  }
  async function ensureAuth(){
   if(!ensureFirebase())throw new Error("Firebase belum siap.");
-  // Tunggu Firebase memulihkan sesi akun yang tersimpan sebelum membuat sesi anonim.
-  await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
-  if(typeof auth.authStateReady==="function")await auth.authStateReady();
+  // Tunggu event awal Firebase Auth. Jangan membuat sesi anonim sebelum sesi akun
+  // yang tersimpan selesai dipulihkan, karena itu dapat menggantikan sesi login.
+  await new Promise((resolve,reject)=>{
+   let unsubscribe=()=>{};
+   unsubscribe=auth.onAuthStateChanged(user=>{unsubscribe();resolve(user);},error=>{unsubscribe();reject(error);});
+  });
   if(auth.currentUser)return auth.currentUser;
+  await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
   const credential=await auth.signInAnonymously();
   return credential.user;
  }
@@ -5052,9 +5056,8 @@ window.addEventListener("load",()=>{
    const result=await auth.signInWithPopup(p);
    if(result&&result.user){
     await signedIn(result.user);
-    // Muat ulang setelah akun lama berhasil dipulihkan agar halaman langsung
-    // menampilkan status Akun Terhubung; sesi tetap disimpan oleh Firebase LOCAL.
-    if(!$("accountSignedIn").hidden)window.location.reload();
+    // Tidak perlu memuat ulang halaman setelah login; biarkan sesi Firebase
+    // tetap aktif agar proses pemulihan akun tidak terganggu.
    }
   }catch(e){
    if(e&&e.code==="auth/popup-blocked"){
@@ -5073,9 +5076,13 @@ window.addEventListener("load",()=>{
  async function start(){
   if(!init()){message("Firebase belum termuat. Periksa koneksi.");return;}
   try{
+   // Tunggu status awal Firebase Auth melalui listener kompatibel lintas versi.
+   // Ini mencegah UI menampilkan status keluar sebelum sesi tersimpan dipulihkan.
+   await new Promise((resolve,reject)=>{
+    let unsubscribe=()=>{};
+    unsubscribe=auth.onAuthStateChanged(user=>{unsubscribe();resolve(user);},error=>{unsubscribe();reject(error);});
+   });
    await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
-   // Pastikan status login lama selesai dipulihkan sebelum UI menganggap pengguna keluar.
-   if(typeof auth.authStateReady==="function")await auth.authStateReady();
   }catch(e){message("Penyimpanan sesi akun gagal: "+(e.message||"periksa pengaturan Safari."));}
   $("accountEmailRegister").addEventListener("click",register);
   $("accountEmailLogin").addEventListener("click",login);
