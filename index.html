@@ -3431,22 +3431,24 @@ document.getElementById("backToMenu").addEventListener("click",()=>{
  "use strict";
  const onlinePageIds=["menuOnline","menuOnlineCreate","menuOnlineJoin","menuOnlineRoom"];
  let noticeTimer=null;
- function showOfflineNotice(){
+ function showConnectionNotice(isOnline){
   let notice=document.getElementById("offlineAccessNotice");
   if(!notice){
    notice=document.createElement("div");
    notice.id="offlineAccessNotice";
-   notice.setAttribute("role","alert");
-   notice.setAttribute("aria-live","assertive");
-   notice.innerHTML="<strong>Anda sedang offline</strong><span>Fitur bermain online dan undangan teman sementara tidak tersedia. Periksa koneksi internet untuk menggunakannya.</span><button type=\"button\" aria-label=\"Tutup pemberitahuan\">×</button>";
+   notice.innerHTML="<strong></strong><span></span><button type=\"button\" aria-label=\"Tutup pemberitahuan\">×</button>";
    document.body.appendChild(notice);
    notice.querySelector("button").addEventListener("click",()=>notice.classList.remove("is-visible"));
   }
+  notice.setAttribute("role",isOnline?"status":"alert");
+  notice.setAttribute("aria-live",isOnline?"polite":"assertive");
+  notice.querySelector("strong").textContent=isOnline?"Anda kembali online":"Anda sedang offline";
+  notice.querySelector("span").textContent=isOnline?"Koneksi internet sudah tersedia kembali. Fitur bermain online dapat digunakan lagi.":"Fitur bermain online dan undangan teman sementara tidak tersedia. Periksa koneksi internet untuk menggunakannya.";
   notice.classList.add("is-visible");
   if(noticeTimer)clearTimeout(noticeTimer);
   noticeTimer=setTimeout(()=>notice.classList.remove("is-visible"),6500);
  }
- function syncOfflineAccess(showNotice){
+ function syncOfflineAccess(noticeType){
   const offline=!navigator.onLine;
   document.body.classList.toggle("app-is-offline",offline);
   const entry=document.getElementById("openOnlineMenu");
@@ -3459,16 +3461,17 @@ document.getElementById("backToMenu").addEventListener("click",()=>{
    const page=document.getElementById(id);
    if(page){page.inert=offline;page.setAttribute("aria-disabled",String(offline));}
   });
-  if(offline&&showNotice)showOfflineNotice();
+  if(noticeType==="offline"&&offline)showConnectionNotice(false);
+  if(noticeType==="online"&&!offline)showConnectionNotice(true);
  }
  document.addEventListener("click",event=>{
   if(navigator.onLine)return;
   const target=event.target&&event.target.closest&&event.target.closest("#openOnlineMenu,#openCreateRoomPage,#openJoinRoomPage,#onlineCreateRoom,#onlineJoinRoom,#onlineCopyCode,#onlineLobbyInviteButton,#onlineGuestReadyButton,#onlineHostStartButton,.online-friend-action");
   if(target){event.preventDefault();event.stopImmediatePropagation();showOfflineNotice();}
  },true);
- window.addEventListener("offline",()=>syncOfflineAccess(true));
- window.addEventListener("online",()=>syncOfflineAccess(false));
- syncOfflineAccess(!navigator.onLine);
+ window.addEventListener("offline",()=>syncOfflineAccess("offline"));
+ window.addEventListener("online",()=>syncOfflineAccess("online"));
+ syncOfflineAccess(navigator.onLine?"":"offline");
 })();
 </script>
 <style id="offlineOnlineAccessStyles">
