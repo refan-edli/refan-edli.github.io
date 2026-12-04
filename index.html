@@ -1157,9 +1157,9 @@ body{
      </div>
     </details>
     <details class="settings-category">
-     <summary><span><strong>Theme</strong><small>Pengaturan tampilan akan disusun nanti</small></span></summary>
+     <summary><span><strong>Theme</strong><small>Atur tampilan papan dan bidak catur</small></span></summary>
      <div class="settings-category-content">
-      <p class="settings-theme-placeholder">Konten Theme belum diatur.</p>
+      <button class="theme-gallery-open" id="openThemeHome" type="button"><span><strong>Theme</strong><small>Board dan Pieces</small></span><span aria-hidden="true">›</span></button>
      </div>
     </details>
     <details class="settings-category">
@@ -1261,6 +1261,16 @@ body{
      </div>
      <p id="accountMessage" class="account-message" role="status" aria-live="polite">Progres puzzle, level komputer, statistik, dan pengaturan akan disimpan ke akun.</p>
     </div>
+   </section>
+   <section id="menuTheme" class="menu-page theme-gallery-page">
+    <div class="theme-gallery-header"><button class="theme-gallery-back" type="button" aria-label="Kembali ke Settings">‹</button><div><strong>Theme</strong><small>Pilih bagian tampilan yang ingin diatur</small></div></div>
+    <button class="theme-gallery-open" id="openThemeBoard" type="button"><span><strong>Board</strong><small>Ubah tema warna papan catur</small></span><span aria-hidden="true">›</span></button>
+    <button class="theme-gallery-open" id="openThemePieces" type="button"><span><strong>Pieces</strong><small>Atur bentuk dan tema bidak catur</small></span><span aria-hidden="true">›</span></button>
+   </section>
+   <section id="menuThemePieces" class="menu-page theme-gallery-page">
+    <div class="theme-gallery-header"><button class="theme-gallery-back" type="button" aria-label="Kembali ke Theme">‹</button><div><strong>Pieces</strong><small>Pilih bentuk atau tema bidak</small></div></div>
+    <button class="theme-gallery-open" id="openThemePieceShape" type="button"><span><strong>Piece Shape</strong><small>Pilih bentuk bidak catur</small></span><span aria-hidden="true">›</span></button>
+    <button class="theme-gallery-open" id="openThemePieceStyle" type="button"><span><strong>Piece Theme</strong><small>Pilih warna dan gaya tema bidak</small></span><span aria-hidden="true">›</span></button>
    </section>
    <section id="menuBoardThemes" class="menu-page theme-gallery-page"><div class="theme-gallery-header"><button class="theme-gallery-back" type="button" aria-label="Kembali ke Pengaturan">‹</button><div><strong>100 Tema Papan</strong><small>Pilih warna papan yang kamu suka</small></div></div><input id="boardThemeSearch" class="theme-gallery-search" type="search" placeholder="Cari tema papan..." aria-label="Cari tema papan"><div class="theme-gallery-search-meta"><small id="boardThemeResultCount" role="status" aria-live="polite">Memuat tema…</small><button id="boardThemeClearSearch" type="button">Hapus pencarian</button></div><div class="menu-gallery-tools"><select id="boardThemeSort" aria-label="Urutan tema"><option value="default">Urutan awal</option><option value="az">Nama A–Z</option><option value="za">Nama Z–A</option></select><button id="boardThemeRandom" type="button">Acak tema</button></div><div id="boardThemeGalleryGrid" class="theme-gallery-grid" aria-label="Daftar 100 tema papan"></div></section>
    <section id="menuPieceShapes" class="menu-page theme-gallery-page"><div class="theme-gallery-header"><button class="theme-gallery-back" type="button" aria-label="Kembali ke Pengaturan">‹</button><div><strong>10 Bentuk Bidak</strong><small>Pilih gaya tampilan bentuk bidak catur</small></div></div><div id="pieceShapeGalleryGrid" class="theme-gallery-grid" aria-label="Daftar 10 bentuk bidak"></div></section>
@@ -1990,7 +2000,7 @@ function openThemeGallery(kind){
  buildThemeGallery(kind);showMenuTab(kind==="board"?"menuBoardThemes":"menuPieceThemes");document.body.classList.add("theme-gallery-open");
 
 }
-function closeThemeGallery(){document.body.classList.remove("theme-gallery-open");showMenuTab("menuSettings");}
+function closeThemeGallery(){document.body.classList.remove("theme-gallery-open");const active=document.querySelector(".menu-page.active");showMenuTab(active&&(active.id==="menuPieceThemes"||active.id==="menuPieceShapes")?"menuThemePieces":"menuTheme");}
 function applyAnimationSpeed(speed){
  const allowed={slow:{duration:570,land:0.87},normal:{duration:380,land:0.58},fast:{duration:240,land:0.38}};
  const chosen=Object.prototype.hasOwnProperty.call(allowed,speed)?speed:"normal";
@@ -2142,7 +2152,12 @@ function restoreSavedGame(){
 
 boardTheme.addEventListener("change",()=>applyBoardTheme(boardTheme.value));
 document.getElementById("pieceTheme").addEventListener("change",()=>applyPieceTheme(document.getElementById("pieceTheme").value));
-document.getElementById("openBoardThemeGallery").addEventListener("click",()=>openThemeGallery("board"));
+document.getElementById("openThemeHome").addEventListener("click",()=>showMenuTab("menuTheme"));
+ document.getElementById("openThemeBoard").addEventListener("click",()=>openThemeGallery("board"));
+ document.getElementById("openThemePieces").addEventListener("click",()=>showMenuTab("menuThemePieces"));
+ document.getElementById("openThemePieceShape").addEventListener("click",openPieceShapeGallery);
+ document.getElementById("openThemePieceStyle").addEventListener("click",()=>openThemeGallery("piece"));
+ document.getElementById("openBoardThemeGallery").addEventListener("click",()=>openThemeGallery("board"));
 document.getElementById("openPieceThemeGallery").addEventListener("click",()=>openThemeGallery("piece"));
 document.getElementById("openPieceShapeGallery").addEventListener("click",openPieceShapeGallery);
 document.querySelectorAll(".theme-gallery-back").forEach(button=>button.addEventListener("click",closeThemeGallery));
@@ -3392,9 +3407,9 @@ function openGameMode(mode){
 }
 
 function showMenuTab(tabId){
- if(tabId!=="menuBoardThemes"&&tabId!=="menuPieceThemes")document.body.classList.remove("theme-gallery-open");
+ if(!["menuBoardThemes","menuPieceThemes","menuPieceShapes"].includes(tabId))document.body.classList.remove("theme-gallery-open");
  document.querySelectorAll(".menu-page").forEach(page=>page.classList.toggle("active",page.id===tabId));
- const navTabId=tabId==="menuBoardThemes"||tabId==="menuPieceThemes"?"menuSettings":tabId;
+ const navTabId=["menuBoardThemes","menuPieceThemes","menuPieceShapes","menuTheme","menuThemePieces"].includes(tabId)?"menuSettings":tabId;
  document.querySelectorAll(".main-nav-item").forEach(button=>{
   const active=button.dataset.menuTab===navTabId;
   button.classList.toggle("active",active);
@@ -3929,7 +3944,7 @@ window.addEventListener("load",()=>{
  const nav=[...root.querySelectorAll(".main-nav-item")],navRoot=root.querySelector(".main-nav");
  if(navRoot){navRoot.setAttribute("role","tablist");navRoot.setAttribute("aria-orientation","horizontal");}
  nav.forEach((button,index)=>{const pageId=button.dataset.menuTab||"";button.id=button.id||("menu-tab-"+pageId);button.setAttribute("role","tab");button.setAttribute("aria-label",(button.querySelector("small")?.textContent||"Menu")+" tab");button.setAttribute("aria-controls",pageId);button.setAttribute("aria-selected",String(button.classList.contains("active")));button.tabIndex=button.classList.contains("active")?0:-1;button.setAttribute("title",button.querySelector("small")?.textContent||"Menu");});
- root.querySelectorAll(".menu-page").forEach(page=>{const tabId=page.id==="menuBoardThemes"||page.id==="menuPieceThemes"?"menuSettings":page.id;page.setAttribute("role","tabpanel");page.setAttribute("aria-labelledby","menu-tab-"+tabId);page.setAttribute("tabindex","-1");});
+ root.querySelectorAll(".menu-page").forEach(page=>{const tabId=["menuBoardThemes","menuPieceThemes","menuPieceShapes","menuTheme","menuThemePieces"].includes(page.id)?"menuSettings":page.id;page.setAttribute("role","tabpanel");page.setAttribute("aria-labelledby","menu-tab-"+tabId);page.setAttribute("tabindex","-1");});
  root.querySelector(".main-nav")?.addEventListener("keydown",event=>{
   const current=event.target.closest(".main-nav-item");if(!current)return;
   const keys=["ArrowRight","ArrowDown","ArrowLeft","ArrowUp","Home","End"];if(!keys.includes(event.key))return;
