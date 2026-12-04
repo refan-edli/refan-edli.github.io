@@ -1296,7 +1296,7 @@ body{
      <button id="themeTabPieces" type="button" role="tab" aria-selected="false">Pieces</button>
     </div>
     <section id="themeHubBoardPanel" class="theme-hub-panel">
-     <h3>Green</h3><div id="themeHubBoardGrid" class="theme-hub-board-grid" aria-label="Pilihan tema papan"></div>
+     <h3 id="themeHubBoardTitle">Klasik</h3><div id="themeHubBoardGrid" class="theme-hub-board-grid" aria-label="Pilihan tema papan"></div>
     </section>
     <section id="themeHubPiecesPanel" class="theme-hub-panel" hidden>
      <h3>Bentuk Bidak</h3><div id="themeHubShapeMount"></div>
@@ -1948,14 +1948,39 @@ const pieceThemeCatalog=[
  {id:"piece-bronze",name:"Cokelat Susu & Cream",white:"#f4e5cf",whiteStroke:"#fff8ec",black:"#80583f",blackStroke:"#3e281d"}
 ];
 const photoBoardPalette=[
- ["Green 01","#f4f5e8","#8dce2c"],["Wood 02","#f6d58d","#a66a20"],["Blue 03","#9db9d9","#173c60"],["Orange 04","#fff0cc","#f5a447"],["Sky 05","#e5f0f8","#81b9dc"],
- ["Silver 06","#f0f0f0","#a9adb2"],["Wood 07","#f4d5a2","#9b602c"],["Ice 08","#eef5fa","#a9d3ed"],["Stone 09","#e8e8e8","#aeb1b3"],["Charcoal 10","#e8e8e8","#42464b"],
- ["Amber 11","#ffe2b3","#f27c12"],["Lime 12","#f5f5f5","#7fc91e"],["Sand 13","#e9e2d3","#aaa092"],["Royal Blue 14","#e8eafa","#365fe5"],["Gray 15","#e5e7e9","#9ca1a6"],
- ["Pearl 16","#f0f0f0","#a8aaad"],["Emerald 17","#e8f4ed","#16875d"],["Gold 18","#e9a51c","#65320b"],["Marble 19","#f0d5b3","#a94b20"],["Ocean 20","#e8f4fb","#1688ce"],
- ["Rose 21","#fff0f2","#efc4ce"],["Red 22","#f0443e","#25262c"],["Pastel 23","#d9e6ed","#f0b85e"],["Lavender 24","#cbdaf1","#f4f3f0"],["Blue Marble 25","#e1efff","#1764c7"],
- ["Pearl Gray 26","#f0f1f2","#aeb3b8"],["Teal 27","#e7f4f1","#168b75"],["Mahogany Gold 28","#d78a19","#65300e"],["Copper Marble 29","#f4d2a4","#a74720"],["Cobalt Blue 30","#e7f0ff","#1767c9"]
+ ["Pearl Mist","#e7e9ed","#b9c5d3",["#c5cbd3","#eef1f5","#aeb9c7","#f7f8fa"]],
+ ["Jade & Pearl","#0b9b78","#f4f4ee",["#079b79","#f3f5f1","#0b8d70","#ffffff"]],
+ ["Mahogany Gold","#8e3b1c","#f3a91f",["#8d3519","#d98a12","#a8441c","#ffc23b"]],
+ ["Copper Marble","#9e351c","#f6d6a1",["#a13b20","#e7a76c","#c05a2c","#ffe0ad"]],
+ ["Ocean Blue","#078acb","#f1f5f7",["#078acb","#f3f6f7","#0875b5","#ffffff"]],
+ ["Rose Quartz","#f2c8df","#fff8fb",["#edb9d7","#fff5fb","#f6d6e8","#ffffff"]],
+ ["Crimson Night","#f04445","#24262c",["#ed3e43","#202329","#24262c","#f04445"]],
+ ["Aurora Marble","#9db9df","#f4bd73",["#9db9df","#e9b96d","#e4d7c8","#b9c9e5"]],
+ ["Glacier Blue","#dce9f4","#a9c9e5",["#dce9f4","#c4d9ed","#a9c9e5","#eff5fa"]],
+ ["Smoke & Pearl","#c7c9cc","#777b83",["#c7c9cc","#f0f0f0","#777b83","#a9adb4"]],
+ ["Amber Cream","#ffe5b4","#f4a000",["#ffe5b4","#f4a000","#e89a00","#fff0cc"]],
+ ["Silver Graphite","#d7d9dc","#92969c",["#d7d9dc","#f3f4f5","#92969c","#b7bbc0"]],
+ ["Lemon Marble","#f5edc9","#d6b51c",["#f5edc9","#d6b51c","#eee2a4","#fff8df"]],
+ ["Coral White","#fff0e9","#f04b3e",["#fff0e9","#f04b3e","#f7d8d0","#e83e35"]],
+ ["Blush Marble","#f6d9d8","#fff5f2",["#f6d9d8","#fff5f2","#edc8c9","#ffffff"]],
+ ["Sunset Gold","#ffe1a2","#f5a51b",["#ffe1a2","#f5a51b","#f6bd43","#fff0c9"]],
+ ["Sapphire Ice","#e9f1fa","#168ed9",["#e9f1fa","#168ed9","#c7e0f7","#087bc5"]],
+ ["Pink Frost","#f7d2e7","#fff8fc",["#f7d2e7","#fff8fc","#efb7d5","#ffffff"]],
+ ["Lavender Silver","#d7d5e7","#a6a7b2",["#d7d5e7","#f4f3f8","#a6a7b2","#c1c2cf"]],
+ ["Golden Sun","#fff0bd","#f1b600",["#fff0bd","#f1b600","#f6c83b","#fff7d9"]],
+ ["Ivory Gold","#fff4d9","#e4a91b",["#fff4d9","#e4a91b","#f6d36d","#ffffff"]],
+ ["Blue Marble","#e8f4fb","#0874cf",["#e8f4fb","#0874cf","#b8e0f2","#0756ae"]],
+ ["Emerald Pearl","#e8f4ed","#16875d",["#e8f4ed","#16875d","#d2eee1","#0b704e"]],
+ ["Walnut Honey","#e7b56b","#7b3c1d",["#e7b56b","#7b3c1d","#f2ca83","#9a4d22"]],
+ ["Sky Glass","#e5f0f8","#81b9dc",["#e5f0f8","#81b9dc","#c9e4f4","#6aaed5"]],
+ ["Charcoal Frost","#e7e8e9","#41464d",["#e7e8e9","#41464d","#c2c5c9","#282c31"]],
+ ["Teal Frost","#e7f4f1","#168b75",["#e7f4f1","#168b75","#c9e9e2","#08745f"]],
+ ["Red Onyx","#f0443e","#25262c",["#f0443e","#25262c","#d92f35","#191b20"]],
+ ["Pastel Aurora","#d9e6ed","#f0b85e",["#d9e6ed","#f0b85e","#b8c9df","#f7d69a"]],
+ ["Stone Silver","#e8e8e8","#aeb1b3",["#e8e8e8","#aeb1b3","#f7f7f7","#969ba0"]],
+ ["Cobalt Marble","#e1efff","#1764c7",["#e1efff","#1764c7","#b6dcf7","#0d4ea8"]]
 ];
-photoBoardPalette.forEach((entry,index)=>boardThemeCatalog.push({id:"board-"+String(index+6).padStart(3,"0"),name:entry[0],light:entry[1],dark:entry[2],border:entry[2]}));
+photoBoardPalette.forEach((entry,index)=>boardThemeCatalog.push({id:"board-"+String(index+6).padStart(3,"0"),name:entry[0],light:entry[1],dark:entry[2],border:entry[2],swatchColors:entry[3]}));
 boardTheme.innerHTML=boardThemeCatalog.map(item=>`<option value="${item.id}">${item.name}</option>`).join("");
 document.getElementById("pieceTheme").innerHTML=pieceThemeCatalog.map(item=>`<option value="${item.id}">${item.name}</option>`).join("");
 function syncBoardThemePreview(theme){
@@ -5610,8 +5635,8 @@ body{
  const drawBoardOptions=()=>{
   boardThemeCatalog.forEach(item=>{
    const button=document.createElement("button");button.type="button";button.className="theme-hub-board-choice";button.dataset.themeId=item.id;button.setAttribute("aria-label",item.name);
-   const swatch=document.createElement("span");swatch.className="theme-hub-board-swatch";swatch.style.setProperty("--swatch-light",item.light);swatch.style.setProperty("--swatch-dark",item.dark);
-   for(let i=0;i<4;i++)swatch.appendChild(document.createElement("span"));
+   const swatch=document.createElement("span");swatch.className="theme-hub-board-swatch";const colors=item.swatchColors||[item.light,item.dark,item.dark,item.light];
+   for(let i=0;i<4;i++){const tile=document.createElement("span");tile.style.background=colors[i];swatch.appendChild(tile);}
    button.appendChild(swatch);
    button.addEventListener("click",()=>{applyBoardTheme(item.id);syncBoardChoice();syncPreview();});
    boardGrid.appendChild(button);
@@ -5623,6 +5648,7 @@ body{
   const item=boardThemeCatalog.find(x=>x.id===boardTheme.value)||boardThemeCatalog[0];
   board.querySelectorAll(".theme-hub-preview-square").forEach((cell,i)=>{cell.style.background=((Math.floor(i/8)+(i%8))%2)?item.dark:item.light;});
   board.style.borderColor=item.border;
+  const heading=$("themeHubBoardTitle");if(heading)heading.textContent=item.name;
  };
  const boardTab=$("themeTabBoard"),piecesTab=$("themeTabPieces"),boardPanel=$("themeHubBoardPanel"),piecesPanel=$("themeHubPiecesPanel");
  function chooseTab(which){
