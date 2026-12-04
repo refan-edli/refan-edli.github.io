@@ -4436,6 +4436,7 @@ window.addEventListener("load",()=>{
   const update=()=>{if(statusEl&&activeOnlineRoom){statusEl.className="status online-disconnect-countdown";statusEl.textContent="Menunggu pemain kembali…";}};update();disconnectTimer=setInterval(update,1000);
  }
  let resignRequestInProgress=false;
+ let lastResignNoticeRoomCode="";
  function confirmOnlineResign(){
   // Gunakan konfirmasi bawaan browser agar input tombol konsisten di iOS,
   // Android, Windows, dan browser desktop tanpa bergantung pada event modal kustom.
@@ -4773,6 +4774,10 @@ window.addEventListener("load",()=>{
     }
     clearDisconnectCountdown();
     releaseMultiplayerLock();
+    if(data.result?.reason==="resign"&&data.result.winner===resolvedColor&&lastResignNoticeRoomCode!==roomCode){
+     lastResignNoticeRoomCode=roomCode;
+     await showOnlineChoice("LAWAN MENYERAH","Lawan telah menyerah. Kamu menang.","Tutup",null);
+    }
     return;
    }
    if(data.status==="playing"){
