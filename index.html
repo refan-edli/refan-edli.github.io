@@ -4144,12 +4144,13 @@ window.addEventListener("load",()=>{
  window.onlineStartClock=()=>{
   if(!activeOnlineRoom||onlineColor!=="b"||!currentRoomRef||!clockPaused||clockFlagged)return;
   const minutes=Number(clockPreset.value)||10,initialMs=minutes*60000;
-  const startedAt=Date.now();
-  currentRoomRef.update({clock:{enabled:true,initialMs,remaining:{w:initialMs,b:initialMs},active:"w",running:true,startedAt:firebase.database.ServerValue.TIMESTAMP,updatedAt:firebase.database.ServerValue.TIMESTAMP,loser:null}})
-   .then(()=>{
-    // Mulai langsung pada perangkat Hitam setelah Firebase menerima perintah;
-    // perangkat Putih memulai dari event clock room yang sama.
-    applyOnlineClock({enabled:true,initialMs,remaining:{w:initialMs,b:initialMs},active:"w",running:true,startedAt,loser:null});
+  const clockRef=currentRoomRef.child("clock");
+  clockRef.update({enabled:true,initialMs,remaining:{w:initialMs,b:initialMs},active:"w",running:true,startedAt:firebase.database.ServerValue.TIMESTAMP,updatedAt:firebase.database.ServerValue.TIMESTAMP,loser:null})
+   .then(()=>clockRef.once("value"))
+   .then(snapshot=>{
+    const confirmed=snapshot.val();
+    if(!confirmed||confirmed.running!==true){statusEl.textContent="Jam belum dikonfirmasi oleh server. Coba tekan Mulai lagi.";return;}
+    applyOnlineClock(confirmed);
    })
    .catch(error=>{statusEl.textContent="Jam belum dapat dimulai: "+error.message;});
  };
@@ -4169,9 +4170,14 @@ window.addEventListener("load",()=>{
   currentRoomRef.update({status:"finished",clock:{enabled:true,initialMs:clockInitialMs,remaining:{w:clockRemaining.w,b:clockRemaining.b},active:loser,running:false,startedAt:0,updatedAt:firebase.database.ServerValue.TIMESTAMP,loser,winner,reason:"timeout"},updatedAt:firebase.database.ServerValue.TIMESTAMP})
    .catch(error=>{statusEl.textContent="Hasil waktu habis belum tersinkron: "+error.message;});
  };
+ let lastOnlineClockVersion=0;
  function applyOnlineClock(clockData){
   if(!activeOnlineRoom)return;
   const data=clockData||{};
+  const version=Number(data.updatedAt)||Number(data.startedAt)||0;
+  // Abaikan snapshot lama agar data jam berhenti tidak menimpa perintah Mulai terbaru.
+  if(version&&version<lastOnlineClockVersion)return;
+  if(version)lastOnlineClockVersion=version;
   const initial=Number(data.initialMs)||Number(clockPreset.value||10)*60000;
   clockEnabled=true;clockInitialMs=initial;
   clockPreset.value=String(Math.round(initial/60000));
@@ -4195,8 +4201,7 @@ window.addEventListener("load",()=>{
  window.onlineIsHumanTurn=function(){
   if(!activeOnlineRoom)return true;
   const room=activeOnlineRoom.data;
-  // Langkah Multiplayer hanya diizinkan setelah jam pertandingan benar-benar berjalan.
-  return !!(room&&room.status==="playing"&&room.clock&&room.clock.running===true&&!room.clock.loser&&game.turn()===onlineColor);
+  return !!(room&&room.status==="playing"&&!clockPaused&&!clockFlagged&&game.turn()===onlineColor);
  };
  const setInfo=(message)=>{const node=info();if(node)node.textContent=message;};
  const makeCode=()=>{const chars="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";let value="";for(let i=0;i<6;i++)value+=chars[Math.floor(Math.random()*chars.length)];return value;};
@@ -4420,6 +4425,20 @@ window.addEventListener("load",()=>{
    :"Kedua pemain sudah masuk. Pemain bidak Hitam tekan Mulai pada jam pertandingan sebelum langkah pertama.";
   renderBoard();updateHistory();
  }
+ function syncRemoteOnlinePosition(data){
+  if(!onlineGameStarted||!data||!data.fen||game.fen()===data.fen)return;
+  const remoteMove=Array.isArray(data.moves)&&data.moves.length?data.moves[data.moves.length-1]:null;
+  const movingPiece=remoteMove?game.get(remoteMove.from):null;
+  const moveVisual=remoteMove&&movingPiece?{
+   from:remoteMove.from,to:remoteMove.to,color:movingPiece.color,
+   piece:movingPiece.type,promotion:remoteMove.promotion||null
+  }:null;
+  loadOnlineGamePosition(data);selectedSquare=null;legalMoves=[];
+  renderBoard();updateHistory();
+  if(moveVisual)animatePieceToSquare(moveVisual.from,moveVisual.to,moveVisual);
+  updateGameStatus();
+ }
+
  let lobbyRenderToken=0;
  async function renderOnlineLobby(color,data){
   const lobby=document.getElementById("onlineRoomLobby");if(!lobby)return;lobby.hidden=false;
@@ -4562,19 +4581,7 @@ window.addEventListener("load",()=>{
     if(!onlineGameStarted)startOnlineGame(roomCode,resolvedColor,data);
     if(activeOnlineRoom)activeOnlineRoom.data=data;
     if(data.clock)applyOnlineClock(data.clock);
-    if(data.fen&&game.fen()!==data.fen){
-     // Ambil data bidak sebelum posisi diganti agar langkah lawan ikut dianimasikan.
-     const remoteMove=Array.isArray(data.moves)&&data.moves.length?data.moves[data.moves.length-1]:null;
-     const movingPiece=remoteMove?game.get(remoteMove.from):null;
-     const moveVisual=remoteMove&&movingPiece?{
-      from:remoteMove.from,to:remoteMove.to,color:movingPiece.color,
-      piece:movingPiece.type,promotion:remoteMove.promotion||null
-     }:null;
-     loadOnlineGamePosition(data);selectedSquare=null;legalMoves=[];
-     renderBoard();updateHistory();
-     if(moveVisual)animatePieceToSquare(moveVisual.from,moveVisual.to,moveVisual);
-     updateGameStatus();
-    }
+    syncRemoteOnlinePosition(data);
     if(data.result&&data.result.reason){
      const winner=data.result.winner==="w"?"Putih":"Hitam";
      const loser=data.result.loser==="w"?"Putih":"Hitam";
@@ -4612,19 +4619,7 @@ window.addEventListener("load",()=>{
      statusEl.textContent="Waktu "+loser+" habis. "+winner+" menang berdasarkan waktu.";
      showGameResult("TIME OUT",winner.toUpperCase()+" WINS");
     }
-    if(data.fen&&game.fen()!==data.fen){
-     // Ambil data bidak sebelum posisi diganti agar langkah lawan ikut dianimasikan.
-     const remoteMove=Array.isArray(data.moves)&&data.moves.length?data.moves[data.moves.length-1]:null;
-     const movingPiece=remoteMove?game.get(remoteMove.from):null;
-     const moveVisual=remoteMove&&movingPiece?{
-      from:remoteMove.from,to:remoteMove.to,color:movingPiece.color,
-      piece:movingPiece.type,promotion:remoteMove.promotion||null
-     }:null;
-     loadOnlineGamePosition(data);selectedSquare=null;legalMoves=[];
-     renderBoard();updateHistory();
-     if(moveVisual)animatePieceToSquare(moveVisual.from,moveVisual.to,moveVisual);
-     updateGameStatus();
-    }
+    syncRemoteOnlinePosition(data);
     if(data.clock&&data.clock.loser){
      const clockWinner=data.clock.winner==="w"?"WHITE WINS":"BLACK WINS";
      paintOnlineOutcomeFlags("TIME OUT",clockWinner);
@@ -4641,14 +4636,25 @@ window.addEventListener("load",()=>{
   // Ini memastikan kedua perangkat memulai dan memperbarui hitung mundur dari data room.
   const watchedClockRef=currentRoomRef.child("clock");
   watchedClockRef.on("value",clockSnapshot=>{
-   if(!activeOnlineRoom||activeOnlineRoom.code!==roomCode||!currentRoomRef)return;
-   // Sinkronkan jam setelah perangkat benar-benar masuk ke papan.
-   // activeOnlineRoom.data dapat tertinggal sesaat dari event clock Firebase
-   // ketika pemain Hitam menekan Mulai; status papan menjadi penanda yang stabil.
-   if(!onlineGameStarted)return;
+   if(!activeOnlineRoom||activeOnlineRoom.code!==roomCode||!currentRoomRef||!onlineGameStarted)return;
    const clockData=clockSnapshot.val();
-   if(clockData)applyOnlineClock(clockData);
+   if(clockData){
+    if(activeOnlineRoom.data)activeOnlineRoom.data.clock=clockData;
+    applyOnlineClock(clockData);
+   }
   },error=>setInfo("Sinkronisasi jam gagal: "+(error.message||"periksa koneksi internet.")));
+  // Jalur cadangan khusus FEN: posisi lawan tetap diterapkan walau event room utama terlambat.
+  currentRoomRef.child("fen").on("value",async fenSnapshot=>{
+   if(!activeOnlineRoom||activeOnlineRoom.code!==roomCode||!onlineGameStarted)return;
+   const fen=fenSnapshot.val();
+   if(!fen||game.fen()===fen)return;
+   try{
+    const latest=(await currentRoomRef.once("value")).val();
+    if(!activeOnlineRoom||activeOnlineRoom.code!==roomCode||!latest||latest.status!=="playing"&&latest.status!=="finished")return;
+    if(activeOnlineRoom.data)activeOnlineRoom.data=latest;
+    syncRemoteOnlinePosition(latest);
+   }catch(error){statusEl.textContent="Langkah lawan belum tersinkron: "+(error.message||"periksa koneksi internet.");}
+  },error=>setInfo("Sinkronisasi langkah lawan gagal: "+(error.message||"periksa koneksi internet.")));
   // Cadangan khusus pengundang: baca status kesiapan dari server selama ruang tunggu.
   // Polling ini berhenti sebelum pertandingan dimulai dan tidak membaca jam/FEN/langkah.
   if(roomReadyPollTimer){clearInterval(roomReadyPollTimer);roomReadyPollTimer=null;}
