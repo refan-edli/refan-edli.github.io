@@ -2337,39 +2337,48 @@ function animatePieceToSquare(from,to,moveResult){
  const destinationPiece=toSquare.querySelector(".piece");
  if(!destinationPiece)return;
 
- const movingPiece=document.createElement("span");
- const color=moveResult.color==="w"?"white":"black";
- const pieceType=moveResult.promotion||moveResult.piece;
- const symbolKey=moveResult.color==="w"?pieceType.toUpperCase():pieceType;
- movingPiece.className=destinationPiece.className;
- movingPiece.textContent=symbols[symbolKey]||symbols[moveResult.color==="w"?"Q":"q"];
- copyPieceVisual(destinationPiece,movingPiece);
- movingPiece.style.position="fixed";
- movingPiece.style.left=(fromRect.left+fromRect.width/2)+"px";
- movingPiece.style.top=(fromRect.top+fromRect.height/2)+"px";
- movingPiece.style.width=fromRect.width+"px";
- movingPiece.style.height=fromRect.height+"px";
- movingPiece.style.display="flex";
- movingPiece.style.alignItems="center";
- movingPiece.style.justifyContent="center";
- movingPiece.style.pointerEvents="none";
- movingPiece.style.zIndex="10001";
+ // Klon bidak tujuan yang sudah dirender oleh papan agar seluruh bentuk dan tema ikut sama.
+ const movingPiece=destinationPiece.cloneNode(true);
+ const computed=getComputedStyle(destinationPiece);
+ for(let i=0;i<computed.length;i++){
+  const property=computed[i];
+  movingPiece.style.setProperty(property,computed.getPropertyValue(property),computed.getPropertyPriority(property));
+ }
+ movingPiece.style.position="relative";
+ movingPiece.style.left="auto";
+ movingPiece.style.top="auto";
+ movingPiece.style.width="auto";
+ movingPiece.style.height="auto";
  movingPiece.style.margin="0";
- movingPiece.style.transform="translate(-50%,-50%)";
- document.body.appendChild(movingPiece);
+
+ const movingFrame=document.createElement("div");
+ movingFrame.style.position="fixed";
+ movingFrame.style.left=(fromRect.left+fromRect.width/2)+"px";
+ movingFrame.style.top=(fromRect.top+fromRect.height/2)+"px";
+ movingFrame.style.width=fromRect.width+"px";
+ movingFrame.style.height=fromRect.height+"px";
+ movingFrame.style.display="flex";
+ movingFrame.style.alignItems="center";
+ movingFrame.style.justifyContent="center";
+ movingFrame.style.pointerEvents="none";
+ movingFrame.style.zIndex="10001";
+ movingFrame.style.margin="0";
+ movingFrame.style.transform="translate(-50%,-50%)";
+ movingFrame.appendChild(movingPiece);
+ document.body.appendChild(movingFrame);
 
  destinationPiece.style.visibility="hidden";
  const dx=(toRect.left+toRect.width/2)-(fromRect.left+fromRect.width/2);
  const dy=(toRect.top+toRect.height/2)-(fromRect.top+fromRect.height/2);
  const finish=()=>{
-  movingPiece.remove();
+  movingFrame.remove();
   destinationPiece.style.visibility="";
  };
  toSquare.classList.remove("land-animation");
  void toSquare.offsetWidth;
  toSquare.classList.add("land-animation");
- if(typeof movingPiece.animate==="function"){
-  const animation=movingPiece.animate([
+ if(typeof movingFrame.animate==="function"){
+  const animation=movingFrame.animate([
    {transform:"translate(-50%,-50%)"},
    {transform:"translate(calc(-50% + "+dx+"px),calc(-50% + "+dy+"px))"}
   ],{duration:animationDurations[animationSpeedEl.value]||380,easing:"cubic-bezier(.18,.78,.22,1)",fill:"forwards"});
@@ -4191,7 +4200,13 @@ window.addEventListener("load",()=>{
   clockFlagged=!!data.loser;
   if(data.running&&!clockFlagged){
    clockPaused=false;
-   clockLastTick=Number(data.startedAt)||Date.now();
+   const now=Date.now();
+   const startedAt=Number(data.startedAt)||now;
+   // Kurangi waktu yang sudah berlalu saat snapshot Firebase dikirim,
+   // agar kedua perangkat menampilkan waktu berdasarkan saat mulai di server.
+   const elapsed=Math.max(0,now-startedAt);
+   clockRemaining[clockActiveColor]=Math.max(0,clockRemaining[clockActiveColor]-elapsed);
+   clockLastTick=now;
    if(!clockInterval)clockInterval=setInterval(tickClock,200);
   }else{
    stopClock();
