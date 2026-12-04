@@ -623,6 +623,7 @@ button:disabled{opacity:.5}
 #menuSettings .settings-category-tools{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:0 0 12px}
 #menuSettings .settings-category-tools button{min-height:36px;padding:8px;border:1px solid rgba(139,207,255,.22);border-radius:8px;background:rgba(70,115,145,.12);color:#c9e7f8;font-size:10px}
 #menuSettings .settings-category-tools small{grid-column:1/-1;color:#9eabb4;font-size:9px;text-align:right}
+#menuSettings .settings-theme-placeholder{margin:0;padding:12px;border:1px dashed rgba(137,207,239,.25);border-radius:9px;color:#9eabb4;font-size:11px;text-align:center}
 </style>
 <style id="computerSetupPremiumStyles">
 #computerSetup{
@@ -1156,6 +1157,12 @@ body{
      </div>
     </details>
     <details class="settings-category">
+     <summary><span><strong>Theme</strong><small>Pengaturan tampilan akan disusun nanti</small></span></summary>
+     <div class="settings-category-content">
+      <p class="settings-theme-placeholder">Konten Theme belum diatur.</p>
+     </div>
+    </details>
+    <details class="settings-category">
      <summary><span><strong>Papan</strong><small>Pengaturan koordinat papan</small></span></summary>
       <div class="settings-group settings-sound-row"><div><strong>Koordinat papan</strong><span>Tampilkan huruf dan angka di tepi papan</span></div><button id="coordinatesToggle" type="button" aria-pressed="true">Aktif</button></div>
      </div>
@@ -1194,7 +1201,7 @@ body{
             <details class="menu-help-topic"><summary>Bagaimana cara memulai puzzle?</summary><p>Buka tab Puzzle, pilih level yang sudah terbuka, lalu tekan Mulai Level Terbuka atau pilih level yang tersedia.</p></details>
             <details class="menu-help-topic"><summary>Kenapa level berikutnya masih terkunci?</summary><p>Level dibuka berurutan. Selesaikan puzzle saat ini untuk membuka level berikutnya.</p></details>
             <details class="menu-help-topic"><summary>Apakah saya harus mengikuti satu langkah jawaban?</summary><p>Dalam mode puzzle, kamu dapat mencoba langkah legal sendiri. Hasil ditentukan dari apakah posisi benar-benar mencapai checkmate sesuai tantangan.</p></details>
-            <details class="menu-help-topic"><summary>Bagaimana cara mengganti tema papan atau bidak?</summary><p>Buka Settings, pilih kategori Tampilan Papan atau Bidak, lalu buka galeri tema untuk melihat pilihan yang tersedia.</p></details>
+            <details class="menu-help-topic"><summary>Bagaimana cara mengganti tema papan atau bidak?</summary><p>Pengaturan tampilan akan dikumpulkan di kategori Theme.</p></details>
             <details class="menu-help-topic"><summary>Bagaimana cara mencadangkan data?</summary><p>Buka Settings → Data dan cadangan → Ekspor data. Simpan berkas JSON di tempat yang aman. Pulihkan data melalui menu yang sama.</p></details>
             <details class="menu-help-topic"><summary>Apakah progres tersimpan otomatis?</summary><p>Progres puzzle dan pengaturan disimpan di penyimpanan browser pada perangkat ini. Menghapus data situs atau browser dapat menghapusnya, jadi buat cadangan secara berkala.</p></details>
             <details class="menu-help-topic"><summary>Kenapa aplikasi kadang perlu internet?</summary><p>Beberapa berkas aplikasi disiapkan untuk penggunaan offline setelah tersimpan di cache. Pembaruan aplikasi dan berkas yang belum tersimpan mungkin tetap memerlukan koneksi.</p></details>
