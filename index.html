@@ -4483,6 +4483,15 @@ window.addEventListener("load",()=>{
  const friendListEl=document.getElementById("onlineFriendList");
  const friendPresenceRefs={};
  const friendOnlineState={};
+ const friendPresenceData={};
+ function updateFriendPresenceStates(){
+  Object.keys(friendPresenceData).forEach(uid=>{
+   const sessions=Object.values(friendPresenceData[uid]||{});
+   friendOnlineState[uid]=sessions.some(session=>{const stamp=Number(session&&session.connectedAt);return Number.isFinite(stamp)&&stamp>0&&Date.now()-stamp<45000;});
+  });
+  renderInviteFriendList(inviteFriendCache);syncLobbyInviteButtonState();
+ }
+ setInterval(updateFriendPresenceStates,15000);
  const inviteStatusByUid={};
  const inviteCooldownTimers={};
  const outgoingInviteByUid={};
@@ -4605,11 +4614,11 @@ window.addEventListener("load",()=>{
   const friends=Array.isArray(window.__accFriendData)?window.__accFriendData:[];
   const unique=[...new Map(friends.filter(x=>x&&x.uid&&x.uid!==auth?.currentUser?.uid).map(x=>[x.uid,x])).values()];
   const keep=new Set(unique.map(x=>x.uid));
-  Object.keys(friendPresenceRefs).forEach(uid=>{if(!keep.has(uid)){friendPresenceRefs[uid].off();delete friendPresenceRefs[uid];delete friendOnlineState[uid];}});
+  Object.keys(friendPresenceRefs).forEach(uid=>{if(!keep.has(uid)){friendPresenceRefs[uid].off();delete friendPresenceRefs[uid];delete friendOnlineState[uid];delete friendPresenceData[uid];}});
   unique.forEach(friend=>{
    if(friendPresenceRefs[friend.uid])return;
    const ref=db.ref("onlinePresence/"+friend.uid);friendPresenceRefs[friend.uid]=ref;
-   ref.on("value",snap=>{const sessions=Object.values(snap.val()||{});friendOnlineState[friend.uid]=sessions.some(session=>{const stamp=Number(session&&session.connectedAt);return Number.isFinite(stamp)&&stamp>0&&Date.now()-stamp<45000;});renderInviteFriendList(unique);syncLobbyInviteButtonState();});
+   ref.on("value",snap=>{friendPresenceData[friend.uid]=snap.val()||{};updateFriendPresenceStates();});
   });
   renderInviteFriendList(unique);
  }
