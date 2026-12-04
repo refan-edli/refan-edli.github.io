@@ -4202,6 +4202,9 @@ window.addEventListener("load",()=>{
  }
  async function ensureAuth(){
   if(!ensureFirebase())throw new Error("Firebase belum siap.");
+  // Tunggu Firebase memulihkan sesi akun yang tersimpan sebelum membuat sesi anonim.
+  await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
+  if(typeof auth.authStateReady==="function")await auth.authStateReady();
   if(auth.currentUser)return auth.currentUser;
   const credential=await auth.signInAnonymously();
   return credential.user;
@@ -5033,8 +5036,8 @@ window.addEventListener("load",()=>{
  async function google(){
   try{
    if(!init())throw Error("Firebase belum termuat.");
-   // Persistence LOCAL sudah disiapkan saat aplikasi dimulai. Jangan menunggu
-   // operasi async di sini agar Safari tetap menganggap popup sebagai aksi pengguna.
+   // Pastikan sesi Google disimpan secara persisten sebelum membuka popup.
+   await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
    const p=new firebase.auth.GoogleAuthProvider();
    p.setCustomParameters({prompt:"select_account"});
    const result=await auth.signInWithPopup(p);
@@ -5058,7 +5061,33 @@ window.addEventListener("load",()=>{
  }
  async function facebook(){try{if(!init())throw Error("Firebase belum termuat.");await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);const p=new firebase.auth.FacebookAuthProvider();p.setCustomParameters({display:"popup"});await auth.signInWithRedirect(p);}catch(e){message(e.message||"Login Facebook gagal. Aktifkan Facebook di Firebase Authentication dan lengkapi App ID serta App Secret.");}}
  async function apple(){try{if(!init())throw Error("Firebase belum termuat.");await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);const p=new firebase.auth.OAuthProvider("apple.com");p.addScope("email");p.addScope("name");await auth.signInWithRedirect(p);}catch(e){message(e.message||"Login Apple gagal. Aktifkan Apple di Firebase Authentication dan lengkapi pengaturan Apple Developer.");}}
- async function start(){if(!init()){message("Firebase belum termuat. Periksa koneksi.");return;}try{await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);}catch(e){message("Penyimpanan sesi akun gagal: "+(e.message||"periksa pengaturan Safari."));}$("accountEmailRegister").addEventListener("click",register);$("accountEmailLogin").addEventListener("click",login);$("accountGoogleLogin").addEventListener("click",google);$("accountFacebookLogin").addEventListener("click",facebook);$("accountAppleLogin").addEventListener("click",apple);$("accountLogout").addEventListener("click",async()=>{try{await persist();await auth.signOut();currentUid=null;lastSnapshot="";showOut();message("Kamu sudah keluar dari akun.");}catch(e){message("Tidak dapat keluar: "+e.message);}});try{const result=await auth.getRedirectResult();if(result&&result.user&&!result.user.isAnonymous)await signedIn(result.user);else if(auth.currentUser&&!auth.currentUser.isAnonymous)await signedIn(auth.currentUser);}catch(e){message((e.code?e.code+": ":"")+(e.message||"Login Google gagal saat memulihkan sesi."));if(auth.currentUser&&!auth.currentUser.isAnonymous)await signedIn(auth.currentUser);}auth.onAuthStateChanged(u=>{if(u&&!u.isAnonymous)signedIn(u);else{currentUid=null;showOut();}});setInterval(persist,8000);}
+ async function start(){
+  if(!init()){message("Firebase belum termuat. Periksa koneksi.");return;}
+  try{
+   await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
+   // Pastikan status login lama selesai dipulihkan sebelum UI menganggap pengguna keluar.
+   if(typeof auth.authStateReady==="function")await auth.authStateReady();
+  }catch(e){message("Penyimpanan sesi akun gagal: "+(e.message||"periksa pengaturan Safari."));}
+  $("accountEmailRegister").addEventListener("click",register);
+  $("accountEmailLogin").addEventListener("click",login);
+  $("accountGoogleLogin").addEventListener("click",google);
+  $("accountFacebookLogin").addEventListener("click",facebook);
+  $("accountAppleLogin").addEventListener("click",apple);
+  $("accountLogout").addEventListener("click",async()=>{try{await persist();await auth.signOut();currentUid=null;lastSnapshot="";showOut();message("Kamu sudah keluar dari akun.");}catch(e){message("Tidak dapat keluar: "+e.message);}});
+  try{
+   const result=await auth.getRedirectResult();
+   if(result&&result.user&&!result.user.isAnonymous)await signedIn(result.user);
+   else if(auth.currentUser&&!auth.currentUser.isAnonymous)await signedIn(auth.currentUser);
+  }catch(e){
+   message((e.code?e.code+": ":"")+(e.message||"Login Google gagal saat memulihkan sesi."));
+   if(auth.currentUser&&!auth.currentUser.isAnonymous)await signedIn(auth.currentUser);
+  }
+  auth.onAuthStateChanged(u=>{
+   if(u&&!u.isAnonymous)signedIn(u);
+   else{currentUid=null;showOut();}
+  });
+  setInterval(persist,8000);
+ }
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
 })();
 </script>
