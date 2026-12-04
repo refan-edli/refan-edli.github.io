@@ -2339,11 +2339,8 @@ function animatePieceToSquare(from,to,moveResult){
 
  // Klon bidak tujuan yang sudah dirender oleh papan agar seluruh bentuk dan tema ikut sama.
  const movingPiece=destinationPiece.cloneNode(true);
- const computed=getComputedStyle(destinationPiece);
- for(let i=0;i<computed.length;i++){
-  const property=computed[i];
-  movingPiece.style.setProperty(property,computed.getPropertyValue(property),computed.getPropertyPriority(property));
- }
+ // Animasi tetap berada di dalam #board agar seluruh selector tema bidak
+ // dan variabel tema yang dipilih berlaku sama seperti halaman analisis.
  movingPiece.style.position="relative";
  movingPiece.style.left="auto";
  movingPiece.style.top="auto";
@@ -2365,7 +2362,7 @@ function animatePieceToSquare(from,to,moveResult){
  movingFrame.style.margin="0";
  movingFrame.style.transform="translate(-50%,-50%)";
  movingFrame.appendChild(movingPiece);
- document.body.appendChild(movingFrame);
+ boardEl.appendChild(movingFrame);
 
  destinationPiece.style.visibility="hidden";
  const dx=(toRect.left+toRect.width/2)-(fromRect.left+fromRect.width/2);
