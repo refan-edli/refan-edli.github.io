@@ -623,7 +623,6 @@ button:disabled{opacity:.5}
 #menuSettings .settings-category-tools{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:0 0 12px}
 #menuSettings .settings-category-tools button{min-height:36px;padding:8px;border:1px solid rgba(139,207,255,.22);border-radius:8px;background:rgba(70,115,145,.12);color:#c9e7f8;font-size:10px}
 #menuSettings .settings-category-tools small{grid-column:1/-1;color:#9eabb4;font-size:9px;text-align:right}
-#menuSettings .settings-theme-placeholder{margin:0;padding:12px;border:1px dashed rgba(137,207,239,.25);border-radius:9px;color:#9eabb4;font-size:11px;text-align:center}
 </style>
 <style id="computerSetupPremiumStyles">
 #computerSetup{
@@ -1157,14 +1156,17 @@ body{
      </div>
     </details>
     <details class="settings-category">
-     <summary><span><strong>Theme</strong><small>Pengaturan tampilan akan disusun nanti</small></span></summary>
+     <summary><span><strong>Tampilan papan</strong><small>Tema warna dan koordinat papan</small></span></summary>
      <div class="settings-category-content">
-      <p class="settings-theme-placeholder">Konten Theme belum diatur.</p>
+      <div class="settings-group"><label>TEMA PAPAN CATUR · 100 PILIHAN</label><button id="openBoardThemeGallery" class="theme-gallery-open" type="button"><span><strong>Pilih Tema Papan</strong><small id="boardThemeCurrent">Klasik</small></span><span aria-hidden="true">›</span></button><select id="boardTheme" class="theme-state-select" aria-hidden="true" tabindex="-1"><option value="classic">Klasik</option><option value="ocean">Ocean Blue</option><option value="forest">Forest Green</option><option value="slate">Slate</option><option value="walnut">Walnut</option></select><div id="boardThemePreview" class="settings-theme-preview" aria-label="Pratinjau tema papan"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div></div>
+      <div class="settings-group settings-sound-row"><div><strong>Koordinat papan</strong><span>Tampilkan huruf dan angka di tepi papan</span></div><button id="coordinatesToggle" type="button" aria-pressed="true">Aktif</button></div>
      </div>
     </details>
     <details class="settings-category">
-     <summary><span><strong>Papan</strong><small>Pengaturan koordinat papan</small></span></summary>
-      <div class="settings-group settings-sound-row"><div><strong>Koordinat papan</strong><span>Tampilkan huruf dan angka di tepi papan</span></div><button id="coordinatesToggle" type="button" aria-pressed="true">Aktif</button></div>
+     <summary><span><strong>Bidak</strong><small>Pilihan tampilan bidak catur</small></span></summary>
+     <div class="settings-category-content">
+      <div class="settings-group"><label>BENTUK BIDAK · 10 PILIHAN</label><button id="openPieceShapeGallery" class="theme-gallery-open" type="button"><span><strong>Pilih Bentuk Bidak</strong><small id="pieceShapeCurrent">Klasik · Asli</small></span><span aria-hidden="true">›</span></button><div id="pieceShapePreview" class="settings-piece-preview" aria-label="Pratinjau bentuk bidak"><span class="piece-preview-white">♔</span><span class="piece-preview-white">♕</span><span class="piece-preview-white">♖</span><span class="piece-preview-white">♗</span><span class="piece-preview-white">♘</span><span class="piece-preview-white">♙</span><span class="piece-preview-black">♚</span><span class="piece-preview-black">♛</span><span class="piece-preview-black">♜</span><span class="piece-preview-black">♝</span><span class="piece-preview-black">♞</span><span class="piece-preview-black">♟</span></div></div>
+      <div class="settings-group"><label>TEMA BIDAK · 10 PILIHAN</label><button id="openPieceThemeGallery" class="theme-gallery-open" type="button"><span><strong>Pilih Tema Bidak</strong><small id="pieceThemeCurrent">Klasik</small></span><span aria-hidden="true">›</span></button><select id="pieceTheme" class="theme-state-select" aria-hidden="true" tabindex="-1"><option value="classic">Klasik</option><option value="marble">Marmer</option><option value="neon">Neon</option></select><div id="pieceThemePreview" class="settings-piece-preview pieces-classic" aria-label="Pratinjau satu set bidak"><span class="piece-preview-white">♔</span><span class="piece-preview-white">♕</span><span class="piece-preview-white">♖</span><span class="piece-preview-white">♗</span><span class="piece-preview-white">♘</span><span class="piece-preview-white">♙</span><span class="piece-preview-black">♚</span><span class="piece-preview-black">♛</span><span class="piece-preview-black">♜</span><span class="piece-preview-black">♝</span><span class="piece-preview-black">♞</span><span class="piece-preview-black">♟</span></div></div>
      </div>
     </details>
     <details class="settings-category">
@@ -1201,7 +1203,7 @@ body{
             <details class="menu-help-topic"><summary>Bagaimana cara memulai puzzle?</summary><p>Buka tab Puzzle, pilih level yang sudah terbuka, lalu tekan Mulai Level Terbuka atau pilih level yang tersedia.</p></details>
             <details class="menu-help-topic"><summary>Kenapa level berikutnya masih terkunci?</summary><p>Level dibuka berurutan. Selesaikan puzzle saat ini untuk membuka level berikutnya.</p></details>
             <details class="menu-help-topic"><summary>Apakah saya harus mengikuti satu langkah jawaban?</summary><p>Dalam mode puzzle, kamu dapat mencoba langkah legal sendiri. Hasil ditentukan dari apakah posisi benar-benar mencapai checkmate sesuai tantangan.</p></details>
-            <details class="menu-help-topic"><summary>Bagaimana cara mengganti tema papan atau bidak?</summary><p>Pengaturan tampilan akan dikumpulkan di kategori Theme.</p></details>
+            <details class="menu-help-topic"><summary>Bagaimana cara mengganti tema papan atau bidak?</summary><p>Buka Settings, pilih kategori Tampilan Papan atau Bidak, lalu buka galeri tema untuk melihat pilihan yang tersedia.</p></details>
             <details class="menu-help-topic"><summary>Bagaimana cara mencadangkan data?</summary><p>Buka Settings → Data dan cadangan → Ekspor data. Simpan berkas JSON di tempat yang aman. Pulihkan data melalui menu yang sama.</p></details>
             <details class="menu-help-topic"><summary>Apakah progres tersimpan otomatis?</summary><p>Progres puzzle dan pengaturan disimpan di penyimpanan browser pada perangkat ini. Menghapus data situs atau browser dapat menghapusnya, jadi buat cadangan secara berkala.</p></details>
             <details class="menu-help-topic"><summary>Kenapa aplikasi kadang perlu internet?</summary><p>Beberapa berkas aplikasi disiapkan untuk penggunaan offline setelah tersimpan di cache. Pembaruan aplikasi dan berkas yang belum tersimpan mungkin tetap memerlukan koneksi.</p></details>
@@ -1262,6 +1264,9 @@ body{
      <p id="accountMessage" class="account-message" role="status" aria-live="polite">Progres puzzle, level komputer, statistik, dan pengaturan akan disimpan ke akun.</p>
     </div>
    </section>
+   <section id="menuBoardThemes" class="menu-page theme-gallery-page"><div class="theme-gallery-header"><button class="theme-gallery-back" type="button" aria-label="Kembali ke Pengaturan">‹</button><div><strong>100 Tema Papan</strong><small>Pilih warna papan yang kamu suka</small></div></div><input id="boardThemeSearch" class="theme-gallery-search" type="search" placeholder="Cari tema papan..." aria-label="Cari tema papan"><div class="theme-gallery-search-meta"><small id="boardThemeResultCount" role="status" aria-live="polite">Memuat tema…</small><button id="boardThemeClearSearch" type="button">Hapus pencarian</button></div><div class="menu-gallery-tools"><select id="boardThemeSort" aria-label="Urutan tema"><option value="default">Urutan awal</option><option value="az">Nama A–Z</option><option value="za">Nama Z–A</option></select><button id="boardThemeRandom" type="button">Acak tema</button></div><div id="boardThemeGalleryGrid" class="theme-gallery-grid" aria-label="Daftar 100 tema papan"></div></section>
+   <section id="menuPieceShapes" class="menu-page theme-gallery-page"><div class="theme-gallery-header"><button class="theme-gallery-back" type="button" aria-label="Kembali ke Pengaturan">‹</button><div><strong>10 Bentuk Bidak</strong><small>Pilih gaya tampilan bentuk bidak catur</small></div></div><div id="pieceShapeGalleryGrid" class="theme-gallery-grid" aria-label="Daftar 10 bentuk bidak"></div></section>
+   <section id="menuPieceThemes" class="menu-page theme-gallery-page"><div class="theme-gallery-header"><button class="theme-gallery-back" type="button" aria-label="Kembali ke Pengaturan">‹</button><div><strong>10 Tema Bidak</strong><small>Pilih gaya warna bidak catur</small></div></div><input id="pieceThemeSearch" class="theme-gallery-search" type="search" placeholder="Cari tema bidak..." aria-label="Cari tema bidak"><div class="theme-gallery-search-meta"><small id="pieceThemeResultCount" role="status" aria-live="polite">Memuat tema…</small><button id="pieceThemeClearSearch" type="button">Hapus pencarian</button></div><div class="menu-gallery-tools"><select id="pieceThemeSort" aria-label="Urutan tema"><option value="default">Urutan awal</option><option value="az">Nama A–Z</option><option value="za">Nama Z–A</option></select><button id="pieceThemeRandom" type="button">Acak tema</button></div><div id="pieceThemeGalleryGrid" class="theme-gallery-grid" aria-label="Daftar 10 tema bidak"></div></section>
   </div>
   <nav class="main-nav" aria-label="Navigasi utama">
    <button class="main-nav-item active" data-menu-tab="menuHome" type="button"><span>⌂</span><small>Home</small></button>
@@ -2139,6 +2144,9 @@ function restoreSavedGame(){
 
 boardTheme.addEventListener("change",()=>applyBoardTheme(boardTheme.value));
 document.getElementById("pieceTheme").addEventListener("change",()=>applyPieceTheme(document.getElementById("pieceTheme").value));
+document.getElementById("openBoardThemeGallery").addEventListener("click",()=>openThemeGallery("board"));
+document.getElementById("openPieceThemeGallery").addEventListener("click",()=>openThemeGallery("piece"));
+document.getElementById("openPieceShapeGallery").addEventListener("click",openPieceShapeGallery);
 document.querySelectorAll(".theme-gallery-back").forEach(button=>button.addEventListener("click",closeThemeGallery));
 animationSpeedEl.addEventListener("change",()=>applyAnimationSpeed(animationSpeedEl.value));
 coordinatesToggle.addEventListener("click",()=>applyCoordinates(coordinatesToggle.getAttribute("aria-pressed")!=="true"));
@@ -2238,21 +2246,14 @@ document.addEventListener("pointerdown",event=>{
  if(event.pointerType==="mouse" && event.button!==0)return;
 
  unlockAudio();
+ const floating=document.createElement("span");
  const sourcePiece=square.querySelector(".piece");
- let floating;
- if(onlineGameStarted&&sourcePiece){
-  // Pertahankan class dan selector tema asli saat bidak diangkat di Multiplayer.
-  floating=sourcePiece.cloneNode(true);
-  floating.classList.add("drag-piece");
- }else{
-  floating=document.createElement("span");
-  floating.className=(sourcePiece?sourcePiece.className:"piece "+(piece.color==="w"?"white":"black")+" shape-"+pieceShape)+" drag-piece";
-  floating.textContent=symbols[piece.color==="w"?piece.type.toUpperCase():piece.type];
-  copyPieceVisual(sourcePiece,floating);
- }
+ floating.className=(sourcePiece?sourcePiece.className:"piece "+(piece.color==="w"?"white":"black")+" shape-"+pieceShape)+" drag-piece";
+ floating.textContent=symbols[piece.color==="w"?piece.type.toUpperCase():piece.type];
+ copyPieceVisual(sourcePiece,floating);
  floating.style.left=event.clientX+"px";
  floating.style.top=event.clientY+"px";
- (onlineGameStarted?boardEl:document.body).appendChild(floating);
+ document.body.appendChild(floating);
  square.classList.add("drag-origin");
  dragState={
   from,
@@ -2338,8 +2339,11 @@ function animatePieceToSquare(from,to,moveResult){
 
  // Klon bidak tujuan yang sudah dirender oleh papan agar seluruh bentuk dan tema ikut sama.
  const movingPiece=destinationPiece.cloneNode(true);
- // Animasi tetap berada di dalam #board agar seluruh selector tema bidak
- // dan variabel tema yang dipilih berlaku sama seperti halaman analisis.
+ const computed=getComputedStyle(destinationPiece);
+ for(let i=0;i<computed.length;i++){
+  const property=computed[i];
+  movingPiece.style.setProperty(property,computed.getPropertyValue(property),computed.getPropertyPriority(property));
+ }
  movingPiece.style.position="relative";
  movingPiece.style.left="auto";
  movingPiece.style.top="auto";
@@ -2361,7 +2365,7 @@ function animatePieceToSquare(from,to,moveResult){
  movingFrame.style.margin="0";
  movingFrame.style.transform="translate(-50%,-50%)";
  movingFrame.appendChild(movingPiece);
- (onlineGameStarted?boardEl:document.body).appendChild(movingFrame);
+ document.body.appendChild(movingFrame);
 
  destinationPiece.style.visibility="hidden";
  const dx=(toRect.left+toRect.width/2)-(fromRect.left+fromRect.width/2);
