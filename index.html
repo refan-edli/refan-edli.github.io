@@ -4427,6 +4427,13 @@ window.addEventListener("load",()=>{
    if(!snapshot.exists()){setInfo("Room tidak ditemukan atau sudah tidak tersedia.");return;}
    const data=snapshot.val();if(activeOnlineRoom)activeOnlineRoom.data=data;
    if(data.status==="waiting"||data.status==="waiting_ready"){
+    if(color==="w"&&activeOnlineRoom?.code===roomCode&&data.hostUid===auth.currentUser?.uid&&data.guestUid&&data.status==="waiting_ready"&&!onlineGameStarted){
+     document.getElementById("modeMenu").style.display="flex";
+     document.querySelector(".app").classList.remove("active");
+     document.getElementById("computerSetup").style.display="none";
+     showMenuTab("menuOnlineRoom");
+     setInfo("Teman membuka link undangan. Silakan tunggu di ruang tunggu.");
+    }
     if(!onlineGameStarted){if(color==="w"){copyBtn.hidden=false;copyBtn.style.setProperty("display","block","important");copyBtn.textContent="Bagikan Link";}await renderOnlineLobby(color,data);setInfo(data.status==="waiting"?"Room "+roomCode+" dibuat. Menunggu teman bergabung…":(data.guestReady?"Kedua pemain siap. Pembuat room dapat menekan Mulai.":"Teman sudah bergabung. Menunggu penerima menekan Siap…"));if(data.status==="waiting")startRoomJoinCountdown(roomCode);else clearRoomJoinCountdown();}
     return;
    }
@@ -4520,7 +4527,7 @@ window.addEventListener("load",()=>{
    return code;
   }catch(error){await releaseMultiplayerLock();setInfo("Room gagal dibuat: "+error.message);if(options.forInvite)throw error;return null;}
  }
- async function joinRoom(){
+ async function joinRoom(options={}){
   const input=codeInput();
   try{
    const code=(input.value||"").toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,6);
@@ -4533,6 +4540,18 @@ window.addEventListener("load",()=>{
    if(roomBefore.hostUid===user.uid){setInfo("Perangkat ini terdeteksi sebagai pembuat room. Coba bergabung dari perangkat lain atau muat ulang aplikasi di iPhone.");return;}
    if(roomBefore.guestUid){setInfo("Room sudah dimasuki pemain lain. Buat room baru dari perangkat pembuat.");return;}
    if(roomBefore.status!=="waiting"){setInfo("Room belum bisa dimasuki karena statusnya: "+String(roomBefore.status||"tidak diketahui")+". Buat room baru.");return;}
+   if(options.fromLink&&roomBefore.hostUid){
+    const hostLockSnap=await db.ref("users/"+roomBefore.hostUid+"/multiplayerLock").once("value");
+    const hostLock=hostLockSnap.val();
+    if(hostLock&&Number(hostLock.expiresAt)>Date.now()){
+     document.getElementById("modeMenu").style.display="flex";
+     document.querySelector(".app").classList.remove("active");
+     document.getElementById("computerSetup").style.display="none";
+     showMenuTab("menuHome");
+     setInfo("Undangan sudah tidak tersedia. Pembuat room sedang bermain Multiplayer dengan pemain lain.");
+     return;
+    }
+   }
    setInfo("Room ditemukan. Mencoba bergabung…");
    const [privateProfileSnap,publicProfileSnap]=await Promise.all([db.ref("users/"+user.uid+"/profile").once("value"),db.ref("publicProfiles/"+user.uid).once("value")]);
    const privateProfile=privateProfileSnap.val()||{},publicProfile=publicProfileSnap.val()||{};
@@ -4870,7 +4889,7 @@ window.addEventListener("load",()=>{
    // Tunggu halaman Multiplayer selesai dibuka, lalu jalankan proses gabung yang sama
    // dengan tombol Join Room agar validasi room dan status pemain tetap diterapkan.
    setTimeout(()=>{
-    if(codeInput().value===roomCode)joinRoom();
+    if(codeInput().value===roomCode)joinRoom({fromLink:true});
    },350);
   }
  }catch(error){console.warn("Link undangan room tidak valid:",error);}
