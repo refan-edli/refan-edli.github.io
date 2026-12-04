@@ -2322,7 +2322,7 @@ document.addEventListener("pointercancel",event=>{
 function copyPieceVisual(source,target,includeSize=true){
  if(!source||!target)return;
  const style=getComputedStyle(source);
- ["fontFamily","fontWeight","lineHeight","color","textShadow","filter","letterSpacing"].forEach(key=>{target.style[key]=style[key];});
+ ["fontFamily","fontWeight","lineHeight","color","textShadow","filter","letterSpacing","transform"].forEach(key=>{target.style[key]=style[key];});
  ["-webkit-text-fill-color","-webkit-text-stroke-color","-webkit-text-stroke-width"].forEach(key=>target.style.setProperty(key,style.getPropertyValue(key)));
  if(includeSize)target.style.fontSize=style.fontSize;
 }
@@ -2337,39 +2337,41 @@ function animatePieceToSquare(from,to,moveResult){
  const destinationPiece=toSquare.querySelector(".piece");
  if(!destinationPiece)return;
 
- const movingPiece=document.createElement("span");
- const color=moveResult.color==="w"?"white":"black";
- const pieceType=moveResult.promotion||moveResult.piece;
- const symbolKey=moveResult.color==="w"?pieceType.toUpperCase():pieceType;
- movingPiece.className=destinationPiece.className;
- movingPiece.textContent=symbols[symbolKey]||symbols[moveResult.color==="w"?"Q":"q"];
+ // Salin elemen bidak yang benar-benar dirender papan agar bentuk, tema,
+ // warna, dan gaya pilihan selalu sama dengan bidak pada mode Analisis.
+ const movingPiece=destinationPiece.cloneNode(true);
  copyPieceVisual(destinationPiece,movingPiece);
- movingPiece.style.position="fixed";
- movingPiece.style.left=(fromRect.left+fromRect.width/2)+"px";
- movingPiece.style.top=(fromRect.top+fromRect.height/2)+"px";
- movingPiece.style.width=fromRect.width+"px";
- movingPiece.style.height=fromRect.height+"px";
- movingPiece.style.display="flex";
- movingPiece.style.alignItems="center";
- movingPiece.style.justifyContent="center";
- movingPiece.style.pointerEvents="none";
- movingPiece.style.zIndex="10001";
- movingPiece.style.margin="0";
- movingPiece.style.transform="translate(-50%,-50%)";
- document.body.appendChild(movingPiece);
+
+ // Gerakkan lapisan luar agar transformasi bentuk bidak (misalnya Compact)
+ // tetap utuh selama animasi dan tidak tertimpa oleh animasi perpindahan.
+ const animationLayer=document.createElement("span");
+ animationLayer.style.position="fixed";
+ animationLayer.style.left=(fromRect.left+fromRect.width/2)+"px";
+ animationLayer.style.top=(fromRect.top+fromRect.height/2)+"px";
+ animationLayer.style.width=fromRect.width+"px";
+ animationLayer.style.height=fromRect.height+"px";
+ animationLayer.style.display="flex";
+ animationLayer.style.alignItems="center";
+ animationLayer.style.justifyContent="center";
+ animationLayer.style.pointerEvents="none";
+ animationLayer.style.zIndex="10001";
+ animationLayer.style.margin="0";
+ animationLayer.style.transform="translate(-50%,-50%)";
+ animationLayer.appendChild(movingPiece);
+ document.body.appendChild(animationLayer);
 
  destinationPiece.style.visibility="hidden";
  const dx=(toRect.left+toRect.width/2)-(fromRect.left+fromRect.width/2);
  const dy=(toRect.top+toRect.height/2)-(fromRect.top+fromRect.height/2);
  const finish=()=>{
-  movingPiece.remove();
+  animationLayer.remove();
   destinationPiece.style.visibility="";
  };
  toSquare.classList.remove("land-animation");
  void toSquare.offsetWidth;
  toSquare.classList.add("land-animation");
- if(typeof movingPiece.animate==="function"){
-  const animation=movingPiece.animate([
+ if(typeof animationLayer.animate==="function"){
+  const animation=animationLayer.animate([
    {transform:"translate(-50%,-50%)"},
    {transform:"translate(calc(-50% + "+dx+"px),calc(-50% + "+dy+"px))"}
   ],{duration:animationDurations[animationSpeedEl.value]||380,easing:"cubic-bezier(.18,.78,.22,1)",fill:"forwards"});
