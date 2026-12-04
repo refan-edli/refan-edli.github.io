@@ -4099,7 +4099,7 @@ window.addEventListener("load",()=>{
  const info=()=>document.getElementById("menuOnlineJoin")?.classList.contains("active")?document.getElementById("onlineRoomInfoJoin"):document.getElementById("menuOnlineCreate")?.classList.contains("active")?document.getElementById("onlineRoomInfoCreate"):document.getElementById("onlineRoomInfo");
  const codeInput=()=>document.getElementById("onlineRoomCode");
  const copyBtn=document.getElementById("onlineCopyCode");
- let auth=null,db=null,currentRoomRef=null,roomSyncConnectionRef=null,roomReadyPollTimer=null,activeOnlineRoom=null,onlineColor=null,onlineGameStarted=false;
+ let auth=null,db=null,currentRoomRef=null,roomSyncConnectionRef=null,roomReadyPollTimer=null,roomMatchSyncTimer=null,activeOnlineRoom=null,onlineColor=null,onlineGameStarted=false;
  const multiplayerSessionId="mp_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(2);
  let multiplayerLockRef=null,multiplayerLockHeld=false,multiplayerHeartbeat=null,sharedInviteRoomRef=null;
  const lockMessage="Maaf, akun Anda sedang bermain Multiplayer di perangkat lain. Silakan coba lagi setelah pertandingan selesai.";
@@ -4322,6 +4322,7 @@ window.addEventListener("load",()=>{
  async function detachRoom(){
   clearDisconnectCountdown();
   if(roomReadyPollTimer){clearInterval(roomReadyPollTimer);roomReadyPollTimer=null;}
+  if(roomMatchSyncTimer){clearInterval(roomMatchSyncTimer);roomMatchSyncTimer=null;}
   if(currentRoomRef){currentRoomRef.off();currentRoomRef=null;}
   if(roomSyncConnectionRef){roomSyncConnectionRef.off();roomSyncConnectionRef=null;}
   if(presenceConnectionRef){presenceConnectionRef.off();presenceConnectionRef=null;}
@@ -4412,6 +4413,47 @@ window.addEventListener("load",()=>{
    ?"Online Multiplayer · Room "+roomCode+" · Kamu bermain sebagai "+(color==="w"?"Putih":"Hitam")+"."
    :"Kedua pemain sudah masuk. Pemain bidak Hitam tekan Mulai pada jam pertandingan sebelum langkah pertama.";
   renderBoard();updateHistory();
+  startRoomMatchSync(roomCode,roomData);
+ }
+ // Cadangan sinkronisasi saat pertandingan berjalan. Listener realtime tetap utama;
+ // polling ringan ini memastikan jam dan posisi papan pulih jika Safari/Chrome
+ // sempat melewatkan pembaruan Firebase.
+ function startRoomMatchSync(roomCode,initialData){
+  if(roomMatchSyncTimer){clearInterval(roomMatchSyncTimer);roomMatchSyncTimer=null;}
+  const watchedRef=currentRoomRef;
+  if(!watchedRef)return;
+  let lastFen=initialData&&initialData.fen?initialData.fen:game.fen();
+  let lastClock=JSON.stringify(initialData&&initialData.clock||null);
+  let syncing=false;
+  roomMatchSyncTimer=setInterval(async()=>{
+   if(syncing)return;
+   if(currentRoomRef!==watchedRef||!activeOnlineRoom||activeOnlineRoom.code!==roomCode||!onlineGameStarted){
+    clearInterval(roomMatchSyncTimer);roomMatchSyncTimer=null;return;
+   }
+   syncing=true;
+   try{
+    const snap=await watchedRef.once("value");
+    if(currentRoomRef!==watchedRef||!activeOnlineRoom||activeOnlineRoom.code!==roomCode||!snap.exists())return;
+    const latest=snap.val();
+    activeOnlineRoom.data=latest;
+    if(latest.status!=="playing")return;
+    const clockKey=JSON.stringify(latest.clock||null);
+    if(clockKey!==lastClock){
+     lastClock=clockKey;
+     if(latest.clock)applyOnlineClock(latest.clock);
+    }
+    if(latest.fen&&latest.fen!==lastFen){
+     lastFen=latest.fen;
+     if(latest.fen!==game.fen()){
+      loadOnlineGamePosition(latest);
+      selectedSquare=null;legalMoves=[];
+      renderBoard();updateHistory();updateGameStatus();
+     }
+    }
+   }catch(error){
+    statusEl.textContent="Sinkronisasi pertandingan tertunda: "+(error.message||"periksa koneksi internet.");
+   }finally{syncing=false;}
+  },800);
  }
  let lobbyRenderToken=0;
  async function renderOnlineLobby(color,data){
