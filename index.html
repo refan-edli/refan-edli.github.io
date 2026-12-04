@@ -4427,7 +4427,7 @@ window.addEventListener("load",()=>{
    if(!snapshot.exists()){setInfo("Room tidak ditemukan atau sudah tidak tersedia.");return;}
    const data=snapshot.val();if(activeOnlineRoom)activeOnlineRoom.data=data;
    if(data.status==="waiting"||data.status==="waiting_ready"){
-    if(!onlineGameStarted){copyBtn.style.display="block";await renderOnlineLobby(color,data);setInfo(data.status==="waiting"?"Room "+roomCode+" dibuat. Menunggu teman bergabung…":(data.guestReady?"Kedua pemain siap. Pembuat room dapat menekan Mulai.":"Teman sudah bergabung. Menunggu penerima menekan Siap…"));if(data.status==="waiting")startRoomJoinCountdown(roomCode);else clearRoomJoinCountdown();}
+    if(!onlineGameStarted){if(color==="w"){copyBtn.hidden=false;copyBtn.style.setProperty("display","block","important");copyBtn.textContent="Bagikan Link";}await renderOnlineLobby(color,data);setInfo(data.status==="waiting"?"Room "+roomCode+" dibuat. Menunggu teman bergabung…":(data.guestReady?"Kedua pemain siap. Pembuat room dapat menekan Mulai.":"Teman sudah bergabung. Menunggu penerima menekan Siap…"));if(data.status==="waiting")startRoomJoinCountdown(roomCode);else clearRoomJoinCountdown();}
     return;
    }
    if(data.status==="finished"){
@@ -4513,8 +4513,8 @@ window.addEventListener("load",()=>{
    const codeCard=document.getElementById("onlineCreatedRoomCode"),codeText=document.getElementById("onlineCreatedRoomCodeValue");
    if(codeCard)codeCard.hidden=false;if(codeText)codeText.textContent=code;
    codeInput().value=code;
-   if(options.forInvite){copyBtn.style.display="block";return code;}
-   copyBtn.style.display="block";
+   if(options.forInvite){copyBtn.hidden=false;copyBtn.style.setProperty("display","block","important");copyBtn.textContent="Bagikan Link";return code;}
+   copyBtn.hidden=false;copyBtn.style.setProperty("display","block","important");copyBtn.textContent="Bagikan Link";
    showMenuTab("menuOnlineRoom");
    watchRoom(code,"w");
    return code;
