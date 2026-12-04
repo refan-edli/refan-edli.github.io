@@ -4480,7 +4480,7 @@ window.addEventListener("load",()=>{
      showGameResult("TIME OUT",winner.toUpperCase()+" WINS");
     }
     if(data.fen&&game.fen()!==data.fen){
-     game.load(data.fen);selectedSquare=null;legalMoves=[];renderBoard();updateHistory();updateGameStatus();
+     loadOnlineGamePosition(data);selectedSquare=null;legalMoves=[];renderBoard();updateHistory();updateGameStatus();
     }
     if(data.clock&&data.clock.loser){
      const clockWinner=data.clock.winner==="w"?"WHITE WINS":"BLACK WINS";
