@@ -4329,8 +4329,8 @@ window.addEventListener("load",()=>{
   });
  }
  auth.onAuthStateChanged(user=>{if(user){watchFriendInvites(user);setupAccountPresence(user);refreshInviteFriendList();}else if(incomingInvitesRef){incomingInvitesRef.off();incomingInvitesRef=null;}});
- let disconnectTimer=null,disconnectTarget=null,presenceConnectionRef=null,presencePlayerRef=null;
- function clearDisconnectCountdown(){if(disconnectTimer)clearInterval(disconnectTimer);disconnectTimer=null;disconnectTarget=null;}
+ let disconnectTimer=null,disconnectTarget=null,presenceConnectionRef=null,presencePlayerRef=null,presenceHeartbeatTimer=null,presenceWatchdogTimer=null,disconnectChoiceResolve=null;
+ function clearDisconnectCountdown(){if(disconnectTimer)clearInterval(disconnectTimer);disconnectTimer=null;disconnectTarget=null;const overlay=document.getElementById("onlineSessionDecision");if(overlay&&disconnectChoiceResolve){overlay.remove();const finish=disconnectChoiceResolve;disconnectChoiceResolve=null;finish("resume");}}
  function clearRoomJoinCountdown(){if(roomJoinTimer)clearInterval(roomJoinTimer);roomJoinTimer=null;roomJoinDeadline=0;}
  function startRoomJoinCountdown(roomCode){
   clearRoomJoinCountdown();roomJoinDeadline=Date.now()+30000;
@@ -4363,7 +4363,7 @@ window.addEventListener("load",()=>{
   let style=document.getElementById("onlineSessionDecisionStyle");if(!style){style=document.createElement("style");style.id="onlineSessionDecisionStyle";style.textContent="#onlineSessionDecision{position:fixed;inset:0;z-index:100010;display:grid;place-items:center;padding:20px;background:rgba(8,7,10,.78);backdrop-filter:blur(5px)}#onlineSessionDecision .online-decision-card{width:min(390px,100%);padding:20px;border:1px solid rgba(139,207,255,.48);border-radius:17px;background:linear-gradient(145deg,#302630,#1d1920);box-shadow:0 18px 55px rgba(0,0,0,.55),0 0 22px rgba(80,174,220,.15);color:#f7f1e9}#onlineSessionDecision h3{margin:0 0 10px;text-align:center;color:#d9efff;font-size:15px;letter-spacing:1px}#onlineSessionDecision p{margin:0 0 18px;text-align:center;color:#ddd2d8;font-size:13px;line-height:1.55}#onlineSessionDecision .online-decision-actions{display:flex;gap:9px;flex-wrap:wrap}#onlineSessionDecision button{flex:1;min-width:90px;min-height:42px;border:1px solid rgba(139,207,255,.42);border-radius:10px;background:#30262e;color:#f7f1e9;font-weight:700}#onlineSessionDecision button:first-child{background:linear-gradient(110deg,#294655,#34414c);color:#e4f6ff}";document.head.appendChild(style);}
   document.getElementById("onlineSessionDecision")?.remove();const overlay=document.createElement("div");overlay.id="onlineSessionDecision";overlay.setAttribute("role","alertdialog");overlay.setAttribute("aria-modal","true");
   const card=document.createElement("div");card.className="online-decision-card";const h=document.createElement("h3");h.textContent="PEMAIN TERPUTUS";const p=document.createElement("p");p.textContent="Pemain lawan sedang offline. Kamu bisa menunggu, keluar dari pertandingan, atau menyerah.";const actions=document.createElement("div");actions.className="online-decision-actions";
-  const done=v=>{overlay.remove();resolve(v);};[["Menyerah","resign"],["Keluar","exit"],["Tunggu","wait"]].forEach(([label,value])=>{const button=document.createElement("button");button.type="button";button.textContent=label;button.addEventListener("click",()=>done(value));actions.appendChild(button);});
+  const done=v=>{overlay.remove();if(disconnectChoiceResolve===done)disconnectChoiceResolve=null;resolve(v);};disconnectChoiceResolve=done;[["Menyerah","resign"],["Keluar","exit"],["Tunggu","wait"]].forEach(([label,value])=>{const button=document.createElement("button");button.type="button";button.textContent=label;button.addEventListener("click",()=>done(value));actions.appendChild(button);});
   card.append(h,p,actions);overlay.appendChild(card);document.body.appendChild(overlay);
  });}
  async function finishDisconnectedOpponent(roomCode,disconnectedColor,reason){
@@ -4396,13 +4396,35 @@ window.addEventListener("load",()=>{
   await claimResumeMultiplayerLock(user,saved.roomCode);resumeApprovedRoomCode=saved.roomCode;watchRoom(saved.roomCode,color);
  }catch(e){if(statusEl)statusEl.textContent="Tidak dapat memulihkan permainan: "+(e.message||"periksa koneksi internet.");}finally{resumePromptOpen=false;}}
  function setupOnlinePresence(roomCode,color){
-  if(presenceConnectionRef)presenceConnectionRef.off();presencePlayerRef=db.ref("rooms/"+roomCode+"/presence/"+color);presenceConnectionRef=db.ref(".info/connected");const ownRef=presencePlayerRef;
+  if(presenceConnectionRef)presenceConnectionRef.off();
+  if(presenceHeartbeatTimer)clearInterval(presenceHeartbeatTimer);presenceHeartbeatTimer=null;
+  if(presenceWatchdogTimer)clearInterval(presenceWatchdogTimer);presenceWatchdogTimer=null;
+  presencePlayerRef=db.ref("rooms/"+roomCode+"/presence/"+color);presenceConnectionRef=db.ref(".info/connected");const ownRef=presencePlayerRef;
   presenceConnectionRef.on("value",async snap=>{if(snap.val()!==true||!ownRef)return;try{
    await ownRef.onDisconnect().set({connected:false,disconnectedAt:firebase.database.ServerValue.TIMESTAMP});
    const fresh=(await db.ref("rooms/"+roomCode).once("value")).val(),own=fresh&&fresh.presence&&fresh.presence[color];
    if(fresh&&fresh.status==="playing"&&own&&own.connected===false&&Number(own.disconnectedAt)&&resumeApprovedRoomCode!==roomCode){await askToResumeActiveRoom(roomCode,color);return;}
-   await ownRef.update({connected:true,connectedAt:firebase.database.ServerValue.TIMESTAMP,disconnectedAt:null});if(resumeApprovedRoomCode===roomCode)resumeApprovedRoomCode="";await resumeRoomClockIfReady(roomCode);
+   await ownRef.update({connected:true,connectedAt:firebase.database.ServerValue.TIMESTAMP,heartbeatAt:firebase.database.ServerValue.TIMESTAMP,disconnectedAt:null});
+   if(resumeApprovedRoomCode===roomCode)resumeApprovedRoomCode="";
+   if(!presenceHeartbeatTimer)presenceHeartbeatTimer=setInterval(()=>{if(navigator.onLine&&ownRef)ownRef.update({heartbeatAt:firebase.database.ServerValue.TIMESTAMP}).catch(()=>{});},2000);
+   await resumeRoomClockIfReady(roomCode);
   }catch(e){if(statusEl)statusEl.textContent="Status koneksi belum tersimpan: "+e.message;}});
+  // Heartbeat lintas perangkat mendeteksi koneksi putus lebih cepat daripada menunggu onDisconnect.
+  presenceWatchdogTimer=setInterval(async()=>{
+   if(!activeOnlineRoom||activeOnlineRoom.code!==roomCode||!onlineGameStarted||!db)return;
+   const room=activeOnlineRoom.data,opponent=color==="w"?"b":"w",peer=room&&room.presence&&room.presence[opponent],heartbeat=Number(peer&&peer.heartbeatAt)||0;
+   const now=Date.now()+onlineServerTimeOffset;
+   if(!peer||peer.connected!==true||!heartbeat||now-heartbeat<=8000)return;
+   try{await db.ref("rooms/"+roomCode).transaction(current=>{
+    if(!current||current.status!=="playing")return;
+    const p=current.presence&&current.presence[opponent];
+    if(!p||p.connected!==true||Number(p.heartbeatAt)!==heartbeat)return;
+    const stamp=Date.now()+onlineServerTimeOffset,c=current.clock||{},remaining={w:Number(c.remaining?.w)||0,b:Number(c.remaining?.b)||0};
+    if(c.running){const active=c.active==="b"?"b":"w",started=Number(c.startedAt)||stamp;remaining[active]=Math.max(0,remaining[active]-Math.max(0,stamp-started));}
+    const presence={...(current.presence||{}),[opponent]:{...p,connected:false,disconnectedAt:stamp}};
+    return {...current,presence,clock:{...c,remaining,running:false,startedAt:0,pausedByDisconnect:{color:opponent,at:stamp,wasRunning:!!c.running},updatedAt:stamp},updatedAt:stamp};
+   });}catch(e){}
+  },1000);
  }
  function pauseRoomClockForDisconnect(roomCode,color,stamp){if(!currentRoomRef||!roomCode)return;currentRoomRef.transaction(room=>{if(!room||room.status!=="playing")return;const p=room.presence&&room.presence[color];if(!p||p.connected!==false||Number(p.disconnectedAt)!==stamp)return;const c=room.clock||{},now=Date.now()+onlineServerTimeOffset;if(c.pausedByDisconnect)return;const remaining={w:Number(c.remaining?.w)||0,b:Number(c.remaining?.b)||0};if(c.running){const active=c.active==="b"?"b":"w",started=Number(c.startedAt)||now;remaining[active]=Math.max(0,remaining[active]-Math.max(0,now-started));}return {...room,clock:{...c,remaining,running:false,startedAt:0,pausedByDisconnect:{color,at:now,wasRunning:!!c.running},updatedAt:now},updatedAt:now};}).catch(()=>{});}
  function beginDisconnectCountdown(roomData){
@@ -4468,6 +4490,7 @@ window.addEventListener("load",()=>{
  document.addEventListener("click",event=>{const back=event.target&&event.target.closest?event.target.closest("#backToMenu"):null;if(!back||!activeOnlineRoom||activeOnlineRoom.data?.status!=="playing")return;event.preventDefault();event.stopImmediatePropagation();requestOnlineResign();},true);
  async function detachRoom(){
   clearDisconnectCountdown();
+  if(presenceHeartbeatTimer){clearInterval(presenceHeartbeatTimer);presenceHeartbeatTimer=null;}if(presenceWatchdogTimer){clearInterval(presenceWatchdogTimer);presenceWatchdogTimer=null;}
   if(roomReadyPollTimer){clearInterval(roomReadyPollTimer);roomReadyPollTimer=null;}
   if(roomMatchSyncTimer){clearInterval(roomMatchSyncTimer);roomMatchSyncTimer=null;}
   if(currentRoomRef){currentRoomRef.off();currentRoomRef=null;}
