@@ -1021,8 +1021,8 @@ body{
 <style id="theme-reference-page-styles">
 .theme-hub-page{gap:10px!important;max-height:min(78vh,820px);overflow-y:auto!important;padding:0 2px 12px!important}
 .theme-hub-header{padding:7px 0 8px!important}
-.theme-hub-preview-board{width:100%;aspect-ratio:1/1;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));overflow:hidden;border:3px solid #39252c;border-radius:4px;background:#e8c69b;box-shadow:0 4px 16px rgba(0,0,0,.25)}
-.theme-hub-preview-square{display:grid;place-items:center;min-width:0;min-height:0;font-family:"DejaVu Sans","Noto Sans Symbols 2",serif;font-size:clamp(17px,5vw,28px);line-height:1}
+.theme-hub-preview-board{width:100%;aspect-ratio:1/1;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));grid-auto-rows:unset;box-sizing:border-box;overflow:hidden;border:3px solid #39252c;border-radius:4px;background:#e8c69b;box-shadow:0 4px 16px rgba(0,0,0,.25)}
+.theme-hub-preview-square{display:grid;place-items:center;width:100%;height:100%;min-width:0;min-height:0;box-sizing:border-box;font-family:"DejaVu Sans","Noto Sans Symbols 2",serif;font-size:clamp(17px,5vw,28px);line-height:1}
 .theme-hub-preview-square.light{background:#e8c69b}.theme-hub-preview-square.dark{background:#54232e}
 .theme-hub-preview-square.white-piece{color:#bfe8ff;-webkit-text-stroke:.6px #fff;text-shadow:0 1px 2px #333}
 .theme-hub-preview-square.black-piece{color:#77716e;-webkit-text-stroke:.6px #211b19;text-shadow:0 1px 2px #000}
@@ -1952,7 +1952,8 @@ const photoBoardPalette=[
  ["Silver 06","#f0f0f0","#a9adb2"],["Wood 07","#f4d5a2","#9b602c"],["Ice 08","#eef5fa","#a9d3ed"],["Stone 09","#e8e8e8","#aeb1b3"],["Charcoal 10","#e8e8e8","#42464b"],
  ["Amber 11","#ffe2b3","#f27c12"],["Lime 12","#f5f5f5","#7fc91e"],["Sand 13","#e9e2d3","#aaa092"],["Royal Blue 14","#e8eafa","#365fe5"],["Gray 15","#e5e7e9","#9ca1a6"],
  ["Pearl 16","#f0f0f0","#a8aaad"],["Emerald 17","#e8f4ed","#16875d"],["Gold 18","#e9a51c","#65320b"],["Marble 19","#f0d5b3","#a94b20"],["Ocean 20","#e8f4fb","#1688ce"],
- ["Rose 21","#fff0f2","#efc4ce"],["Red 22","#f0443e","#25262c"],["Pastel 23","#d9e6ed","#f0b85e"],["Lavender 24","#cbdaf1","#f4f3f0"],["Blue Marble 25","#e1efff","#1764c7"]
+ ["Rose 21","#fff0f2","#efc4ce"],["Red 22","#f0443e","#25262c"],["Pastel 23","#d9e6ed","#f0b85e"],["Lavender 24","#cbdaf1","#f4f3f0"],["Blue Marble 25","#e1efff","#1764c7"],
+ ["Pearl Gray 26","#f0f1f2","#aeb3b8"],["Teal 27","#e7f4f1","#168b75"],["Mahogany Gold 28","#d78a19","#65300e"],["Copper Marble 29","#f4d2a4","#a74720"],["Cobalt Blue 30","#e7f0ff","#1767c9"]
 ];
 photoBoardPalette.forEach((entry,index)=>boardThemeCatalog.push({id:"board-"+String(index+6).padStart(3,"0"),name:entry[0],light:entry[1],dark:entry[2],border:entry[2]}));
 boardTheme.innerHTML=boardThemeCatalog.map(item=>`<option value="${item.id}">${item.name}</option>`).join("");
