@@ -4434,6 +4434,13 @@ window.addEventListener("load",()=>{
  }
  function pauseRoomClockForDisconnect(roomCode,color,stamp){if(!currentRoomRef||!roomCode)return;currentRoomRef.transaction(room=>{if(!room||room.status!=="playing")return;const p=room.presence&&room.presence[color];if(!p||p.connected!==false||Number(p.disconnectedAt)!==stamp)return;const c=room.clock||{},now=Date.now()+onlineServerTimeOffset;if(c.pausedByDisconnect)return;const remaining={w:Number(c.remaining?.w)||0,b:Number(c.remaining?.b)||0};if(c.running){const active=c.active==="b"?"b":"w",started=Number(c.startedAt)||now;remaining[active]=Math.max(0,remaining[active]-Math.max(0,now-started));}return {...room,clock:{...c,remaining,running:false,startedAt:0,pausedByDisconnect:{color,at:now,wasRunning:!!c.running},updatedAt:now},updatedAt:now};}).catch(()=>{});}
  function beginDisconnectCountdown(roomData){
+  const own=roomData&&roomData.presence&&roomData.presence[onlineColor];
+  // Perangkat yang sedang offline tidak boleh menampilkan dialog "Lawan tidak ada jaringan".
+  // Dialog tersebut hanya untuk pemain yang koneksinya masih aktif dan mendeteksi lawan terputus.
+  if(localOfflineRoomCode===(activeOnlineRoom&&activeOnlineRoom.code)||(own&&own.connected===false)){
+   clearDisconnectCountdown();
+   return;
+  }
   const opponent=onlineColor==="w"?"b":"w",p=roomData&&roomData.presence&&roomData.presence[opponent];if(!p||p.connected!==false||!Number(p.disconnectedAt)){clearDisconnectCountdown();disconnectPromptKey=null;return;}
   const stamp=Number(p.disconnectedAt),key=opponent+":"+stamp;if(disconnectTarget===key)return;clearDisconnectCountdown();disconnectTarget=key;
   if(!clockPaused&&clockLastTick){clockRemaining[clockActiveColor]=Math.max(0,clockRemaining[clockActiveColor]-(Date.now()-clockLastTick));}stopClock();
