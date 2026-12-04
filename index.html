@@ -5049,8 +5049,9 @@ window.addEventListener("load",()=>{
  async function google(){
   try{
    if(!init())throw Error("Firebase belum termuat.");
-   // Pastikan sesi Google disimpan secara persisten sebelum membuka popup.
-   await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
+   // Jangan menunggu operasi async sebelum membuka popup: browser iPhone dapat
+   // kehilangan izin popup dari ketukan pengguna dan beralih ke redirect/reload.
+   // LOCAL sudah ditetapkan saat inisialisasi akun.
    const p=new firebase.auth.GoogleAuthProvider();
    p.setCustomParameters({prompt:"select_account"});
    const result=await auth.signInWithPopup(p);
