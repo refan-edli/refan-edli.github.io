@@ -4180,6 +4180,7 @@ window.addEventListener("load",()=>{
    .catch(error=>{statusEl.textContent="Hasil waktu habis belum tersinkron: "+error.message;});
  };
  let lastOnlineClockVersion=0;
+ let lastOnlineClockStartedAt=0;
  function applyOnlineClock(clockData){
   if(!activeOnlineRoom)return;
   const data=clockData||{};
@@ -4202,10 +4203,12 @@ window.addEventListener("load",()=>{
    clockPaused=false;
    const now=Date.now();
    const startedAt=Number(data.startedAt)||now;
-   // Kurangi waktu yang sudah berlalu saat snapshot Firebase dikirim,
-   // agar kedua perangkat menampilkan waktu berdasarkan saat mulai di server.
-   const elapsed=Math.max(0,now-startedAt);
-   clockRemaining[clockActiveColor]=Math.max(0,clockRemaining[clockActiveColor]-elapsed);
+   // Hitung keterlambatan hanya sekali untuk setiap sesi mulai jam.
+   if(startedAt!==lastOnlineClockStartedAt){
+    const elapsed=Math.max(0,now-startedAt);
+    clockRemaining[clockActiveColor]=Math.max(0,clockRemaining[clockActiveColor]-elapsed);
+    lastOnlineClockStartedAt=startedAt;
+   }
    clockLastTick=now;
    if(!clockInterval)clockInterval=setInterval(tickClock,200);
   }else{
