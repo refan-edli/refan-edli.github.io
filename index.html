@@ -4631,6 +4631,37 @@ window.addEventListener("load",()=>{
     }else if(activeOnlineRoom){beginDisconnectCountdown(data);if(!disconnectTarget)statusEl.textContent="Online Multiplayer · "+(game.turn()===onlineColor?"Giliranmu.":"Menunggu langkah lawan.")+" Room "+roomCode+".";}
    }
   },error=>setInfo("Tidak dapat membaca room: "+error.message));
+  // Cadangan khusus pengundang: baca status kesiapan dari server selama ruang tunggu.
+  // Polling ini berhenti sebelum pertandingan dimulai dan tidak membaca jam/FEN/langkah.
+  if(roomReadyPollTimer){clearInterval(roomReadyPollTimer);roomReadyPollTimer=null;}
+  let readyPollBusy=false;
+  roomReadyPollTimer=setInterval(async()=>{
+   if(readyPollBusy||!currentRoomRef||!activeOnlineRoom||activeOnlineRoom.code!==roomCode||onlineGameStarted)return;
+   if(!auth||!auth.currentUser)return;
+   readyPollBusy=true;
+   const watchedRef=currentRoomRef;
+   try{
+    const fresh=await watchedRef.once("value");
+    if(currentRoomRef!==watchedRef||!activeOnlineRoom||activeOnlineRoom.code!==roomCode)return;
+    if(!fresh.exists())return;
+    const latest=fresh.val();
+    if(latest.hostUid!==auth.currentUser.uid)return;
+    if(latest.status!=="waiting_ready"){
+     if(latest.status==="playing"||latest.status==="finished"){
+      clearInterval(roomReadyPollTimer);roomReadyPollTimer=null;
+     }
+     return;
+    }
+    if(latest.guestUid&&latest.guestReady===true){
+     activeOnlineRoom.data=latest;
+     clearInterval(roomReadyPollTimer);roomReadyPollTimer=null;
+     await renderOnlineLobby(color,latest);
+     setInfo("Kedua pemain siap. Pembuat room dapat menekan Mulai.");
+    }
+   }catch(error){
+    setInfo("Gagal menyegarkan status kesiapan: "+(error.message||"periksa koneksi internet."));
+   }finally{readyPollBusy=false;}
+  },1500);
  }
  async function createRoom(options={}){
   try{
