@@ -4575,8 +4575,9 @@ window.addEventListener("load",()=>{
  async function joinRoom(options={}){
   const input=codeInput();
   try{
-   const code=(input.value||"").toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,6);
+   const code=(options.roomCode||input.value||"").toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,6);
    input.value=code;
+   if(options.fromLink&&(!options.roomCode||code!==String(options.roomCode).toUpperCase())){setInfo("Kode pada tautan undangan tidak valid. Minta pengundang membagikan link room yang benar.");return;}
    if(code.length!==6){setInfo("Masukkan kode ruang 6 karakter.");return;}
    setInfo("Memeriksa room…");
    const user=await ensureAuth(),ref=db.ref("rooms/"+code);
@@ -4915,7 +4916,7 @@ window.addEventListener("load",()=>{
  document.getElementById("onlineJoinBack").addEventListener("click",()=>{showMenuTab("menuOnline");});
  document.getElementById("onlineRoomBack").addEventListener("click",()=>{showMenuTab("menuOnline");if(activeOnlineRoom&&!onlineGameStarted)copyBtn.style.display="block";});
   copyBtn.addEventListener("click",async()=>{
-  const code=activeOnlineRoom&&activeOnlineRoom.code||codeInput().value;if(!code)return;
+  const code=codeInput().value||activeOnlineRoom&&activeOnlineRoom.code;if(!code)return;
   const inviteUrl=new URL(window.location.href);inviteUrl.searchParams.set("room",code);inviteUrl.hash="";
   const link=inviteUrl.toString();
   watchSharedInviteForHost(code);
@@ -4937,7 +4938,7 @@ window.addEventListener("load",()=>{
    (async()=>{
     try{
      await ensureAuth();
-     await joinRoom({fromLink:true});
+     await joinRoom({fromLink:true,roomCode});
     }catch(error){
      showMenuTab("menuHome");
      setInfo("Undangan tidak dapat dibuka. Periksa koneksi internet atau minta link baru.");
