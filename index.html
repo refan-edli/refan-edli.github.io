@@ -1037,9 +1037,13 @@ body{
 .theme-hub-board-swatch{display:grid;width:100%;height:100%;grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(2,1fr)}
 .theme-hub-board-swatch span:nth-child(1),.theme-hub-board-swatch span:nth-child(4){background:var(--swatch-light)}
 .theme-hub-board-swatch span:nth-child(2),.theme-hub-board-swatch span:nth-child(3){background:var(--swatch-dark)}
-#themeHubPiecesPanel .theme-gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-#themeHubPiecesPanel #pieceShapeGalleryGrid{display:flex;flex-wrap:nowrap;overflow-x:auto}
-#themeHubPiecesPanel #pieceThemeGalleryGrid{display:grid;grid-template-columns:1fr}
+#themeHubPiecesPanel .theme-hub-piece-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;padding:2px 5px 12px}
+.theme-hub-piece-choice{min-width:0;aspect-ratio:1/1;padding:5px 2px;border:1px solid rgba(255,255,255,.1);border-radius:7px;background:#111116;color:#f4f0e9;display:grid;place-items:center;box-shadow:0 2px 5px rgba(0,0,0,.24)}
+.theme-hub-piece-choice.selected{border:2px solid #a5ed18;box-shadow:0 0 0 1px rgba(165,237,24,.22),0 0 10px rgba(165,237,24,.22)}
+.theme-hub-horse{font-family:"Noto Sans Symbols 2","DejaVu Sans",serif;font-size:clamp(27px,8vw,39px);line-height:1;color:#f2f0eb;text-shadow:0 1px 1px #777,0 3px 3px rgba(0,0,0,.65)}
+.theme-hub-preview-square .theme-hub-piece{font-size:clamp(13px,3.7vw,22px);line-height:1}
+#themeHubPiecesPanel h3{margin:10px 0 12px;text-align:center;font-size:13px;color:#ddd6d9;font-weight:700}
+@media(max-width:370px){#themeHubPiecesPanel .theme-hub-piece-grid{gap:6px;padding-left:2px;padding-right:2px}}
 @media(max-width:370px){.theme-hub-board-grid{gap:7px;padding-left:5px;padding-right:5px}}
 </style>
 </head>
@@ -1300,8 +1304,8 @@ body{
      <h3 id="themeHubBoardTitle">Klasik</h3><div id="themeHubBoardGrid" class="theme-hub-board-grid" aria-label="Pilihan tema papan"></div>
     </section>
     <section id="themeHubPiecesPanel" class="theme-hub-panel" hidden>
-     <div id="themeHubShapeMount"></div>
-     <div id="themeHubPieceThemeMount"></div>
+     <h3>Pilih Bentuk Bidak</h3>
+     <div id="themeHubPieceChoiceGrid" class="theme-hub-piece-grid" aria-label="Pilihan 10 bentuk bidak"></div>
     </section>
    </section>
    <section id="menuBoardThemes" class="menu-page theme-gallery-page"><div class="theme-gallery-header"><button class="theme-gallery-back" type="button" aria-label="Kembali ke Pengaturan">‹</button><div><strong>100 Tema Papan</strong><small>Pilih warna papan yang kamu suka</small></div></div><input id="boardThemeSearch" class="theme-gallery-search" type="search" placeholder="Cari tema papan..." aria-label="Cari tema papan"><div class="theme-gallery-search-meta"><small id="boardThemeResultCount" role="status" aria-live="polite">Memuat tema…</small><button id="boardThemeClearSearch" type="button">Hapus pencarian</button></div><div class="menu-gallery-tools"><select id="boardThemeSort" aria-label="Urutan tema"><option value="default">Urutan awal</option><option value="az">Nama A–Z</option><option value="za">Nama Z–A</option></select><button id="boardThemeRandom" type="button">Acak tema</button></div><div id="boardThemeGalleryGrid" class="theme-gallery-grid" aria-label="Daftar 100 tema papan"></div></section>
@@ -1490,7 +1494,7 @@ const SAVE_KEY = "aiChessCompanionSavedGameV1";
 const THEME_KEY = "aiChessCompanionBoardThemeV1";
 const PIECE_THEME_KEY = "aiChessCompanionPieceThemeV1";
 const PIECE_SHAPE_KEY = "aiChessCompanionPieceShapeV1";
-const pieceShapeCatalog=[{id:"classic",name:"Klasik · Asli"},{id:"chesscom",name:"Chess.com"},{id:"3d",name:"3D"},{id:"royal",name:"Royal"},{id:"modern",name:"Modern"},{id:"classic-serif",name:"Classic Serif"},{id:"bold",name:"Bold"},{id:"soft",name:"Soft"},{id:"compact",name:"Compact"},{id:"elegant",name:"Elegant"}];
+const pieceShapeCatalog=[{id:"classic",name:"Klasik · Asli"},{id:"chesscom",name:"Prime"},{id:"3d",name:"3D"},{id:"royal",name:"Royal"},{id:"modern",name:"Modern"},{id:"classic-serif",name:"Classic Serif"},{id:"bold",name:"Bold"},{id:"soft",name:"Soft"},{id:"compact",name:"Compact"},{id:"elegant",name:"Elegant"}];
 let pieceShape="classic";
 const PUZZLE_STATS_KEY = "aiChessCompanionPuzzleStatsV1";
 const SOUND_KEY = "aiChessCompanionSoundEnabledV1";
@@ -5629,10 +5633,36 @@ body{
  const glyph={K:"♔",Q:"♕",R:"♖",B:"♗",N:"♘",P:"♙",k:"♚",q:"♛",r:"♜",b:"♝",n:"♞",p:"♟"};
  rows.forEach((row,r)=>[...row].forEach((piece,c)=>{
   const cell=document.createElement("div");cell.className="theme-hub-preview-square "+(((r+c)%2)?"dark":"light");
-  if(piece!=="."){cell.textContent=glyph[piece];cell.classList.add(piece===piece.toUpperCase()?"white-piece":"black-piece");}
+  if(piece!=="."){
+   cell.classList.add(piece===piece.toUpperCase()?"white-piece":"black-piece");
+   const symbol=document.createElement("span");symbol.className="theme-hub-piece theme-piece-symbol "+(piece===piece.toUpperCase()?"white":"black");symbol.textContent=glyph[piece];cell.appendChild(symbol);
+  }
   board.appendChild(cell);
  }));
  board.dataset.ready="true";
+ const shapeIds=["classic","chesscom","3d","royal","modern","classic-serif","bold","soft","compact","elegant"];
+ const choiceGrid=$("themeHubPieceChoiceGrid");
+ function syncPiecePreviewShape(shape){
+  board.querySelectorAll(".theme-hub-piece").forEach(piece=>{
+   piece.classList.remove(...shapeIds.map(id=>"shape-"+id));
+   piece.classList.add("shape-"+shape);
+  });
+  choiceGrid?.querySelectorAll("button").forEach(button=>{
+   const active=button.dataset.shapeId===shape;
+   button.classList.toggle("selected",active);button.setAttribute("aria-pressed",String(active));
+  });
+ }
+ function drawPieceChoices(){
+  if(!choiceGrid||choiceGrid.dataset.built==="true")return;
+  const selected=(localStorage.getItem("aiChessCompanionPieceShapeV1")||"classic");
+  pieceShapeCatalog.forEach(item=>{
+   const button=document.createElement("button");button.type="button";button.className="theme-hub-piece-choice";button.dataset.shapeId=item.id;button.setAttribute("aria-label",item.name);button.setAttribute("aria-pressed","false");
+   const horse=document.createElement("span");horse.className="theme-hub-horse theme-piece-symbol shape-"+item.id;horse.textContent="♘";button.appendChild(horse);
+   button.addEventListener("click",()=>{applyPieceShape(item.id);syncPiecePreviewShape(item.id);});
+   choiceGrid.appendChild(button);
+  });
+  choiceGrid.dataset.built="true";syncPiecePreviewShape(shapeIds.includes(selected)?selected:"classic");
+ }
  const drawBoardOptions=()=>{
   boardThemeCatalog.forEach(item=>{
    const button=document.createElement("button");button.type="button";button.className="theme-hub-board-choice";button.dataset.themeId=item.id;button.setAttribute("aria-label",item.name);
@@ -5657,7 +5687,7 @@ body{
   boardTab.setAttribute("aria-selected",String(isBoard));piecesTab.setAttribute("aria-selected",String(!isBoard));
   boardPanel.hidden=!isBoard;piecesPanel.hidden=isBoard;
  }
- boardTab.addEventListener("click",()=>chooseTab("board"));piecesTab.addEventListener("click",()=>chooseTab("pieces"));
+ boardTab.addEventListener("click",()=>chooseTab("board"));piecesTab.addEventListener("click",()=>{chooseTab("pieces");drawPieceChoices();});
  drawBoardOptions();syncPreview();
  $("themeSettingsBack").addEventListener("click",()=>showMenuTab("menuSettings"));
 })();
