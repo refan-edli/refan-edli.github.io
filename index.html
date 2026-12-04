@@ -4543,7 +4543,17 @@ window.addEventListener("load",()=>{
     if(activeOnlineRoom)activeOnlineRoom.data=data;
     if(data.clock)applyOnlineClock(data.clock);
     if(data.fen&&game.fen()!==data.fen){
-     loadOnlineGamePosition(data);selectedSquare=null;legalMoves=[];renderBoard();updateHistory();updateGameStatus();
+     // Ambil data bidak sebelum posisi diganti agar langkah lawan ikut dianimasikan.
+     const remoteMove=Array.isArray(data.moves)&&data.moves.length?data.moves[data.moves.length-1]:null;
+     const movingPiece=remoteMove?game.get(remoteMove.from):null;
+     const moveVisual=remoteMove&&movingPiece?{
+      from:remoteMove.from,to:remoteMove.to,color:movingPiece.color,
+      piece:movingPiece.type,promotion:remoteMove.promotion||null
+     }:null;
+     loadOnlineGamePosition(data);selectedSquare=null;legalMoves=[];
+     renderBoard();updateHistory();
+     if(moveVisual)animatePieceToSquare(moveVisual.from,moveVisual.to,moveVisual);
+     updateGameStatus();
     }
     if(data.result&&data.result.reason){
      const winner=data.result.winner==="w"?"Putih":"Hitam";
@@ -4581,7 +4591,17 @@ window.addEventListener("load",()=>{
      showGameResult("TIME OUT",winner.toUpperCase()+" WINS");
     }
     if(data.fen&&game.fen()!==data.fen){
-     loadOnlineGamePosition(data);selectedSquare=null;legalMoves=[];renderBoard();updateHistory();updateGameStatus();
+     // Ambil data bidak sebelum posisi diganti agar langkah lawan ikut dianimasikan.
+     const remoteMove=Array.isArray(data.moves)&&data.moves.length?data.moves[data.moves.length-1]:null;
+     const movingPiece=remoteMove?game.get(remoteMove.from):null;
+     const moveVisual=remoteMove&&movingPiece?{
+      from:remoteMove.from,to:remoteMove.to,color:movingPiece.color,
+      piece:movingPiece.type,promotion:remoteMove.promotion||null
+     }:null;
+     loadOnlineGamePosition(data);selectedSquare=null;legalMoves=[];
+     renderBoard();updateHistory();
+     if(moveVisual)animatePieceToSquare(moveVisual.from,moveVisual.to,moveVisual);
+     updateGameStatus();
     }
     if(data.clock&&data.clock.loser){
      const clockWinner=data.clock.winner==="w"?"WHITE WINS":"BLACK WINS";
