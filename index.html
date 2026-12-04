@@ -4459,6 +4459,9 @@ window.addEventListener("load",()=>{
    if(roomBefore.hostUid!==auth.currentUser.uid)throw new Error("Akun ini bukan pembuat room.");
    if(roomBefore.status!=="waiting_ready")throw new Error("Status room belum siap: "+String(roomBefore.status||"kosong")+".");
    if(roomBefore.guestReady!==true)throw new Error("Firebase belum menerima status Siap dari pemain kedua. Minta pemain kedua tekan Siap lagi.");
+   // Kunci sesi pengundang lebih dahulu agar listener realtime dan tombol Mulai
+   // tidak saling berebut klaim sesi ketika status room berubah menjadi playing.
+   if(!multiplayerLockHeld)await claimMultiplayerLock(auth.currentUser);
    const hostColor=Math.random()<0.5?"w":"b",guestColor=hostColor==="w"?"b":"w";
    const tx=await currentRoomRef.transaction(room=>{
     const current=room===null?roomBefore:room;
@@ -4477,70 +4480,6 @@ window.addEventListener("load",()=>{
   activeOnlineRoom={code:roomCode,data:null};onlineColor=color;onlineGameStarted=false;
   currentRoomRef=db.ref("rooms/"+roomCode);
   if(roomMatchSyncTimer){clearInterval(roomMatchSyncTimer);roomMatchSyncTimer=null;}
-  // Cadangan sinkronisasi hanya untuk perangkat pengundang. Terapkan snapshot
-  // hanya saat data berubah agar jam dan animasi tidak di-reset berulang kali.
-  if(color==="w"){
-   const syncRef=currentRoomRef;
-   let lastClockSignature="";
-   roomMatchSyncTimer=setInterval(async()=>{
-    if(currentRoomRef!==syncRef||!activeOnlineRoom||activeOnlineRoom.code!==roomCode){
-     clearInterval(roomMatchSyncTimer);roomMatchSyncTimer=null;return;
-    }
-    try{
-     const snapshot=await syncRef.once("value");
-     if(currentRoomRef!==syncRef||!activeOnlineRoom||activeOnlineRoom.code!==roomCode||!snapshot.exists())return;
-     const latest=snapshot.val();
-     if(latest.status!=="playing"&&latest.status!=="finished")return;
-     const user=auth&&auth.currentUser;
-     const resolvedColor=latest.hostUid===user?.uid?(latest.colors?.host||"w"):latest.guestUid===user?.uid?(latest.colors?.guest||"b"):null;
-     if(!resolvedColor)return;
-     if(!onlineGameStarted){
-      if(!multiplayerLockHeld)await claimMultiplayerLock(user);
-      if(!onlineGameStarted)startOnlineGame(roomCode,resolvedColor,latest);
-     }
-     if(activeOnlineRoom)activeOnlineRoom.data=latest;
-     const clockSignature=JSON.stringify(latest.clock||null);
-     if(clockSignature!==lastClockSignature){
-      lastClockSignature=clockSignature;
-      if(latest.clock)applyOnlineClock(latest.clock);
-     }
-     if(latest.fen&&game.fen()!==latest.fen){
-      const remoteMove=Array.isArray(latest.moves)&&latest.moves.length?latest.moves[latest.moves.length-1]:null;
-      const movingPiece=remoteMove?game.get(remoteMove.from):null;
-      const moveVisual=remoteMove&&movingPiece?{from:remoteMove.from,to:remoteMove.to,color:movingPiece.color,piece:movingPiece.type,promotion:remoteMove.promotion||null}:null;
-      loadOnlineGamePosition(latest);selectedSquare=null;legalMoves=[];
-      renderBoard();updateHistory();
-      if(moveVisual)animatePieceToSquare(moveVisual.from,moveVisual.to,moveVisual);
-      updateGameStatus();
-     }
-    }catch(error){
-     setInfo("Sinkronisasi Multiplayer terganggu: "+(error.message||"periksa koneksi internet."));
-    }
-   },1200);
-  }
-  // Cadangan sinkronisasi khusus pengundang: baca status Siap langsung dari room
-  // berkala selama menunggu, sehingga tombol Mulai tidak bergantung pada listener realtime saja.
-  if(roomReadyPollTimer){clearInterval(roomReadyPollTimer);roomReadyPollTimer=null;}
-  if(color==="w"){
-   const polledRoomRef=currentRoomRef;
-   roomReadyPollTimer=setInterval(async()=>{
-    if(currentRoomRef!==polledRoomRef||!activeOnlineRoom||activeOnlineRoom.code!==roomCode||onlineGameStarted){
-     clearInterval(roomReadyPollTimer);roomReadyPollTimer=null;return;
-    }
-    try{
-     const fresh=await polledRoomRef.once("value");
-     if(currentRoomRef!==polledRoomRef||!activeOnlineRoom||activeOnlineRoom.code!==roomCode||!fresh.exists())return;
-     const latest=fresh.val();
-     if(latest.status==="waiting_ready"&&latest.guestReady===true&&activeOnlineRoom.data?.guestReady!==true){
-      activeOnlineRoom.data=latest;
-      await renderOnlineLobby("w",latest);
-      setInfo("Kedua pemain siap. Pembuat room dapat menekan Mulai.");
-     }
-    }catch(error){
-     setInfo("Gagal memeriksa status siap lawan: "+(error.message||"periksa koneksi dan izin Firebase."));
-    }
-   },1500);
-  }
   // Saat Safari/Chrome kembali aktif setelah koneksi terputus atau aplikasi ditangguhkan,
   // baca ulang room agar status Siap terbaru langsung diterapkan pada semua perangkat.
   if(roomSyncConnectionRef)roomSyncConnectionRef.off();
