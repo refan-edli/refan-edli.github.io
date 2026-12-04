@@ -4470,8 +4470,13 @@ window.addEventListener("load",()=>{
    },undefined,false);
    if(!tx.committed)throw new Error("Data room berubah saat Mulai ditekan. Coba tekan Mulai sekali lagi.");
    const startedRoom=tx.snapshot.val();
-   if(startedRoom&&startedRoom.status==="playing"&&!onlineGameStarted){
-    startOnlineGame(activeOnlineRoom.code,startedRoom.colors?.host||"w",startedRoom);
+   if(startedRoom&&startedRoom.status==="playing"){
+    const appEl=document.querySelector(".app");
+    // Pastikan halaman pengundang langsung masuk ke papan meski listener realtime
+    // sempat mengubah flag onlineGameStarted sebelum tampilan lobby berpindah.
+    if(!onlineGameStarted||!appEl.classList.contains("active")){
+     startOnlineGame(activeOnlineRoom.code,startedRoom.colors?.host||"w",startedRoom);
+    }
    }
    setInfo("Pertandingan dimulai. Menghubungkan kedua pemain ke papan catur…");
   }catch(e){setInfo("Pertandingan belum bisa dimulai: "+e.message);}
@@ -4559,8 +4564,10 @@ window.addEventListener("load",()=>{
     const resolvedColor=data.hostUid===auth.currentUser?.uid?(data.colors?.host||color):data.guestUid===auth.currentUser?.uid?(data.colors?.guest||color):color;
     onlineColor=resolvedColor;
     if(!onlineGameStarted){
-     if(!multiplayerLockHeld)await claimMultiplayerLock(auth.currentUser);
-     if(!onlineGameStarted)startOnlineGame(roomCode,resolvedColor,data);
+     // Host sudah mengunci sesi sebelum menulis status playing, dan penerima
+     // mengunci sesi saat bergabung. Jangan menunggu klaim lock kedua di sini:
+     // itu dapat menahan pengundang di ruang tunggu walau lawan sudah masuk.
+     startOnlineGame(roomCode,resolvedColor,data);
     }
     if(activeOnlineRoom)activeOnlineRoom.data=data;
     if(data.clock)applyOnlineClock(data.clock);
