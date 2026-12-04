@@ -4130,10 +4130,13 @@ window.addEventListener("load",()=>{
  function setupAccountPresence(user){
   const connected=db.ref(".info/connected");
   const ownRef=db.ref("onlinePresence/"+user.uid+"/"+presenceSessionKey);
+  let heartbeat=null;
   connected.on("value",snap=>{
-   if(snap.val()!==true)return;
+   if(snap.val()!==true){if(heartbeat){clearInterval(heartbeat);heartbeat=null;}return;}
    ownRef.onDisconnect().remove();
-   ownRef.set({connectedAt:firebase.database.ServerValue.TIMESTAMP}).catch(error=>console.warn("Presence:",error));
+   ownRef.set({connectedAt:firebase.database.ServerValue.TIMESTAMP}).then(()=>{
+    if(!heartbeat)heartbeat=setInterval(()=>ownRef.update({connectedAt:firebase.database.ServerValue.TIMESTAMP}).catch(error=>console.warn("Presence heartbeat:",error)),15000);
+   }).catch(error=>console.warn("Presence:",error));
   });
  }
  auth.onAuthStateChanged(user=>{if(user){watchFriendInvites(user);setupAccountPresence(user);refreshInviteFriendList();}else if(incomingInvitesRef){incomingInvitesRef.off();incomingInvitesRef=null;}});
@@ -4606,7 +4609,7 @@ window.addEventListener("load",()=>{
   unique.forEach(friend=>{
    if(friendPresenceRefs[friend.uid])return;
    const ref=db.ref("onlinePresence/"+friend.uid);friendPresenceRefs[friend.uid]=ref;
-   ref.on("value",snap=>{friendOnlineState[friend.uid]=!!(snap.exists()&&Object.keys(snap.val()||{}).length);renderInviteFriendList(unique);syncLobbyInviteButtonState();});
+   ref.on("value",snap=>{const sessions=Object.values(snap.val()||{});friendOnlineState[friend.uid]=sessions.some(session=>{const stamp=Number(session&&session.connectedAt);return Number.isFinite(stamp)&&stamp>0&&Date.now()-stamp<45000;});renderInviteFriendList(unique);syncLobbyInviteButtonState();});
   });
   renderInviteFriendList(unique);
  }
