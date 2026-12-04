@@ -4514,6 +4514,7 @@ window.addEventListener("load",()=>{
    if(codeCard)codeCard.hidden=false;if(codeText)codeText.textContent=code;
    codeInput().value=code;
    if(options.forInvite){copyBtn.style.display="block";return code;}
+   copyBtn.style.display="block";
    showMenuTab("menuOnlineRoom");
    watchRoom(code,"w");
    return code;
