@@ -4452,12 +4452,19 @@ window.addEventListener("load",()=>{
  async function hostStartMatch(){
   if(!activeOnlineRoom||!isOnlineRoomHost()||!currentRoomRef)return;
   try{
+   // Baca data server lebih dulu agar transaksi tidak batal karena snapshot lokal awal null.
+   const roomBefore=(await currentRoomRef.once("value")).val();
+   if(!roomBefore)throw new Error("Room tidak ditemukan. Buat room baru.");
+   if(roomBefore.hostUid!==auth.currentUser.uid)throw new Error("Akun ini bukan pembuat room.");
+   if(roomBefore.status!=="waiting_ready")throw new Error("Status room belum siap: "+String(roomBefore.status||"kosong")+".");
+   if(roomBefore.guestReady!==true)throw new Error("Firebase belum menerima status Siap dari pemain kedua. Minta pemain kedua tekan Siap lagi.");
    const hostColor=Math.random()<0.5?"w":"b",guestColor=hostColor==="w"?"b":"w";
    const tx=await currentRoomRef.transaction(room=>{
-    if(!room||room.hostUid!==auth.currentUser.uid||room.status!=="waiting_ready"||room.guestReady!==true)return;
-    return {...room,status:"playing",colors:{host:hostColor,guest:guestColor},startedAt:Date.now(),updatedAt:Date.now()};
-   });
-   if(!tx.committed)throw new Error("Tunggu sampai pemain kedua menekan Siap.");
+    const current=room===null?roomBefore:room;
+    if(!current||current.hostUid!==auth.currentUser.uid||current.status!=="waiting_ready"||current.guestReady!==true)return;
+    return {...current,status:"playing",colors:{host:hostColor,guest:guestColor},startedAt:Date.now(),updatedAt:Date.now()};
+   },undefined,false);
+   if(!tx.committed)throw new Error("Data room berubah saat Mulai ditekan. Coba tekan Mulai sekali lagi.");
    const startedRoom=tx.snapshot.val();
    if(startedRoom&&startedRoom.status==="playing"&&!onlineGameStarted){
     startOnlineGame(activeOnlineRoom.code,startedRoom.colors?.host||"w",startedRoom);
