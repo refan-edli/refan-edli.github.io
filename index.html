@@ -4102,6 +4102,7 @@ window.addEventListener("load",()=>{
  const codeInput=()=>document.getElementById("onlineRoomCode");
  const copyBtn=document.getElementById("onlineCopyCode");
  let auth=null,db=null,currentRoomRef=null,roomSyncConnectionRef=null,roomReadyPollTimer=null,roomMatchSyncTimer=null,activeOnlineRoom=null,onlineColor=null,onlineGameStarted=false;
+ let onlineServerTimeOffset=0,onlineServerTimeOffsetListening=false;
  const multiplayerSessionId="mp_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(2);
  let multiplayerLockRef=null,multiplayerLockHeld=false,multiplayerHeartbeat=null,sharedInviteRoomRef=null;
  const lockMessage="Maaf, akun Anda sedang bermain Multiplayer di perangkat lain. Silakan coba lagi setelah pertandingan selesai.";
@@ -4193,7 +4194,7 @@ window.addEventListener("load",()=>{
   clockFlagged=!!data.loser;
   if(data.running&&!clockFlagged){
    clockPaused=false;
-   clockLastTick=Number(data.startedAt)||Date.now();
+   clockLastTick=(Number(data.startedAt)||Date.now())-onlineServerTimeOffset;
    if(!clockInterval)clockInterval=setInterval(tickClock,200);
   }else{
    stopClock();
@@ -4211,6 +4212,18 @@ window.addEventListener("load",()=>{
   if(!window.firebase){setInfo("Layanan Firebase belum termuat. Periksa koneksi internet lalu muat ulang aplikasi.");return false;}
   if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);
   auth=firebase.auth();db=firebase.database();
+  // Gunakan offset waktu server Firebase agar kedua perangkat memulai hitung mundur
+  // dari timestamp yang sama, bukan bergantung pada jam lokal masing-masing.
+  if(!onlineServerTimeOffsetListening){
+   onlineServerTimeOffsetListening=true;
+   db.ref(".info/serverTimeOffset").on("value",snapshot=>{
+    onlineServerTimeOffset=Number(snapshot.val())||0;
+    if(activeOnlineRoom&&activeOnlineRoom.data&&activeOnlineRoom.data.clock&&activeOnlineRoom.data.clock.running){
+     const startedAt=Number(activeOnlineRoom.data.clock.startedAt)||0;
+     if(startedAt)clockLastTick=startedAt-onlineServerTimeOffset;
+    }
+   });
+  }
   return true;
  }
  async function ensureAuth(){
