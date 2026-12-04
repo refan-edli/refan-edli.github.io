@@ -4636,8 +4636,10 @@ window.addEventListener("load",()=>{
   const watchedClockRef=currentRoomRef.child("clock");
   watchedClockRef.on("value",clockSnapshot=>{
    if(!activeOnlineRoom||activeOnlineRoom.code!==roomCode||!currentRoomRef)return;
-   const roomState=activeOnlineRoom.data;
-   if(!roomState||!(roomState.status==="playing"||roomState.status==="finished"))return;
+   // Sinkronkan jam setelah perangkat benar-benar masuk ke papan.
+   // activeOnlineRoom.data dapat tertinggal sesaat dari event clock Firebase
+   // ketika pemain Hitam menekan Mulai; status papan menjadi penanda yang stabil.
+   if(!onlineGameStarted)return;
    const clockData=clockSnapshot.val();
    if(clockData)applyOnlineClock(clockData);
   },error=>setInfo("Sinkronisasi jam gagal: "+(error.message||"periksa koneksi internet.")));
