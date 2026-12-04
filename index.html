@@ -2246,8 +2246,10 @@ document.addEventListener("pointerdown",event=>{
 
  unlockAudio();
  const floating=document.createElement("span");
- floating.className="piece "+(piece.color==="w"?"white":"black")+" drag-piece";
+ const sourcePiece=square.querySelector(".piece");
+ floating.className=(sourcePiece?sourcePiece.className:"piece "+(piece.color==="w"?"white":"black")+" shape-"+pieceShape)+" drag-piece";
  floating.textContent=symbols[piece.color==="w"?piece.type.toUpperCase():piece.type];
+ copyPieceVisual(sourcePiece,floating);
  floating.style.left=event.clientX+"px";
  floating.style.top=event.clientY+"px";
  document.body.appendChild(floating);
@@ -2316,6 +2318,14 @@ document.addEventListener("pointercancel",event=>{
  renderBoard();
 });
 
+function copyPieceVisual(source,target,includeSize=true){
+ if(!source||!target)return;
+ const style=getComputedStyle(source);
+ ["fontFamily","fontWeight","lineHeight","color","textShadow","filter","letterSpacing"].forEach(key=>{target.style[key]=style[key];});
+ ["-webkit-text-fill-color","-webkit-text-stroke-color","-webkit-text-stroke-width"].forEach(key=>target.style.setProperty(key,style.getPropertyValue(key)));
+ if(includeSize)target.style.fontSize=style.fontSize;
+}
+
 function animatePieceToSquare(from,to,moveResult){
  const fromSquare=boardEl.querySelector('[data-square="'+from+'"]');
  const toSquare=boardEl.querySelector('[data-square="'+to+'"]');
@@ -2330,8 +2340,9 @@ function animatePieceToSquare(from,to,moveResult){
  const color=moveResult.color==="w"?"white":"black";
  const pieceType=moveResult.promotion||moveResult.piece;
  const symbolKey=moveResult.color==="w"?pieceType.toUpperCase():pieceType;
- movingPiece.className="piece "+color;
+ movingPiece.className=destinationPiece.className;
  movingPiece.textContent=symbols[symbolKey]||symbols[moveResult.color==="w"?"Q":"q"];
+ copyPieceVisual(destinationPiece,movingPiece);
  movingPiece.style.position="fixed";
  movingPiece.style.left=(fromRect.left+fromRect.width/2)+"px";
  movingPiece.style.top=(fromRect.top+fromRect.height/2)+"px";
@@ -2479,8 +2490,10 @@ function updateGameExtras(){
   if(!pieces.length){const empty=document.createElement("span");empty.className="empty-capture";empty.textContent="—";element.appendChild(empty);return;}
   let previousType=null;
   pieces.forEach(type=>{
-   const piece=document.createElement("span");piece.className="captured-piece";piece.dataset.pieceType=type;
-   piece.textContent=symbols[capturedColor==="w"?type.toUpperCase():type];
+   const piece=document.createElement("span");piece.className="captured-piece shape-"+pieceShape;piece.dataset.pieceType=type;
+    piece.textContent=symbols[capturedColor==="w"?type.toUpperCase():type];
+    const appearanceSource=boardEl.querySelector(".piece."+(capturedColor==="w"?"white":"black"));
+    copyPieceVisual(appearanceSource,piece,false);
    piece.style.color=capturedColor==="w"?"#f5f5f5":"#171717";
    piece.style.textShadow=capturedColor==="w"?"0 1px 2px rgba(0,0,0,.8)":"0 0 1px #fff, 0 0 2px rgba(255,255,255,.65)";
    if(previousType!==null&&previousType!==type)piece.classList.add("capture-group-start");
