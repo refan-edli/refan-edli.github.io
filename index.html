@@ -4424,10 +4424,15 @@ window.addEventListener("load",()=>{
   // Tampilkan dan perbarui tombol ruang tunggu sebelum membaca profil.
   // Kegagalan/kelambatan membaca nama profil tidak boleh menyembunyikan tombol Siap/Mulai.
   const guestBtn=document.getElementById("onlineGuestReadyButton"),startBtn=document.getElementById("onlineHostStartButton");
-  guestBtn.hidden=color!=="b"||!data.guestUid||data.status==="playing";
+  // Tentukan tombol dari UID akun yang benar-benar membuka room, bukan parameter warna
+  // yang bisa tertukar saat halaman undangan dibuka ulang.
+  const currentUid=auth&&auth.currentUser?auth.currentUser.uid:"";
+  const viewingHost=!!currentUid&&data.hostUid===currentUid;
+  const viewingGuest=!!currentUid&&data.guestUid===currentUid;
+  guestBtn.hidden=!viewingGuest||!data.guestUid||data.status==="playing";
   guestBtn.disabled=!!data.guestReady;
   guestBtn.textContent=data.guestReady?"✓ Kamu Siap":"Siap";
-  startBtn.hidden=color!=="w"||!data.guestUid||data.status==="playing";
+  startBtn.hidden=!viewingHost||!data.guestUid||data.status==="playing";
   startBtn.disabled=!data.guestReady;
   startBtn.textContent=data.guestReady?"Mulai":"Menunggu lawan siap…";
   const mark=document.getElementById("onlineGuestReady");mark.textContent=data.guestReady?"✓":"…";mark.classList.toggle("is-waiting",!data.guestReady);
@@ -4446,9 +4451,16 @@ window.addEventListener("load",()=>{
   document.getElementById("onlineGuestCaption").textContent=data.guestUid?(data.guestReady?"Sudah siap":"Penerima undangan"):"Menunggu penerima undangan";
  }
  async function markGuestReady(){
-  if(!activeOnlineRoom||!auth.currentUser||activeOnlineRoom.data?.guestUid!==auth.currentUser.uid||!currentRoomRef)return;
-  try{const tx=await currentRoomRef.transaction(room=>{if(!room||room.guestUid!==auth.currentUser.uid||room.status!=="waiting_ready")return;return {...room,guestReady:true,guestReadyAt:Date.now(),updatedAt:Date.now()};});if(!tx.committed)throw new Error("Room sudah berubah atau tidak lagi menunggu kesiapan.");}
-  catch(e){setInfo("Status siap belum tersimpan: "+e.message);}
+  if(!activeOnlineRoom||!auth.currentUser||!currentRoomRef)return;
+  try{
+   const tx=await currentRoomRef.transaction(room=>{
+    if(!room||room.guestUid!==auth.currentUser.uid||room.status!=="waiting_ready")return;
+    return {...room,guestReady:true,guestReadyAt:Date.now(),updatedAt:Date.now()};
+   });
+   if(!tx.committed)throw new Error("Room berubah atau akun ini bukan penerima yang sedang menunggu Siap.");
+   if(activeOnlineRoom)activeOnlineRoom.data=tx.snapshot.val();
+   await renderOnlineLobby("b",tx.snapshot.val());
+  }catch(e){setInfo("Status siap belum tersimpan: "+e.message);}
  }
  async function hostStartMatch(){
   if(!activeOnlineRoom||!isOnlineRoomHost()||!currentRoomRef)return;
