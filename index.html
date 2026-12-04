@@ -4101,7 +4101,7 @@ window.addEventListener("load",()=>{
  const copyBtn=document.getElementById("onlineCopyCode");
  let auth=null,db=null,currentRoomRef=null,activeOnlineRoom=null,onlineColor=null,onlineGameStarted=false;
  const multiplayerSessionId="mp_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(2);
- let multiplayerLockRef=null,multiplayerLockHeld=false,multiplayerHeartbeat=null;
+ let multiplayerLockRef=null,multiplayerLockHeld=false,multiplayerHeartbeat=null,sharedInviteRoomRef=null;
  const lockMessage="Maaf, akun Anda sedang bermain Multiplayer di perangkat lain. Silakan coba lagi setelah pertandingan selesai.";
  async function readMultiplayerLock(user){
   const snap=await db.ref("users/"+user.uid+"/multiplayerLock").once("value");
@@ -4332,6 +4332,29 @@ window.addEventListener("load",()=>{
    setInfo(busy?lockMessage:"Terhubung. Kamu bisa membuat room atau bergabung dengan kode teman.");
   }).catch(error=>setInfo("Gagal terhubung: "+(error.message||"periksa koneksi dan pengaturan Firebase.")));
  }
+ function watchSharedInviteForHost(roomCode){
+  if(sharedInviteRoomRef){sharedInviteRoomRef.off();sharedInviteRoomRef=null;}
+  const user=auth&&auth.currentUser;if(!user||!db)return;
+  const ref=db.ref("rooms/"+roomCode);sharedInviteRoomRef=ref;
+  ref.on("value",snapshot=>{
+   const data=snapshot.val();
+   if(!data||data.hostUid!==auth.currentUser?.uid)return;
+   if(!data.guestUid||data.status!=="waiting_ready")return;
+   if(activeOnlineRoom&&activeOnlineRoom.code!==roomCode)return;
+   ref.off();if(sharedInviteRoomRef===ref)sharedInviteRoomRef=null;
+   document.getElementById("modeMenu").style.display="flex";
+   document.querySelector(".app").classList.remove("active");
+   document.getElementById("computerSetup").style.display="none";
+   showMenuTab("menuOnlineRoom");
+   if(activeOnlineRoom&&activeOnlineRoom.code===roomCode&&currentRoomRef){
+    document.getElementById("onlineRoomLobby").hidden=false;
+    setInfo("Teman membuka link undangan. Silakan tunggu di ruang tunggu.");
+   }else{
+    watchRoom(roomCode,"w");
+    setInfo("Teman membuka link undangan. Silakan tunggu di ruang tunggu.");
+   }
+  },error=>setInfo("Gagal memantau link undangan: "+(error.message||"periksa koneksi internet.")));
+ }
  function loadOnlineGamePosition(data){
   const moves=Array.isArray(data&&data.moves)?data.moves:[];
   if(moves.length){
@@ -4521,7 +4544,7 @@ window.addEventListener("load",()=>{
    const codeCard=document.getElementById("onlineCreatedRoomCode"),codeText=document.getElementById("onlineCreatedRoomCodeValue");
    if(codeCard)codeCard.hidden=false;if(codeText)codeText.textContent=code;
    codeInput().value=code;
-   if(options.forInvite){copyBtn.hidden=false;copyBtn.style.setProperty("display","block","important");copyBtn.textContent="Bagikan Link";return code;}
+   if(options.forInvite){copyBtn.hidden=false;copyBtn.style.setProperty("display","block","important");copyBtn.textContent="Bagikan Link";watchSharedInviteForHost(code);return code;}
    copyBtn.hidden=false;copyBtn.style.setProperty("display","block","important");copyBtn.textContent="Bagikan Link";
    showMenuTab("menuOnlineRoom");
    watchRoom(code,"w");
@@ -4872,6 +4895,7 @@ window.addEventListener("load",()=>{
   const code=activeOnlineRoom&&activeOnlineRoom.code||codeInput().value;if(!code)return;
   const inviteUrl=new URL(window.location.href);inviteUrl.searchParams.set("room",code);inviteUrl.hash="";
   const link=inviteUrl.toString();
+  watchSharedInviteForHost(code);
   try{if(navigator.share){await navigator.share({title:"Undangan Bermain AI Chess Companion",text:"Ayo bermain catur bersama saya!",url:link});}
    else if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(link);setInfo("Link undangan berhasil disalin. Bagikan kepada temanmu.");}
    else{setInfo("Link undangan: "+link);}
@@ -4879,16 +4903,27 @@ window.addEventListener("load",()=>{
  });;
  document.getElementById("backToMenu").addEventListener("click",()=>{if(activeOnlineRoom)detachRoom();});
  codeInput().addEventListener("input",()=>{const input=codeInput();input.value=input.value.toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,6);});
- // Link undangan langsung membuka dan mencoba masuk ke ruang tunggu.
+ // Link undangan: tunggu autentikasi siap, lalu gabung otomatis tanpa membuka halaman Join Room.
  try{
   const invitedRoom=new URLSearchParams(window.location.search).get("room");
   if(invitedRoom&&/^[A-Z0-9]{6}$/i.test(invitedRoom)){
    const roomCode=invitedRoom.toUpperCase();
    codeInput().value=roomCode;
-   showOnlineMenu();
+   document.getElementById("modeMenu").style.display="flex";
+   document.querySelector(".app").classList.remove("active");
+   document.getElementById("computerSetup").style.display="none";
+   showMenuTab("menuOnlineRoom");
+   document.getElementById("onlineRoomLobby").hidden=false;
    setInfo("Undangan ditemukan. Menghubungkan langsung ke ruang tunggu…");
-   // Jalankan proses gabung langsung; jangan menunggu tombol/menu Join Room.
-   joinRoom({fromLink:true});
+   (async()=>{
+    try{
+     await ensureAuth();
+     await joinRoom({fromLink:true});
+    }catch(error){
+     showMenuTab("menuHome");
+     setInfo("Undangan tidak dapat dibuka. Periksa koneksi internet atau minta link baru.");
+    }
+   })();
   }
  }catch(error){console.warn("Link undangan room tidak valid:",error);}
 })();
