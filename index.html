@@ -4427,14 +4427,29 @@ window.addEventListener("load",()=>{
  }
  function syncRemoteOnlinePosition(data){
   if(!onlineGameStarted||!data||!data.fen||game.fen()===data.fen)return;
-  const remoteMove=Array.isArray(data.moves)&&data.moves.length?data.moves[data.moves.length-1]:null;
-  const movingPiece=remoteMove?game.get(remoteMove.from):null;
+  const remoteMoves=Array.isArray(data.moves)?data.moves:[];
+  const remoteMove=remoteMoves.length?remoteMoves[remoteMoves.length-1]:null;
+  let movingPiece=null;
+  // Rekonstruksi posisi tepat sebelum langkah terakhir agar jenis dan warna
+  // bidak yang dianimasikan selalu benar, walau perangkat menerima sinkronisasi terlambat.
+  if(remoteMove){
+   const previousPosition=new Chess();
+   let validPreviousPosition=true;
+   for(let i=0;i<remoteMoves.length-1;i++){
+    const item=remoteMoves[i];
+    if(!previousPosition.move({from:item.from,to:item.to,promotion:item.promotion||"q"})){
+     validPreviousPosition=false;break;
+    }
+   }
+   if(validPreviousPosition)movingPiece=previousPosition.get(remoteMove.from);
+  }
   const moveVisual=remoteMove&&movingPiece?{
    from:remoteMove.from,to:remoteMove.to,color:movingPiece.color,
    piece:movingPiece.type,promotion:remoteMove.promotion||null
   }:null;
   loadOnlineGamePosition(data);selectedSquare=null;legalMoves=[];
   renderBoard();updateHistory();
+  // Pakai fungsi animasi yang sama persis dengan mode Analisis.
   if(moveVisual)animatePieceToSquare(moveVisual.from,moveVisual.to,moveVisual);
   updateGameStatus();
  }
