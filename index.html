@@ -4427,11 +4427,12 @@ window.addEventListener("load",()=>{
    if(!snapshot.exists()){setInfo("Room tidak ditemukan atau sudah tidak tersedia.");return;}
    const data=snapshot.val();if(activeOnlineRoom)activeOnlineRoom.data=data;
    if(data.status==="waiting"||data.status==="waiting_ready"){
-    if(color==="w"&&activeOnlineRoom?.code===roomCode&&data.hostUid===auth.currentUser?.uid&&data.guestUid&&data.status==="waiting_ready"&&!onlineGameStarted){
+    if(data.hostUid===auth.currentUser?.uid&&data.guestUid&&data.status==="waiting_ready"&&!onlineGameStarted){
      document.getElementById("modeMenu").style.display="flex";
      document.querySelector(".app").classList.remove("active");
      document.getElementById("computerSetup").style.display="none";
      showMenuTab("menuOnlineRoom");
+     document.getElementById("onlineRoomLobby").hidden=false;
      setInfo("Teman membuka link undangan. Silakan tunggu di ruang tunggu.");
     }
     if(!onlineGameStarted){if(color==="w"){copyBtn.hidden=false;copyBtn.style.setProperty("display","block","important");copyBtn.textContent="Bagikan Link";}await renderOnlineLobby(color,data);setInfo(data.status==="waiting"?"Room "+roomCode+" dibuat. Menunggu teman bergabung…":(data.guestReady?"Kedua pemain siap. Pembuat room dapat menekan Mulai.":"Teman sudah bergabung. Menunggu penerima menekan Siap…"));if(data.status==="waiting")startRoomJoinCountdown(roomCode);else clearRoomJoinCountdown();}
@@ -4884,13 +4885,10 @@ window.addEventListener("load",()=>{
   if(invitedRoom&&/^[A-Z0-9]{6}$/i.test(invitedRoom)){
    const roomCode=invitedRoom.toUpperCase();
    codeInput().value=roomCode;
-   document.getElementById("openOnlineMenu").click();
-   setInfo("Undangan ditemukan. Menghubungkan ke ruang tunggu…");
-   // Tunggu halaman Multiplayer selesai dibuka, lalu jalankan proses gabung yang sama
-   // dengan tombol Join Room agar validasi room dan status pemain tetap diterapkan.
-   setTimeout(()=>{
-    if(codeInput().value===roomCode)joinRoom({fromLink:true});
-   },350);
+   showOnlineMenu();
+   setInfo("Undangan ditemukan. Menghubungkan langsung ke ruang tunggu…");
+   // Jalankan proses gabung langsung; jangan menunggu tombol/menu Join Room.
+   joinRoom({fromLink:true});
   }
  }catch(error){console.warn("Link undangan room tidak valid:",error);}
 })();
