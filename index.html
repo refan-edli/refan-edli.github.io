@@ -4144,7 +4144,13 @@ window.addEventListener("load",()=>{
  window.onlineStartClock=()=>{
   if(!activeOnlineRoom||onlineColor!=="b"||!currentRoomRef||!clockPaused||clockFlagged)return;
   const minutes=Number(clockPreset.value)||10,initialMs=minutes*60000;
+  const startedAt=Date.now();
   currentRoomRef.update({clock:{enabled:true,initialMs,remaining:{w:initialMs,b:initialMs},active:"w",running:true,startedAt:firebase.database.ServerValue.TIMESTAMP,updatedAt:firebase.database.ServerValue.TIMESTAMP,loser:null}})
+   .then(()=>{
+    // Mulai langsung pada perangkat Hitam setelah Firebase menerima perintah;
+    // perangkat Putih memulai dari event clock room yang sama.
+    applyOnlineClock({enabled:true,initialMs,remaining:{w:initialMs,b:initialMs},active:"w",running:true,startedAt,loser:null});
+   })
    .catch(error=>{statusEl.textContent="Jam belum dapat dimulai: "+error.message;});
  };
  window.onlineSetClockPreset=value=>{
@@ -4770,8 +4776,9 @@ window.addEventListener("load",()=>{
   }
  }
  window.onlinePublishMove=function(move){
-  if(!activeOnlineRoom||!currentRoomRef||!activeOnlineRoom.data||activeOnlineRoom.data.status!=="playing")return;
-  if(game.turn()!== (onlineColor==="w"?"b":"w"))return;
+  // Gunakan warna langkah yang benar-benar dimainkan, bukan status room lokal
+  // yang bisa tertinggal sesaat saat event Firebase sedang disinkronkan.
+  if(!activeOnlineRoom||!onlineGameStarted||!currentRoomRef||!move||move.color!==onlineColor)return;
   const finished=game.game_over();
   const clockUpdate=clockEnabled?{clock:{enabled:true,initialMs:clockInitialMs,remaining:{w:clockRemaining.w,b:clockRemaining.b},active:game.turn(),running:!finished&&!clockPaused,startedAt:firebase.database.ServerValue.TIMESTAMP,updatedAt:firebase.database.ServerValue.TIMESTAMP,loser:null}}:{};
   currentRoomRef.update({fen:game.fen(),moves:game.history({verbose:true}).map(item=>({from:item.from,to:item.to,promotion:item.promotion||"q"})),turn:game.turn(),lastMove:move.san||"",status:finished?"finished":"playing",...clockUpdate,updatedAt:Date.now()})
