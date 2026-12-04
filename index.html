@@ -4099,7 +4099,7 @@ window.addEventListener("load",()=>{
  const info=()=>document.getElementById("menuOnlineJoin")?.classList.contains("active")?document.getElementById("onlineRoomInfoJoin"):document.getElementById("menuOnlineCreate")?.classList.contains("active")?document.getElementById("onlineRoomInfoCreate"):document.getElementById("onlineRoomInfo");
  const codeInput=()=>document.getElementById("onlineRoomCode");
  const copyBtn=document.getElementById("onlineCopyCode");
- let auth=null,db=null,currentRoomRef=null,roomSyncConnectionRef=null,roomReadyPollTimer=null,activeOnlineRoom=null,onlineColor=null,onlineGameStarted=false;
+ let auth=null,db=null,currentRoomRef=null,roomSyncConnectionRef=null,roomReadyPollTimer=null,roomMatchSyncTimer=null,activeOnlineRoom=null,onlineColor=null,onlineGameStarted=false;
  const multiplayerSessionId="mp_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(2);
  let multiplayerLockRef=null,multiplayerLockHeld=false,multiplayerHeartbeat=null,sharedInviteRoomRef=null;
  const lockMessage="Maaf, akun Anda sedang bermain Multiplayer di perangkat lain. Silakan coba lagi setelah pertandingan selesai.";
@@ -4322,6 +4322,7 @@ window.addEventListener("load",()=>{
  async function detachRoom(){
   clearDisconnectCountdown();
   if(roomReadyPollTimer){clearInterval(roomReadyPollTimer);roomReadyPollTimer=null;}
+  if(roomMatchSyncTimer){clearInterval(roomMatchSyncTimer);roomMatchSyncTimer=null;}
   if(currentRoomRef){currentRoomRef.off();currentRoomRef=null;}
   if(roomSyncConnectionRef){roomSyncConnectionRef.off();roomSyncConnectionRef=null;}
   if(presenceConnectionRef){presenceConnectionRef.off();presenceConnectionRef=null;}
@@ -4475,6 +4476,48 @@ window.addEventListener("load",()=>{
  function watchRoom(roomCode,color){
   activeOnlineRoom={code:roomCode,data:null};onlineColor=color;onlineGameStarted=false;
   currentRoomRef=db.ref("rooms/"+roomCode);
+  if(roomMatchSyncTimer){clearInterval(roomMatchSyncTimer);roomMatchSyncTimer=null;}
+  // Cadangan sinkronisasi hanya untuk perangkat pengundang. Terapkan snapshot
+  // hanya saat data berubah agar jam dan animasi tidak di-reset berulang kali.
+  if(color==="w"){
+   const syncRef=currentRoomRef;
+   let lastClockSignature="";
+   roomMatchSyncTimer=setInterval(async()=>{
+    if(currentRoomRef!==syncRef||!activeOnlineRoom||activeOnlineRoom.code!==roomCode){
+     clearInterval(roomMatchSyncTimer);roomMatchSyncTimer=null;return;
+    }
+    try{
+     const snapshot=await syncRef.once("value");
+     if(currentRoomRef!==syncRef||!activeOnlineRoom||activeOnlineRoom.code!==roomCode||!snapshot.exists())return;
+     const latest=snapshot.val();
+     if(latest.status!=="playing"&&latest.status!=="finished")return;
+     const user=auth&&auth.currentUser;
+     const resolvedColor=latest.hostUid===user?.uid?(latest.colors?.host||"w"):latest.guestUid===user?.uid?(latest.colors?.guest||"b"):null;
+     if(!resolvedColor)return;
+     if(!onlineGameStarted){
+      if(!multiplayerLockHeld)await claimMultiplayerLock(user);
+      if(!onlineGameStarted)startOnlineGame(roomCode,resolvedColor,latest);
+     }
+     if(activeOnlineRoom)activeOnlineRoom.data=latest;
+     const clockSignature=JSON.stringify(latest.clock||null);
+     if(clockSignature!==lastClockSignature){
+      lastClockSignature=clockSignature;
+      if(latest.clock)applyOnlineClock(latest.clock);
+     }
+     if(latest.fen&&game.fen()!==latest.fen){
+      const remoteMove=Array.isArray(latest.moves)&&latest.moves.length?latest.moves[latest.moves.length-1]:null;
+      const movingPiece=remoteMove?game.get(remoteMove.from):null;
+      const moveVisual=remoteMove&&movingPiece?{from:remoteMove.from,to:remoteMove.to,color:movingPiece.color,piece:movingPiece.type,promotion:remoteMove.promotion||null}:null;
+      loadOnlineGamePosition(latest);selectedSquare=null;legalMoves=[];
+      renderBoard();updateHistory();
+      if(moveVisual)animatePieceToSquare(moveVisual.from,moveVisual.to,moveVisual);
+      updateGameStatus();
+     }
+    }catch(error){
+     setInfo("Sinkronisasi Multiplayer terganggu: "+(error.message||"periksa koneksi internet."));
+    }
+   },1200);
+  }
   // Cadangan sinkronisasi khusus pengundang: baca status Siap langsung dari room
   // berkala selama menunggu, sehingga tombol Mulai tidak bergantung pada listener realtime saja.
   if(roomReadyPollTimer){clearInterval(roomReadyPollTimer);roomReadyPollTimer=null;}
