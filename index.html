@@ -4341,6 +4341,8 @@ window.addEventListener("load",()=>{
   document.getElementById("undo").disabled=true;
   document.getElementById("reset").disabled=true;
   modeEl.value="two";sideEl.value=color;
+  applyPieceShape(localStorage.getItem(PIECE_SHAPE_KEY)||pieceShape);
+  applyPieceTheme(localStorage.getItem(PIECE_THEME_KEY)||"classic");
   game.load(roomData.fen||new Chess().fen());
   selectedSquare=null;legalMoves=[];
   modeEl.dispatchEvent(new Event("change"));
@@ -4588,10 +4590,17 @@ window.addEventListener("load",()=>{
   }
   return inviteToast;
  }
+ async function expireIncomingInvite(id){
+  if(!id||!auth||!auth.currentUser)return;
+  try{await db.ref("friendInvites/"+auth.currentUser.uid+"/"+id).update({status:"expired",respondedAt:firebase.database.ServerValue.TIMESTAMP});}catch(error){}
+ }
  function showInviteToast(data){
   if(!data||!data.id)return;
   if(activeInvite&&activeInvite.id===data.id)return;
   if(queuedIncomingInvites.some(item=>item.id===data.id))return;
+  const createdAt=Number(data.createdAt)||0;
+  const remaining=createdAt?3500-(Date.now()-createdAt):0;
+  if(remaining<=0){expireIncomingInvite(data.id);setTimeout(showNextInviteToast,0);return;}
   if(activeInvite){queuedIncomingInvites.push(data);return;}
   activeInvite=data;const el=inviteNotice();
   el.querySelector("#inviteToastTitle").textContent="Game Invitation";
@@ -4601,9 +4610,11 @@ window.addEventListener("load",()=>{
   const displayedInviteId=data.id;
   inviteExpiryTimer=setTimeout(()=>{
    if(activeInvite&&activeInvite.id===displayedInviteId){
-    activeInvite=null;inviteExpiryTimer=null;hideInviteToast();
+    activeInvite=null;inviteExpiryTimer=null;
+    expireIncomingInvite(displayedInviteId);
+    hideInviteToast();
    }
-  },3500);
+  },remaining);
  }
  function showNextInviteToast(){
   if(activeInvite||!queuedIncomingInvites.length)return;
@@ -4674,7 +4685,9 @@ window.addEventListener("load",()=>{
   incomingInvitesRef.on("child_added",snap=>{
    const data=snap.val();if(!data||data.status!=="pending"||!data.roomCode||seenIncomingInviteIds.has(snap.key))return;
    seenIncomingInviteIds.add(snap.key);
-   // Undangan tetap tersedia sampai diterima, ditolak, atau dibatalkan.
+   if(!Number(data.createdAt)||Date.now()-Number(data.createdAt)>=3500){
+    expireIncomingInvite(snap.key);return;
+   }
    showInviteToast({...data,id:snap.key});
   },error=>setInfo("Undangan masuk gagal dimuat: "+(error.message||"periksa izin Firebase friendInvites.")));
   incomingInvitesRef.on("child_changed",snap=>{
