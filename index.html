@@ -4631,6 +4631,16 @@ window.addEventListener("load",()=>{
     }else if(activeOnlineRoom){beginDisconnectCountdown(data);if(!disconnectTarget)statusEl.textContent="Online Multiplayer · "+(game.turn()===onlineColor?"Giliranmu.":"Menunggu langkah lawan.")+" Room "+roomCode+".";}
    }
   },error=>setInfo("Tidak dapat membaca room: "+error.message));
+  // Dengarkan perubahan jam secara langsung, terpisah dari pembaruan papan.
+  // Ini memastikan kedua perangkat memulai dan memperbarui hitung mundur dari data room.
+  const watchedClockRef=currentRoomRef.child("clock");
+  watchedClockRef.on("value",clockSnapshot=>{
+   if(!activeOnlineRoom||activeOnlineRoom.code!==roomCode||!currentRoomRef)return;
+   const roomState=activeOnlineRoom.data;
+   if(!roomState||!(roomState.status==="playing"||roomState.status==="finished"))return;
+   const clockData=clockSnapshot.val();
+   if(clockData)applyOnlineClock(clockData);
+  },error=>setInfo("Sinkronisasi jam gagal: "+(error.message||"periksa koneksi internet.")));
   // Cadangan khusus pengundang: baca status kesiapan dari server selama ruang tunggu.
   // Polling ini berhenti sebelum pertandingan dimulai dan tidak membaca jam/FEN/langkah.
   if(roomReadyPollTimer){clearInterval(roomReadyPollTimer);roomReadyPollTimer=null;}
