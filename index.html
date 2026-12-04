@@ -4278,7 +4278,7 @@ window.addEventListener("load",()=>{
   const token=++lobbyRenderToken;
   if(data.guestUid){lobbyInvitePending=false;if(lobbyInviteTimer)clearTimeout(lobbyInviteTimer);}
   const lobbyInviteButton=document.getElementById("onlineLobbyInviteButton");
-  if(lobbyInviteButton){lobbyInviteButton.hidden=!isOnlineRoomHost()||!!data.guestUid||data.status!=="waiting"||!lastRoomInviteTarget;lobbyInviteButton.disabled=!!lobbyInvitePending;lobbyInviteButton.textContent=lobbyInvitePending?"✓":"+";}
+  if(lobbyInviteButton){lobbyInviteButton.hidden=!isOnlineRoomHost()||!!data.guestUid||data.status!=="waiting"||!lastRoomInviteTarget;lobbyInviteButton.disabled=!!lobbyInvitePending;lobbyInviteButton.textContent=lobbyInvitePending?"✓":"+";syncLobbyInviteButtonState();}
   // Tampilkan dan perbarui tombol ruang tunggu sebelum membaca profil.
   // Kegagalan/kelambatan membaca nama profil tidak boleh menyembunyikan tombol Siap/Mulai.
   const guestBtn=document.getElementById("onlineGuestReadyButton"),startBtn=document.getElementById("onlineHostStartButton");
@@ -4485,6 +4485,7 @@ window.addEventListener("load",()=>{
  const outgoingInviteByUid={};
  let inviteFriendCache=[],lastRoomInviteTarget=null,lastRoomInviteName="Teman",lobbyInviteTimer=null,lobbyInvitePending=false;
  const presenceSessionKey="presence_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(2);
+ function syncLobbyInviteButtonState(){const button=document.getElementById("onlineLobbyInviteButton");if(!button)return;const online=!!(lastRoomInviteTarget&&friendOnlineState[lastRoomInviteTarget]);button.disabled=!!lobbyInvitePending||!online;button.classList.toggle("is-offline",!online);}
  let incomingInvitesRef=null,activeInvite=null,queuedIncomingInvites=[],seenIncomingInviteIds=new Set(),queuedInvite=null,inviteToast=null,inviteExpiryTimer=null,outgoingInviteRef=null,queuedOutgoingInvite=null;let roomJoinTimer=null,roomJoinDeadline=0;
  function inviteNotice(){
   if(!inviteToast){
@@ -4593,7 +4594,7 @@ window.addEventListener("load",()=>{
    const cooling=state==="cooldown",pending=state==="pending"||state==="sending";
    const safeName=String(x.username||"Pemain").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
    const label=pending?"✓":cooling?"…":(online?"+":"Undang");
-   return '<div class="online-friend-row"><div class="online-friend-meta"><span class="online-friend-name">'+safeName+'</span><span class="online-friend-state '+(online?'is-online':'')+'">'+(online?'● Online':'○ Offline')+'</span></div><button type="button" class="online-friend-action '+(online?'':'is-offline')+'" data-invite-uid="'+x.uid+'" data-invite-name="'+safeName+'" aria-label="Undang '+safeName+'" '+((pending||cooling)?'disabled':'')+'>'+label+'</button></div>';
+   return '<div class="online-friend-row"><div class="online-friend-meta"><span class="online-friend-name">'+safeName+'</span><span class="online-friend-state '+(online?'is-online':'')+'">'+(online?'● Online':'○ Offline')+'</span></div><button type="button" class="online-friend-action '+(online?'':'is-offline')+'" data-invite-uid="'+x.uid+'" data-invite-name="'+safeName+'" aria-label="Undang '+safeName+'" '+((!online||pending||cooling)?'disabled':'')+'>'+label+'</button></div>';
   }).join("");
  }
  function refreshInviteFriendList(){
@@ -4605,7 +4606,7 @@ window.addEventListener("load",()=>{
   unique.forEach(friend=>{
    if(friendPresenceRefs[friend.uid])return;
    const ref=db.ref("onlinePresence/"+friend.uid);friendPresenceRefs[friend.uid]=ref;
-   ref.on("value",snap=>{friendOnlineState[friend.uid]=!!(snap.exists()&&Object.keys(snap.val()||{}).length);renderInviteFriendList(unique);});
+   ref.on("value",snap=>{friendOnlineState[friend.uid]=!!(snap.exists()&&Object.keys(snap.val()||{}).length);renderInviteFriendList(unique);syncLobbyInviteButtonState();});
   });
   renderInviteFriendList(unique);
  }
@@ -4616,6 +4617,7 @@ window.addEventListener("load",()=>{
  async function createRoomAndInvite(target,targetName){
    target=target||(friendSelect&&friendSelect.value);
    if(!target){setInfo("Pilih teman dari daftar pertemanan terlebih dahulu.");return;}
+   if(!friendOnlineState[target]){setInfo("Teman sedang offline. Undangan bisa dikirim saat teman kembali online.");return;}
    if(["sending","pending"].includes(inviteStatusByUid[target]||""))return;
    lastRoomInviteTarget=target;lastRoomInviteName=targetName||"Teman";inviteStatusByUid[target]="sending";renderInviteFriendList(inviteFriendCache);
    try{
@@ -4671,7 +4673,7 @@ window.addEventListener("load",()=>{
   }
   
   async function resendInviteFromLobby(){
-   if(!lastRoomInviteTarget||!activeOnlineRoom||!isOnlineRoomHost()||!currentRoomRef||lobbyInvitePending)return;
+   if(!lastRoomInviteTarget||!friendOnlineState[lastRoomInviteTarget]||!activeOnlineRoom||!isOnlineRoomHost()||!currentRoomRef||lobbyInvitePending)return;
    const target=lastRoomInviteTarget,roomCode=activeOnlineRoom.code,button=document.getElementById("onlineLobbyInviteButton");
    try{
     lobbyInvitePending=true;if(button){button.textContent="✓";button.disabled=true;}
@@ -5127,7 +5129,7 @@ body{
 .online-lobby-player{display:flex;align-items:center;gap:10px;padding:11px 9px;border-radius:11px;background:rgba(255,255,255,.045);margin:7px 0}
 .online-lobby-number{width:28px;height:28px;display:grid;place-items:center;border-radius:9px;background:rgba(105,185,230,.14);color:#a8ddff;font-weight:800}
 .online-lobby-player>div{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}.online-lobby-player strong{font-size:13px;overflow-wrap:anywhere}.online-lobby-player small{font-size:10px;color:#a99da7}
-.online-lobby-check{font-size:19px;color:#76e0a0}.online-lobby-check.is-waiting{color:#a99da7}.online-lobby-invite-button{width:30px!important;height:30px;margin:0!important;padding:0;border:1px solid rgba(125,190,220,.5);border-radius:50%;background:rgba(105,185,230,.15);color:#a9ddff;font-size:20px;font-weight:800;line-height:1}.online-lobby-invite-button[hidden]{display:none!important}.online-lobby-invite-button:disabled{opacity:.7}
+.online-lobby-check{font-size:19px;color:#76e0a0}.online-lobby-check.is-waiting{color:#a99da7}.online-lobby-invite-button{width:30px!important;height:30px;margin:0!important;padding:0;border:1px solid rgba(125,190,220,.5);border-radius:50%;background:rgba(105,185,230,.15);color:#a9ddff;font-size:20px;font-weight:800;line-height:1}.online-lobby-invite-button[hidden]{display:none!important}.online-lobby-invite-button:disabled{opacity:.7}.online-lobby-invite-button.is-offline:disabled{opacity:.28;filter:grayscale(1);cursor:not-allowed}
 .online-room-lobby button{width:100%;margin-top:9px}.online-room-lobby button:disabled{opacity:.42;filter:grayscale(.4)}
 .online-invite-box label{display:block;margin-bottom:7px;color:#d9efff;font-size:12px;font-weight:700}
 .online-invite-box select{width:100%;max-width:none;margin-bottom:8px}
