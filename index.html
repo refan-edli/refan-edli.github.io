@@ -5061,15 +5061,13 @@ window.addEventListener("load",()=>{
     // tetap aktif agar proses pemulihan akun tidak terganggu.
    }
   }catch(e){
-   if(e&&e.code==="auth/popup-blocked"){
-    try{
-     const p=new firebase.auth.GoogleAuthProvider();
-     p.setCustomParameters({prompt:"select_account"});
-     await auth.signInWithRedirect(p);
-     return;
-    }catch(redirectError){e=redirectError;}
-   }
-   message((e.code?e.code+": ":"")+(e.message||"Login Google gagal. Periksa koneksi dan pengaturan Google di Firebase."));
+   // Jangan alihkan ke signInWithRedirect: pada Safari/Chrome iPhone,
+   // redirect lintas domain GitHub Pages dan Firebase dapat gagal memulihkan sesi.
+   // Tampilkan error popup agar status akun tidak diam-diam kembali ke Login.
+   const detail=e&&e.code==="auth/popup-blocked"
+    ?"Jendela login Google diblokir browser. Izinkan pop-up untuk situs ini lalu coba lagi."
+    :(e.message||"Login Google gagal. Periksa koneksi dan pengaturan Google di Firebase.");
+   message((e&&e.code?e.code+": ":"")+detail);
   }
  }
  async function facebook(){try{if(!init())throw Error("Firebase belum termuat.");await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);const p=new firebase.auth.FacebookAuthProvider();p.setCustomParameters({display:"popup"});await auth.signInWithRedirect(p);}catch(e){message(e.message||"Login Facebook gagal. Aktifkan Facebook di Firebase Authentication dan lengkapi App ID serta App Secret.");}}
