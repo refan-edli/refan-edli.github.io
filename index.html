@@ -4569,8 +4569,9 @@ window.addEventListener("load",()=>{
    const before=await ref.once("value"),roomBefore=before.val();
    if(!roomBefore){setInfo("Room "+code+" tidak ditemukan. Periksa kembali kode ruang di perangkat pembuat.");return;}
    if(roomBefore.hostUid===user.uid){setInfo("Perangkat ini terdeteksi sebagai pembuat room. Coba bergabung dari perangkat lain atau muat ulang aplikasi di iPhone.");return;}
-   if(roomBefore.guestUid){setInfo("Room sudah dimasuki pemain lain. Buat room baru dari perangkat pembuat.");return;}
-   if(roomBefore.status!=="waiting"){setInfo("Room belum bisa dimasuki karena statusnya: "+String(roomBefore.status||"tidak diketahui")+". Buat room baru.");return;}
+   // Periksa status Multiplayer pembuat lebih dahulu untuk semua link room lama.
+   // Jika pembuat sedang bermain Multiplayer dengan orang lain, penerima selalu
+   // diarahkan ke Home dan tidak boleh masuk ke room undangan yang tertunda.
    if(options.fromLink&&roomBefore.hostUid){
     const hostLockSnap=await db.ref("users/"+roomBefore.hostUid+"/multiplayerLock").once("value");
     const hostLock=hostLockSnap.val();
@@ -4583,6 +4584,8 @@ window.addEventListener("load",()=>{
      return;
     }
    }
+   if(roomBefore.guestUid){setInfo("Room sudah dimasuki pemain lain. Buat room baru dari perangkat pembuat.");return;}
+   if(roomBefore.status!=="waiting"){setInfo("Room belum bisa dimasuki karena statusnya: "+String(roomBefore.status||"tidak diketahui")+". Buat room baru.");return;}
    setInfo("Room ditemukan. Mencoba bergabung…");
    const [privateProfileSnap,publicProfileSnap]=await Promise.all([db.ref("users/"+user.uid+"/profile").once("value"),db.ref("publicProfiles/"+user.uid).once("value")]);
    const privateProfile=privateProfileSnap.val()||{},publicProfile=publicProfileSnap.val()||{};
