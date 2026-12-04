@@ -3431,6 +3431,7 @@ document.getElementById("backToMenu").addEventListener("click",()=>{
  "use strict";
  const onlinePageIds=["menuOnline","menuOnlineCreate","menuOnlineJoin","menuOnlineRoom"];
  let noticeTimer=null;
+ let lastKnownOnline=navigator.onLine;
  function showConnectionNotice(isOnline){
   let notice=document.getElementById("offlineAccessNotice");
   if(!notice){
@@ -3449,7 +3450,9 @@ document.getElementById("backToMenu").addEventListener("click",()=>{
   noticeTimer=setTimeout(()=>notice.classList.remove("is-visible"),6500);
  }
  function syncOfflineAccess(noticeType){
-  const offline=!navigator.onLine;
+  const online=!!navigator.onLine;
+  const offline=!online;
+  const changed=online!==lastKnownOnline;
   document.body.classList.toggle("app-is-offline",offline);
   const entry=document.getElementById("openOnlineMenu");
   if(entry){
@@ -3461,17 +3464,21 @@ document.getElementById("backToMenu").addEventListener("click",()=>{
    const page=document.getElementById(id);
    if(page){page.inert=offline;page.setAttribute("aria-disabled",String(offline));}
   });
-  if(noticeType==="offline"&&offline)showConnectionNotice(false);
-  if(noticeType==="online"&&!offline)showConnectionNotice(true);
+  if(noticeType==="initial"&&offline)showConnectionNotice(false);
+  else if(changed)showConnectionNotice(online);
+  lastKnownOnline=online;
  }
  document.addEventListener("click",event=>{
   if(navigator.onLine)return;
   const target=event.target&&event.target.closest&&event.target.closest("#openOnlineMenu,#openCreateRoomPage,#openJoinRoomPage,#onlineCreateRoom,#onlineJoinRoom,#onlineCopyCode,#onlineLobbyInviteButton,#onlineGuestReadyButton,#onlineHostStartButton,.online-friend-action");
-  if(target){event.preventDefault();event.stopImmediatePropagation();showOfflineNotice();}
+  if(target){event.preventDefault();event.stopImmediatePropagation();showConnectionNotice(false);}
  },true);
- window.addEventListener("offline",()=>syncOfflineAccess("offline"));
- window.addEventListener("online",()=>syncOfflineAccess("online"));
- syncOfflineAccess(navigator.onLine?"":"offline");
+ window.addEventListener("offline",()=>syncOfflineAccess("change"));
+ window.addEventListener("online",()=>syncOfflineAccess("change"));
+ window.addEventListener("pageshow",()=>syncOfflineAccess("check"));
+ window.addEventListener("focus",()=>syncOfflineAccess("check"));
+ document.addEventListener("visibilitychange",()=>{if(!document.hidden)syncOfflineAccess("check");});
+ syncOfflineAccess("initial");
 })();
 </script>
 <style id="offlineOnlineAccessStyles">
