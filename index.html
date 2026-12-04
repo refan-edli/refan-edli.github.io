@@ -4607,30 +4607,35 @@ window.addEventListener("load",()=>{
    const myUsername=publicProfile.username||privateProfile.username||"Pemain";
    await claimMultiplayerLock(user);
    const result=await ref.transaction(room=>{
-    // Firebase may call the transaction updater first with an empty local cache.
-    // Use the room already read above for that first pass; the server will retry
-    // the updater with its current value if the data has changed.
-    const current=room||roomBefore;
-    if(!current||current.guestUid||current.hostUid===user.uid||current.status!=="waiting")return;
-    return {...current,guestUid:user.uid,guestUsername:myUsername,guestReady:false,status:"waiting_ready",presence:{...(current.presence||{}),b:{connected:true,connectedAt:Date.now(),disconnectedAt:null}},updatedAt:Date.now()};
-   });
+    // Gunakan data room yang sedang diproses Firebase, bukan snapshot lama.
+    // Ini mencegah data lama menimpa perubahan room dari perangkat lain.
+    if(!room||room.guestUid||room.hostUid===user.uid||room.status!=="waiting")return;
+    return {...room,guestUid:user.uid,guestUsername:myUsername,guestReady:false,status:"waiting_ready",presence:{...(room.presence||{}),b:{connected:true,connectedAt:Date.now(),disconnectedAt:null}},updatedAt:Date.now()};
+   },undefined,false);
    if(!result.committed){
     const after=(await ref.once("value")).val();
     if(!after)setInfo("Room terhapus saat proses bergabung. Buat room baru.");
     else if(after.hostUid===user.uid)setInfo("Akun di perangkat ini sama dengan akun pembuat room. Gunakan perangkat/browser lain.");
-    else if(after.guestUid)setInfo("Room baru saja dimasuki pemain lain. Buat room baru.");
-    else setInfo("Room berubah saat proses bergabung. Coba muat ulang lalu gabung lagi.");
+    else if(after.guestUid)setInfo("Room baru saja dimasuki pemain lain. Room ini sudah terisi.");
+    else if(after.status!=="waiting")setInfo("Room tidak lagi terbuka untuk pemain baru. Minta pengundang membuat link baru.");
+    else setInfo("Pendaftaran pemain kedua belum tersimpan. Coba buka ulang link undangan.");
     await releaseMultiplayerLock();
+    return;
+   }
+   // Pastikan perubahan guestUid benar-benar sudah terbaca dari Firebase server.
+   const confirmed=(await ref.once("value")).val();
+   if(!confirmed||confirmed.guestUid!==user.uid){
+    await releaseMultiplayerLock();
+    setInfo("Room ditemukan, tetapi Firebase belum mengonfirmasi pendaftaran pemain kedua. Muat ulang link undangan.");
     return;
    }
    openRoomWaitingPage(code);
    watchRoom(code,"b");
-   // Tampilkan tombol Siap segera setelah penerima berhasil bergabung.
-   await renderOnlineLobby("b",result.snapshot.val()||{...roomBefore,guestUid:user.uid,guestUsername:myUsername,guestReady:false,status:"waiting_ready"});
+   await renderOnlineLobby("b",confirmed);
   }catch(error){
    await releaseMultiplayerLock();
    const detail=error&&error.message?error.message:String(error);
-   setInfo("Tidak dapat bergabung. Periksa kode ruang dan koneksi internet, lalu coba lagi.");
+   setInfo("Gagal bergabung ke room: "+detail);
   }
  }
  window.onlinePublishMove=function(move){
