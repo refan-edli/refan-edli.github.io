@@ -4224,22 +4224,23 @@ window.addEventListener("load",()=>{
   try{await ref.transaction(lock=>lock&&lock.sessionId===multiplayerSessionId?null:undefined);}catch(e){}
  }
  function isOnlineRoomHost(){return !!(activeOnlineRoom&&auth&&auth.currentUser&&activeOnlineRoom.data&&activeOnlineRoom.data.hostUid===auth.currentUser.uid);}
- window.onlineCanControlClock=()=>!activeOnlineRoom||onlineColor==="b";
- window.onlineStartClock=()=>{
-  if(!activeOnlineRoom||onlineColor!=="b"||!currentRoomRef||!clockPaused||clockFlagged)return;
-  const minutes=Number(clockPreset.value)||10,initialMs=minutes*60000;
-  const clockRef=currentRoomRef.child("clock");
-  clockRef.update({enabled:true,initialMs,remaining:{w:initialMs,b:initialMs},active:"w",running:true,startedAt:firebase.database.ServerValue.TIMESTAMP,updatedAt:firebase.database.ServerValue.TIMESTAMP,loser:null})
-   .then(()=>clockRef.once("value"))
-   .then(snapshot=>{
-    const confirmed=snapshot.val();
-    if(!confirmed||confirmed.running!==true){statusEl.textContent="Jam belum dikonfirmasi oleh server. Coba tekan Mulai lagi.";return;}
-    applyOnlineClock(confirmed);
-   })
-   .catch(error=>{statusEl.textContent="Jam belum dapat dimulai: "+error.message;});
+ window.onlineCanControlClock=()=>!activeOnlineRoom||(onlineColor==="b"&&activeOnlineRoom.data?.status==="playing");
+ window.onlineStartClock=async()=>{
+  if(!activeOnlineRoom||onlineColor!=="b"||!currentRoomRef||!clockPaused||clockFlagged||activeOnlineRoom.data?.status!=="playing")return;
+  const minutes=Number(clockPreset.value)||10,initialMs=minutes*60000,now=Date.now()+onlineServerTimeOffset;
+  try{
+   const tx=await currentRoomRef.transaction(room=>{
+    if(!room||room.status!=="playing")return;
+    return {...room,clock:{...(room.clock||{}),enabled:true,initialMs,remaining:{w:initialMs,b:initialMs},active:"w",running:true,startedAt:now,updatedAt:now,loser:null},updatedAt:now};
+   },undefined,false);
+   const room=tx.snapshot&&tx.snapshot.val(),confirmed=room&&room.clock;
+   if(!tx.committed||!confirmed||confirmed.running!==true){statusEl.textContent="Jam belum dimulai karena pertandingan sedang dijeda atau sudah berakhir.";return;}
+   if(activeOnlineRoom&&activeOnlineRoom.code===room.code)activeOnlineRoom.data=room;
+   applyOnlineClock(confirmed);
+  }catch(error){statusEl.textContent="Jam belum dapat dimulai: "+error.message;}
  };
  window.onlineSetClockPreset=value=>{
-  if(!activeOnlineRoom||!isOnlineRoomHost()||!currentRoomRef)return;
+  if(!activeOnlineRoom||!isOnlineRoomHost()||!currentRoomRef||activeOnlineRoom.data?.status!=="playing")return;
   const minutes=Number(value);
   if(![3,5,10,15].includes(minutes))return;
   if(!clockPaused||clockFlagged){applyOnlineClock(activeOnlineRoom.data.clock);return;}
@@ -4295,7 +4296,7 @@ window.addEventListener("load",()=>{
   hasValidOnlineClockData=true;
   clockEnabled=true;clockInitialMs=initial;
   clockPreset.value=String(Math.round(initial/60000));
-  clockPreset.disabled=(activeOnlineRoom?!isOnlineRoomHost():false)||!!data.running||!!data.loser;
+  clockPreset.disabled=(activeOnlineRoom?!isOnlineRoomHost():false)||!!data.running||!!data.loser||activeOnlineRoom?.data?.status==="paused";
   clockRemaining={w:Math.max(0,Number(remaining.w)),b:Math.max(0,Number(remaining.b))};
   const disconnectPause=data.pausedByDisconnect,disconnectAt=Number(disconnectPause&&disconnectPause.at)||0,turnStartedAt=Number(data.startedAt)||0;
   if(disconnectAt&&turnStartedAt&&disconnectAt>turnStartedAt&&!(disconnectPause&&disconnectPause.remainingFrozen)){
