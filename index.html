@@ -4227,7 +4227,7 @@ window.addEventListener("load",()=>{
  window.onlineCanControlClock=()=>!activeOnlineRoom||(onlineColor==="b"&&activeOnlineRoom.data?.status==="playing");
  window.onlineStartClock=async()=>{
   if(!activeOnlineRoom||onlineColor!=="b"||!currentRoomRef||!clockPaused||clockFlagged||activeOnlineRoom.data?.status!=="playing")return;
-  const minutes=Number(clockPreset.value)||10,initialMs=minutes*60000,now=Date.now()+onlineServerTimeOffset;
+  const roomCode=activeOnlineRoom.code,minutes=Number(clockPreset.value)||10,initialMs=minutes*60000,now=Date.now()+onlineServerTimeOffset;
   try{
    const tx=await currentRoomRef.transaction(room=>{
     if(!room||room.status!=="playing")return;
@@ -4235,7 +4235,7 @@ window.addEventListener("load",()=>{
    },undefined,false);
    const room=tx.snapshot&&tx.snapshot.val(),confirmed=room&&room.clock;
    if(!tx.committed||!confirmed||confirmed.running!==true){statusEl.textContent="Jam belum dimulai karena pertandingan sedang dijeda atau sudah berakhir.";return;}
-   if(activeOnlineRoom&&activeOnlineRoom.code===room.code)activeOnlineRoom.data=room;
+   if(activeOnlineRoom&&activeOnlineRoom.code===roomCode)activeOnlineRoom.data=room;
    applyOnlineClock(confirmed);
   }catch(error){statusEl.textContent="Jam belum dapat dimulai: "+error.message;}
  };
