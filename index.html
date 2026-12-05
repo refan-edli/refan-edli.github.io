@@ -1916,7 +1916,7 @@ function switchClockToTurn(){
  if(clockFlagged)return;
  if(clockEnabled){
   clockActiveColor=game.turn();
-  clockLastTick=Date.now();
+  clockLastTick=window.onlineClockNow?window.onlineClockNow():Date.now();
   renderClock();
  }
  saveGameState();
