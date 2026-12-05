@@ -61,6 +61,7 @@
 .king-resign-flag{position:absolute;right:2px;top:1px;z-index:8;font-size:clamp(13px,3.7vw,19px);line-height:1;filter:drop-shadow(0 1px 2px rgba(0,0,0,.8));pointer-events:none}
 .online-disconnect-countdown{color:#ffb2a8!important;font-weight:700}
  .piece-svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 1px 1px rgba(0,0,0,.3))}.piece:has(.piece-svg){display:flex;align-items:center;justify-content:center;width:92%;height:92%;-webkit-text-stroke:0}.theme-piece-symbol .piece-svg{width:100%;height:100%}.theme-hub-horse .piece-svg{width:100%;height:100%}.piece-svg[data-shape="wood"]{filter:drop-shadow(1px 2px 1px #5b351d)}.piece-svg[data-shape="ocean"]{filter:drop-shadow(0 0 3px #69c9ed)}.piece-svg[data-shape="marble"]{filter:drop-shadow(0 1px 2px #fff)}.piece-svg[data-shape="motion"]{filter:drop-shadow(0 0 3px #8be7ff)}.piece-svg[data-shape="chesskid"]{filter:drop-shadow(0 1px 1px #d88a19)}.piece-svg[data-shape="royal"]{filter:drop-shadow(0 1px 2px #b98a34)}
+.theme-piece-symbol:has(.piece-svg){display:flex;align-items:center;justify-content:center;width:100%;height:100%;min-width:0;min-height:0}.theme-hub-piece:has(.piece-svg){width:90%;height:90%}.theme-hub-horse:has(.piece-svg){display:flex;align-items:center;justify-content:center;width:100%;height:100%}
 </style>
 <style>
 /* Perbaikan scroll lintas perangkat: biarkan dokumen mengikuti tinggi konten */
@@ -5940,7 +5941,7 @@ body{
   const cell=document.createElement("div");cell.className="theme-hub-preview-square "+(((r+c)%2)?"dark":"light");
   if(piece!=="."){
    cell.classList.add(piece===piece.toUpperCase()?"white-piece":"black-piece");
-   const symbol=document.createElement("span");symbol.className="theme-hub-piece theme-piece-symbol "+(piece===piece.toUpperCase()?"white":"black");symbol.textContent=glyph[piece];cell.appendChild(symbol);
+   const symbol=document.createElement("span");symbol.className="theme-hub-piece theme-piece-symbol "+(piece===piece.toUpperCase()?"white":"black");symbol.dataset.pieceType=piece;setPieceGraphic(symbol,piece,localStorage.getItem("aiChessCompanionPieceShapeV1")||"classic");cell.appendChild(symbol);
   }
   board.appendChild(cell);
  }));
@@ -5951,6 +5952,7 @@ body{
   board.querySelectorAll(".theme-hub-piece").forEach(piece=>{
    piece.classList.remove(...shapeIds.map(id=>"shape-"+id));
    piece.classList.add("shape-"+shape);
+   if(piece.dataset.pieceType)setPieceGraphic(piece,piece.dataset.pieceType,shape);
   });
   choiceGrid?.querySelectorAll("button").forEach(button=>{
    const active=button.dataset.shapeId===shape;
