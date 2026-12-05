@@ -4567,20 +4567,37 @@ window.addEventListener("load",()=>{
   if(!activeOnlineRoom||!db||resignRequestInProgress)return;
   if(!alreadyConfirmed&&!window.confirm("Menyerah?\\n\\nJika memilih Oke, lawan akan dinyatakan menang."))return;
   resignRequestInProgress=true;
-  const roomCode=activeOnlineRoom.code,roomRef=currentRoomRef||db.ref("rooms/"+roomCode),loser=onlineColor,winner=loser==="w"?"b":"w";
+  const roomCode=activeOnlineRoom.code,roomRef=db.ref("rooms/"+roomCode),loser=onlineColor,winner=loser==="w"?"b":"w";
   if(!loser){resignRequestInProgress=false;return;}
   const intent=saveOfflineResignIntent(roomCode,loser),requestId=intent&&intent.requestId,now=window.onlineClockNow?window.onlineClockNow():Date.now();
   stopClock();statusEl.className="status";statusEl.textContent="Memproses penyerahan…";
   try{
    if(!requestId)throw new Error("Permintaan penyerahan belum dapat disimpan di perangkat.");
-   const tx=await roomRef.transaction(room=>{
-    if(!room||room.status!=="playing")return;
-    const c=room.clock||{},saved=c.remaining,valid=saved&&Number.isFinite(Number(saved.w))&&Number.isFinite(Number(saved.b));
-    const remaining=valid?{w:Math.max(0,Number(saved.w)),b:Math.max(0,Number(saved.b))}:{w:clockRemaining.w,b:clockRemaining.b};
-    return {...room,status:"finished",result:{reason:"resign",loser,winner,endedAt:now,requestedByUid:auth&&auth.currentUser?auth.currentUser.uid:"",requestId},clock:{...c,remaining,running:false,startedAt:0,pausedByDisconnect:null,updatedAt:now},updatedAt:now};
-   },undefined,false);
-   let confirmed=tx.snapshot&&tx.snapshot.val();if(!tx.committed)confirmed=(await roomRef.once("value")).val();
-   if(!confirmed||confirmed.status!=="finished")throw new Error("Firebase belum mengonfirmasi hasil penyerahan.");
+   // Ambil data room dari server sebelum transaksi agar callback tidak membatalkan
+   // transaksi hanya karena cache lokal belum memiliki snapshot room.
+   const beforeSnap=await roomRef.once("value"),before=beforeSnap.val();
+   if(!before)throw new Error("Room tidak ditemukan di Firebase.");
+   let confirmed=null;
+   if(before.status==="finished"){
+    confirmed=before;
+   }else if(before.status!=="playing"){
+    throw new Error("Status room saat ini: "+String(before.status||"kosong")+". Penyerahan menunggu room berstatus bermain.");
+   }else{
+    const tx=await roomRef.transaction(room=>{
+     const current=room===null?before:room;
+     if(!current)return;
+     if(current.status==="finished")return current;
+     if(current.status!=="playing")return;
+     const c=current.clock||{},saved=c.remaining,valid=saved&&Number.isFinite(Number(saved.w))&&Number.isFinite(Number(saved.b));
+     const remaining=valid?{w:Math.max(0,Number(saved.w)),b:Math.max(0,Number(saved.b))}:{w:clockRemaining.w,b:clockRemaining.b};
+     return {...current,status:"finished",result:{reason:"resign",loser,winner,endedAt:now,requestedByUid:auth&&auth.currentUser?auth.currentUser.uid:"",requestId},clock:{...c,remaining,running:false,startedAt:0,pausedByDisconnect:null,updatedAt:now},updatedAt:now};
+    },undefined,false);
+    confirmed=tx.snapshot&&tx.snapshot.val();
+    if(!tx.committed||!confirmed)confirmed=(await roomRef.once("value")).val();
+   }
+   if(!confirmed||confirmed.status!=="finished"){
+    throw new Error("Firebase belum mengonfirmasi hasil penyerahan. Status room: "+String(confirmed&&confirmed.status||"tidak terbaca")+".");
+   }
    if(activeOnlineRoom&&activeOnlineRoom.code===roomCode)activeOnlineRoom.data=confirmed;
    if(confirmed.result&&confirmed.result.reason==="resign"&&confirmed.result.loser===loser&&confirmed.result.requestId===requestId){
     clearOfflineResignIntent(roomCode);if(localOfflineResignRoomCode===roomCode)localOfflineResignRoomCode="";if(localOfflineRoomCode===roomCode)localOfflineRoomCode="";clearOnlineResume(roomCode);
@@ -4588,7 +4605,14 @@ window.addEventListener("load",()=>{
     statusEl.className="status is-ended";statusEl.textContent="Penyerahan berhasil diproses. "+(loser==="w"?"Putih":"Hitam")+" menyerah. "+(winner==="w"?"Putih":"Hitam")+" menang.";
     showGameResult("RESIGN",winnerText);paintOnlineOutcomeFlags("RESIGN",winnerText);
     await showOnlineChoice("PENYERAHAN BERHASIL","Penyerahan berhasil diproses. Pertandingan telah berakhir.","Tutup",null);
-   }else{statusEl.className="status is-ended";statusEl.textContent="Pertandingan sudah berakhir. Hasil terbaru telah diterima dari server.";}
+   }else if(confirmed.result&&confirmed.result.reason==="resign"&&confirmed.result.loser===loser){
+    // Hasil sudah selesai untuk pemain ini; ID lama boleh dibersihkan hanya
+    // setelah server mengonfirmasi bahwa pihak yang menyerah memang sama.
+    clearOfflineResignIntent(roomCode);clearOnlineResume(roomCode);
+    statusEl.className="status is-ended";statusEl.textContent="Penyerahan sudah tercatat di Firebase.";
+   }else{
+    throw new Error("Room sudah selesai, tetapi hasilnya bukan penyerahan dari akun ini. Permintaan tetap disimpan untuk pemeriksaan.");
+   }
    clearDisconnectCountdown();await releaseMultiplayerLock();
   }catch(error){statusEl.className="status";statusEl.textContent="Penyerahan belum tersinkron: "+(error&&error.message||"periksa koneksi internet.");}
   finally{resignRequestInProgress=false;}
