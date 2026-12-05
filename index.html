@@ -1289,7 +1289,7 @@ body{
       </div>
       <div class="account-sync-state" id="accountSyncState" role="status" aria-live="polite">Menyiapkan sinkronisasi progres…</div>
       <button id="accountLogout" class="account-action account-secondary" type="button">Log Out</button>
-      <div id="accountApkVersion" style="margin-top:9px;text-align:center;color:#9eb9c9;font-size:10px;letter-spacing:.4px">Versi APK: v146</div>
+      <div id="accountApkVersion" style="margin-top:9px;text-align:center;color:#9eb9c9;font-size:10px;letter-spacing:.4px">Versi APK: v147</div>
      </div>
      <p id="accountMessage" class="account-message" role="status" aria-live="polite">Progres puzzle, level komputer, statistik, dan pengaturan akan disimpan ke akun.</p>
     </div>
@@ -4412,7 +4412,32 @@ window.addEventListener("load",()=>{
  }
  function registerOnlineDisconnect(roomCode,color){const roomRef=db.ref("rooms/"+roomCode);return roomRef.onDisconnect().update({["presence/"+color+"/connected"]:false,["presence/"+color+"/disconnectedAt"]:firebase.database.ServerValue.TIMESTAMP,"clock/running":false,"clock/pausedByDisconnect":{color,at:firebase.database.ServerValue.TIMESTAMP},"clock/updatedAt":firebase.database.ServerValue.TIMESTAMP});}
  async function markOwnPresenceConnected(roomCode,color){const ref=db.ref("rooms/"+roomCode+"/presence/"+color);await registerOnlineDisconnect(roomCode,color);await ref.update({connected:true,connectedAt:firebase.database.ServerValue.TIMESTAMP,heartbeatAt:firebase.database.ServerValue.TIMESTAMP,disconnectedAt:null});localOfflineRoomCode="";if(presenceHeartbeatTimer)clearInterval(presenceHeartbeatTimer);presenceHeartbeatTimer=setInterval(()=>{if(navigator.onLine)ref.update({heartbeatAt:firebase.database.ServerValue.TIMESTAMP}).catch(()=>{});},2000);resumeApprovedRoomCode="";}
- async function resumeRoomClockIfReady(roomCode){if(!db||!roomCode)return;await db.ref("rooms/"+roomCode).transaction(room=>{if(!room||room.status!=="playing")return;const p=room.presence||{},c=room.clock||{},paused=c.pausedByDisconnect;if(!paused||p.w?.connected!==true||p.b?.connected!==true)return;const now=Date.now()+onlineServerTimeOffset,remaining={w:Number(c.remaining?.w)||0,b:Number(c.remaining?.b)||0},started=Number(c.startedAt)||0,pausedAt=Number(paused.at)||0,wasRunning=typeof paused.wasRunning==="boolean"?paused.wasRunning:!!(started&&pausedAt&&pausedAt>started);if(wasRunning&&!paused.remainingFrozen&&started&&pausedAt>started){const active=c.active==="b"?"b":"w";remaining[active]=Math.max(0,remaining[active]-(pausedAt-started));}return {...room,clock:{...c,remaining,running:wasRunning,startedAt:wasRunning?now:0,pausedByDisconnect:null,updatedAt:now},updatedAt:now};}).catch(()=>{});}
+ async function resumeRoomClockIfReady(roomCode){
+  if(!db||!roomCode)return;
+  try{
+   const ref=db.ref("rooms/"+roomCode);
+   const tx=await ref.transaction(room=>{
+    if(!room||room.status!=="playing")return;
+    const p=room.presence||{},c=room.clock||{},paused=c.pausedByDisconnect;
+    if(p.w?.connected!==true||p.b?.connected!==true||!paused)return;
+    const now=Date.now()+onlineServerTimeOffset,remaining={w:Number(c.remaining?.w)||0,b:Number(c.remaining?.b)||0},started=Number(c.startedAt)||0,pausedAt=Number(paused.at)||0;
+    const wasRunning=typeof paused.wasRunning==="boolean"?paused.wasRunning:!!(c.running||(started&&pausedAt>started));
+    if(wasRunning&&!paused.remainingFrozen&&started&&pausedAt>started){
+     const active=c.active==="b"?"b":"w";
+     remaining[active]=Math.max(0,remaining[active]-(pausedAt-started));
+    }
+    return {...room,clock:{...c,remaining,running:wasRunning,startedAt:wasRunning?now:0,pausedByDisconnect:null,updatedAt:now},updatedAt:now};
+   });
+   const latest=tx.snapshot&&tx.snapshot.val();
+   if(latest&&activeOnlineRoom&&activeOnlineRoom.code===roomCode){
+    activeOnlineRoom.data=latest;
+    if(latest.status==="playing"&&latest.presence?.w?.connected===true&&latest.presence?.b?.connected===true){
+     clearDisconnectCountdown();
+     if(latest.clock)applyOnlineClock(latest.clock);
+    }
+   }
+  }catch(e){}
+ }
  async function askToResumeActiveRoom(roomCode,color){if(resumePromptOpen)return;resumePromptOpen=true;try{const yes=await showOnlineChoice("LANJUTKAN PERMAINAN MULTIPLAYER","Koneksi kamu sudah kembali. Apakah kamu ingin melanjutkan permainan sebelumnya?","Iya","Tidak");if(yes){const user=auth&&auth.currentUser;if(user)await claimResumeMultiplayerLock(user,roomCode);resumeApprovedRoomCode=roomCode;const app=document.querySelector(".app");if(app&&!app.classList.contains("active")){document.getElementById("modeMenu").style.display="none";document.getElementById("computerSetup").style.display="none";app.classList.add("active","online-match");}await markOwnPresenceConnected(roomCode,color);await resumeRoomClockIfReady(roomCode);if(statusEl)statusEl.textContent="Permainan Multiplayer dilanjutkan.";}else await finishAfterResumeDeclined(roomCode,color);}catch(e){if(statusEl)statusEl.textContent="Pemulihan permainan gagal: "+(e.message||"coba lagi.");}finally{resumePromptOpen=false;}}
  async function claimResumeMultiplayerLock(user,roomCode){const ref=db.ref("users/"+user.uid+"/multiplayerLock"),now=Date.now();const tx=await ref.transaction(lock=>{if(lock&&Number(lock.expiresAt)>now&&lock.roomCode&&lock.roomCode!==roomCode)return;return {sessionId:multiplayerSessionId,roomCode,expiresAt:now+60000,updatedAt:now};});if(!tx.committed)throw new Error(lockMessage);multiplayerLockRef=ref;multiplayerLockHeld=true;if(multiplayerHeartbeat)clearInterval(multiplayerHeartbeat);multiplayerHeartbeat=setInterval(()=>{if(!multiplayerLockRef||!multiplayerLockHeld)return;const stamp=Date.now();multiplayerLockRef.transaction(lock=>lock&&lock.sessionId===multiplayerSessionId?{...lock,expiresAt:stamp+60000,updatedAt:stamp}:undefined).then(result=>{if(!result.committed){multiplayerLockHeld=false;if(multiplayerHeartbeat)clearInterval(multiplayerHeartbeat);multiplayerHeartbeat=null;}}).catch(()=>{});},15000);}
  async function promptSavedOnlineSession(){if(resumePromptOpen||activeOnlineRoom||!navigator.onLine)return;const saved=readOnlineResume();if(!saved)return;resumePromptOpen=true;try{
