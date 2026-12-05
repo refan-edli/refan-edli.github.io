@@ -232,6 +232,9 @@ select{max-width:125px}
 }
 .light{background:#e8c69b}
 .dark{background:#54232e}
+#board.theme-custom{border-color:var(--custom-board-border)}
+#board.theme-custom .square.light{background:var(--custom-board-light)}
+#board.theme-custom .square.dark{background:var(--custom-board-dark)}
 .square.selected{box-shadow:inset 0 0 0 4px #f5d65d}
 .square.last-move{background-image:linear-gradient(rgba(92,190,232,.24),rgba(92,190,232,.24))}
 .square.legal:after{
@@ -3591,7 +3594,7 @@ body.app-is-offline #modeMenu .menu-page[id^="menuOnline"]{pointer-events:none;o
 body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] button,body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] input,body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] select{cursor:not-allowed}
 </style>
 <script>
-(()=>{const APP_VERSION="168";const settingsVersion=document.getElementById("appVersionSettings");if(settingsVersion)settingsVersion.textContent="AI Chess Companion · PWA v"+APP_VERSION;const accountVersion=document.getElementById("accountApkVersion");if(accountVersion)accountVersion.textContent="Versi APK: v"+APP_VERSION;})();
+(()=>{const APP_VERSION="169";const settingsVersion=document.getElementById("appVersionSettings");if(settingsVersion)settingsVersion.textContent="AI Chess Companion · PWA v"+APP_VERSION;const accountVersion=document.getElementById("accountApkVersion");if(accountVersion)accountVersion.textContent="Versi APK: v"+APP_VERSION;})();
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", async () => {
     try {
