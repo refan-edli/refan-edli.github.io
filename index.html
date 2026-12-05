@@ -1289,7 +1289,7 @@ body{
       </div>
       <div class="account-sync-state" id="accountSyncState" role="status" aria-live="polite">Menyiapkan sinkronisasi progres…</div>
       <button id="accountLogout" class="account-action account-secondary" type="button">Log Out</button>
-      <div id="accountApkVersion" style="margin-top:9px;text-align:center;color:#9eb9c9;font-size:10px;letter-spacing:.4px">Versi APK: v140</div>
+      <div id="accountApkVersion" style="margin-top:9px;text-align:center;color:#9eb9c9;font-size:10px;letter-spacing:.4px">Versi APK: v141</div>
      </div>
      <p id="accountMessage" class="account-message" role="status" aria-live="polite">Progres puzzle, level komputer, statistik, dan pengaturan akan disimpan ke akun.</p>
     </div>
@@ -1851,8 +1851,11 @@ function formatClock(ms){
 function renderClock(){
  if(!clockEnabled){clockPanel.style.display="none";return;}
  clockPanel.style.display="block";
- clockStartBtn.textContent=clockPaused?"Mulai":"Berjalan";
- clockStartBtn.disabled=!clockPaused||clockFlagged||game.game_over()||(window.onlineCanControlClock&&!window.onlineCanControlClock());
+ const onlineRoom=!!activeOnlineRoom;
+ const onlineClock=onlineRoom&&activeOnlineRoom.data?activeOnlineRoom.data.clock:null;
+ const onlineCanStart=onlineRoom&&onlineColor==="b"&&activeOnlineRoom.data?.status==="playing"&&onlineClock?.running!==true&&!onlineClock?.loser&&!game.game_over();
+ clockStartBtn.textContent=onlineRoom?(onlineClock?.running===true?"Berjalan":"Mulai"):(clockPaused?"Mulai":"Berjalan");
+ clockStartBtn.disabled=onlineRoom?!onlineCanStart:(!clockPaused||clockFlagged||game.game_over()||(window.onlineCanControlClock&&!window.onlineCanControlClock()));
  const whiteActive=!clockPaused&&!clockFlagged&&clockActiveColor==="w";
  const blackActive=!clockPaused&&!clockFlagged&&clockActiveColor==="b";
  clockWhite.classList.toggle("active",whiteActive);
@@ -1894,8 +1897,12 @@ function tickClock(){
 }
 
 function startClock(){
+ if(window.onlineStartClock){
+  if(!clockEnabled||game.game_over())return;
+  window.onlineStartClock();
+  return;
+ }
  if(!clockEnabled||game.game_over()||clockFlagged||!clockPaused)return;
- if(window.onlineStartClock){window.onlineStartClock();return;}
  clockPaused=false;
  clockActiveColor=game.turn();
  clockLastTick=Date.now();
@@ -4217,22 +4224,24 @@ window.addEventListener("load",()=>{
  function isOnlineRoomHost(){return !!(activeOnlineRoom&&auth&&auth.currentUser&&activeOnlineRoom.data&&activeOnlineRoom.data.hostUid===auth.currentUser.uid);}
  window.onlineCanControlClock=()=>!activeOnlineRoom||onlineColor==="b";
  window.onlineStartClock=()=>{
-   if(!activeOnlineRoom||onlineColor!=="b"||!currentRoomRef||!clockPaused||clockFlagged)return;
+   if(!activeOnlineRoom||onlineColor!=="b"||!currentRoomRef||activeOnlineRoom.data?.status!=="playing")return;
    const minutes=Number(clockPreset.value)||10,initialMs=minutes*60000,roomCode=activeOnlineRoom.code;
    currentRoomRef.transaction(room=>{
     if(!room||room.status!=="playing")return;
     const presence=room.presence||{},clock=room.clock||{};
-    if(presence.w?.connected!==true||presence.b?.connected!==true||clock.pausedByDisconnect||clock.running===true)return;
+    if(presence.w?.connected!==true||presence.b?.connected!==true||clock.pausedByDisconnect||clock.running===true||clock.loser)return;
     const now=Date.now()+onlineServerTimeOffset;
     return {...room,clock:{enabled:true,initialMs,remaining:{w:initialMs,b:initialMs},active:"w",running:true,startedAt:now,updatedAt:now,loser:null,pausedByDisconnect:null},updatedAt:now};
    },undefined,false).then(tx=>{
     const confirmed=tx.snapshot&&tx.snapshot.val();
     if(!tx.committed||!confirmed||confirmed.status!=="playing"||!confirmed.clock?.running){
-     statusEl.textContent="Jam belum dimulai. Pastikan kedua pemain terhubung dan coba lagi.";
+     const presence=confirmed?.presence||{};
+     statusEl.textContent=!confirmed||confirmed.status!=="playing"?"Pertandingan belum berstatus bermain.":presence.w?.connected!==true||presence.b?.connected!==true?"Menunggu kedua pemain terhubung.":confirmed.clock?.pausedByDisconnect?"Jam masih dijeda karena koneksi terputus.":"Jam belum dapat dimulai. Coba tekan Mulai lagi.";
      return;
     }
     if(activeOnlineRoom&&activeOnlineRoom.code===roomCode)activeOnlineRoom.data=confirmed;
     applyOnlineClock(confirmed.clock);
+    renderClock();
    }).catch(error=>{statusEl.textContent="Jam belum dapat dimulai: "+error.message;});
   };;
  window.onlineSetClockPreset=value=>{
