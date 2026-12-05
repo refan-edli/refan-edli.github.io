@@ -2065,7 +2065,6 @@ function pieceSvgMarkup(type,shape,side){
  return '<svg class="piece-svg" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="'+id+'" x1="0" y1="0" x2="1" y2="1"><stop stop-color="'+shine+'"/><stop offset=".3" stop-color="'+body+'"/><stop offset=".72" stop-color="'+mid+'"/><stop offset="1" stop-color="'+dark+'"/></linearGradient><linearGradient id="'+id+'b" x2="0" y2="1"><stop stop-color="'+m[1]+'"/><stop offset="1" stop-color="'+dark+'"/></linearGradient><radialGradient id="'+id+'h" cx=".25" cy=".15" r=".8"><stop stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><g stroke="'+dark+'" stroke-width="2" stroke-linejoin="round"><g transform="translate(0 4)" fill="url(#'+id+'b)">'+forms[type]+'</g><g fill="url(#'+id+')">'+forms[type]+'</g></g><g>'+detail[shape]+'</g><ellipse cx="38" cy="27" rx="17" ry="22" fill="url(#'+id+'h)" opacity=".5"/></svg>';
 }
 function setPieceGraphic(element,type,shape){
- if(shape==="classic"){element.textContent=symbols[type]||symbols[type.toUpperCase()]||"";return;}
  element.innerHTML=pieceSvgMarkup(type.toLowerCase(),shape,element.classList.contains("white")?"white":"black");
 }
 function applyPieceShape(shape){
