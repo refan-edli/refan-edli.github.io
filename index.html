@@ -1289,7 +1289,7 @@ body{
       </div>
       <div class="account-sync-state" id="accountSyncState" role="status" aria-live="polite">Menyiapkan sinkronisasi progres…</div>
       <button id="accountLogout" class="account-action account-secondary" type="button">Log Out</button>
-      <div id="accountApkVersion" style="margin-top:9px;text-align:center;color:#9eb9c9;font-size:10px;letter-spacing:.4px">Versi APK: v148</div>
+      <div id="accountApkVersion" style="margin-top:9px;text-align:center;color:#9eb9c9;font-size:10px;letter-spacing:.4px">Versi APK: v149</div>
      </div>
      <p id="accountMessage" class="account-message" role="status" aria-live="polite">Progres puzzle, level komputer, statistik, dan pengaturan akan disimpan ke akun.</p>
     </div>
@@ -4497,21 +4497,27 @@ window.addEventListener("load",()=>{
    if(!presenceHeartbeatTimer)presenceHeartbeatTimer=setInterval(()=>{if(navigator.onLine&&ownRef)ownRef.update({heartbeatAt:firebase.database.ServerValue.TIMESTAMP}).catch(()=>{});},2000);
    await resumeRoomClockIfReady(roomCode);
   }catch(e){if(statusEl)statusEl.textContent="Status koneksi belum tersimpan: "+e.message;}});
-  // Heartbeat lintas perangkat mendeteksi koneksi putus lebih cepat daripada menunggu onDisconnect.
+  // Periksa snapshot terbaru dari server agar perangkat lawan tidak bergantung pada cache lokal.
   presenceWatchdogTimer=setInterval(async()=>{
    if(!activeOnlineRoom||activeOnlineRoom.code!==roomCode||!onlineGameStarted||!db)return;
-   const room=activeOnlineRoom.data,opponent=color==="w"?"b":"w",peer=room&&room.presence&&room.presence[opponent],heartbeat=Number(peer&&peer.heartbeatAt)||0;
-   const now=Date.now()+onlineServerTimeOffset;
-   const peerOffline=!!(peer&&peer.connected===false&&Number(peer.disconnectedAt)>0);
-   const heartbeatExpired=!!(peer&&peer.connected===true&&heartbeat&&now-heartbeat>4000);
-   const disconnectStampMissing=!!(peer&&peer.connected===false&&!Number(peer.disconnectedAt));
-   if(peerOffline){beginDisconnectCountdown(room);return;}
-   if(!heartbeatExpired&&!disconnectStampMissing)return;
    try{
-    const tx=await db.ref("rooms/"+roomCode).transaction(current=>{
+    const roomRef=db.ref("rooms/"+roomCode),fresh=(await roomRef.once("value")).val();
+    if(!fresh||!activeOnlineRoom||activeOnlineRoom.code!==roomCode||fresh.status!=="playing")return;
+    activeOnlineRoom.data=fresh;
+    const opponent=color==="w"?"b":"w",peer=fresh.presence&&fresh.presence[opponent];
+    if(!peer)return;
+    const now=Date.now()+onlineServerTimeOffset;
+    const heartbeat=Number(peer.heartbeatAt)||Number(peer.connectedAt)||0;
+    const peerOffline=peer.connected===false&&Number(peer.disconnectedAt)>0;
+    const heartbeatExpired=peer.connected===true&&heartbeat>0&&now-heartbeat>4000;
+    const disconnectStampMissing=peer.connected===false&&!Number(peer.disconnectedAt);
+    if(peerOffline){beginDisconnectCountdown(fresh);return;}
+    if(!heartbeatExpired&&!disconnectStampMissing)return;
+    const tx=await roomRef.transaction(current=>{
      if(!current||current.status!=="playing")return;
      const p=current.presence&&current.presence[opponent];if(!p)return;
-     const stillExpired=p.connected===true&&Number(p.heartbeatAt)===heartbeat&&heartbeat&&((Date.now()+onlineServerTimeOffset)-heartbeat>4000);
+     const lastSeen=Number(p.heartbeatAt)||Number(p.connectedAt)||0;
+     const stillExpired=p.connected===true&&lastSeen>0&&((Date.now()+onlineServerTimeOffset)-lastSeen>4000);
      const stillMissingStamp=p.connected===false&&!Number(p.disconnectedAt);
      if(!stillExpired&&!stillMissingStamp)return;
      const stamp=Date.now()+onlineServerTimeOffset,c=current.clock||{},oldPause=c.pausedByDisconnect||{},pauseAt=Number(oldPause.at)||stamp,started=Number(c.startedAt)||0,wasRunning=typeof oldPause.wasRunning==="boolean"?oldPause.wasRunning:!!(c.running||(started&&pauseAt>started)),remaining={w:Number(c.remaining?.w)||0,b:Number(c.remaining?.b)||0};
