@@ -2012,6 +2012,15 @@ function applyBoardTheme(theme){
  if(item.id.startsWith("board-")){boardEl.classList.add("theme-custom");boardEl.style.setProperty("--custom-board-light",item.light);boardEl.style.setProperty("--custom-board-dark",item.dark);boardEl.style.setProperty("--custom-board-border",item.border);}
  else{boardEl.classList.add("theme-"+item.id);["--custom-board-light","--custom-board-dark","--custom-board-border"].forEach(prop=>boardEl.style.removeProperty(prop));}
  boardTheme.value=item.id;syncBoardThemePreview(item.id);
+ const themePageBoard=document.getElementById("themeHubPreviewBoard");
+ if(themePageBoard){
+  themePageBoard.querySelectorAll(".theme-hub-preview-square").forEach((square,index)=>{
+   square.style.background=((Math.floor(index/8)+(index%8))%2)?item.dark:item.light;
+  });
+  themePageBoard.style.borderColor=item.border;
+  const themePageTitle=document.getElementById("themeHubBoardTitle");
+  if(themePageTitle)themePageTitle.textContent=item.name;
+ }
  try{localStorage.setItem(THEME_KEY,item.id);}catch(error){}
  updateThemeGallerySelection("board",item.id);
 }
