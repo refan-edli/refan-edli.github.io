@@ -1,5 +1,5 @@
 const CACHE_PREFIX = "ai-chess-companion-pwa-";
-const CACHE_NAME = "ai-chess-companion-pwa-v171";
+const CACHE_NAME = "ai-chess-companion-pwa-v172";
 const CORE_FILES = [
   "./",
   "./index.html",
@@ -13,7 +13,10 @@ const OPTIONAL_FILES = [
   "./queen-black.svg",
   "./stockfish-19-lite-single.js",
   "./stockfish-19-lite-single.wasm",
-  "./chess-0.10.3.js"
+  "./chess-0.10.3.js",
+  "./three.min.js",
+  "./piece3d-engine.js",
+  "./THREE-LICENSE.txt"
 ];
 
 const EXTERNAL_ASSETS = [];
