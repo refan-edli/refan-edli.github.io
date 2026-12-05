@@ -4250,7 +4250,17 @@ window.addEventListener("load",()=>{
  let lastOnlineClockVersion=0;
  let hasValidOnlineClockData=false;
  function applyOnlineClock(clockData){
-  if(!activeOnlineRoom||!clockData||typeof clockData!=="object")return;
+  if(!activeOnlineRoom)return;
+  if(!clockData||typeof clockData!=="object"){
+   if(!hasValidOnlineClockData){
+    clockEnabled=true;clockPanel.style.display="block";
+    clockWhite.querySelector("strong").textContent="--:--";
+    clockBlack.querySelector("strong").textContent="--:--";
+    clockStartBtn.textContent="Mulai";
+    clockStartBtn.disabled=!!(window.onlineCanControlClock&&!window.onlineCanControlClock())||game.game_over();
+   }
+   return;
+  }
   const data=clockData;
   const opponentColor=onlineColor==="w"?"b":"w";
   if(activeOnlineRoom?.data?.presence?.[opponentColor]?.connected===false&&!data.pausedByDisconnect){stopClock();return;}
@@ -4260,7 +4270,13 @@ window.addEventListener("load",()=>{
   const remaining=data.remaining;
   const validRemaining=remaining&&Number.isFinite(Number(remaining.w))&&Number.isFinite(Number(remaining.b));
   if(!validRemaining){
-   if(!hasValidOnlineClockData){clockEnabled=false;clockPanel.style.display="none";}
+   if(!hasValidOnlineClockData){
+    clockEnabled=true;clockPanel.style.display="block";
+    clockWhite.querySelector("strong").textContent="--:--";
+    clockBlack.querySelector("strong").textContent="--:--";
+    clockStartBtn.textContent="Mulai";
+    clockStartBtn.disabled=!!(window.onlineCanControlClock&&!window.onlineCanControlClock())||game.game_over();
+   }
    return;
   }
   const suppliedInitial=Number(data.initialMs);
