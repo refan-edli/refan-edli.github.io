@@ -1871,7 +1871,7 @@ function stopClock(){
 
 function tickClock(){
  if(!clockEnabled||clockPaused||clockFlagged)return;
- const now=Date.now();
+ const now=window.onlineClockNow?window.onlineClockNow():Date.now();
  if(clockLastTick){
   clockRemaining[clockActiveColor]=Math.max(0,clockRemaining[clockActiveColor]-(now-clockLastTick));
  }
@@ -4272,7 +4272,7 @@ window.addEventListener("load",()=>{
   clockFlagged=!!data.loser;
   if(data.running&&!clockFlagged){
    clockPaused=false;
-   clockLastTick=(Number(data.startedAt)||Date.now())-onlineServerTimeOffset;
+   clockLastTick=Number(data.startedAt)||Date.now()+onlineServerTimeOffset;
    if(!clockInterval)clockInterval=setInterval(tickClock,200);
   }else{
    stopClock();
@@ -4298,10 +4298,11 @@ window.addEventListener("load",()=>{
     onlineServerTimeOffset=Number(snapshot.val())||0;
     if(activeOnlineRoom&&activeOnlineRoom.data&&activeOnlineRoom.data.clock&&activeOnlineRoom.data.clock.running){
      const startedAt=Number(activeOnlineRoom.data.clock.startedAt)||0;
-     if(startedAt)clockLastTick=startedAt-onlineServerTimeOffset;
+     if(startedAt)clockLastTick=startedAt;
     }
    });
   }
+  window.onlineClockNow=()=>activeOnlineRoom?Date.now()+onlineServerTimeOffset:Date.now();
   return true;
  }
  async function ensureAuth(){
@@ -4403,13 +4404,14 @@ window.addEventListener("load",()=>{
   if(presenceConnectionRef)presenceConnectionRef.off();
   if(presenceHeartbeatTimer)clearInterval(presenceHeartbeatTimer);presenceHeartbeatTimer=null;
   if(presenceWatchdogTimer)clearInterval(presenceWatchdogTimer);presenceWatchdogTimer=null;
+  const pendingResign=readOfflineResignIntent();if(pendingResign&&pendingResign.roomCode===roomCode)localOfflineResignRoomCode=roomCode;
   presencePlayerRef=db.ref("rooms/"+roomCode+"/presence/"+color);presenceConnectionRef=db.ref(".info/connected");const ownRef=presencePlayerRef;
-  presenceConnectionRef.on("value",async snap=>{if(snap.val()!==true||!ownRef)return;try{
+  presenceConnectionRef.on("value",async snap=>{if(snap.val()!==true||!ownRef){if(snap.val()===false)handleOwnOfflineConnection(roomCode);return;}try{
    await registerOnlineDisconnect(roomCode,color);
    const fresh=(await db.ref("rooms/"+roomCode).once("value")).val(),own=fresh&&fresh.presence&&fresh.presence[color];
    if(fresh&&fresh.status==="playing"&&((own&&own.connected===false&&Number(own.disconnectedAt))||localOfflineRoomCode===roomCode)&&resumeApprovedRoomCode!==roomCode&&localOfflineResignRoomCode!==roomCode){closeOwnOfflineChoice();await askToResumeActiveRoom(roomCode,color);return;}
    await ownRef.update({connected:true,connectedAt:firebase.database.ServerValue.TIMESTAMP,heartbeatAt:firebase.database.ServerValue.TIMESTAMP,disconnectedAt:null});
-   if(localOfflineResignRoomCode===roomCode){localOfflineResignRoomCode="";localOfflineRoomCode="";await requestOnlineResign(true);return;}
+   if(localOfflineResignRoomCode===roomCode){await requestOnlineResign(true);return;}
    if(resumeApprovedRoomCode===roomCode)resumeApprovedRoomCode="";
    if(!presenceHeartbeatTimer)presenceHeartbeatTimer=setInterval(()=>{if(navigator.onLine&&ownRef)ownRef.update({heartbeatAt:firebase.database.ServerValue.TIMESTAMP}).catch(()=>{});},2000);
    await resumeRoomClockIfReady(roomCode);
@@ -4419,7 +4421,7 @@ window.addEventListener("load",()=>{
    if(!activeOnlineRoom||activeOnlineRoom.code!==roomCode||!onlineGameStarted||!db)return;
    const room=activeOnlineRoom.data,opponent=color==="w"?"b":"w",peer=room&&room.presence&&room.presence[opponent],heartbeat=Number(peer&&peer.heartbeatAt)||0;
    const now=Date.now()+onlineServerTimeOffset;
-   const heartbeatExpired=!!(peer&&peer.connected===true&&heartbeat&&now-heartbeat>5000);
+   const heartbeatExpired=!!(peer&&peer.connected===true&&heartbeat&&now-heartbeat>4000);
    const disconnectStampMissing=!!(peer&&peer.connected===false&&!Number(peer.disconnectedAt));
    if(!heartbeatExpired&&!disconnectStampMissing)return;
    try{await db.ref("rooms/"+roomCode).transaction(current=>{
@@ -4447,7 +4449,7 @@ window.addEventListener("load",()=>{
   }
   const opponent=onlineColor==="w"?"b":"w",p=roomData&&roomData.presence&&roomData.presence[opponent];if(!p||p.connected!==false||!Number(p.disconnectedAt)){clearDisconnectCountdown();return;}
   const stamp=Number(p.disconnectedAt),key=opponent+":"+stamp;if(disconnectTarget===key)return;clearDisconnectCountdown();disconnectTarget=key;
-  if(!clockPaused&&clockLastTick){clockRemaining[clockActiveColor]=Math.max(0,clockRemaining[clockActiveColor]-(Date.now()-clockLastTick));}stopClock();
+  const clockNow=window.onlineClockNow?window.onlineClockNow():Date.now();if(!clockPaused&&clockLastTick){clockRemaining[clockActiveColor]=Math.max(0,clockRemaining[clockActiveColor]-(clockNow-clockLastTick));}stopClock();
   pauseRoomClockForDisconnect(activeOnlineRoom&&activeOnlineRoom.code,opponent,stamp);
   if(disconnectPromptKey!==key){disconnectPromptKey=key;showDisconnectChoice().then(action=>{if(action==="resign")requestOnlineResign(true);else if(statusEl)statusEl.textContent="Menunggu pemain kembali…";});}
   const update=()=>{if(statusEl&&activeOnlineRoom){statusEl.className="status online-disconnect-countdown";statusEl.textContent="Menunggu pemain kembali…";}};update();disconnectTimer=setInterval(update,1000);
@@ -4456,6 +4458,10 @@ window.addEventListener("load",()=>{
  let lastResignNoticeRoomCode="";
  let localOfflineRoomCode="";
  let localOfflineResignRoomCode="";
+ const OFFLINE_RESIGN_STORAGE_KEY="aiChessOfflineResignIntentV1";
+ function readOfflineResignIntent(){try{const item=JSON.parse(localStorage.getItem(OFFLINE_RESIGN_STORAGE_KEY)||"null");return item&&item.roomCode?item:null;}catch(e){return null;}}
+ function saveOfflineResignIntent(roomCode){try{localStorage.setItem(OFFLINE_RESIGN_STORAGE_KEY,JSON.stringify({roomCode,savedAt:Date.now()}));}catch(e){}}
+ function clearOfflineResignIntent(roomCode){const item=readOfflineResignIntent();if(!item||!roomCode||item.roomCode===roomCode){try{localStorage.removeItem(OFFLINE_RESIGN_STORAGE_KEY);}catch(e){}}}
  let ownOfflinePromptOpen=false;
  let ownOfflineChoiceResolve=null;
  function showOwnOfflineChoice(){return new Promise(resolve=>{
@@ -4463,28 +4469,30 @@ window.addEventListener("load",()=>{
   const overlay=document.createElement("div");overlay.id="ownOfflineChoice";overlay.setAttribute("role","alertdialog");overlay.setAttribute("aria-modal","true");
   Object.assign(overlay.style,{position:"fixed",inset:"0",zIndex:"100011",display:"grid",placeItems:"center",padding:"20px",background:"rgba(8,7,10,.78)",backdropFilter:"blur(5px)"});
   const card=document.createElement("div");Object.assign(card.style,{width:"min(390px,100%)",padding:"20px",border:"1px solid rgba(139,207,255,.48)",borderRadius:"17px",background:"linear-gradient(145deg,#302630,#1d1920)",color:"#f7f1e9",boxShadow:"0 18px 55px rgba(0,0,0,.55)"});
-  const h=document.createElement("h3");h.textContent="KAMU SEDANG OFFLINE";Object.assign(h.style,{margin:"0 0 10px",textAlign:"center",color:"#d9efff",fontSize:"15px"});
-  const p=document.createElement("p");p.textContent="Koneksi ke pertandingan terputus.";Object.assign(p.style,{margin:"0 0 18px",textAlign:"center",fontSize:"13px",lineHeight:"1.55"});
+  const h=document.createElement("h3");h.textContent="ANDA SEDANG OFFLINE";Object.assign(h.style,{margin:"0 0 10px",textAlign:"center",color:"#d9efff",fontSize:"15px"});
+  const p=document.createElement("p");p.textContent="Koneksi ke pertandingan terputus. Fitur bermain online dan undangan teman sementara tidak tersedia. Periksa koneksi internet untuk menggunakannya.";Object.assign(p.style,{margin:"0 0 18px",textAlign:"center",fontSize:"13px",lineHeight:"1.55"});
   const actions=document.createElement("div");Object.assign(actions.style,{display:"flex",gap:"9px"});
   const done=value=>{overlay.remove();if(ownOfflineChoiceResolve===done)ownOfflineChoiceResolve=null;resolve(value);};ownOfflineChoiceResolve=done;
   [["Keluar","exit"],["Tunggu","wait"],["Menyerah","resign"]].forEach(([label,value])=>{const b=document.createElement("button");b.type="button";b.textContent=label;Object.assign(b.style,{flex:"1",minHeight:"42px",border:"1px solid rgba(139,207,255,.42)",borderRadius:"10px",background:"#30262e",color:"#f7f1e9",fontWeight:"700"});b.addEventListener("click",()=>done(value));actions.appendChild(b);});
   card.append(h,p,actions);overlay.appendChild(card);document.body.appendChild(overlay);
  });}
  function closeOwnOfflineChoice(){const overlay=document.getElementById("ownOfflineChoice");if(overlay&&ownOfflineChoiceResolve){overlay.remove();const done=ownOfflineChoiceResolve;ownOfflineChoiceResolve=null;done("wait");}}
- window.addEventListener("offline",()=>{
-  if(!activeOnlineRoom||!onlineGameStarted||activeOnlineRoom.data?.status!=="playing")return;
-  const roomCode=activeOnlineRoom.code;localOfflineRoomCode=roomCode;
-  if(!clockPaused&&clockLastTick)clockRemaining[clockActiveColor]=Math.max(0,clockRemaining[clockActiveColor]-(Date.now()-clockLastTick));
+ function handleOwnOfflineConnection(roomCode){
+  if(!activeOnlineRoom||activeOnlineRoom.code!==roomCode||!onlineGameStarted||activeOnlineRoom.data?.status!=="playing")return;
+  localOfflineRoomCode=roomCode;
+  const now=window.onlineClockNow?window.onlineClockNow():Date.now();
+  if(!clockPaused&&clockLastTick)clockRemaining[clockActiveColor]=Math.max(0,clockRemaining[clockActiveColor]-(now-clockLastTick));
   stopClock();
   if(ownOfflinePromptOpen)return;
   ownOfflinePromptOpen=true;
   showOwnOfflineChoice().then(action=>{
    if(!activeOnlineRoom||activeOnlineRoom.code!==roomCode)return;
    if(action==="exit")showOnlineMenu();
-   else if(action==="resign"){localOfflineResignRoomCode=roomCode;if(statusEl)statusEl.textContent="Penyerahan akan dikirim saat koneksi kembali…";}
+   else if(action==="resign"){localOfflineResignRoomCode=roomCode;saveOfflineResignIntent(roomCode);if(statusEl)statusEl.textContent="Penyerahan disimpan dan akan dikirim saat koneksi kembali…";}
    else if(statusEl)statusEl.textContent="Menunggu koneksi internet kembali…";
   }).finally(()=>{ownOfflinePromptOpen=false;});
- });
+ }
+ window.addEventListener("offline",()=>{if(activeOnlineRoom)handleOwnOfflineConnection(activeOnlineRoom.code);});
  function confirmOnlineResign(){
   // Gunakan konfirmasi bawaan browser agar input tombol konsisten di iOS,
   // Android, Windows, dan browser desktop tanpa bergantung pada event modal kustom.
@@ -4500,7 +4508,7 @@ window.addEventListener("load",()=>{
   const savedClock=activeOnlineRoom.data&&activeOnlineRoom.data.clock;
   const savedRemaining=savedClock&&savedClock.pausedByDisconnect&&savedClock.remaining;
   const frozenRemaining=savedRemaining?{w:Number(savedRemaining.w)||0,b:Number(savedRemaining.b)||0}:{w:clockRemaining.w,b:clockRemaining.b};
-  if(!clockPaused&&!clockFlagged&&clockLastTick){frozenRemaining[clockActiveColor]=Math.max(0,frozenRemaining[clockActiveColor]-(Date.now()-clockLastTick));}
+  const clockNow=window.onlineClockNow?window.onlineClockNow():Date.now();if(!clockPaused&&!clockFlagged&&clockLastTick){frozenRemaining[clockActiveColor]=Math.max(0,frozenRemaining[clockActiveColor]-(clockNow-clockLastTick));}
   clockRemaining=frozenRemaining;
   stopClock();
   const frozenClock={...(activeOnlineRoom.data?.clock||{}),enabled:true,initialMs:clockInitialMs,remaining:frozenRemaining,active:clockActiveColor,running:false,startedAt:0,updatedAt:firebase.database.ServerValue.TIMESTAMP,loser:null};
@@ -4515,6 +4523,7 @@ window.addEventListener("load",()=>{
    showGameResult("RESIGN",winnerText);
    paintOnlineOutcomeFlags("RESIGN",winnerText);
    clearDisconnectCountdown();
+   clearOfflineResignIntent(roomCode);if(localOfflineResignRoomCode===roomCode)localOfflineResignRoomCode="";if(localOfflineRoomCode===roomCode)localOfflineRoomCode="";
    releaseMultiplayerLock();
   }catch(error){
    statusEl.className="status";
@@ -4611,6 +4620,7 @@ window.addEventListener("load",()=>{
   return false;
  }
  function startOnlineGame(roomCode,color,roomData){
+  disconnectPromptKey="";
   activeOnlineRoom={code:roomCode,data:roomData};
   try{localStorage.setItem(ONLINE_RESUME_KEY,JSON.stringify({roomCode,uid:auth.currentUser?.uid||"",color,savedAt:Date.now()}));}catch(e){}
   onlineColor=color;onlineGameStarted=true;
