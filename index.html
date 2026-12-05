@@ -4263,7 +4263,7 @@ window.addEventListener("load",()=>{
   }
   const data=clockData;
   const opponentColor=onlineColor==="w"?"b":"w";
-  if(activeOnlineRoom?.data?.presence?.[opponentColor]?.connected===false&&!(data.pausedByDisconnect&&data.pausedByDisconnect.remainingFrozen)){stopClock();return;}
+  if(activeOnlineRoom?.data?.presence?.[opponentColor]?.connected===false&&!data.pausedByDisconnect){stopClock();return;}
   const version=Number(data.updatedAt)||Number(data.startedAt)||0;
   if(version&&lastOnlineClockVersion&&version<lastOnlineClockVersion)return;
   if(version>lastOnlineClockVersion)lastOnlineClockVersion=version;
@@ -4409,7 +4409,7 @@ window.addEventListener("load",()=>{
   if(multiplayerLockHeld)await releaseMultiplayerLock();clearOnlineResume(roomCode);resumeApprovedRoomCode="";
   if(activeOnlineRoom&&activeOnlineRoom.code===roomCode){await detachRoom();showOnlineMenu();}
  }
- function registerOnlineDisconnect(roomCode,color){const roomRef=db.ref("rooms/"+roomCode);return roomRef.onDisconnect().update({["presence/"+color+"/connected"]:false,["presence/"+color+"/disconnectedAt"]:firebase.database.ServerValue.TIMESTAMP});}
+ function registerOnlineDisconnect(roomCode,color){const roomRef=db.ref("rooms/"+roomCode);return roomRef.onDisconnect().update({["presence/"+color+"/connected"]:false,["presence/"+color+"/disconnectedAt"]:firebase.database.ServerValue.TIMESTAMP,"clock/running":false,"clock/pausedByDisconnect":{color,at:firebase.database.ServerValue.TIMESTAMP},"clock/updatedAt":firebase.database.ServerValue.TIMESTAMP});}
  async function markOwnPresenceConnected(roomCode,color){const ref=db.ref("rooms/"+roomCode+"/presence/"+color);await registerOnlineDisconnect(roomCode,color);await ref.update({connected:true,connectedAt:firebase.database.ServerValue.TIMESTAMP,heartbeatAt:firebase.database.ServerValue.TIMESTAMP,disconnectedAt:null});localOfflineRoomCode="";if(presenceHeartbeatTimer)clearInterval(presenceHeartbeatTimer);presenceHeartbeatTimer=setInterval(()=>{if(navigator.onLine)ref.update({heartbeatAt:firebase.database.ServerValue.TIMESTAMP}).catch(()=>{});},2000);resumeApprovedRoomCode="";}
  async function resumeRoomClockIfReady(roomCode){if(!db||!roomCode)return;await db.ref("rooms/"+roomCode).transaction(room=>{if(!room||room.status!=="playing")return;const p=room.presence||{},c=room.clock||{},paused=c.pausedByDisconnect;if(!paused||p.w?.connected!==true||p.b?.connected!==true)return;const now=Date.now()+onlineServerTimeOffset,remaining={w:Number(c.remaining?.w)||0,b:Number(c.remaining?.b)||0},started=Number(c.startedAt)||0,pausedAt=Number(paused.at)||0,wasRunning=typeof paused.wasRunning==="boolean"?paused.wasRunning:!!(started&&pausedAt&&pausedAt>started);if(wasRunning&&!paused.remainingFrozen&&started&&pausedAt>started){const active=c.active==="b"?"b":"w";remaining[active]=Math.max(0,remaining[active]-(pausedAt-started));}return {...room,clock:{...c,remaining,running:wasRunning,startedAt:wasRunning?now:0,pausedByDisconnect:null,updatedAt:now},updatedAt:now};}).catch(()=>{});}
  async function askToResumeActiveRoom(roomCode,color){if(resumePromptOpen)return;resumePromptOpen=true;try{const yes=await showOnlineChoice("LANJUTKAN PERMAINAN MULTIPLAYER","Koneksi kamu sudah kembali. Apakah kamu ingin melanjutkan permainan sebelumnya?","Iya","Tidak");if(yes){const user=auth&&auth.currentUser;if(user)await claimResumeMultiplayerLock(user,roomCode);resumeApprovedRoomCode=roomCode;const app=document.querySelector(".app");if(app&&!app.classList.contains("active")){document.getElementById("modeMenu").style.display="none";document.getElementById("computerSetup").style.display="none";app.classList.add("active","online-match");}await markOwnPresenceConnected(roomCode,color);await resumeRoomClockIfReady(roomCode);if(statusEl)statusEl.textContent="Permainan Multiplayer dilanjutkan.";}else await finishAfterResumeDeclined(roomCode,color);}catch(e){if(statusEl)statusEl.textContent="Pemulihan permainan gagal: "+(e.message||"coba lagi.");}finally{resumePromptOpen=false;}}
@@ -4487,7 +4487,7 @@ window.addEventListener("load",()=>{
    });}catch(e){}
   },1000);
  }
- function pauseRoomClockForDisconnect(roomCode,color,stamp){if(!currentRoomRef||!roomCode)return;currentRoomRef.transaction(room=>{if(!room||room.status!=="playing")return;const p=room.presence&&room.presence[color];if(!p||p.connected!==false||Number(p.disconnectedAt)!==stamp)return;const c=room.clock||{},paused=c.pausedByDisconnect||{},pauseAt=Number(paused.at)||stamp,started=Number(c.startedAt)||0;if(paused.remainingFrozen)return;const wasRunning=typeof paused.wasRunning==="boolean"?paused.wasRunning:!!(c.running&&started&&pauseAt>started),remaining={w:Number(c.remaining?.w)||0,b:Number(c.remaining?.b)||0};if(wasRunning&&c.running&&started&&pauseAt>started){const active=c.active==="b"?"b":"w";remaining[active]=Math.max(0,remaining[active]-(pauseAt-started));}const now=Date.now()+onlineServerTimeOffset;return {...room,clock:{...c,remaining,running:false,startedAt:0,pausedByDisconnect:{...paused,color,at:pauseAt,wasRunning,remainingFrozen:true},updatedAt:now},updatedAt:now};}).catch(()=>{});}
+ function pauseRoomClockForDisconnect(roomCode,color,stamp){if(!currentRoomRef||!roomCode)return;currentRoomRef.transaction(room=>{if(!room||room.status!=="playing")return;const p=room.presence&&room.presence[color];if(!p||p.connected!==false||Number(p.disconnectedAt)!==stamp)return;const c=room.clock||{},paused=c.pausedByDisconnect||{},pauseAt=Number(paused.at)||stamp,started=Number(c.startedAt)||0;if(paused.remainingFrozen)return;const wasRunning=typeof paused.wasRunning==="boolean"?paused.wasRunning:!!(started&&pauseAt>started),remaining={w:Number(c.remaining?.w)||0,b:Number(c.remaining?.b)||0};if(wasRunning&&started&&pauseAt>started){const active=c.active==="b"?"b":"w";remaining[active]=Math.max(0,remaining[active]-(pauseAt-started));}const now=Date.now()+onlineServerTimeOffset;return {...room,clock:{...c,remaining,running:false,startedAt:0,pausedByDisconnect:{...paused,color,at:pauseAt,wasRunning,remainingFrozen:true},updatedAt:now},updatedAt:now};}).catch(()=>{});}
  function beginDisconnectCountdown(roomData){
   if(localOfflineRoomCode===(activeOnlineRoom&&activeOnlineRoom.code)){
    clearDisconnectCountdown();
@@ -4525,7 +4525,7 @@ window.addEventListener("load",()=>{
  let localOfflineResignRoomCode="";
  const OFFLINE_RESIGN_STORAGE_KEY="aiChessOfflineResignIntentV1";
  function readOfflineResignIntent(){try{const item=JSON.parse(localStorage.getItem(OFFLINE_RESIGN_STORAGE_KEY)||"null");return item&&item.roomCode?item:null;}catch(e){return null;}}
- function saveOfflineResignIntent(roomCode,color){try{const previous=readOfflineResignIntent();const same=previous&&previous.roomCode===roomCode&&previous.uid===(auth&&auth.currentUser?auth.currentUser.uid:"")&&previous.color===(color||onlineColor||"");const requestId=same&&previous.requestId?previous.requestId:(window.crypto&&crypto.randomUUID?crypto.randomUUID():"resign-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2));const item={roomCode,uid:auth&&auth.currentUser?auth.currentUser.uid:"",color:color||onlineColor||"",requestId,savedAt:Date.now()};localStorage.setItem(OFFLINE_RESIGN_STORAGE_KEY,JSON.stringify(item));return item;}catch(e){return null;}}
+ function saveOfflineResignIntent(roomCode,color){try{localStorage.setItem(OFFLINE_RESIGN_STORAGE_KEY,JSON.stringify({roomCode,uid:auth&&auth.currentUser?auth.currentUser.uid:"",color:color||onlineColor||"",savedAt:Date.now()}));}catch(e){}}
  function clearOfflineResignIntent(roomCode){const item=readOfflineResignIntent();if(!item||!roomCode||item.roomCode===roomCode){try{localStorage.removeItem(OFFLINE_RESIGN_STORAGE_KEY);}catch(e){}}}
  let ownOfflinePromptOpen=false;
  let ownOfflineChoiceResolve=null;
@@ -4567,55 +4567,50 @@ window.addEventListener("load",()=>{
   if(!activeOnlineRoom||!db||resignRequestInProgress)return;
   if(!alreadyConfirmed&&!window.confirm("Menyerah?\\n\\nJika memilih Oke, lawan akan dinyatakan menang."))return;
   resignRequestInProgress=true;
-  const roomCode=activeOnlineRoom.code,roomRef=db.ref("rooms/"+roomCode),loser=onlineColor,winner=loser==="w"?"b":"w";
+  const roomCode=activeOnlineRoom.code;
+  const roomRef=currentRoomRef||db.ref("rooms/"+roomCode);
+  const loser=onlineColor,winner=loser==="w"?"b":"w";
   if(!loser){resignRequestInProgress=false;return;}
-  const intent=saveOfflineResignIntent(roomCode,loser),requestId=intent&&intent.requestId,now=window.onlineClockNow?window.onlineClockNow():Date.now();
-  stopClock();statusEl.className="status";statusEl.textContent="Memproses penyerahan…";
+  const now=window.onlineClockNow?window.onlineClockNow():Date.now();
+  stopClock();
+  statusEl.className="status";
+  statusEl.textContent="Memproses penyerahan…";
   try{
-   if(!requestId)throw new Error("Permintaan penyerahan belum dapat disimpan di perangkat.");
-   // Ambil data room dari server sebelum transaksi agar callback tidak membatalkan
-   // transaksi hanya karena cache lokal belum memiliki snapshot room.
-   const beforeSnap=await roomRef.once("value"),before=beforeSnap.val();
-   if(!before)throw new Error("Room tidak ditemukan di Firebase.");
-   let confirmed=null;
-   if(before.status==="finished"){
-    confirmed=before;
-   }else if(before.status!=="playing"){
-    throw new Error("Status room saat ini: "+String(before.status||"kosong")+". Penyerahan menunggu room berstatus bermain.");
-   }else{
-    const tx=await roomRef.transaction(room=>{
-     const current=room===null?before:room;
-     if(!current)return;
-     if(current.status==="finished")return current;
-     if(current.status!=="playing")return;
-     const c=current.clock||{},saved=c.remaining,valid=saved&&Number.isFinite(Number(saved.w))&&Number.isFinite(Number(saved.b));
-     const remaining=valid?{w:Math.max(0,Number(saved.w)),b:Math.max(0,Number(saved.b))}:{w:clockRemaining.w,b:clockRemaining.b};
-     return {...current,status:"finished",result:{reason:"resign",loser,winner,endedAt:now,requestedByUid:auth&&auth.currentUser?auth.currentUser.uid:"",requestId},clock:{...c,remaining,running:false,startedAt:0,pausedByDisconnect:null,updatedAt:now},updatedAt:now};
-    },undefined,false);
-    confirmed=tx.snapshot&&tx.snapshot.val();
-    if(!tx.committed||!confirmed)confirmed=(await roomRef.once("value")).val();
-   }
-   if(!confirmed||confirmed.status!=="finished"){
-    throw new Error("Firebase belum mengonfirmasi hasil penyerahan. Status room: "+String(confirmed&&confirmed.status||"tidak terbaca")+".");
-   }
+   const tx=await roomRef.transaction(room=>{
+    if(!room||room.status!=="playing")return;
+    const c=room.clock||{},saved=c.remaining;
+    const valid=saved&&Number.isFinite(Number(saved.w))&&Number.isFinite(Number(saved.b));
+    const remaining=valid?{w:Math.max(0,Number(saved.w)),b:Math.max(0,Number(saved.b))}:{w:clockRemaining.w,b:clockRemaining.b};
+    return {...room,status:"finished",result:{reason:"resign",loser,winner,endedAt:now,requestedByUid:auth&&auth.currentUser?auth.currentUser.uid:""},clock:{...c,remaining,running:false,startedAt:0,pausedByDisconnect:null,updatedAt:now},updatedAt:now};
+   },undefined,false);
+   let confirmed=tx.snapshot&&tx.snapshot.val();
+   if(!tx.committed)confirmed=(await roomRef.once("value")).val();
+   if(!confirmed||confirmed.status!=="finished")throw new Error("Firebase belum mengonfirmasi hasil penyerahan.");
    if(activeOnlineRoom&&activeOnlineRoom.code===roomCode)activeOnlineRoom.data=confirmed;
-   if(confirmed.result&&confirmed.result.reason==="resign"&&confirmed.result.loser===loser&&confirmed.result.requestId===requestId){
-    clearOfflineResignIntent(roomCode);if(localOfflineResignRoomCode===roomCode)localOfflineResignRoomCode="";if(localOfflineRoomCode===roomCode)localOfflineRoomCode="";clearOnlineResume(roomCode);
+   clearOfflineResignIntent(roomCode);
+   if(localOfflineResignRoomCode===roomCode)localOfflineResignRoomCode="";
+   if(localOfflineRoomCode===roomCode)localOfflineRoomCode="";
+   clearOnlineResume(roomCode);
+   if(confirmed.result&&confirmed.result.reason==="resign"&&confirmed.result.loser===loser){
     const winnerText=winner==="w"?"WHITE WINS":"BLACK WINS";
-    statusEl.className="status is-ended";statusEl.textContent="Penyerahan berhasil diproses. "+(loser==="w"?"Putih":"Hitam")+" menyerah. "+(winner==="w"?"Putih":"Hitam")+" menang.";
-    showGameResult("RESIGN",winnerText);paintOnlineOutcomeFlags("RESIGN",winnerText);
+    statusEl.className="status is-ended";
+    statusEl.textContent="Penyerahan berhasil diproses. "+(loser==="w"?"Putih":"Hitam")+" menyerah. "+(winner==="w"?"Putih":"Hitam")+" menang.";
+    showGameResult("RESIGN",winnerText);
+    paintOnlineOutcomeFlags("RESIGN",winnerText);
     await showOnlineChoice("PENYERAHAN BERHASIL","Penyerahan berhasil diproses. Pertandingan telah berakhir.","Tutup",null);
-   }else if(confirmed.result&&confirmed.result.reason==="resign"&&confirmed.result.loser===loser){
-    // Hasil sudah selesai untuk pemain ini; ID lama boleh dibersihkan hanya
-    // setelah server mengonfirmasi bahwa pihak yang menyerah memang sama.
-    clearOfflineResignIntent(roomCode);clearOnlineResume(roomCode);
-    statusEl.className="status is-ended";statusEl.textContent="Penyerahan sudah tercatat di Firebase.";
    }else{
-    throw new Error("Room sudah selesai, tetapi hasilnya bukan penyerahan dari akun ini. Permintaan tetap disimpan untuk pemeriksaan.");
+    statusEl.className="status is-ended";
+    statusEl.textContent="Pertandingan sudah berakhir. Hasil terbaru telah diterima dari server.";
    }
-   clearDisconnectCountdown();await releaseMultiplayerLock();
-  }catch(error){statusEl.className="status";statusEl.textContent="Penyerahan belum tersinkron: "+(error&&error.message||"periksa koneksi internet.");}
-  finally{resignRequestInProgress=false;}
+   clearDisconnectCountdown();
+   await releaseMultiplayerLock();
+  }catch(error){
+   statusEl.className="status";
+   statusEl.textContent="Penyerahan belum tersinkron: "+(error&&error.message||"periksa koneksi internet.");
+   // Permintaan offline tetap disimpan sampai server mengonfirmasi hasil akhir.
+  }finally{
+   resignRequestInProgress=false;
+  }
  }
  window.onlineRequestResign=requestOnlineResign;
  const boardFlagObserver=new MutationObserver(records=>{
