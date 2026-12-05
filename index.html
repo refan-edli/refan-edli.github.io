@@ -4250,9 +4250,13 @@ window.addEventListener("load",()=>{
  };
  window.onlineFinishOnTime=loser=>{
   if(!activeOnlineRoom||!currentRoomRef)return;
-  const winner=loser==="w"?"b":"w";
-  currentRoomRef.update({status:"finished",clock:{enabled:true,initialMs:clockInitialMs,remaining:{w:clockRemaining.w,b:clockRemaining.b},active:loser,running:false,startedAt:0,updatedAt:firebase.database.ServerValue.TIMESTAMP,loser,winner,reason:"timeout"},updatedAt:firebase.database.ServerValue.TIMESTAMP})
-   .catch(error=>{statusEl.textContent="Hasil waktu habis belum tersinkron: "+error.message;});
+  const winner=loser==="w"?"b":"w",now=Date.now()+onlineServerTimeOffset;
+  currentRoomRef.transaction(room=>{
+   if(!room||room.status!=="playing")return;
+   return {...room,status:"finished",clock:{...(room.clock||{}),enabled:true,initialMs:clockInitialMs,remaining:{w:clockRemaining.w,b:clockRemaining.b},active:loser,running:false,startedAt:0,updatedAt:now,loser,winner,reason:"timeout"},updatedAt:now};
+  },undefined,false).then(result=>{
+   if(!result.committed&&statusEl)statusEl.textContent="Hasil waktu habis tidak diterapkan karena pertandingan sudah dijeda atau berakhir.";
+  }).catch(error=>{statusEl.textContent="Hasil waktu habis belum tersinkron: "+error.message;});
  };
  let lastOnlineClockVersion=0;
  let hasValidOnlineClockData=false;
