@@ -182,7 +182,7 @@ function buildScene(type,shape,side){
  camera.position.set(4.6,4.9,7.4);camera.lookAt(0,1.02,0);
  return {scene,camera,group};
 }
-function keyFor(img){return [img.dataset.pieceShape||"classic",img.dataset.pieceType||"P",img.dataset.pieceSide||"white"].join(":");}
+function keyFor(img){return [img.dataset.pieceShape||"classic",(img.dataset.pieceType||"p").toUpperCase(),img.dataset.pieceSide||"white"].join(":");}
 function fallback(img){if(img.dataset.fallback)img.src=img.dataset.fallback;img.classList.add("piece-3d-fallback");}
 function render(img){
  if(!img||!img.isConnected)return;
