@@ -60,7 +60,8 @@
 /* Tanda bendera untuk raja pemain yang menyerah atau terputus */
 .king-resign-flag{position:absolute;right:2px;top:1px;z-index:8;font-size:clamp(13px,3.7vw,19px);line-height:1;filter:drop-shadow(0 1px 2px rgba(0,0,0,.8));pointer-events:none}
 .online-disconnect-countdown{color:#ffb2a8!important;font-weight:700}
- .piece-svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 1px 1px rgba(0,0,0,.3))}.piece:has(.piece-svg){display:flex;align-items:center;justify-content:center;width:92%;height:92%;-webkit-text-stroke:0}.theme-piece-symbol .piece-svg{width:100%;height:100%}.theme-hub-horse .piece-svg{width:100%;height:100%}.piece-svg[data-shape="wood"]{filter:drop-shadow(1px 2px 1px #5b351d)}.piece-svg[data-shape="ocean"]{filter:drop-shadow(0 0 3px #69c9ed)}.piece-svg[data-shape="marble"]{filter:drop-shadow(0 1px 2px #fff)}.piece-svg[data-shape="motion"]{filter:drop-shadow(0 0 3px #8be7ff)}.piece-svg[data-shape="chesskid"]{filter:drop-shadow(0 1px 1px #d88a19)}.piece-svg[data-shape="royal"]{filter:drop-shadow(0 1px 2px #b98a34)}
+ .piece-svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 1px 1px rgba(0,0,0,.3))}.piece:has(.piece-svg){display:flex;align-items:center;justify-content:center;width:92%;height:92%;-webkit-text-stroke:0}.theme-piece-symbol .piece-svg{width:100%;height:100%}.theme-hub-horse .piece-svg{width:100%;height:100%}
+.piece-3d-image{display:block;width:100%;height:100%;object-fit:contain;overflow:visible;pointer-events:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.34))}.piece:has(.piece-3d-image){display:flex;align-items:center;justify-content:center;width:92%;height:92%;-webkit-text-stroke:0}.theme-piece-symbol:has(.piece-3d-image){display:flex;align-items:center;justify-content:center;width:100%;height:100%;min-width:0;min-height:0}.theme-hub-piece:has(.piece-3d-image){width:90%;height:90%}.piece-3d-fallback{filter:drop-shadow(0 1px 1px rgba(0,0,0,.3))}.piece-svg[data-shape="wood"]{filter:drop-shadow(1px 2px 1px #5b351d)}.piece-svg[data-shape="ocean"]{filter:drop-shadow(0 0 3px #69c9ed)}.piece-svg[data-shape="marble"]{filter:drop-shadow(0 1px 2px #fff)}.piece-svg[data-shape="motion"]{filter:drop-shadow(0 0 3px #8be7ff)}.piece-svg[data-shape="chesskid"]{filter:drop-shadow(0 1px 1px #d88a19)}.piece-svg[data-shape="royal"]{filter:drop-shadow(0 1px 2px #b98a34)}
 .theme-piece-symbol:has(.piece-svg){display:flex;align-items:center;justify-content:center;width:100%;height:100%;min-width:0;min-height:0}.theme-hub-piece:has(.piece-svg){width:90%;height:90%}.theme-hub-horse:has(.piece-svg){display:flex;align-items:center;justify-content:center;width:100%;height:100%}
 </style>
 <style>
@@ -1464,6 +1465,8 @@ body{
  </div>
 </div>
 
+<script src="./three.min.js"></script>
+<script src="./piece3d-engine.js"></script>
 <script>
 const game = new Chess();
 
@@ -2065,7 +2068,19 @@ function pieceSvgMarkup(type,shape,side){
  return '<svg class="piece-svg" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="'+id+'" x1="0" y1="0" x2="1" y2="1"><stop stop-color="'+shine+'"/><stop offset=".3" stop-color="'+body+'"/><stop offset=".72" stop-color="'+mid+'"/><stop offset="1" stop-color="'+dark+'"/></linearGradient><linearGradient id="'+id+'b" x2="0" y2="1"><stop stop-color="'+m[1]+'"/><stop offset="1" stop-color="'+dark+'"/></linearGradient><radialGradient id="'+id+'h" cx=".25" cy=".15" r=".8"><stop stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><g stroke="'+dark+'" stroke-width="2" stroke-linejoin="round"><g transform="translate(0 4)" fill="url(#'+id+'b)">'+forms[type]+'</g><g fill="url(#'+id+')">'+forms[type]+'</g></g><g>'+detail[shape]+'</g><ellipse cx="38" cy="27" rx="17" ry="22" fill="url(#'+id+'h)" opacity=".5"/></svg>';
 }
 function setPieceGraphic(element,type,shape){
- element.innerHTML=pieceSvgMarkup(type.toLowerCase(),shape,element.classList.contains("white")?"white":"black");
+ const side=element.classList.contains("white")?"white":"black";
+ const svg=pieceSvgMarkup(type.toLowerCase(),shape,side).replace("<svg ","<svg xmlns=\"http://www.w3.org/2000/svg\" ");
+ const img=document.createElement("img");
+ img.className="piece-3d-image";
+ img.alt="";
+ img.draggable=false;
+ img.decoding="async";
+ img.dataset.pieceType=type.toLowerCase();
+ img.dataset.pieceShape=shape;
+ img.dataset.pieceSide=side;
+ img.dataset.fallback="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
+ element.replaceChildren(img);
+ if(window.ChessPiece3D)window.ChessPiece3D.mount(img);else img.src=img.dataset.fallback;
 }
 function applyPieceShape(shape){
  const item=pieceShapeCatalog.find(entry=>entry.id===shape)||pieceShapeCatalog[0];pieceShape=item.id;
@@ -3635,7 +3650,7 @@ body.app-is-offline #modeMenu .menu-page[id^="menuOnline"]{pointer-events:none;o
 body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] button,body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] input,body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] select{cursor:not-allowed}
 </style>
 <script>
-(()=>{const APP_VERSION="171";const settingsVersion=document.getElementById("appVersionSettings");if(settingsVersion)settingsVersion.textContent="AI Chess Companion · PWA v"+APP_VERSION;const accountVersion=document.getElementById("accountApkVersion");if(accountVersion)accountVersion.textContent="Versi APK: v"+APP_VERSION;})();
+(()=>{const APP_VERSION="172";const settingsVersion=document.getElementById("appVersionSettings");if(settingsVersion)settingsVersion.textContent="AI Chess Companion · PWA v"+APP_VERSION;const accountVersion=document.getElementById("accountApkVersion");if(accountVersion)accountVersion.textContent="Versi APK: v"+APP_VERSION;})();
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", async () => {
     try {
