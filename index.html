@@ -1500,7 +1500,7 @@ const SAVE_KEY = "aiChessCompanionSavedGameV1";
 const THEME_KEY = "aiChessCompanionBoardThemeV1";
 const PIECE_THEME_KEY = "aiChessCompanionPieceThemeV1";
 const PIECE_SHAPE_KEY = "aiChessCompanionPieceShapeV1";
-const pieceShapeCatalog=[{id:"classic",name:"Klasik"},{id:"neo",name:"Neo"},{id:"wood",name:"Kayu"},{id:"ocean",name:"Lautan"},{id:"natural",name:"Alami"},{id:"marble",name:"Marmer"},{id:"motion",name:"Ruang Gerak"},{id:"chesskid",name:"ChessKid"},{id:"royal",name:"Royal"}];
+const pieceShapeCatalog=[{id:"classic",name:"Klasik 3D"},{id:"neo",name:"Neo Chrome"},{id:"royal",name:"Royal Gold"},{id:"wood",name:"Walnut Wood"},{id:"marble",name:"Marble Sculpt"},{id:"obsidian",name:"Obsidian"},{id:"ocean",name:"Ocean Crystal"},{id:"ivory",name:"Ivory Carved"},{id:"titanium",name:"Titanium"}];
 let pieceShape="classic";
 const PUZZLE_STATS_KEY = "aiChessCompanionPuzzleStatsV1";
 const SOUND_KEY = "aiChessCompanionSoundEnabledV1";
@@ -2029,21 +2029,44 @@ function applyBoardTheme(theme){
  try{localStorage.setItem(THEME_KEY,item.id);}catch(error){}
  updateThemeGallerySelection("board",item.id);
 }
-function pieceSvgMarkup(type,shape){
- const paths={
- p:'<circle cx="50" cy="24" r="13"/><path d="M39 39 Q39 34 50 34 Q61 34 61 39 L64 53 Q67 62 77 72 L23 72 Q33 62 36 53Z"/><path d="M18 76 Q50 70 82 76 L88 87 Q50 94 12 87Z"/>',
- r:'<path d="M23 14 H36 V25 H44 V14 H56 V25 H64 V14 H77 V36 H72 V70 H28 V36 H23Z"/><path d="M22 70 H78 L84 84 H16Z"/>',
- n:'<path d="M24 78 Q30 65 30 55 Q27 43 34 31 L48 14 Q58 25 73 27 L68 39 Q82 48 76 65 L83 78Z"/><path d="M31 78 Q50 72 79 78 L86 88 H14Z"/><circle cx="57" cy="39" r="2.8" fill="#17131a"/>',
- b:'<path d="M50 12 Q72 30 64 47 Q60 57 75 69 H25 Q40 57 36 47 Q28 30 50 12Z"/><path d="M18 74 Q50 68 82 74 L88 87 Q50 94 12 87Z"/><path d="M39 38 L59 20" fill="none"/>',
- q:'<path d="M17 24 L33 39 L40 17 L50 36 L60 17 L67 39 L83 24 L75 65 H25Z"/><circle cx="17" cy="20" r="5"/><circle cx="40" cy="12" r="5"/><circle cx="50" cy="31" r="5"/><circle cx="60" cy="12" r="5"/><circle cx="83" cy="20" r="5"/><path d="M22 68 H78 L86 86 H14Z"/>',
- k:'<path d="M45 9 H55 V25 H70 V35 H55 V47 H72 Q66 59 78 70 H22 Q34 59 28 47 H45 V35 H30 V25 H45Z"/><path d="M18 73 Q50 67 82 73 L88 87 Q50 94 12 87Z"/>'
+let pieceSvgSerial=0;
+function pieceSvgMarkup(type,shape,side){
+ const forms={
+ p:'<circle cx="50" cy="22" r="12"/><path d="M39 36 Q36 43 39 51 Q37 62 25 72 H75 Q63 62 61 51 Q64 43 61 36Z"/><path d="M17 76 Q50 69 83 76 L89 88 Q50 96 11 88Z"/>',
+ r:'<path d="M20 13 H36 V26 H44 V13 H56 V26 H64 V13 H80 V39 H73 V70 H27 V39 H20Z"/><path d="M17 73 H83 L90 89 H10Z"/>',
+ n:'<path d="M25 78 Q31 65 29 55 Q25 42 35 29 L51 11 Q58 24 74 27 L68 39 Q83 51 76 67 L84 79Z"/><path d="M16 82 Q49 72 84 82 L90 91 H10Z"/><circle cx="60" cy="39" r="2.5" fill="#10151b"/>',
+ b:'<path d="M50 10 Q73 29 64 47 Q60 57 77 70 H23 Q40 57 36 47 Q27 29 50 10Z"/><path d="M17 75 Q50 68 83 75 L90 89 H10Z"/>',
+ q:'<path d="M14 25 L31 40 L39 16 L50 35 L61 16 L69 40 L86 25 L77 66 H23Z"/><circle cx="14" cy="20" r="5"/><circle cx="39" cy="11" r="5"/><circle cx="50" cy="30" r="5"/><circle cx="61" cy="11" r="5"/><circle cx="86" cy="20" r="5"/><path d="M17 71 H83 L90 89 H10Z"/>',
+ k:'<path d="M45 8 H55 V23 H70 V34 H56 V47 H74 Q67 59 79 71 H21 Q33 59 26 47 H44 V34 H30 V23 H45Z"/><path d="M16 75 Q50 68 84 75 L90 89 H10Z"/>'
  };
- const ornament=shape==="wood"?'<path d="M25 58 Q50 65 75 58 M22 82 Q50 88 78 82" fill="none" stroke="currentColor" stroke-width="2" opacity=".55"/>':shape==="ocean"?'<path d="M22 62 Q36 55 50 62 T78 62 M20 70 Q36 63 52 70 T80 70" fill="none" stroke="#8bdcf2" stroke-width="3" opacity=".75"/>':shape==="natural"?'<path d="M50 10 Q38 28 50 39 Q62 28 50 10 M28 56 Q18 46 20 37 M72 56 Q82 46 80 37" fill="none" stroke="currentColor" stroke-width="2" opacity=".5"/>':shape==="marble"?'<path d="M28 18 Q48 32 34 49 T62 76 M62 15 Q48 32 67 47" fill="none" stroke="#fff" stroke-width="2.5" opacity=".45"/>':shape==="motion"?'<path d="M12 34 Q28 22 36 32 M64 18 Q82 28 88 16 M15 66 Q28 58 34 64" fill="none" stroke="currentColor" stroke-width="3" opacity=".5"/>':shape==="chesskid"?'<circle cx="34" cy="42" r="4" fill="#fff"/><circle cx="66" cy="42" r="4" fill="#fff"/><path d="M39 58 Q50 67 61 58" fill="none" stroke="#fff" stroke-width="3"/>':shape==="royal"?'<path d="M30 50 H70 M34 58 H66 M38 66 H62" fill="none" stroke="#e9c66c" stroke-width="2.5"/>':'<path d="M30 65 H70" fill="none" stroke="currentColor" stroke-width="2" opacity=".25"/>';
- return '<svg class="piece-svg" data-shape="'+shape+'" viewBox="0 0 100 100" aria-hidden="true"><g fill="currentColor" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round">'+(paths[type]||paths.p)+'</g><g>'+ornament+'</g></svg>';
+ const materials={
+ classic:["#fffdf6","#d8d2c4","#766f65","#fff"],
+ neo:["#f5fbff","#8ca4b8","#263d53","#fff"],
+ royal:["#fff0c6","#d6a84d","#68411c","#fff8df"],
+ wood:["#f4d9a8","#b57a43","#57331d","#ffe8bd"],
+ marble:["#f9f7f1","#b7b2ad","#5c5b5c","#fff"],
+ obsidian:["#d8e0ed","#596276","#151a27","#f4f7ff"],
+ ocean:["#dffaff","#62b6cb","#164a69","#fff"],
+ ivory:["#fff8e8","#d7c5a5","#82715a","#fff"],
+ titanium:["#e5f2ff","#718ba6","#273849","#fff"]
+ };
+ const detail={
+ classic:'<path d="M28 62 Q50 70 72 62 M24 81 Q50 88 76 81" class="engrave"/>',
+ neo:'<path d="M34 40 L50 51 L66 40 M31 62 L50 70 L69 62" class="engrave"/><circle cx="50" cy="48" r="3" class="gem"/>',
+ royal:'<path d="M28 56 H72 M25 68 H75 M22 80 H78" class="engrave"/><path d="M50 13 L55 22 L50 31 L45 22Z" class="gem"/>',
+ wood:'<path d="M27 48 Q40 42 50 49 T73 48 M23 63 Q38 56 50 64 T77 63 M21 78 Q38 72 50 79 T79 78" class="grain"/>',
+ marble:'<path d="M29 24 Q48 38 36 51 T62 76 M62 18 Q48 35 67 48" class="vein"/>',
+ obsidian:'<path d="M50 13 L62 31 L50 48 L38 31Z M32 61 L50 72 L68 61" class="engrave"/><circle cx="50" cy="43" r="3" class="gem"/>',
+ ocean:'<path d="M22 57 Q36 47 50 57 T78 57 M19 70 Q36 59 52 70 T81 70" class="wave"/><circle cx="50" cy="32" r="4" class="gem"/>',
+ ivory:'<path d="M30 47 Q50 58 70 47 M26 62 Q50 74 74 62 M22 78 Q50 89 78 78" class="engrave"/>',
+ titanium:'<path d="M31 34 L50 22 L69 34 L69 57 L50 69 L31 57Z" class="panel"/>'
+ };
+ const m=materials[shape]||materials.classic,id="p3d"+(++pieceSvgSerial),white=side==="white",body=white?m[0]:m[1],mid=white?m[1]:m[2],dark=white?m[2]:"#080b12",shine=m[3];
+ return '<svg class="piece-svg" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="'+id+'" x1="0" y1="0" x2="1" y2="1"><stop stop-color="'+shine+'"/><stop offset=".3" stop-color="'+body+'"/><stop offset=".72" stop-color="'+mid+'"/><stop offset="1" stop-color="'+dark+'"/></linearGradient><linearGradient id="'+id+'b" x2="0" y2="1"><stop stop-color="'+m[1]+'"/><stop offset="1" stop-color="'+dark+'"/></linearGradient><radialGradient id="'+id+'h" cx=".25" cy=".15" r=".8"><stop stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><g stroke="'+dark+'" stroke-width="2" stroke-linejoin="round"><g transform="translate(0 4)" fill="url(#'+id+'b)">'+forms[type]+'</g><g fill="url(#'+id+')">'+forms[type]+'</g></g><g>'+detail[shape]+'</g><ellipse cx="38" cy="27" rx="17" ry="22" fill="url(#'+id+'h)" opacity=".5"/></svg>';
 }
 function setPieceGraphic(element,type,shape){
  if(shape==="classic"){element.textContent=symbols[type]||symbols[type.toUpperCase()]||"";return;}
- element.innerHTML=pieceSvgMarkup(type.toLowerCase(),shape);
+ element.innerHTML=pieceSvgMarkup(type.toLowerCase(),shape,element.classList.contains("white")?"white":"black");
 }
 function applyPieceShape(shape){
  const item=pieceShapeCatalog.find(entry=>entry.id===shape)||pieceShapeCatalog[0];pieceShape=item.id;
@@ -3613,7 +3636,7 @@ body.app-is-offline #modeMenu .menu-page[id^="menuOnline"]{pointer-events:none;o
 body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] button,body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] input,body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] select{cursor:not-allowed}
 </style>
 <script>
-(()=>{const APP_VERSION="170";const settingsVersion=document.getElementById("appVersionSettings");if(settingsVersion)settingsVersion.textContent="AI Chess Companion · PWA v"+APP_VERSION;const accountVersion=document.getElementById("accountApkVersion");if(accountVersion)accountVersion.textContent="Versi APK: v"+APP_VERSION;})();
+(()=>{const APP_VERSION="171";const settingsVersion=document.getElementById("appVersionSettings");if(settingsVersion)settingsVersion.textContent="AI Chess Companion · PWA v"+APP_VERSION;const accountVersion=document.getElementById("accountApkVersion");if(accountVersion)accountVersion.textContent="Versi APK: v"+APP_VERSION;})();
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", async () => {
     try {
