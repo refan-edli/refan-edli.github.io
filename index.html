@@ -1289,7 +1289,7 @@ body{
       </div>
       <div class="account-sync-state" id="accountSyncState" role="status" aria-live="polite">Menyiapkan sinkronisasi progres…</div>
       <button id="accountLogout" class="account-action account-secondary" type="button">Log Out</button>
-      <div id="accountApkVersion" style="margin-top:9px;text-align:center;color:#9eb9c9;font-size:10px;letter-spacing:.4px">Versi APK: v141</div>
+      <div id="accountApkVersion" style="margin-top:9px;text-align:center;color:#9eb9c9;font-size:10px;letter-spacing:.4px">Versi APK: v142</div>
      </div>
      <p id="accountMessage" class="account-message" role="status" aria-live="polite">Progres puzzle, level komputer, statistik, dan pengaturan akan disimpan ke akun.</p>
     </div>
@@ -4770,6 +4770,8 @@ window.addEventListener("load",()=>{
   // Mode 2 Players defaults to White orientation; online must follow each player color.
   orientation=color==="b"?"b":"w";
   clockEnabled=true;
+  if(clockInterval){clearInterval(clockInterval);clockInterval=null;}
+  clockPaused=true;clockLastTick=0;clockFlagged=false;
   clockPreset.disabled=!isOnlineRoomHost();
   applyOnlineClock(roomData.clock);
   statusEl.textContent=roomData.clock&&roomData.clock.running
