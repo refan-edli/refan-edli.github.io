@@ -31,7 +31,7 @@ function initRenderer(){
  try{
   const canvas=document.createElement("canvas");
   renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true,preserveDrawingBuffer:true,powerPreference:"low-power"});
-  renderer.setPixelRatio(1);renderer.setSize(144,144,false);
+  renderer.setPixelRatio(1);renderer.setSize(192,192,false);
   renderer.setClearColor(0x000000,0);
   if("outputColorSpace" in renderer)renderer.outputColorSpace=THREE.SRGBColorSpace;
   renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;
@@ -56,10 +56,24 @@ function torus(group,r,y,t,mat,segments){
  const m=addMesh(group,new THREE.TorusGeometry(r,t,8,segments||32),mat,[0,y,0]);m.rotation.x=Math.PI/2;return m;
 }
 function makeProfile(type,style){
- const base=profileSets[style.profile].map(p=>p.slice());
- const height=type==="K"?1.04:type==="Q"?1.0:type==="R"?.91:type==="B"?.96:type==="N"?.9:.82;
- const widen=type==="R"?1.08:type==="Q"?1.02:type==="K"?1.0:type==="N"?.97:.94;
- return base.map(([r,y],i)=>[r*widen,y*height+(i===0?0:.2)]);
+ const profiles={
+  P:[[0,.06],[.43,.06],[.48,.12],[.43,.2],[.29,.27],[.19,.36],[.16,.52],[.18,.7],[.25,.79]],
+  R:[[0,.06],[.45,.06],[.49,.13],[.46,.2],[.39,.25],[.36,.34],[.36,.72],[.4,.79],[.46,.86],[.46,.94]],
+  B:[[0,.06],[.43,.06],[.47,.13],[.39,.2],[.28,.27],[.22,.38],[.18,.55],[.15,.72],[.1,.86],[.04,.98],[0,1.02]],
+  Q:[[0,.06],[.45,.06],[.49,.13],[.42,.2],[.31,.28],[.23,.4],[.2,.57],[.24,.7],[.34,.79],[.39,.9],[.31,.98]],
+  K:[[0,.06],[.47,.06],[.51,.14],[.43,.22],[.34,.29],[.28,.4],[.26,.56],[.3,.68],[.4,.77],[.45,.88],[.37,.98]],
+  N:[[0,.06],[.44,.06],[.49,.13],[.44,.2],[.35,.26],[.27,.34],[.23,.48],[.25,.62],[.31,.73],[.3,.82]]
+ };
+ const base=profiles[type]||profiles.P;
+ const styleIndex=Object.keys(styles).indexOf(style.profile);
+ const styleWidth=style.profile==="neo"||style.profile==="obsidian"?.96:
+  style.profile==="royal"||style.profile==="wood"?1.035:1;
+ const height=type==="K"?1.04:type==="Q"?1.01:type==="B"?1.03:type==="R"?.96:type==="N"?.91:.88;
+ return base.map(([r,y],i)=>{
+  const shoulder=(y>.68&&type!=="P"&&type!=="N")?1.025:1;
+  const facet=(style.profile==="neo"||style.profile==="titanium")&&i>1&&i<base.length-1?.985:1;
+  return [r*styleWidth*shoulder*facet,y*height+(i===0?0:.2)];
+ });
 }
 function addKnight(group,bodyMat,accentMat,style){
  const shape=new THREE.Shape();
@@ -178,7 +192,7 @@ function buildScene(type,shape,side){
   }
  }
  addTop(group,type,bodyMat,accentMat,style);
- const camera=new THREE.OrthographicCamera(-1.55,1.55,1.55,-1.55,.1,50);
+ const camera=new THREE.OrthographicCamera(-1.30,1.30,1.30,-1.30,.1,50);
  camera.position.set(4.6,4.9,7.4);camera.lookAt(0,1.02,0);
  return {scene,camera,group};
 }
