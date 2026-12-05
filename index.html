@@ -1289,7 +1289,7 @@ body{
       </div>
       <div class="account-sync-state" id="accountSyncState" role="status" aria-live="polite">Menyiapkan sinkronisasi progres…</div>
       <button id="accountLogout" class="account-action account-secondary" type="button">Log Out</button>
-      <div id="accountApkVersion" style="margin-top:9px;text-align:center;color:#9eb9c9;font-size:10px;letter-spacing:.4px">Versi APK: v145</div>
+      <div id="accountApkVersion" style="margin-top:9px;text-align:center;color:#9eb9c9;font-size:10px;letter-spacing:.4px">Versi APK: v146</div>
      </div>
      <p id="accountMessage" class="account-message" role="status" aria-live="polite">Progres puzzle, level komputer, statistik, dan pengaturan akan disimpan ke akun.</p>
     </div>
@@ -4471,21 +4471,30 @@ window.addEventListener("load",()=>{
    if(!activeOnlineRoom||activeOnlineRoom.code!==roomCode||!onlineGameStarted||!db)return;
    const room=activeOnlineRoom.data,opponent=color==="w"?"b":"w",peer=room&&room.presence&&room.presence[opponent],heartbeat=Number(peer&&peer.heartbeatAt)||0;
    const now=Date.now()+onlineServerTimeOffset;
+   const peerOffline=!!(peer&&peer.connected===false&&Number(peer.disconnectedAt)>0);
    const heartbeatExpired=!!(peer&&peer.connected===true&&heartbeat&&now-heartbeat>4000);
    const disconnectStampMissing=!!(peer&&peer.connected===false&&!Number(peer.disconnectedAt));
+   if(peerOffline){beginDisconnectCountdown(room);return;}
    if(!heartbeatExpired&&!disconnectStampMissing)return;
-   try{await db.ref("rooms/"+roomCode).transaction(current=>{
-    if(!current||current.status!=="playing")return;
-    const p=current.presence&&current.presence[opponent];if(!p)return;
-    const stillExpired=p.connected===true&&Number(p.heartbeatAt)===heartbeat&&heartbeat&&((Date.now()+onlineServerTimeOffset)-heartbeat>5000);
-    const stillMissingStamp=p.connected===false&&!Number(p.disconnectedAt);
-    if(!stillExpired&&!stillMissingStamp)return;
-    const stamp=Date.now()+onlineServerTimeOffset,c=current.clock||{},oldPause=c.pausedByDisconnect||{},pauseAt=Number(oldPause.at)||stamp,started=Number(c.startedAt)||0,wasRunning=typeof oldPause.wasRunning==="boolean"?oldPause.wasRunning:!!(c.running||(started&&pauseAt>started)),remaining={w:Number(c.remaining?.w)||0,b:Number(c.remaining?.b)||0};
-    if(!oldPause.remainingFrozen&&wasRunning&&started&&pauseAt>started){const active=c.active==="b"?"b":"w";remaining[active]=Math.max(0,remaining[active]-(pauseAt-started));}
-    const presence={...(current.presence||{}),[opponent]:{...p,connected:false,disconnectedAt:Number(p.disconnectedAt)||stamp}};
-    const paused={...oldPause,color:opponent,at:pauseAt,wasRunning,remainingFrozen:true};
-    return {...current,presence,clock:{...c,remaining,running:false,startedAt:0,pausedByDisconnect:paused,updatedAt:stamp},updatedAt:stamp};
-   });}catch(e){}
+   try{
+    const tx=await db.ref("rooms/"+roomCode).transaction(current=>{
+     if(!current||current.status!=="playing")return;
+     const p=current.presence&&current.presence[opponent];if(!p)return;
+     const stillExpired=p.connected===true&&Number(p.heartbeatAt)===heartbeat&&heartbeat&&((Date.now()+onlineServerTimeOffset)-heartbeat>4000);
+     const stillMissingStamp=p.connected===false&&!Number(p.disconnectedAt);
+     if(!stillExpired&&!stillMissingStamp)return;
+     const stamp=Date.now()+onlineServerTimeOffset,c=current.clock||{},oldPause=c.pausedByDisconnect||{},pauseAt=Number(oldPause.at)||stamp,started=Number(c.startedAt)||0,wasRunning=typeof oldPause.wasRunning==="boolean"?oldPause.wasRunning:!!(c.running||(started&&pauseAt>started)),remaining={w:Number(c.remaining?.w)||0,b:Number(c.remaining?.b)||0};
+     if(!oldPause.remainingFrozen&&wasRunning&&started&&pauseAt>started){const active=c.active==="b"?"b":"w";remaining[active]=Math.max(0,remaining[active]-(pauseAt-started));}
+     const presence={...(current.presence||{}),[opponent]:{...p,connected:false,disconnectedAt:Number(p.disconnectedAt)||stamp}};
+     const paused={...oldPause,color:opponent,at:pauseAt,wasRunning,remainingFrozen:true};
+     return {...current,presence,clock:{...c,remaining,running:false,startedAt:0,pausedByDisconnect:paused,updatedAt:stamp},updatedAt:stamp};
+    });
+    const confirmed=tx.snapshot&&tx.snapshot.val();
+    if(confirmed&&activeOnlineRoom&&activeOnlineRoom.code===roomCode){
+     activeOnlineRoom.data=confirmed;
+     if(confirmed.status==="playing")beginDisconnectCountdown(confirmed);
+    }
+   }catch(e){}
   },1000);
  }
  function pauseRoomClockForDisconnect(roomCode,color,stamp){if(!currentRoomRef||!roomCode)return;currentRoomRef.transaction(room=>{if(!room||room.status!=="playing")return;const p=room.presence&&room.presence[color];if(!p||p.connected!==false||Number(p.disconnectedAt)!==stamp)return;const c=room.clock||{},paused=c.pausedByDisconnect||{},pauseAt=Number(paused.at)||stamp,started=Number(c.startedAt)||0;if(paused.remainingFrozen)return;const wasRunning=typeof paused.wasRunning==="boolean"?paused.wasRunning:!!(started&&pauseAt>started),remaining={w:Number(c.remaining?.w)||0,b:Number(c.remaining?.b)||0};if(wasRunning&&started&&pauseAt>started){const active=c.active==="b"?"b":"w";remaining[active]=Math.max(0,remaining[active]-(pauseAt-started));}const now=Date.now()+onlineServerTimeOffset;return {...room,clock:{...c,remaining,running:false,startedAt:0,pausedByDisconnect:{...paused,color,at:pauseAt,wasRunning,remainingFrozen:true},updatedAt:now},updatedAt:now};}).catch(()=>{});}
