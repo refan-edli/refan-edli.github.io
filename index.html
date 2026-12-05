@@ -4606,21 +4606,25 @@ window.addEventListener("load",()=>{
   if(!activeOnlineRoom||!db||resignRequestInProgress)return;
   if(!alreadyConfirmed&&!window.confirm("Menyerah?\\n\\nJika memilih Oke, lawan akan dinyatakan menang."))return;
   resignRequestInProgress=true;
-  const roomCode=activeOnlineRoom.code;
-  const roomRef=currentRoomRef||db.ref("rooms/"+roomCode);
-  const loser=onlineColor,winner=loser==="w"?"b":"w";
+  const roomCode=activeOnlineRoom.code,roomRef=currentRoomRef||db.ref("rooms/"+roomCode);
+  const loser=onlineColor,winner=loser==="w"?"b":"w",user=auth&&auth.currentUser;
   if(!loser){resignRequestInProgress=false;return;}
-  const now=window.onlineClockNow?window.onlineClockNow():Date.now();
-  stopClock();
-  statusEl.className="status";
-  statusEl.textContent="Memproses penyerahan…";
+  const pending=readOfflineResignIntent();
+  const requestId=pending&&pending.roomCode===roomCode&&pending.requestId?pending.requestId:"resign_"+(user&&user.uid||"guest")+"_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(2,8);
+  const now=Date.now()+onlineServerTimeOffset;
+  stopClock();statusEl.className="status";statusEl.textContent="Memproses penyerahan…";
   try{
    const tx=await roomRef.transaction(room=>{
     if(!room||room.status!=="playing")return;
-    const c=room.clock||{},saved=c.remaining;
-    const valid=saved&&Number.isFinite(Number(saved.w))&&Number.isFinite(Number(saved.b));
-    const remaining=valid?{w:Math.max(0,Number(saved.w)),b:Math.max(0,Number(saved.b))}:{w:clockRemaining.w,b:clockRemaining.b};
-    return {...room,status:"finished",result:{reason:"resign",loser,winner,endedAt:now,requestedByUid:auth&&auth.currentUser?auth.currentUser.uid:""},clock:{...c,remaining,running:false,startedAt:0,pausedByDisconnect:null,updatedAt:now},updatedAt:now};
+    const ownColor=room.hostUid===user?.uid?(room.colors?.host||"w"):room.guestUid===user?.uid?(room.colors?.guest||"b"):null;
+    if(ownColor&&ownColor!==loser)return;
+    const c=room.clock||{},saved=c.remaining,valid=saved&&Number.isFinite(Number(saved.w))&&Number.isFinite(Number(saved.b));
+    const remaining=valid?{w:Math.max(0,Number(saved.w)),b:Math.max(0,Number(saved.b))}:{w:Math.max(0,clockRemaining.w),b:Math.max(0,clockRemaining.b)};
+    if(c.running&&c.startedAt&&!c.pausedByDisconnect){
+     const active=c.active==="b"?"b":"w";
+     remaining[active]=Math.max(0,remaining[active]-Math.max(0,now-Number(c.startedAt)));
+    }
+    return {...room,status:"finished",result:{reason:"resign",loser,winner,endedAt:now,requestedByUid:user?user.uid:"",requestId},clock:{...c,remaining,running:false,startedAt:0,pausedByDisconnect:null,updatedAt:now},updatedAt:now};
    },undefined,false);
    let confirmed=tx.snapshot&&tx.snapshot.val();
    if(!tx.committed)confirmed=(await roomRef.once("value")).val();
@@ -4630,26 +4634,21 @@ window.addEventListener("load",()=>{
    if(localOfflineResignRoomCode===roomCode)localOfflineResignRoomCode="";
    if(localOfflineRoomCode===roomCode)localOfflineRoomCode="";
    clearOnlineResume(roomCode);
-   if(confirmed.result&&confirmed.result.reason==="resign"&&confirmed.result.loser===loser){
+   if(confirmed.result&&confirmed.result.reason==="resign"&&confirmed.result.loser===loser&&confirmed.result.requestedByUid===(user&&user.uid||"")&&confirmed.result.requestId===requestId){
     const winnerText=winner==="w"?"WHITE WINS":"BLACK WINS";
     statusEl.className="status is-ended";
     statusEl.textContent="Penyerahan berhasil diproses. "+(loser==="w"?"Putih":"Hitam")+" menyerah. "+(winner==="w"?"Putih":"Hitam")+" menang.";
-    showGameResult("RESIGN",winnerText);
-    paintOnlineOutcomeFlags("RESIGN",winnerText);
+    showGameResult("RESIGN",winnerText);paintOnlineOutcomeFlags("RESIGN",winnerText);
     await showOnlineChoice("PENYERAHAN BERHASIL","Penyerahan berhasil diproses. Pertandingan telah berakhir.","Tutup",null);
    }else{
     statusEl.className="status is-ended";
     statusEl.textContent="Pertandingan sudah berakhir. Hasil terbaru telah diterima dari server.";
    }
-   clearDisconnectCountdown();
-   await releaseMultiplayerLock();
+   clearDisconnectCountdown();await releaseMultiplayerLock();
   }catch(error){
    statusEl.className="status";
    statusEl.textContent="Penyerahan belum tersinkron: "+(error&&error.message||"periksa koneksi internet.");
-   // Permintaan offline tetap disimpan sampai server mengonfirmasi hasil akhir.
-  }finally{
-   resignRequestInProgress=false;
-  }
+  }finally{resignRequestInProgress=false;}
  }
  window.onlineRequestResign=requestOnlineResign;
  const boardFlagObserver=new MutationObserver(records=>{
