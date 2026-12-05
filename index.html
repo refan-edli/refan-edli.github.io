@@ -1289,7 +1289,7 @@ body{
       </div>
       <div class="account-sync-state" id="accountSyncState" role="status" aria-live="polite">Menyiapkan sinkronisasi progres…</div>
       <button id="accountLogout" class="account-action account-secondary" type="button">Log Out</button>
-      <div id="accountApkVersion" style="margin-top:9px;text-align:center;color:#9eb9c9;font-size:10px;letter-spacing:.4px">Versi APK: v151</div>
+      <div id="accountApkVersion" style="margin-top:9px;text-align:center;color:#9eb9c9;font-size:10px;letter-spacing:.4px">Versi APK: v152</div>
      </div>
      <p id="accountMessage" class="account-message" role="status" aria-live="polite">Progres puzzle, level komputer, statistik, dan pengaturan akan disimpan ke akun.</p>
     </div>
@@ -4402,8 +4402,8 @@ window.addEventListener("load",()=>{
  });}
  async function finishDisconnectedOpponent(roomCode,disconnectedColor,reason){
   if(!roomCode||!db)return;const ref=db.ref("rooms/"+roomCode),winner=disconnectedColor==="w"?"b":"w",now=Date.now()+onlineServerTimeOffset;
-  let roomData=null;try{const snap=await ref.once("value");roomData=snap.val();if(!roomData||roomData.status!=="playing")return;
-   await ref.transaction(room=>{if(!room||room.status!=="playing")return;const clock=room.clock||{},presence={...(room.presence||{}),[disconnectedColor]:{...(room.presence?.[disconnectedColor]||{}),connected:false,disconnectedAt:now}};return {...room,status:"finished",presence,result:{reason,loser:disconnectedColor,winner,endedAt:now},clock:{...clock,running:false,startedAt:0,pausedByDisconnect:null,updatedAt:now},updatedAt:now};});
+  let roomData=null;try{const snap=await ref.once("value");roomData=snap.val();if(!roomData||!["playing","paused"].includes(roomData.status))return;
+   await ref.transaction(room=>{if(!room||!["playing","paused"].includes(room.status))return;const clock=room.clock||{},presence={...(room.presence||{}),[disconnectedColor]:{...(room.presence?.[disconnectedColor]||{}),connected:false,disconnectedAt:now}};return {...room,status:"finished",presence,result:{reason,loser:disconnectedColor,winner,endedAt:now},clock:{...clock,running:false,startedAt:0,pausedByDisconnect:null,updatedAt:now},updatedAt:now};});
    const uid=disconnectedColor===(roomData.colors?.host||"w")?roomData.hostUid:roomData.guestUid;
    if(uid)await db.ref("users/"+uid+"/multiplayerLock").transaction(lock=>lock&&(!lock.roomCode||lock.roomCode===roomCode)?null:undefined).catch(()=>{});
    if(multiplayerLockHeld)await releaseMultiplayerLock();
@@ -4411,7 +4411,7 @@ window.addEventListener("load",()=>{
  }
  async function finishAfterResumeDeclined(roomCode,color){
   const ref=db.ref("rooms/"+roomCode),winner=color==="w"?"b":"w",now=Date.now()+onlineServerTimeOffset;
-  try{await ref.transaction(room=>{if(!room||room.status!=="playing")return;const clock=room.clock||{},presence={...(room.presence||{}),[color]:{connected:false,disconnectedAt:now}};return {...room,status:"finished",presence,result:{reason:"disconnect",loser:color,winner,endedAt:now},clock:{...clock,running:false,startedAt:0,pausedByDisconnect:null,updatedAt:now},updatedAt:now};});}catch(e){}
+  try{await ref.transaction(room=>{if(!room||!["playing","paused"].includes(room.status))return;const clock=room.clock||{},presence={...(room.presence||{}),[color]:{connected:false,disconnectedAt:now}};return {...room,status:"finished",presence,result:{reason:"disconnect",loser:color,winner,endedAt:now},clock:{...clock,running:false,startedAt:0,pausedByDisconnect:null,updatedAt:now},updatedAt:now};});}catch(e){}
   const user=auth&&auth.currentUser;if(user)await db.ref("users/"+user.uid+"/multiplayerLock").transaction(lock=>lock&&(!lock.roomCode||lock.roomCode===roomCode)?null:undefined).catch(()=>{});
   if(multiplayerLockHeld)await releaseMultiplayerLock();clearOnlineResume(roomCode);resumeApprovedRoomCode="";
   if(activeOnlineRoom&&activeOnlineRoom.code===roomCode){await detachRoom();showOnlineMenu();}
@@ -4423,7 +4423,7 @@ window.addEventListener("load",()=>{
   try{
    const ref=db.ref("rooms/"+roomCode);
    const tx=await ref.transaction(room=>{
-    if(!room||room.status!=="playing")return;
+    if(!room||!["playing","paused"].includes(room.status))return;
     const p=room.presence||{},c=room.clock||{},paused=c.pausedByDisconnect;
     if(p.w?.connected!==true||p.b?.connected!==true||!paused)return;
     const now=Date.now()+onlineServerTimeOffset,remaining={w:Number(c.remaining?.w)||0,b:Number(c.remaining?.b)||0},started=Number(c.startedAt)||0,pausedAt=Number(paused.at)||0;
@@ -4432,7 +4432,7 @@ window.addEventListener("load",()=>{
      const active=c.active==="b"?"b":"w";
      remaining[active]=Math.max(0,remaining[active]-(pausedAt-started));
     }
-    return {...room,clock:{...c,remaining,running:wasRunning,startedAt:wasRunning?now:0,pausedByDisconnect:null,updatedAt:now},updatedAt:now};
+    return {...room,status:"playing",clock:{...c,remaining,running:wasRunning,startedAt:wasRunning?now:0,pausedByDisconnect:null,updatedAt:now},updatedAt:now};
    });
    const latest=tx.snapshot&&tx.snapshot.val();
    if(latest&&activeOnlineRoom&&activeOnlineRoom.code===roomCode){
@@ -4460,7 +4460,7 @@ window.addEventListener("load",()=>{
    await showOnlineChoice("PERMAINAN SELESAI",msg,"Tutup",null);
    watchRoom(saved.roomCode,color);return;
   }
-  if(room.status!=="playing"){if(pendingMatches)clearOfflineResignIntent(saved.roomCode);clearOnlineResume(saved.roomCode);return;}
+  if(!["playing","paused"].includes(room.status)){if(pendingMatches)clearOfflineResignIntent(saved.roomCode);clearOnlineResume(saved.roomCode);return;}
   if(pendingMatches){
    localOfflineResignRoomCode=saved.roomCode;
    resumeApprovedRoomCode=saved.roomCode;
@@ -4489,7 +4489,7 @@ window.addEventListener("load",()=>{
     return;
    }
    if(pendingResignMatches)localOfflineResignRoomCode=roomCode;
-   if(fresh.status==="playing"&&((own&&own.connected===false&&Number(own.disconnectedAt))||localOfflineRoomCode===roomCode)&&resumeApprovedRoomCode!==roomCode&&localOfflineResignRoomCode!==roomCode){closeOwnOfflineChoice();await askToResumeActiveRoom(roomCode,color);return;}
+   if(["playing","paused"].includes(fresh.status)&&((own&&own.connected===false&&Number(own.disconnectedAt))||localOfflineRoomCode===roomCode)&&resumeApprovedRoomCode!==roomCode&&localOfflineResignRoomCode!==roomCode){closeOwnOfflineChoice();await askToResumeActiveRoom(roomCode,color);return;}
    await ownRef.update({connected:true,connectedAt:firebase.database.ServerValue.TIMESTAMP,heartbeatAt:firebase.database.ServerValue.TIMESTAMP,disconnectedAt:null});
    if(localOfflineRoomCode===roomCode)localOfflineRoomCode="";
    if(localOfflineResignRoomCode===roomCode){await requestOnlineResign(true);return;}
@@ -4502,8 +4502,9 @@ window.addEventListener("load",()=>{
    if(!activeOnlineRoom||activeOnlineRoom.code!==roomCode||!onlineGameStarted||!db)return;
    try{
     const roomRef=db.ref("rooms/"+roomCode),fresh=(await roomRef.once("value")).val();
-    if(!fresh||!activeOnlineRoom||activeOnlineRoom.code!==roomCode||fresh.status!=="playing")return;
+    if(!fresh||!activeOnlineRoom||activeOnlineRoom.code!==roomCode||!["playing","paused"].includes(fresh.status))return;
     activeOnlineRoom.data=fresh;
+    if(fresh.status==="paused"&&fresh.presence?.w?.connected===true&&fresh.presence?.b?.connected===true){await resumeRoomClockIfReady(roomCode);return;}
     const opponent=color==="w"?"b":"w",peer=fresh.presence&&fresh.presence[opponent];
     if(!peer)return;
     const now=Date.now()+onlineServerTimeOffset;
@@ -4529,12 +4530,12 @@ window.addEventListener("load",()=>{
     const confirmed=tx.snapshot&&tx.snapshot.val();
     if(confirmed&&activeOnlineRoom&&activeOnlineRoom.code===roomCode){
      activeOnlineRoom.data=confirmed;
-     if(confirmed.status==="playing")beginDisconnectCountdown(confirmed);
+     if(["playing","paused"].includes(confirmed.status))beginDisconnectCountdown(confirmed);
     }
    }catch(e){}
   },1000);
  }
- function pauseRoomClockForDisconnect(roomCode,color,stamp){if(!currentRoomRef||!roomCode)return;currentRoomRef.transaction(room=>{if(!room||room.status!=="playing")return;const p=room.presence&&room.presence[color];if(!p||p.connected!==false||Number(p.disconnectedAt)!==stamp)return;const c=room.clock||{},paused=c.pausedByDisconnect||{},pauseAt=Number(paused.at)||stamp,started=Number(c.startedAt)||0;if(paused.remainingFrozen)return;const wasRunning=typeof paused.wasRunning==="boolean"?paused.wasRunning:!!(started&&pauseAt>started),remaining={w:Number(c.remaining?.w)||0,b:Number(c.remaining?.b)||0};if(wasRunning&&started&&pauseAt>started){const active=c.active==="b"?"b":"w";remaining[active]=Math.max(0,remaining[active]-(pauseAt-started));}const now=Date.now()+onlineServerTimeOffset;return {...room,clock:{...c,remaining,running:false,startedAt:0,pausedByDisconnect:{...paused,color,at:pauseAt,wasRunning,remainingFrozen:true},updatedAt:now},updatedAt:now};}).catch(()=>{});}
+ function pauseRoomClockForDisconnect(roomCode,color,stamp){if(!currentRoomRef||!roomCode)return;currentRoomRef.transaction(room=>{if(!room||!["playing","paused"].includes(room.status))return;const p=room.presence&&room.presence[color];if(!p||p.connected!==false||Number(p.disconnectedAt)!==stamp)return;const c=room.clock||{},paused=c.pausedByDisconnect||{},pauseAt=Number(paused.at)||stamp,started=Number(c.startedAt)||0;if(paused.remainingFrozen)return;const wasRunning=typeof paused.wasRunning==="boolean"?paused.wasRunning:!!(started&&pauseAt>started),remaining={w:Number(c.remaining?.w)||0,b:Number(c.remaining?.b)||0};if(wasRunning&&started&&pauseAt>started){const active=c.active==="b"?"b":"w";remaining[active]=Math.max(0,remaining[active]-(pauseAt-started));}const now=Date.now()+onlineServerTimeOffset;return {...room,status:"paused",clock:{...c,remaining,running:false,startedAt:0,pausedByDisconnect:{...paused,color,at:pauseAt,wasRunning,remainingFrozen:true},updatedAt:now},updatedAt:now};}).catch(()=>{});}
  function beginDisconnectCountdown(roomData){
   if(localOfflineRoomCode===(activeOnlineRoom&&activeOnlineRoom.code)){
    clearDisconnectCountdown();
@@ -4590,7 +4591,7 @@ window.addEventListener("load",()=>{
  });}
  function closeOwnOfflineChoice(){const overlay=document.getElementById("ownOfflineChoice");if(overlay&&ownOfflineChoiceResolve){overlay.remove();const done=ownOfflineChoiceResolve;ownOfflineChoiceResolve=null;done("wait");}}
  function handleOwnOfflineConnection(roomCode){
-  if(!activeOnlineRoom||activeOnlineRoom.code!==roomCode||!onlineGameStarted||activeOnlineRoom.data?.status!=="playing")return;
+  if(!activeOnlineRoom||activeOnlineRoom.code!==roomCode||!onlineGameStarted||!["playing","paused"].includes(activeOnlineRoom.data?.status))return;
   localOfflineRoomCode=roomCode;
   const now=window.onlineClockNow?window.onlineClockNow():Date.now();
   if(!clockPaused&&clockLastTick)clockRemaining[clockActiveColor]=Math.max(0,clockRemaining[clockActiveColor]-(now-clockLastTick));
@@ -4624,7 +4625,7 @@ window.addEventListener("load",()=>{
   statusEl.textContent="Memproses penyerahan…";
   try{
    const tx=await roomRef.transaction(room=>{
-    if(!room||room.status!=="playing")return;
+    if(!room||!["playing","paused"].includes(room.status))return;
     const c=room.clock||{},saved=c.remaining;
     const valid=saved&&Number.isFinite(Number(saved.w))&&Number.isFinite(Number(saved.b));
     const remaining=valid?{w:Math.max(0,Number(saved.w)),b:Math.max(0,Number(saved.b))}:{w:clockRemaining.w,b:clockRemaining.b};
@@ -4674,7 +4675,7 @@ window.addEventListener("load",()=>{
   if(!onlyOutcomeFlagChanges)paintResignFlag();
  }),boardForFlags=document.getElementById("board");
  if(boardForFlags)boardFlagObserver.observe(boardForFlags,{childList:true,subtree:true});
- document.addEventListener("click",event=>{const back=event.target&&event.target.closest?event.target.closest("#backToMenu"):null;if(!back||!activeOnlineRoom||activeOnlineRoom.data?.status!=="playing")return;event.preventDefault();event.stopImmediatePropagation();requestOnlineResign();},true);
+ document.addEventListener("click",event=>{const back=event.target&&event.target.closest?event.target.closest("#backToMenu"):null;if(!back||!activeOnlineRoom||!["playing","paused"].includes(activeOnlineRoom.data?.status))return;event.preventDefault();event.stopImmediatePropagation();requestOnlineResign();},true);
  async function detachRoom(){
   clearDisconnectCountdown();
   if(presenceHeartbeatTimer){clearInterval(presenceHeartbeatTimer);presenceHeartbeatTimer=null;}if(presenceWatchdogTimer){clearInterval(presenceWatchdogTimer);presenceWatchdogTimer=null;}
@@ -4969,6 +4970,19 @@ window.addEventListener("load",()=>{
     }
     return;
    }
+   if(data.status==="paused"){
+    copyBtn.style.display="none";
+    clearRoomJoinCountdown();
+    const resolvedColor=data.hostUid===auth.currentUser?.uid?(data.colors?.host||color):data.guestUid===auth.currentUser?.uid?(data.colors?.guest||color):color;
+    onlineColor=resolvedColor;
+    if(!onlineGameStarted)startOnlineGame(roomCode,resolvedColor,data);
+    if(activeOnlineRoom)activeOnlineRoom.data=data;
+    if(data.clock)applyOnlineClock(data.clock);
+    syncRemoteOnlinePosition(data);
+    beginDisconnectCountdown(data);
+    if(statusEl&&!disconnectTarget)statusEl.textContent="Pertandingan dijeda sementara. Menunggu kedua pemain terhubung.";
+    return;
+   }
    if(data.status==="playing"){
     copyBtn.style.display="none";
     clearRoomJoinCountdown();
@@ -5157,10 +5171,14 @@ window.addEventListener("load",()=>{
   // Gunakan warna langkah yang benar-benar dimainkan, bukan status room lokal
   // yang bisa tertinggal sesaat saat event Firebase sedang disinkronkan.
   if(!activeOnlineRoom||!onlineGameStarted||!currentRoomRef||!move||move.color!==onlineColor)return;
-  const finished=game.game_over();
-  const clockUpdate=clockEnabled?{clock:{enabled:true,initialMs:clockInitialMs,remaining:{w:clockRemaining.w,b:clockRemaining.b},active:game.turn(),running:!finished&&!clockPaused,startedAt:firebase.database.ServerValue.TIMESTAMP,updatedAt:firebase.database.ServerValue.TIMESTAMP,loser:null}}:{};
-  currentRoomRef.update({fen:game.fen(),moves:game.history({verbose:true}).map(item=>({from:item.from,to:item.to,promotion:item.promotion||"q"})),turn:game.turn(),lastMove:move.san||"",status:finished?"finished":"playing",...clockUpdate,updatedAt:Date.now()})
-   .catch(error=>{statusEl.textContent="Langkah belum tersinkron: "+error.message;});
+  const finished=game.game_over(),fen=game.fen(),moves=game.history({verbose:true}).map(item=>({from:item.from,to:item.to,promotion:item.promotion||"q"})),turn=game.turn(),lastMove=move.san||"";
+  const clockUpdate=clockEnabled?{clock:{enabled:true,initialMs:clockInitialMs,remaining:{w:clockRemaining.w,b:clockRemaining.b},active:turn,running:!finished&&!clockPaused,startedAt:firebase.database.ServerValue.TIMESTAMP,updatedAt:firebase.database.ServerValue.TIMESTAMP,loser:null}}:{};
+  currentRoomRef.transaction(room=>{
+   if(!room||room.status!=="playing")return;
+   return {...room,fen,moves,turn,lastMove,status:finished?"finished":"playing",...clockUpdate,updatedAt:Date.now()};
+  },undefined,false).then(result=>{
+   if(!result.committed&&statusEl)statusEl.textContent="Langkah belum tersinkron karena pertandingan sedang dijeda atau sudah berakhir.";
+  }).catch(error=>{statusEl.textContent="Langkah belum tersinkron: "+error.message;});
  };
 
  // Undangan teman langsung: pemberitahuan ringan di seluruh halaman aplikasi.
