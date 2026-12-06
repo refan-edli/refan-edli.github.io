@@ -944,12 +944,12 @@ body{
  #computerSetup { max-width: 760px; padding: 26px 30px; }
  .app.active {
   display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(320px, .85fr);
+  grid-template-columns: minmax(0, 1.15fr) minmax(320px, .85fr);
   column-gap: 24px;
   row-gap: 10px;
   align-items: start;
   width: 100%;
-  max-width: 1380px;
+  max-width: 1180px;
   margin-inline: auto;
  }
  .app.active > .header,
@@ -967,17 +967,17 @@ body{
   grid-column: 1;
  }
  .app.active > .board-wrap {
-  width: min(100%, 760px);
+  width: min(100%, 680px);
   margin-inline: auto;
  }
- .app.active > #board { width: 100%; max-width: 760px; margin-inline: auto; }
+ .app.active > #board { width: 100%; max-width: 680px; margin-inline: auto; }
  .app.active > #capturedBottom,
  .app.active > .board-options,
  .app.active > #clockPanel,
  .app.active > .controls,
  .app.active > .match-stats {
   width: 100%;
-  max-width: 760px;
+  max-width: 680px;
   margin-inline: auto;
  }
  .app.active > .analysis-controls,
@@ -992,27 +992,22 @@ body{
  .app:has(#mode option[value="two"]:checked),
  .app.online-match {
   width: 100%;
-  max-width: 1380px;
+  max-width: 1180px;
   margin-inline: auto;
  }
  .app:has(#mode option[value="two"]:checked) .board-wrap,
  .app.online-match .board-wrap {
-  width: min(100%, 760px);
-  max-width: 760px;
+  width: min(100%, 680px);
+  max-width: 680px;
   margin-inline: auto;
  }
  .app:has(#mode option[value="two"]:checked) #board,
- .app.online-match #board { width: 100%; max-width: 760px; }
+ .app.online-match #board { width: 100%; max-width: 680px; }
  .app:has(#mode option[value="two"]:checked) #clockPanel,
  .app.online-match #clockPanel {
   width: 100%;
   margin-inline: auto;
  }
-}
-@media (min-width: 900px) {
- .app.active > .board-wrap,
- .app.active > #board { max-width: 760px; }
- .piece { font-size: clamp(49px, 5vw, 72px); }
 }
 @media (min-width: 600px) and (max-width: 899px) {
  body { padding: 18px; }
@@ -1027,43 +1022,6 @@ body{
  .app { width: 100%; max-width: 520px; margin-inline: auto; }
  .app > .board-wrap, .app > #board { width: 100%; max-width: 100%; }
  #modeMenu, #computerSetup { width: 100%; }
-}
-</style>
-<style id="responsiveDeviceLayoutSafetyFix">
-/* Cegah mode 2 pemain dan multiplayer melebar melewati layar pada ponsel/tablet. */
-@media (max-width: 899px) {
- .app:has(#mode option[value="two"]:checked),
- .app.online-match {
-  width: 100%;
-  max-width: 720px;
-  margin-left: auto;
-  margin-right: auto;
- }
- .app:has(#mode option[value="two"]:checked) .board-wrap,
- .app.online-match .board-wrap {
-  width: min(100%, 620px);
-  max-width: 620px;
-  margin-left: auto;
-  margin-right: auto;
- }
- .app:has(#mode option[value="two"]:checked) #board,
- .app.online-match #board {
-  width: 100%;
-  max-width: 100%;
- }
- .app:has(#mode option[value="two"]:checked) #clockPanel,
- .app.online-match #clockPanel {
-  width: 100%;
-  margin-left: 0;
-  margin-right: 0;
- }
-}
-@media (max-width: 599px) {
- .app:has(#mode option[value="two"]:checked) .board-wrap,
- .app.online-match .board-wrap {
-  width: 100%;
-  max-width: 100%;
- }
 }
 </style>
 <style id="theme-reference-page-styles">
@@ -1677,7 +1635,6 @@ function paintOnlineOutcomeFlags(title,reason){
  }
 }
 function showGameResult(title,reason){
- if(modeEl.value==="puzzle")return;
  if(resultShown)return;
  const isWin=title==="CHECKMATE"||title==="TIME OUT"||title==="RESIGN"||title==="DISCONNECT";
  if(isWin)matchResult=String(reason).includes("WHITE")?"Putih menang":(String(reason).includes("BLACK")?"Hitam menang":"Menang");
@@ -3724,7 +3681,7 @@ body.app-is-offline #modeMenu .menu-page[id^="menuOnline"]{pointer-events:none;o
 body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] button,body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] input,body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] select{cursor:not-allowed}
 </style>
 <script>
-(()=>{const APP_VERSION="188";const settingsVersion=document.getElementById("appVersionSettings");if(settingsVersion)settingsVersion.textContent="AI Chess Companion · PWA v"+APP_VERSION;const accountVersion=document.getElementById("accountApkVersion");if(accountVersion)accountVersion.textContent="Versi APK: v"+APP_VERSION;})();
+(()=>{const APP_VERSION="185";const settingsVersion=document.getElementById("appVersionSettings");if(settingsVersion)settingsVersion.textContent="AI Chess Companion · PWA v"+APP_VERSION;const accountVersion=document.getElementById("accountApkVersion");if(accountVersion)accountVersion.textContent="Versi APK: v"+APP_VERSION;})();
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", async () => {
     try {
@@ -3948,7 +3905,6 @@ window.addEventListener("load",()=>{
   renderLevels();
   if(typeof window.updateMenuAchievements==="function")window.updateMenuAchievements();
   updateGameStatus();
-  stopClock();
   statusEl.textContent=currentLevel===TOTAL?"Luar biasa! Semua 500 level telah diselesaikan.":"Level "+currentLevel+" selesai! Level "+(currentLevel+1)+" sekarang terbuka. Kembali ke Puzzle untuk memilihnya.";
   setPuzzleProfile(activePuzzle);
   if($("puzzleLevelHint"))$("puzzleLevelHint").textContent="Level "+currentLevel+" selesai. Level berikutnya sudah terbuka.";
@@ -3963,7 +3919,7 @@ window.addEventListener("load",()=>{
  }
  function failLevel(){
   if(puzzleSolved)return;
-  puzzleSolved=true;selectedSquare=null;legalMoves=[];renderBoard();updateGameStatus();stopClock();
+  puzzleSolved=true;selectedSquare=null;legalMoves=[];renderBoard();updateGameStatus();
   statusEl.textContent="Kamu gagal dalam menyelesaikan puzzle ini.";
   const nextButton=$("nextPuzzle");if(nextButton)nextButton.style.display="none";
   resultTitle.textContent="PUZZLE GAGAL";
@@ -3986,8 +3942,7 @@ window.addEventListener("load",()=>{
    const reply=legalReplies.find(m=>moveToUci(m)===preferred)||legalReplies[0];
    const result=game.move({from:reply.from,to:reply.to,promotion:reply.promotion||"q"});
    if(!result){statusEl.textContent="Balasan komputer tidak valid. Silakan ulangi level.";return;}
-   solutionPly=2;playSound(result.captured?"capture":"move");clearSelection();renderBoard();animatePieceToSquare(result.from,result.to,result);
-   updateGameStatus();
+   solutionPly=2;playSound(result.captured?"capture":"move");clearSelection();renderBoard();animatePieceToSquare(result.from,result.to,result);updateGameStatus();
    if(game.game_over()){failLevel();return;}
    statusEl.textContent="Komputer sudah membalas. Sekarang mainkan langkah keduamu sendiri.";
   },420);
