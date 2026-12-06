@@ -944,12 +944,12 @@ body{
  #computerSetup { max-width: 760px; padding: 26px 30px; }
  .app.active {
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(320px, .85fr);
+  grid-template-columns: minmax(0, 1.35fr) minmax(320px, .85fr);
   column-gap: 24px;
   row-gap: 10px;
   align-items: start;
   width: 100%;
-  max-width: 1180px;
+  max-width: 1380px;
   margin-inline: auto;
  }
  .app.active > .header,
@@ -967,17 +967,17 @@ body{
   grid-column: 1;
  }
  .app.active > .board-wrap {
-  width: min(100%, 680px);
+  width: min(100%, 760px);
   margin-inline: auto;
  }
- .app.active > #board { width: 100%; max-width: 680px; margin-inline: auto; }
+ .app.active > #board { width: 100%; max-width: 760px; margin-inline: auto; }
  .app.active > #capturedBottom,
  .app.active > .board-options,
  .app.active > #clockPanel,
  .app.active > .controls,
  .app.active > .match-stats {
   width: 100%;
-  max-width: 680px;
+  max-width: 760px;
   margin-inline: auto;
  }
  .app.active > .analysis-controls,
@@ -992,22 +992,27 @@ body{
  .app:has(#mode option[value="two"]:checked),
  .app.online-match {
   width: 100%;
-  max-width: 1180px;
+  max-width: 1380px;
   margin-inline: auto;
  }
  .app:has(#mode option[value="two"]:checked) .board-wrap,
  .app.online-match .board-wrap {
-  width: min(100%, 680px);
-  max-width: 680px;
+  width: min(100%, 760px);
+  max-width: 760px;
   margin-inline: auto;
  }
  .app:has(#mode option[value="two"]:checked) #board,
- .app.online-match #board { width: 100%; max-width: 680px; }
+ .app.online-match #board { width: 100%; max-width: 760px; }
  .app:has(#mode option[value="two"]:checked) #clockPanel,
  .app.online-match #clockPanel {
   width: 100%;
   margin-inline: auto;
  }
+}
+@media (min-width: 900px) {
+ .app.active > .board-wrap,
+ .app.active > #board { max-width: 760px; }
+ .piece { font-size: clamp(44px, 5vw, 72px); }
 }
 @media (min-width: 600px) and (max-width: 899px) {
  body { padding: 18px; }
@@ -3718,7 +3723,7 @@ body.app-is-offline #modeMenu .menu-page[id^="menuOnline"]{pointer-events:none;o
 body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] button,body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] input,body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] select{cursor:not-allowed}
 </style>
 <script>
-(()=>{const APP_VERSION="186";const settingsVersion=document.getElementById("appVersionSettings");if(settingsVersion)settingsVersion.textContent="AI Chess Companion · PWA v"+APP_VERSION;const accountVersion=document.getElementById("accountApkVersion");if(accountVersion)accountVersion.textContent="Versi APK: v"+APP_VERSION;})();
+(()=>{const APP_VERSION="187";const settingsVersion=document.getElementById("appVersionSettings");if(settingsVersion)settingsVersion.textContent="AI Chess Companion · PWA v"+APP_VERSION;const accountVersion=document.getElementById("accountApkVersion");if(accountVersion)accountVersion.textContent="Versi APK: v"+APP_VERSION;})();
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", async () => {
     try {
@@ -3941,7 +3946,7 @@ window.addEventListener("load",()=>{
   if(firstCompletion)recordPuzzleSolved();
   renderLevels();
   if(typeof window.updateMenuAchievements==="function")window.updateMenuAchievements();
-  updateGameStatus();
+  stopClock();
   statusEl.textContent=currentLevel===TOTAL?"Luar biasa! Semua 500 level telah diselesaikan.":"Level "+currentLevel+" selesai! Level "+(currentLevel+1)+" sekarang terbuka. Kembali ke Puzzle untuk memilihnya.";
   setPuzzleProfile(activePuzzle);
   if($("puzzleLevelHint"))$("puzzleLevelHint").textContent="Level "+currentLevel+" selesai. Level berikutnya sudah terbuka.";
@@ -3956,7 +3961,7 @@ window.addEventListener("load",()=>{
  }
  function failLevel(){
   if(puzzleSolved)return;
-  puzzleSolved=true;selectedSquare=null;legalMoves=[];renderBoard();updateGameStatus();
+  puzzleSolved=true;selectedSquare=null;legalMoves=[];renderBoard();stopClock();
   statusEl.textContent="Kamu gagal dalam menyelesaikan puzzle ini.";
   const nextButton=$("nextPuzzle");if(nextButton)nextButton.style.display="none";
   resultTitle.textContent="PUZZLE GAGAL";
