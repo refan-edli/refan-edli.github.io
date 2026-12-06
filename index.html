@@ -5580,7 +5580,7 @@ window.addEventListener("load",()=>{
    const lh=has(l,key),ch=has(c,key);
    if(base&&typeof base==="object"){
     const bh=has(base,key),localChanged=lh!==bh||(lh&&l[key]!==base[key]),cloudChanged=ch!==bh||(ch&&c[key]!==base[key]);
-    if(localChanged&&!cloudChanged&&lh)merged[key]=l[key];
+    if(localChanged&&!cloudChanged){if(lh)merged[key]=l[key];else delete merged[key];}
     else if(ch)merged[key]=c[key];
     else delete merged[key];
    }else if(ch&&!preferLocalOnLegacy)merged[key]=c[key];
