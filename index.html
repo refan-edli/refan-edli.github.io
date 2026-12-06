@@ -5565,11 +5565,32 @@ window.addEventListener("load",()=>{
  function showIn(user,p){$("accountSignedOut").hidden=true;$("accountSignedIn").hidden=false;$("accountFriendPanel").hidden=false;$("accountHeading").textContent="Akun Terhubung";$("accountDescription").textContent="Akunmu aktif. Progres akan disinkronkan otomatis.";$("accountProfileName").textContent=p.username;$("accountProfileEmail").textContent=user.email||"Email tidak tersedia";const avatar=document.querySelector(".account-avatar");if(avatar){avatar.replaceChildren();if(user.photoURL){const img=document.createElement("img");img.src=user.photoURL;img.alt="Foto profil";avatar.appendChild(img);avatar.classList.add("has-photo");}else{avatar.textContent="♙";avatar.classList.remove("has-photo");}}}
  async function claimName(user){const raw=($("accountUsername").value||user.displayName||"").trim();if(!/^[A-Za-z0-9_]{3,20}$/.test(raw))throw Error("Nama pengguna harus 3–20 karakter, hanya huruf, angka, dan garis bawah.");const key=raw.toLowerCase(),ref=db.ref("usernames/"+key),tx=await ref.transaction(v=>v===null||v===user.uid?user.uid:undefined);if(!tx.committed)throw Error("Nama pengguna sudah dipakai. Pilih nama lain.");const p={username:raw,usernameKey:key,updatedAt:firebase.database.ServerValue.TIMESTAMP};await db.ref("users/"+user.uid+"/profile").update(p);return p;}
  function stableProgressString(data){const sorted={};Object.keys(data||{}).sort().forEach(key=>sorted[key]=data[key]);return JSON.stringify(sorted);}
- function mergeProgressData(local,cloud){
-  const merged={...(cloud||{}),...(local||{})};
+ function baselineKey(uid){return "aiChessCompanionCloudBaselineV1:"+uid;}
+ function readBaseline(uid){
+  try{const raw=localStorage.getItem(baselineKey(uid));return raw?JSON.parse(raw):null;}catch(e){return null;}
+ }
+ function writeBaseline(uid,data){
+  try{localStorage.setItem(baselineKey(uid),JSON.stringify(data||{}));}catch(e){}
+ }
+ function mergeProgressData(local,cloud,base,preferLocalOnLegacy=false){
+  const l=local||{},c=cloud||{},merged={...l,...c};
+  const has=(obj,key)=>Object.prototype.hasOwnProperty.call(obj,key);
+  KEYS.forEach(key=>{
+   if(key==="aiChessCompanionPuzzleProgressV3"||key==="aiChessCompanionComputerProgressV1"||key==="aiChessCompanionPuzzleStatsV1"||key==="aiChessCompanionStatsV1")return;
+   const lh=has(l,key),ch=has(c,key);
+   if(base&&typeof base==="object"){
+    const bh=has(base,key),localChanged=lh!==bh||(lh&&l[key]!==base[key]),cloudChanged=ch!==bh||(ch&&c[key]!==base[key]);
+    if(localChanged&&!cloudChanged&&lh)merged[key]=l[key];
+    else if(ch)merged[key]=c[key];
+    else delete merged[key];
+   }else if(ch&&!preferLocalOnLegacy)merged[key]=c[key];
+   else if(lh)merged[key]=l[key];
+   else if(ch)merged[key]=c[key];
+   else delete merged[key];
+  });
   const parse=(value)=>{try{return value?JSON.parse(value):{};}catch(e){return {};}};
   ["aiChessCompanionPuzzleProgressV3","aiChessCompanionComputerProgressV1"].forEach(key=>{
-   const a=parse(local&&local[key]),b=parse(cloud&&cloud[key]);
+   const a=parse(l[key]),b=parse(c[key]);
    if(key==="aiChessCompanionPuzzleProgressV3"){
     const solved=[...new Set([...(Array.isArray(a.solved)?a.solved:[]),...(Array.isArray(b.solved)?b.solved:[])].filter(n=>Number.isInteger(n)&&n>=1&&n<=500))].sort((x,y)=>x-y);
     const solvedAt={...(b.solvedAt&&typeof b.solvedAt==="object"?b.solvedAt:{}),...(a.solvedAt&&typeof a.solvedAt==="object"?a.solvedAt:{})};
@@ -5581,7 +5602,7 @@ window.addEventListener("load",()=>{
    }
   });
   ["aiChessCompanionPuzzleStatsV1","aiChessCompanionStatsV1"].forEach(key=>{
-   const a=parse(local&&local[key]),b=parse(cloud&&cloud[key]),out={...b,...a};
+   const a=parse(l[key]),b=parse(c[key]),out={...b,...a};
    ["solved","played","won","lost"].forEach(field=>{if(Number.isFinite(Number(a[field]))||Number.isFinite(Number(b[field])))out[field]=Math.max(0,Number(a[field])||0,Number(b[field])||0);});
    merged[key]=JSON.stringify(out);
   });
@@ -5602,18 +5623,18 @@ window.addEventListener("load",()=>{
    if(previousUid!==user.uid){
     KEYS.forEach(k=>{try{localStorage.removeItem(k);}catch(e){}});
    }
-   const ref=db.ref("users/"+user.uid+"/progress"),local=readLocal();
+   const ref=db.ref("users/"+user.uid+"/progress"),local=readLocal(),base=readBaseline(user.uid),preferLocalOnLegacy=!base&&previousUid===user.uid;
    if(progressRef&&progressRef.toString()!==ref.toString())progressRef.off("value",onCloudProgress);
    progressRef=ref;
    const tx=await ref.transaction(current=>{
-    const merged=mergeProgressData(local,current&&current.data);
+    const merged=mergeProgressData(local,current&&current.data,base,preferLocalOnLegacy);
     return {data:merged,updatedAt:firebase.database.ServerValue.TIMESTAMP};
    });
-   const cloud=tx.snapshot&&tx.snapshot.val();
-   const merged=mergeProgressData(readLocal(),cloud&&cloud.data);
-   writeLocal(merged);
+   const cloud=tx.snapshot&&tx.snapshot.val(),cloudData=cloud&&cloud.data||{};
+   const merged=mergeProgressData(readLocal(),cloudData,base,preferLocalOnLegacy);
+   writeLocal(merged);writeBaseline(user.uid,cloudData);
    try{localStorage.setItem("aiChessCompanionLocalAccountUidV1",user.uid);}catch(e){}
-   lastSnapshot=stableProgressString(cloud&&cloud.data||{});
+   lastSnapshot=stableProgressString(cloudData);
    notifyProgressRefresh();
    syncMessage("Progres akun berhasil dipulihkan dan sinkronisasi aktif.");
    ref.off("value",onCloudProgress);
@@ -5624,8 +5645,9 @@ window.addEventListener("load",()=>{
  function onCloudProgress(snapshot){
   if(!currentUid||syncBusy)return;
   const cloud=snapshot.val();if(!cloud||!cloud.data)return;
-  const local=readLocal(),merged=mergeProgressData(local,cloud.data),str=stableProgressString(merged);
+  const local=readLocal(),base=readBaseline(currentUid),merged=mergeProgressData(local,cloud.data,base),str=stableProgressString(merged);
   if(str!==stableProgressString(local)){writeLocal(merged);notifyProgressRefresh();}
+  writeBaseline(currentUid,cloud.data);
   lastSnapshot=stableProgressString(cloud.data);
  }
  async function persist(){
@@ -5633,13 +5655,13 @@ window.addEventListener("load",()=>{
   const local=readLocal(),str=stableProgressString(local);if(str===lastSnapshot)return;
   syncBusy=true;
   try{
-   const ref=db.ref("users/"+u.uid+"/progress");
+   const ref=db.ref("users/"+u.uid+"/progress"),base=readBaseline(u.uid);
    await ref.transaction(current=>{
-    const merged=mergeProgressData(local,current&&current.data);
+    const merged=mergeProgressData(local,current&&current.data,base);
     return {data:merged,updatedAt:firebase.database.ServerValue.TIMESTAMP};
    });
-   const fresh=readLocal(),cloudSnap=await ref.once("value"),cloudData=cloudSnap.val()&&cloudSnap.val().data||{},merged=mergeProgressData(fresh,cloudData);
-   writeLocal(merged);lastSnapshot=stableProgressString(cloudData);notifyProgressRefresh();
+   const fresh=readLocal(),cloudSnap=await ref.once("value"),cloudData=cloudSnap.val()&&cloudSnap.val().data||{},merged=mergeProgressData(fresh,cloudData,base);
+   writeLocal(merged);writeBaseline(u.uid,cloudData);lastSnapshot=stableProgressString(cloudData);notifyProgressRefresh();
    syncMessage("Progres tersimpan otomatis.");
   }catch(e){syncMessage("Gagal menyimpan progres: "+(e.message||"periksa koneksi."));}
   finally{syncBusy=false;}
