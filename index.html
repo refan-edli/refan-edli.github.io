@@ -1024,6 +1024,85 @@ body{
  #modeMenu, #computerSetup { width: 100%; }
 }
 </style>
+<style id="desktopBoardAutoScaleV186">
+/* Desktop: papan membesar mengikuti ruang layar; HP dan tablet tetap memakai aturan sebelumnya. */
+@media (min-width: 900px) and (hover: hover) and (pointer: fine) {
+  .app.active {
+    max-width: 1440px;
+    grid-template-columns: minmax(0, 1.25fr) minmax(320px, .75fr);
+  }
+  .app.active > .board-wrap {
+    width: min(100%, 850px);
+    max-width: 850px;
+  }
+  .app.active > #board {
+    width: 100%;
+    max-width: 850px;
+  }
+  .app.active > #capturedBottom,
+  .app.active > .board-options,
+  .app.active > #clockPanel,
+  .app.active > .controls,
+  .app.active > .match-stats {
+    max-width: 850px;
+  }
+  .app:has(#mode option[value="two"]:checked),
+  .app.online-match {
+    max-width: 1440px;
+  }
+  .app:has(#mode option[value="two"]:checked) .board-wrap,
+  .app.online-match .board-wrap {
+    width: min(100%, 850px);
+    max-width: 850px;
+  }
+  .app:has(#mode option[value="two"]:checked) #board,
+  .app.online-match #board {
+    width: 100%;
+    max-width: 850px;
+  }
+}
+@supports (font-size: 1cqi) {
+  @media (min-width: 900px) and (hover: hover) and (pointer: fine) {
+    #board { container-type: inline-size; }
+    .app.active .piece {
+      font-size: clamp(27px, 9.75cqi, 70px);
+    }
+    .app.active .square.selected {
+      box-shadow: inset 0 0 0 clamp(3px, .6cqi, 6px) #f5d65d;
+    }
+    .app.active .square.legal:after {
+      box-shadow: 0 0 clamp(3px, .75cqi, 7px) #fff;
+    }
+    .app.active .square.capture:after {
+      inset: clamp(3px, .6cqi, 6px);
+      border-width: clamp(3px, .6cqi, 6px);
+      box-shadow: 0 0 clamp(3px, .75cqi, 7px) #fff;
+    }
+    .app.active .checked-king:before {
+      animation: checkPulseResponsive 1.15s ease-in-out infinite;
+    }
+    @keyframes checkPulseResponsive {
+      0%,100% {
+        transform: scale(.88);
+        opacity: .78;
+        box-shadow: 0 0 clamp(4px, 1.3cqi, 12px) #ff2020;
+      }
+      50% {
+        transform: scale(1.08);
+        opacity: 1;
+        box-shadow: 0 0 clamp(8px, 2.5cqi, 22px) #ff3434;
+      }
+    }
+    .app.active .square.land-animation {
+      animation: squareLandResponsive var(--square-land-duration, .58s) ease-out;
+    }
+    @keyframes squareLandResponsive {
+      0%,100% { box-shadow: inset 0 0 0 0 rgba(137,207,239,0); }
+      45% { box-shadow: inset 0 0 0 clamp(3px, .6cqi, 7px) rgba(137,207,239,.72); }
+    }
+  }
+}
+</style>
 <style id="theme-reference-page-styles">
 .theme-hub-page{gap:10px!important;max-height:min(78vh,820px);overflow-y:auto!important;padding:0 2px 12px!important}
 .theme-hub-header{padding:7px 0 8px!important}
@@ -3681,7 +3760,7 @@ body.app-is-offline #modeMenu .menu-page[id^="menuOnline"]{pointer-events:none;o
 body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] button,body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] input,body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] select{cursor:not-allowed}
 </style>
 <script>
-(()=>{const APP_VERSION="185";const settingsVersion=document.getElementById("appVersionSettings");if(settingsVersion)settingsVersion.textContent="AI Chess Companion · PWA v"+APP_VERSION;const accountVersion=document.getElementById("accountApkVersion");if(accountVersion)accountVersion.textContent="Versi APK: v"+APP_VERSION;})();
+(()=>{const APP_VERSION="186";const settingsVersion=document.getElementById("appVersionSettings");if(settingsVersion)settingsVersion.textContent="AI Chess Companion · PWA v"+APP_VERSION;const accountVersion=document.getElementById("accountApkVersion");if(accountVersion)accountVersion.textContent="Versi APK: v"+APP_VERSION;})();
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", async () => {
     try {
