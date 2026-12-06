@@ -3760,7 +3760,7 @@ body.app-is-offline #modeMenu .menu-page[id^="menuOnline"]{pointer-events:none;o
 body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] button,body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] input,body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] select{cursor:not-allowed}
 </style>
 <script>
-(()=>{const APP_VERSION="186";const settingsVersion=document.getElementById("appVersionSettings");if(settingsVersion)settingsVersion.textContent="AI Chess Companion · PWA v"+APP_VERSION;const accountVersion=document.getElementById("accountApkVersion");if(accountVersion)accountVersion.textContent="Versi APK: v"+APP_VERSION;})();
+(()=>{const APP_VERSION="187";const settingsVersion=document.getElementById("appVersionSettings");if(settingsVersion)settingsVersion.textContent="AI Chess Companion · PWA v"+APP_VERSION;const accountVersion=document.getElementById("accountApkVersion");if(accountVersion)accountVersion.textContent="Versi APK: v"+APP_VERSION;})();
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", async () => {
     try {
@@ -3983,7 +3983,7 @@ window.addEventListener("load",()=>{
   if(firstCompletion)recordPuzzleSolved();
   renderLevels();
   if(typeof window.updateMenuAchievements==="function")window.updateMenuAchievements();
-  updateGameStatus();
+  stopClock();statusEl.className="status is-ended";
   statusEl.textContent=currentLevel===TOTAL?"Luar biasa! Semua 500 level telah diselesaikan.":"Level "+currentLevel+" selesai! Level "+(currentLevel+1)+" sekarang terbuka. Kembali ke Puzzle untuk memilihnya.";
   setPuzzleProfile(activePuzzle);
   if($("puzzleLevelHint"))$("puzzleLevelHint").textContent="Level "+currentLevel+" selesai. Level berikutnya sudah terbuka.";
@@ -3998,7 +3998,7 @@ window.addEventListener("load",()=>{
  }
  function failLevel(){
   if(puzzleSolved)return;
-  puzzleSolved=true;selectedSquare=null;legalMoves=[];renderBoard();updateGameStatus();
+  puzzleSolved=true;selectedSquare=null;legalMoves=[];renderBoard();stopClock();statusEl.className="status is-ended";
   statusEl.textContent="Kamu gagal dalam menyelesaikan puzzle ini.";
   const nextButton=$("nextPuzzle");if(nextButton)nextButton.style.display="none";
   resultTitle.textContent="PUZZLE GAGAL";
