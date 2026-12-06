@@ -1903,7 +1903,7 @@ function tickClock(){
 
 function startClock(){
  if(!clockEnabled||game.game_over()||clockFlagged||!clockPaused)return;
- if(window.onlineStartClock){window.onlineStartClock();return;}
+ if(window.onlineStartClock&&window.onlineIsActiveRoom&&window.onlineIsActiveRoom()){window.onlineStartClock();return;}
  clockPaused=false;
  clockActiveColor=game.turn();
  clockLastTick=Date.now();
@@ -3656,7 +3656,7 @@ body.app-is-offline #modeMenu .menu-page[id^="menuOnline"]{pointer-events:none;o
 body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] button,body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] input,body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] select{cursor:not-allowed}
 </style>
 <script>
-(()=>{const APP_VERSION="175";const settingsVersion=document.getElementById("appVersionSettings");if(settingsVersion)settingsVersion.textContent="AI Chess Companion · PWA v"+APP_VERSION;const accountVersion=document.getElementById("accountApkVersion");if(accountVersion)accountVersion.textContent="Versi APK: v"+APP_VERSION;})();
+(()=>{const APP_VERSION="176";const settingsVersion=document.getElementById("appVersionSettings");if(settingsVersion)settingsVersion.textContent="AI Chess Companion · PWA v"+APP_VERSION;const accountVersion=document.getElementById("accountApkVersion");if(accountVersion)accountVersion.textContent="Versi APK: v"+APP_VERSION;})();
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", async () => {
     try {
@@ -4300,6 +4300,7 @@ window.addEventListener("load",()=>{
  }
  function isOnlineRoomHost(){return !!(activeOnlineRoom&&auth&&auth.currentUser&&activeOnlineRoom.data&&activeOnlineRoom.data.hostUid===auth.currentUser.uid);}
  window.onlineCanControlClock=()=>!activeOnlineRoom||onlineColor==="b";
+ window.onlineIsActiveRoom=()=>!!activeOnlineRoom;
  window.onlineStartClock=()=>{
   if(!activeOnlineRoom||onlineColor!=="b"||!currentRoomRef||!clockPaused||clockFlagged)return;
   const minutes=Number(clockPreset.value)||10,initialMs=minutes*60000;
