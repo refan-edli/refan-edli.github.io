@@ -1677,6 +1677,7 @@ function paintOnlineOutcomeFlags(title,reason){
  }
 }
 function showGameResult(title,reason){
+ if(modeEl.value==="puzzle")return;
  if(resultShown)return;
  const isWin=title==="CHECKMATE"||title==="TIME OUT"||title==="RESIGN"||title==="DISCONNECT";
  if(isWin)matchResult=String(reason).includes("WHITE")?"Putih menang":(String(reason).includes("BLACK")?"Hitam menang":"Menang");
@@ -3723,7 +3724,7 @@ body.app-is-offline #modeMenu .menu-page[id^="menuOnline"]{pointer-events:none;o
 body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] button,body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] input,body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] select{cursor:not-allowed}
 </style>
 <script>
-(()=>{const APP_VERSION="187";const settingsVersion=document.getElementById("appVersionSettings");if(settingsVersion)settingsVersion.textContent="AI Chess Companion · PWA v"+APP_VERSION;const accountVersion=document.getElementById("accountApkVersion");if(accountVersion)accountVersion.textContent="Versi APK: v"+APP_VERSION;})();
+(()=>{const APP_VERSION="188";const settingsVersion=document.getElementById("appVersionSettings");if(settingsVersion)settingsVersion.textContent="AI Chess Companion · PWA v"+APP_VERSION;const accountVersion=document.getElementById("accountApkVersion");if(accountVersion)accountVersion.textContent="Versi APK: v"+APP_VERSION;})();
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", async () => {
     try {
@@ -3946,6 +3947,7 @@ window.addEventListener("load",()=>{
   if(firstCompletion)recordPuzzleSolved();
   renderLevels();
   if(typeof window.updateMenuAchievements==="function")window.updateMenuAchievements();
+  updateGameStatus();
   stopClock();
   statusEl.textContent=currentLevel===TOTAL?"Luar biasa! Semua 500 level telah diselesaikan.":"Level "+currentLevel+" selesai! Level "+(currentLevel+1)+" sekarang terbuka. Kembali ke Puzzle untuk memilihnya.";
   setPuzzleProfile(activePuzzle);
@@ -3961,7 +3963,7 @@ window.addEventListener("load",()=>{
  }
  function failLevel(){
   if(puzzleSolved)return;
-  puzzleSolved=true;selectedSquare=null;legalMoves=[];renderBoard();stopClock();
+  puzzleSolved=true;selectedSquare=null;legalMoves=[];renderBoard();updateGameStatus();stopClock();
   statusEl.textContent="Kamu gagal dalam menyelesaikan puzzle ini.";
   const nextButton=$("nextPuzzle");if(nextButton)nextButton.style.display="none";
   resultTitle.textContent="PUZZLE GAGAL";
@@ -3985,8 +3987,8 @@ window.addEventListener("load",()=>{
    const result=game.move({from:reply.from,to:reply.to,promotion:reply.promotion||"q"});
    if(!result){statusEl.textContent="Balasan komputer tidak valid. Silakan ulangi level.";return;}
    solutionPly=2;playSound(result.captured?"capture":"move");clearSelection();renderBoard();animatePieceToSquare(result.from,result.to,result);
-   if(game.game_over()){failLevel();return;}
    updateGameStatus();
+   if(game.game_over()){failLevel();return;}
    statusEl.textContent="Komputer sudah membalas. Sekarang mainkan langkah keduamu sendiri.";
   },420);
  }
