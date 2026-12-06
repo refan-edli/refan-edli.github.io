@@ -1026,7 +1026,7 @@ body{
 </style>
 <style id="desktopBoardAutoScaleV186">
 /* Desktop: papan membesar mengikuti ruang layar; HP dan tablet tetap memakai aturan sebelumnya. */
-@media (min-width: 900px) {
+@media (min-width: 900px) and (hover: hover) and (pointer: fine) {
   .app.active {
     max-width: 1440px;
     grid-template-columns: minmax(0, 1.25fr) minmax(320px, .75fr);
@@ -1062,7 +1062,7 @@ body{
   }
 }
 @supports (font-size: 1cqi) {
-  @media (min-width: 900px) {
+  @media (min-width: 900px) and (hover: hover) and (pointer: fine) {
     #board { container-type: inline-size; }
     .app.active .piece {
       font-size: clamp(27px, 9.75cqi, 70px);
