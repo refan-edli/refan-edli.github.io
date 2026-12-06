@@ -3656,7 +3656,7 @@ body.app-is-offline #modeMenu .menu-page[id^="menuOnline"]{pointer-events:none;o
 body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] button,body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] input,body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] select{cursor:not-allowed}
 </style>
 <script>
-(()=>{const APP_VERSION="176";const settingsVersion=document.getElementById("appVersionSettings");if(settingsVersion)settingsVersion.textContent="AI Chess Companion · PWA v"+APP_VERSION;const accountVersion=document.getElementById("accountApkVersion");if(accountVersion)accountVersion.textContent="Versi APK: v"+APP_VERSION;})();
+(()=>{const APP_VERSION="177";const settingsVersion=document.getElementById("appVersionSettings");if(settingsVersion)settingsVersion.textContent="AI Chess Companion · PWA v"+APP_VERSION;const accountVersion=document.getElementById("accountApkVersion");if(accountVersion)accountVersion.textContent="Versi APK: v"+APP_VERSION;})();
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", async () => {
     try {
@@ -5556,7 +5556,7 @@ window.addEventListener("load",()=>{
  const $=id=>document.getElementById(id);
  const config={apiKey:"AIzaSyBWDqciR6_8MosxbXWiAZkaD51qq-gwoCA",authDomain:"ai-chess-companion-18b6d.firebaseapp.com",databaseURL:"https://ai-chess-companion-18b6d-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"ai-chess-companion-18b6d",storageBucket:"ai-chess-companion-18b6d.firebasestorage.app",messagingSenderId:"722727707662",appId:"1:722727707662:web:51a7ddce16f5b16f40c85f"};
  const KEYS=["aiChessCompanionSavedGameV1","aiChessCompanionBoardThemeV1","aiChessCompanionPieceThemeV1","aiChessCompanionPuzzleStatsV1","aiChessCompanionPuzzleProgressV2","aiChessCompanionPuzzleProgressV3","aiChessCompanionSoundEnabledV1","aiChessCompanionSoundCategoriesV1","aiChessCompanionVolumeV1","aiChessCompanionAnimationSpeedV1","aiChessCompanionCoordinatesV1","aiChessCompanionBoardOrientationV1","aiChessCompanionStatsV1","aiChessCompanionComputerProgressV1","aiChessMenuSettingsOpenV1","aiChessMenuHapticsV1","aiChessMenuConfirmResetV1","aiChessCompanionMenuPrefsV1","aiChessCompanionPuzzleRecentV1"];
- let auth,db,currentUid=null,syncBusy=false,lastSnapshot="",progressRef=null;
+ let auth,db,currentUid=null,syncBusy=false,lastSnapshot="",progressRef=null,progressListener=null,syncGeneration=0;
  const message=t=>{if($("accountMessage"))$("accountMessage").textContent=t;},syncMessage=t=>{if($("accountSyncState"))$("accountSyncState").textContent=t;};
  function init(){if(!window.firebase)return false;if(!firebase.apps.length)firebase.initializeApp(config);auth=firebase.auth();db=firebase.database();return true;}
  function readLocal(){const d={};KEYS.forEach(k=>{try{const v=localStorage.getItem(k);if(v!==null)d[k]=v;}catch(e){}});return d;}
@@ -5594,58 +5594,157 @@ window.addEventListener("load",()=>{
   if(typeof updateComputerStats==="function")updateComputerStats();
   if(typeof readComputerProgress==="function"){computerProgress=readComputerProgress();if(typeof renderComputerLevels==="function")renderComputerLevels();}
  }
+ function detachProgressListener(){
+  if(progressRef&&progressListener){try{progressRef.off("value",progressListener);}catch(e){}}
+  progressRef=null;progressListener=null;
+ }
+ function saveAccountCache(uid){
+  if(!uid)return;
+  try{localStorage.setItem("aiChessCompanionAccountCacheV1:"+uid,JSON.stringify(readLocal()));}catch(e){}
+ }
+ function restoreAccountCache(uid){
+  try{
+   const raw=localStorage.getItem("aiChessCompanionAccountCacheV1:"+uid);
+   const data=raw?JSON.parse(raw):null;
+   if(data&&typeof data==="object")writeLocal(data);
+  }catch(e){}
+ }
+ function beginAccountSession(uid){
+  if(currentUid===uid)return;
+  if(currentUid){
+   saveAccountCache(currentUid);
+   KEYS.forEach(k=>{try{localStorage.removeItem(k);}catch(e){}});
+  }
+  detachProgressListener();
+  currentUid=uid;syncGeneration++;syncBusy=false;lastSnapshot="";
+ }
+ function endAccountSession(){
+  if(currentUid){
+   saveAccountCache(currentUid);
+   KEYS.forEach(k=>{try{localStorage.removeItem(k);}catch(e){}});
+   try{localStorage.removeItem("aiChessCompanionLocalAccountUidV1");}catch(e){}
+  }
+  detachProgressListener();
+  currentUid=null;syncGeneration++;syncBusy=false;lastSnapshot="";
+ }
+ function isCurrentAccountSession(uid,generation){
+  return currentUid===uid&&syncGeneration===generation&&!!(auth&&auth.currentUser&&auth.currentUser.uid===uid);
+ }
  async function sync(user){
-  if(syncBusy)return;syncBusy=true;currentUid=user.uid;
+  const uid=user.uid;
+  beginAccountSession(uid);
+  const generation=syncGeneration;
+  if(syncBusy)return;
+  syncBusy=true;
   try{
    let previousUid=null;
    try{previousUid=localStorage.getItem("aiChessCompanionLocalAccountUidV1");}catch(e){}
-   if(previousUid!==user.uid){
+   if(previousUid!==uid){
     KEYS.forEach(k=>{try{localStorage.removeItem(k);}catch(e){}});
+    restoreAccountCache(uid);
    }
-   const ref=db.ref("users/"+user.uid+"/progress"),local=readLocal();
-   if(progressRef&&progressRef.toString()!==ref.toString())progressRef.off("value",onCloudProgress);
-   progressRef=ref;
+   const ref=db.ref("users/"+uid+"/progress"),local=readLocal();
+   detachProgressListener();
    const tx=await ref.transaction(current=>{
     const merged=mergeProgressData(local,current&&current.data);
     return {data:merged,updatedAt:firebase.database.ServerValue.TIMESTAMP};
    });
+   if(!isCurrentAccountSession(uid,generation))return;
    const cloud=tx.snapshot&&tx.snapshot.val();
    const merged=mergeProgressData(readLocal(),cloud&&cloud.data);
    writeLocal(merged);
-   try{localStorage.setItem("aiChessCompanionLocalAccountUidV1",user.uid);}catch(e){}
+   try{localStorage.setItem("aiChessCompanionLocalAccountUidV1",uid);}catch(e){}
+   saveAccountCache(uid);
    lastSnapshot=stableProgressString(cloud&&cloud.data||{});
    notifyProgressRefresh();
    syncMessage("Progres akun berhasil dipulihkan dan sinkronisasi aktif.");
-   ref.off("value",onCloudProgress);
-   ref.on("value",onCloudProgress);
-  }catch(e){syncMessage("Akun aktif, sinkronisasi gagal: "+(e.message||"periksa aturan Firebase."));}
-  finally{syncBusy=false;}
+   progressRef=ref;
+   progressListener=snapshot=>onCloudProgress(snapshot,uid,generation);
+   ref.on("value",progressListener);
+  }catch(e){
+   if(isCurrentAccountSession(uid,generation))syncMessage("Akun aktif, sinkronisasi gagal: "+(e.message||"periksa aturan Firebase."));
+  }finally{
+   if(generation===syncGeneration)syncBusy=false;
+  }
  }
- function onCloudProgress(snapshot){
-  if(!currentUid||syncBusy)return;
+ function onCloudProgress(snapshot,uid,generation){
+  if(!isCurrentAccountSession(uid,generation)||syncBusy)return;
+  let localUid=null;try{localUid=localStorage.getItem("aiChessCompanionLocalAccountUidV1");}catch(e){}
+  if(localUid!==uid)return;
   const cloud=snapshot.val();if(!cloud||!cloud.data)return;
   const local=readLocal(),merged=mergeProgressData(local,cloud.data),str=stableProgressString(merged);
-  if(str!==stableProgressString(local)){writeLocal(merged);notifyProgressRefresh();}
+  if(str!==stableProgressString(local)){
+   writeLocal(merged);saveAccountCache(uid);notifyProgressRefresh();
+  }
   lastSnapshot=stableProgressString(cloud.data);
  }
  async function persist(){
-  const u=auth&&auth.currentUser;if(!u||u.isAnonymous||!currentUid||syncBusy)return;
-  const local=readLocal(),str=stableProgressString(local);if(str===lastSnapshot)return;
+  const u=auth&&auth.currentUser,uid=u&&u.uid;
+  if(!u||u.isAnonymous||!uid||currentUid!==uid||syncBusy)return;
+  let localUid=null;try{localUid=localStorage.getItem("aiChessCompanionLocalAccountUidV1");}catch(e){}
+  if(localUid!==uid)return;
+  const generation=syncGeneration,local=readLocal(),str=stableProgressString(local);
+  if(str===lastSnapshot){saveAccountCache(uid);return;}
   syncBusy=true;
   try{
-   const ref=db.ref("users/"+u.uid+"/progress");
+   const ref=db.ref("users/"+uid+"/progress");
    await ref.transaction(current=>{
     const merged=mergeProgressData(local,current&&current.data);
     return {data:merged,updatedAt:firebase.database.ServerValue.TIMESTAMP};
    });
-   const fresh=readLocal(),cloudSnap=await ref.once("value"),cloudData=cloudSnap.val()&&cloudSnap.val().data||{},merged=mergeProgressData(fresh,cloudData);
-   writeLocal(merged);lastSnapshot=stableProgressString(cloudData);notifyProgressRefresh();
+   if(!isCurrentAccountSession(uid,generation))return;
+   const cloudSnap=await ref.once("value");
+   if(!isCurrentAccountSession(uid,generation))return;
+   const cloudData=cloudSnap.val()&&cloudSnap.val().data||{},merged=mergeProgressData(readLocal(),cloudData);
+   writeLocal(merged);saveAccountCache(uid);
+   lastSnapshot=stableProgressString(cloudData);notifyProgressRefresh();
    syncMessage("Progres tersimpan otomatis.");
-  }catch(e){syncMessage("Gagal menyimpan progres: "+(e.message||"periksa koneksi."));}
-  finally{syncBusy=false;}
+  }catch(e){
+   if(isCurrentAccountSession(uid,generation))syncMessage("Gagal menyimpan progres: "+(e.message||"periksa koneksi."));
+  }finally{
+   if(generation===syncGeneration)syncBusy=false;
+  }
  }
  let signingInUid="",signingInPromise=null,signedInUid="";
- async function signedIn(user){if(!user||user.isAnonymous){currentUid=null;showOut();return;}if(signedInUid===user.uid&&!$("accountSignedIn").hidden)return;if(signingInUid===user.uid&&signingInPromise)return signingInPromise;signingInUid=user.uid;signingInPromise=(async()=>{currentUid=user.uid;try{const snap=await db.ref("users/"+user.uid+"/profile").once("value");let p=snap.val();if(!p||!p.username){$("accountSignedOut").hidden=false;$("accountSignedIn").hidden=true;$("accountLoginOptions").hidden=true;$("accountUsernameSetup").hidden=false;$("accountHeading").textContent="Pilih Nama Pengguna";$("accountDescription").textContent="Login berhasil. Sekarang tentukan nama unik yang akan terlihat oleh pemain lain.";$("accountUsernameAfterLogin").value=user.displayName||"";message("Login berhasil. Silakan buat nama pengguna.");signedInUid=user.uid;$("accountSaveUsername").onclick=async()=>{const btn=$("accountSaveUsername");try{btn.disabled=true;const value=$("accountUsernameAfterLogin").value.trim();$("accountUsername").value=value;const profile=await claimName(user);showIn(user,profile);signedInUid=user.uid;await sync(user);message("Nama pengguna berhasil disimpan.");}catch(e){message(e.message||"Gagal menyimpan nama.");}finally{btn.disabled=false;}};return;}showIn(user,p);signedInUid=user.uid;await sync(user);message("Kamu sudah masuk. Progres tersimpan otomatis.");}catch(e){currentUid=null;message("Gagal memuat profil: "+(e.message||"periksa koneksi."));}})();try{return await signingInPromise;}finally{signingInUid="";signingInPromise=null;}}
+ async function signedIn(user){
+  if(!user||user.isAnonymous){endAccountSession();showOut();return;}
+  beginAccountSession(user.uid);
+  const generation=syncGeneration;
+  if(signedInUid===user.uid&&!$("accountSignedIn").hidden)return;
+  if(signingInUid===user.uid&&signingInPromise)return signingInPromise;
+  signingInUid=user.uid;
+  signingInPromise=(async()=>{
+   try{
+    const snap=await db.ref("users/"+user.uid+"/profile").once("value");
+    if(!isCurrentAccountSession(user.uid,generation))return;
+    let p=snap.val();
+    if(!p||!p.username){
+     $("accountSignedOut").hidden=false;$("accountSignedIn").hidden=true;$("accountLoginOptions").hidden=true;$("accountUsernameSetup").hidden=false;
+     $("accountHeading").textContent="Pilih Nama Pengguna";
+     $("accountDescription").textContent="Login berhasil. Sekarang tentukan nama unik yang akan terlihat oleh pemain lain.";
+     $("accountUsernameAfterLogin").value=user.displayName||"";
+     message("Login berhasil. Silakan buat nama pengguna.");signedInUid=user.uid;
+     $("accountSaveUsername").onclick=async()=>{
+      const btn=$("accountSaveUsername");
+      try{
+       btn.disabled=true;
+       const value=$("accountUsernameAfterLogin").value.trim();$("accountUsername").value=value;
+       const profile=await claimName(user);
+       if(!isCurrentAccountSession(user.uid,generation))return;
+       showIn(user,profile);signedInUid=user.uid;await sync(user);message("Nama pengguna berhasil disimpan.");
+      }catch(e){if(isCurrentAccountSession(user.uid,generation))message(e.message||"Gagal menyimpan nama.");}
+      finally{btn.disabled=false;}
+     };
+     return;
+    }
+    showIn(user,p);signedInUid=user.uid;await sync(user);
+    if(isCurrentAccountSession(user.uid,generation))message("Kamu sudah masuk. Progres tersimpan otomatis.");
+   }catch(e){
+    if(isCurrentAccountSession(user.uid,generation))message("Gagal memuat profil: "+(e.message||"periksa koneksi."));
+   }
+  })();
+  try{return await signingInPromise;}finally{if(signingInUid===user.uid){signingInUid="";signingInPromise=null;}}
+ }
  async function register(){try{if(!init())throw Error("Firebase belum termuat.");await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);const name=$("accountUsername").value.trim(),email=$("accountEmail").value.trim(),pw=$("accountPassword").value;if(!/^[A-Za-z0-9_]{3,20}$/.test(name)){ $("accountEmailUsernameField").hidden=false;throw Error("Isi nama pengguna 3–20 karakter, huruf, angka, atau garis bawah.");}if(pw.length<6)throw Error("Kata sandi minimal 6 karakter.");const c=await auth.createUserWithEmailAndPassword(email,pw);await claimName(c.user);await signedIn(c.user);}catch(e){message(e.message||"Pendaftaran gagal.");}}
  async function login(){try{if(!init())throw Error("Firebase belum termuat.");await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);const c=await auth.signInWithEmailAndPassword($("accountEmail").value.trim(),$("accountPassword").value);await signedIn(c.user);}catch(e){message(e.message||"Login gagal.");}}
  async function google(){
@@ -5690,7 +5789,7 @@ window.addEventListener("load",()=>{
   $("accountGoogleLogin").addEventListener("click",google);
   $("accountFacebookLogin").addEventListener("click",facebook);
   $("accountAppleLogin").addEventListener("click",apple);
-  $("accountLogout").addEventListener("click",async()=>{try{await persist();await auth.signOut();currentUid=null;lastSnapshot="";showOut();message("Kamu sudah keluar dari akun.");}catch(e){message("Tidak dapat keluar: "+e.message);}});
+  $("accountLogout").addEventListener("click",async()=>{try{await persist();await auth.signOut();endAccountSession();showOut();message("Kamu sudah keluar dari akun.");}catch(e){message("Tidak dapat keluar: "+e.message);}});
   try{
    const result=await auth.getRedirectResult();
    if(result&&result.user&&!result.user.isAnonymous)await signedIn(result.user);
@@ -5701,7 +5800,7 @@ window.addEventListener("load",()=>{
   }
   auth.onAuthStateChanged(u=>{
    if(u&&!u.isAnonymous)signedIn(u);
-   else{currentUid=null;showOut();}
+   else{endAccountSession();showOut();}
   });
   setInterval(persist,8000);
  }
