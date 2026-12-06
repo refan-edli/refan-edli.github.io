@@ -2653,10 +2653,20 @@ function updateGameExtras(){
   if(!pieces.length){const empty=document.createElement("span");empty.className="empty-capture";empty.textContent="—";element.appendChild(empty);return;}
   let previousType=null;
   pieces.forEach(type=>{
-   const piece=document.createElement("span");piece.className="captured-piece shape-"+pieceShape;piece.dataset.pieceType=type;
-    piece.textContent=symbols[capturedColor==="w"?type.toUpperCase():type];
-    const appearanceSource=boardEl.querySelector(".piece."+(capturedColor==="w"?"white":"black"));
-    copyPieceVisual(appearanceSource,piece,false);
+   const piece=document.createElement("span");
+   const pieceSide=capturedColor==="w"?"white":"black";
+   const pieceCode=pieceSide==="white"?type.toUpperCase():type;
+   piece.className="captured-piece "+pieceSide+" shape-"+pieceShape;
+   piece.dataset.pieceType=pieceCode;
+   piece.style.display="inline-flex";
+   piece.style.alignItems="center";
+   piece.style.justifyContent="center";
+   piece.style.width="20px";
+   piece.style.height="20px";
+   piece.style.flex="0 0 20px";
+   setPieceGraphic(piece,pieceCode,pieceShape);
+   const appearanceSource=boardEl.querySelector(".piece."+pieceSide);
+   copyPieceVisual(appearanceSource,piece,false);
    if(previousType!==null&&previousType!==type)piece.classList.add("capture-group-start");
    piece.setAttribute("aria-label",type);element.appendChild(piece);previousType=type;
   });
@@ -3671,7 +3681,7 @@ body.app-is-offline #modeMenu .menu-page[id^="menuOnline"]{pointer-events:none;o
 body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] button,body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] input,body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] select{cursor:not-allowed}
 </style>
 <script>
-(()=>{const APP_VERSION="183";const settingsVersion=document.getElementById("appVersionSettings");if(settingsVersion)settingsVersion.textContent="AI Chess Companion · PWA v"+APP_VERSION;const accountVersion=document.getElementById("accountApkVersion");if(accountVersion)accountVersion.textContent="Versi APK: v"+APP_VERSION;})();
+(()=>{const APP_VERSION="184";const settingsVersion=document.getElementById("appVersionSettings");if(settingsVersion)settingsVersion.textContent="AI Chess Companion · PWA v"+APP_VERSION;const accountVersion=document.getElementById("accountApkVersion");if(accountVersion)accountVersion.textContent="Versi APK: v"+APP_VERSION;})();
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", async () => {
     try {
