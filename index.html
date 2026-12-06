@@ -2390,10 +2390,13 @@ document.addEventListener("pointerdown",event=>{
  if(event.pointerType==="mouse" && event.button!==0)return;
 
  unlockAudio();
- const floating=document.createElement("span");
  const sourcePiece=square.querySelector(".piece");
- floating.className=(sourcePiece?sourcePiece.className:"piece "+(piece.color==="w"?"white":"black")+" shape-"+pieceShape)+" drag-piece";
- floating.textContent=symbols[piece.color==="w"?piece.type.toUpperCase():piece.type];
+ const floating=sourcePiece?sourcePiece.cloneNode(true):document.createElement("span");
+ if(!sourcePiece){
+  floating.className="piece "+(piece.color==="w"?"white":"black")+" shape-"+pieceShape;
+  floating.textContent=symbols[piece.color==="w"?piece.type.toUpperCase():piece.type];
+ }
+ floating.classList.add("drag-piece");
  copyPieceVisual(sourcePiece,floating);
  floating.style.left=event.clientX+"px";
  floating.style.top=event.clientY+"px";
