@@ -1024,6 +1024,43 @@ body{
  #modeMenu, #computerSetup { width: 100%; }
 }
 </style>
+<style id="responsiveDeviceLayoutSafetyFix">
+/* Cegah mode 2 pemain dan multiplayer melebar melewati layar pada ponsel/tablet. */
+@media (max-width: 899px) {
+ .app:has(#mode option[value="two"]:checked),
+ .app.online-match {
+  width: 100%;
+  max-width: 720px;
+  margin-left: auto;
+  margin-right: auto;
+ }
+ .app:has(#mode option[value="two"]:checked) .board-wrap,
+ .app.online-match .board-wrap {
+  width: min(100%, 620px);
+  max-width: 620px;
+  margin-left: auto;
+  margin-right: auto;
+ }
+ .app:has(#mode option[value="two"]:checked) #board,
+ .app.online-match #board {
+  width: 100%;
+  max-width: 100%;
+ }
+ .app:has(#mode option[value="two"]:checked) #clockPanel,
+ .app.online-match #clockPanel {
+  width: 100%;
+  margin-left: 0;
+  margin-right: 0;
+ }
+}
+@media (max-width: 599px) {
+ .app:has(#mode option[value="two"]:checked) .board-wrap,
+ .app.online-match .board-wrap {
+  width: 100%;
+  max-width: 100%;
+ }
+}
+</style>
 <style id="theme-reference-page-styles">
 .theme-hub-page{gap:10px!important;max-height:min(78vh,820px);overflow-y:auto!important;padding:0 2px 12px!important}
 .theme-hub-header{padding:7px 0 8px!important}
@@ -3681,7 +3718,7 @@ body.app-is-offline #modeMenu .menu-page[id^="menuOnline"]{pointer-events:none;o
 body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] button,body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] input,body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] select{cursor:not-allowed}
 </style>
 <script>
-(()=>{const APP_VERSION="185";const settingsVersion=document.getElementById("appVersionSettings");if(settingsVersion)settingsVersion.textContent="AI Chess Companion · PWA v"+APP_VERSION;const accountVersion=document.getElementById("accountApkVersion");if(accountVersion)accountVersion.textContent="Versi APK: v"+APP_VERSION;})();
+(()=>{const APP_VERSION="186";const settingsVersion=document.getElementById("appVersionSettings");if(settingsVersion)settingsVersion.textContent="AI Chess Companion · PWA v"+APP_VERSION;const accountVersion=document.getElementById("accountApkVersion");if(accountVersion)accountVersion.textContent="Versi APK: v"+APP_VERSION;})();
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", async () => {
     try {
