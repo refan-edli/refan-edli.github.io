@@ -1577,13 +1577,12 @@ function recordComputerResult(title,reason){
 
 function readPuzzleStats(){
  try{
-  const value=Number(JSON.parse(localStorage.getItem(PUZZLE_STATS_KEY)||"{}").solved);
-  return {solved:Number.isSafeInteger(value)&&value>0?value:0};
+  const progress=JSON.parse(localStorage.getItem("aiChessCompanionPuzzleProgressV3")||"{}");
+  const solved=Array.isArray(progress.solved)?new Set(progress.solved.filter(level=>Number.isSafeInteger(level)&&level>=1&&level<=500)):new Set();
+  return {solved:solved.size};
  }catch(error){return {solved:0};}
 }
 function recordPuzzleSolved(){
- const stats=readPuzzleStats();stats.solved++;
- try{localStorage.setItem(PUZZLE_STATS_KEY,JSON.stringify(stats));}catch(error){}
  updatePlayerProfile();
 }
 function updatePlayerProfile(){
@@ -3656,7 +3655,7 @@ body.app-is-offline #modeMenu .menu-page[id^="menuOnline"]{pointer-events:none;o
 body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] button,body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] input,body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] select{cursor:not-allowed}
 </style>
 <script>
-(()=>{const APP_VERSION="178";const settingsVersion=document.getElementById("appVersionSettings");if(settingsVersion)settingsVersion.textContent="AI Chess Companion · PWA v"+APP_VERSION;const accountVersion=document.getElementById("accountApkVersion");if(accountVersion)accountVersion.textContent="Versi APK: v"+APP_VERSION;})();
+(()=>{const APP_VERSION="179";const settingsVersion=document.getElementById("appVersionSettings");if(settingsVersion)settingsVersion.textContent="AI Chess Companion · PWA v"+APP_VERSION;const accountVersion=document.getElementById("accountApkVersion");if(accountVersion)accountVersion.textContent="Versi APK: v"+APP_VERSION;})();
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", async () => {
     try {
@@ -3874,8 +3873,10 @@ window.addEventListener("load",()=>{
   if(puzzleSolved)return;
   puzzleSolved=true;
   const firstCompletion=!isSolved(currentLevel);
-  if(firstCompletion){progress.solved.push(currentLevel);if(!progress.solvedAt||typeof progress.solvedAt!=="object")progress.solvedAt={};progress.solvedAt[currentLevel]=Date.now();recordPuzzleSolved();}
-  progress.unlocked=Math.max(progress.unlocked,Math.min(TOTAL,currentLevel+1));save();renderLevels();
+  if(firstCompletion){progress.solved.push(currentLevel);if(!progress.solvedAt||typeof progress.solvedAt!=="object")progress.solvedAt={};progress.solvedAt[currentLevel]=Date.now();}
+  progress.unlocked=Math.max(progress.unlocked,Math.min(TOTAL,currentLevel+1));save();
+  if(firstCompletion)recordPuzzleSolved();
+  renderLevels();
   if(typeof window.updateMenuAchievements==="function")window.updateMenuAchievements();
   updateGameStatus();
   statusEl.textContent=currentLevel===TOTAL?"Luar biasa! Semua 500 level telah diselesaikan.":"Level "+currentLevel+" selesai! Level "+(currentLevel+1)+" sekarang terbuka. Kembali ke Puzzle untuk memilihnya.";
