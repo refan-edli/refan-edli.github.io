@@ -1069,7 +1069,8 @@ body{
 .app.active .player-profile,
 .app.active .game-extras,
 .app.active .evaluation-box,
-.account-panel,.online-panel,
+.app.active > .header,.app.active > .sound-volume,
+.account-panel,.online-panel,.main-nav,
 #computerSetup .setup-card,
 #offlineAccessNotice,#onlineFriendInviteToast{
  background:linear-gradient(145deg,rgba(91,112,130,.22),rgba(36,32,45,.62)),var(--ui-glass-bg)!important;
@@ -1097,7 +1098,7 @@ body{
 }
 #modeMenu button:active,
 #computerSetup button:active,
-.app.active button:active,
+.app.active button:not(#board button):active,
 .account-panel button:active,.online-panel button:active{
  filter:brightness(1.16);
 }
