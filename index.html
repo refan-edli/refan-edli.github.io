@@ -2432,6 +2432,13 @@ document.addEventListener("pointerup",event=>{
  const to=square ? square.dataset.square : null;
 
  if(drag.moved && to && to!==drag.from){
+  if(modeEl.value==="puzzle"){
+   selectedSquare=drag.from;
+   legalMoves=game.moves({square:drag.from,verbose:true});
+   window.handleSquareClick(to);
+   suppressNextClick();
+   return;
+  }
   tickClock();
   if(clockFlagged)return;
   const result=game.move({from:drag.from,to,promotion:"q"});
@@ -3655,7 +3662,7 @@ body.app-is-offline #modeMenu .menu-page[id^="menuOnline"]{pointer-events:none;o
 body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] button,body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] input,body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] select{cursor:not-allowed}
 </style>
 <script>
-(()=>{const APP_VERSION="179";const settingsVersion=document.getElementById("appVersionSettings");if(settingsVersion)settingsVersion.textContent="AI Chess Companion · PWA v"+APP_VERSION;const accountVersion=document.getElementById("accountApkVersion");if(accountVersion)accountVersion.textContent="Versi APK: v"+APP_VERSION;})();
+(()=>{const APP_VERSION="180";const settingsVersion=document.getElementById("appVersionSettings");if(settingsVersion)settingsVersion.textContent="AI Chess Companion · PWA v"+APP_VERSION;const accountVersion=document.getElementById("accountApkVersion");if(accountVersion)accountVersion.textContent="Versi APK: v"+APP_VERSION;})();
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", async () => {
     try {
@@ -3964,7 +3971,7 @@ window.addEventListener("load",()=>{
   renderBoard();
  }
  const originalHandle=window.handleSquareClick;
- window.handleSquareClick=function(square){if(modeEl.value==="puzzle"){puzzleClick(square);return;}return originalHandle.call(this,square);};
+ window.handleSquareClick=function(square){if(modeEl.value==="puzzle"){if(suppressSquareClick){suppressSquareClick=false;return;}puzzleClick(square);return;}return originalHandle.call(this,square);};
  $("nextPuzzle").addEventListener("click",()=>{if(currentLevel<TOTAL){hideGameResult();startLevel(currentLevel+1);}});
  function backToPuzzleMenu(){
   startRequestId++;
