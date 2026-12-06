@@ -2390,10 +2390,13 @@ document.addEventListener("pointerdown",event=>{
  if(event.pointerType==="mouse" && event.button!==0)return;
 
  unlockAudio();
- const floating=document.createElement("span");
  const sourcePiece=square.querySelector(".piece");
- floating.className=(sourcePiece?sourcePiece.className:"piece "+(piece.color==="w"?"white":"black")+" shape-"+pieceShape)+" drag-piece";
- floating.textContent=symbols[piece.color==="w"?piece.type.toUpperCase():piece.type];
+ const floating=sourcePiece?sourcePiece.cloneNode(true):document.createElement("span");
+ if(!sourcePiece){
+  floating.className="piece "+(piece.color==="w"?"white":"black")+" shape-"+pieceShape;
+  floating.textContent=symbols[piece.color==="w"?piece.type.toUpperCase():piece.type];
+ }
+ floating.classList.add("drag-piece");
  copyPieceVisual(sourcePiece,floating);
  floating.style.left=event.clientX+"px";
  floating.style.top=event.clientY+"px";
@@ -3664,7 +3667,7 @@ body.app-is-offline #modeMenu .menu-page[id^="menuOnline"]{pointer-events:none;o
 body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] button,body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] input,body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] select{cursor:not-allowed}
 </style>
 <script>
-(()=>{const APP_VERSION="181";const settingsVersion=document.getElementById("appVersionSettings");if(settingsVersion)settingsVersion.textContent="AI Chess Companion · PWA v"+APP_VERSION;const accountVersion=document.getElementById("accountApkVersion");if(accountVersion)accountVersion.textContent="Versi APK: v"+APP_VERSION;})();
+(()=>{const APP_VERSION="182";const settingsVersion=document.getElementById("appVersionSettings");if(settingsVersion)settingsVersion.textContent="AI Chess Companion · PWA v"+APP_VERSION;const accountVersion=document.getElementById("accountApkVersion");if(accountVersion)accountVersion.textContent="Versi APK: v"+APP_VERSION;})();
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", async () => {
     try {
