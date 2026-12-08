@@ -1333,7 +1333,7 @@ body{
       <div class="settings-group"><strong>Cadangan data</strong><span>Ekspor pengaturan, statistik, tema, dan permainan tersimpan ke berkas JSON.</span><div class="menu-data-actions"><button id="menuExportData" type="button">Ekspor data</button><button id="menuImportTrigger" type="button">Pulihkan data</button><input id="menuImportFile" type="file" accept="application/json,.json" hidden></div><small id="menuBackupStatus" aria-live="polite"></small></div>
       <div class="settings-group"><strong>Pemeriksaan aplikasi</strong><span id="menuDiagnosticsText">Informasi penyimpanan dan perangkat.</span><button id="menuRunDiagnostics" type="button">Periksa sekarang</button></div>
       <div class="settings-group"><strong>Statistik</strong><span>Hapus hanya catatan statistik permainan dan puzzle. Pengaturan serta permainan tersimpan tidak ikut dihapus.</span><button id="menuClearStats" type="button">Hapus statistik</button></div>
-      <div class="settings-group"><strong>Versi aplikasi</strong><span id="appVersionSettings">AI Chess Companion · PWA v206</span></div>
+      <div class="settings-group"><strong>Versi aplikasi</strong><span id="appVersionSettings">AI Chess Companion · PWA v205</span></div>
      </div>
     </details>
    </section>
@@ -1375,7 +1375,7 @@ body{
       </div>
       <div class="account-sync-state" id="accountSyncState" role="status" aria-live="polite">Menyiapkan sinkronisasi progres…</div>
       <button id="accountLogout" class="account-action account-secondary" type="button">Log Out</button>
-      <div id="accountApkVersion" style="margin-top:9px;text-align:center;color:#9eb9c9;font-size:10px;letter-spacing:.4px">Versi APK: v206</div>
+      <div id="accountApkVersion" style="margin-top:9px;text-align:center;color:#9eb9c9;font-size:10px;letter-spacing:.4px">Versi APK: v205</div>
      </div>
      <p id="accountMessage" class="account-message" role="status" aria-live="polite">Progres puzzle, level komputer, statistik, dan pengaturan akan disimpan ke akun.</p>
     </div>
@@ -2587,17 +2587,7 @@ function animatePieceToSquare(from,to,moveResult){
  const movingPiece=destinationPiece.cloneNode(true);
  copyPieceVisual(destinationPiece,movingPiece);
  const movingImage=movingPiece.querySelector(".piece-3d-image");
- if(movingImage){
-  const movingShape=movingImage.dataset.pieceShape||"classic";
-  if(movingShape.startsWith("glb-")){
-   if(window.ChessPieceGLB)window.ChessPieceGLB.mount(movingImage);
-   else if(movingImage.dataset.fallback)movingImage.src=movingImage.dataset.fallback;
-  }else if(window.ChessPiece3D){
-   window.ChessPiece3D.mount(movingImage);
-  }else if(movingImage.dataset.fallback){
-   movingImage.src=movingImage.dataset.fallback;
-  }
- }
+ if(movingImage&&window.ChessPiece3D)window.ChessPiece3D.mount(movingImage);
 
  // Gerakkan lapisan luar agar transformasi bentuk bidak (misalnya Compact)
  // tetap utuh selama animasi dan tidak tertimpa oleh animasi perpindahan.
@@ -3778,7 +3768,7 @@ body.app-is-offline #modeMenu .menu-page[id^="menuOnline"]{pointer-events:none;o
 body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] button,body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] input,body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] select{cursor:not-allowed}
 </style>
 <script>
-(()=>{const APP_VERSION="206";const settingsVersion=document.getElementById("appVersionSettings");if(settingsVersion)settingsVersion.textContent="AI Chess Companion · PWA v"+APP_VERSION;const accountVersion=document.getElementById("accountApkVersion");if(accountVersion)accountVersion.textContent="Versi APK: v"+APP_VERSION;})();
+(()=>{const APP_VERSION="205";const settingsVersion=document.getElementById("appVersionSettings");if(settingsVersion)settingsVersion.textContent="AI Chess Companion · PWA v"+APP_VERSION;const accountVersion=document.getElementById("accountApkVersion");if(accountVersion)accountVersion.textContent="Versi APK: v"+APP_VERSION;})();
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", async () => {
     try {
