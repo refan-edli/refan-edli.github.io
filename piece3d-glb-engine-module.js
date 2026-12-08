@@ -151,7 +151,7 @@ function createPieceGroup(scene,config,side){
   nodes.forEach(node=>group.add(cloneNodeWithWorldTransform(node)));
  }
  if(config.rotateX)group.rotation.x=config.rotateX;
- if(config.tint)cloneMaterials(group,side==="white"?0xe9e7e1:0x292d35);
+ cloneMaterials(group,config.tint?(side==="white"?0xe9e7e1:0x292d35):null);
  group.updateMatrixWorld(true);
  const initialBox=new THREE.Box3().setFromObject(group);
  const initialSize=initialBox.getSize(new THREE.Vector3());
