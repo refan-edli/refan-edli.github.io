@@ -27,8 +27,8 @@ const nodeMaps = {
  },
  "glb-6": {
   url:"./Source-6(1).glb", tint:true,
-  white:{k:"chesspiece_king_Cylinder.012",q:"chesspiece_queen_Cylinder.013",b:"White_Bishop.002_Cylinder.011",n:"chesspiece_knight.002_Cylinder.009",r:"chesspiece_rook.002_Cylinder.008",p:"White_Pawn.008_Cylinder.010"},
-  black:{k:"chesspiece_king.001_Cylinder.002",q:"chesspiece_queen.001_Cylinder.005",b:"White_Bishop_Cylinder.001",n:"chesspiece_knight.000_Cylinder.006",r:"chesspiece_rook.000_Cylinder.007",p:"White_Pawn_Cylinder"}
+  white:{k:"chesspiece_king_Cylinder012",q:"chesspiece_queen_Cylinder013",b:"White_Bishop002_Cylinder011",n:"chesspiece_knight002_Cylinder009",r:"chesspiece_rook002_Cylinder008",p:"White_Pawn008_Cylinder010"},
+  black:{k:"chesspiece_king001_Cylinder002",q:"chesspiece_queen001_Cylinder005",b:"White_Bishop_Cylinder001",n:"chesspiece_knight000_Cylinder006",r:"chesspiece_rook000_Cylinder007",p:"White_Pawn_Cylinder"}
  },
  "glb-10": {
   url:"./Source-10(1).glb", tint:true,
