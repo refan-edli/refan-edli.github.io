@@ -194,7 +194,7 @@ function commitImage(img,data){
  img.src=data;
  img.classList.remove("piece-glb-pending");
  img.classList.add("piece-3d-ready");
- img.style.display="";
+ img.style.opacity="1";
  const parent=img.parentElement;
  Array.from(parent.childNodes).forEach(node=>{if(node!==img)node.remove();});
 }
