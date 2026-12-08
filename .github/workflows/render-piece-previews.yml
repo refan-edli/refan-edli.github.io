@@ -7,6 +7,7 @@ on:
     paths:
       - ".github/workflows/render-piece-previews.yml"
       - "scripts/render-piece-previews.mjs"
+      - "piece3d-glb-engine-module.js"
 
 permissions:
   contents: read
