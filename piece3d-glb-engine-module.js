@@ -239,6 +239,7 @@ function mount(img){
  if(!img)return;
  const key=[img.dataset.pieceShape||"",img.dataset.pieceType||"p",img.dataset.pieceSide||"white"].join(":");
  if(imageCache.has(key)){img.src=imageCache.get(key);img.classList.add("piece-3d-ready");return;}
+ if(!img.isConnected){const raf=window.requestAnimationFrame||((fn)=>setTimeout(fn,16));raf(()=>{if(img.isConnected)mount(img);});return;}
  if(!ensureRenderer())return;
  if(!observer&&"IntersectionObserver" in window){
   observer=new IntersectionObserver(entries=>entries.forEach(entry=>{
