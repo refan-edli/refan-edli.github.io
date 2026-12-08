@@ -231,7 +231,7 @@ function enqueue(img){
   return;
  }
  queued.add(img);
- queue.push(img);
+ if(img.dataset.piecePriority==="high")queue.unshift(img);else queue.push(img);
  pump();
 }
 
@@ -241,6 +241,7 @@ function mount(img){
  if(imageCache.has(key)){img.src=imageCache.get(key);img.classList.add("piece-3d-ready");return;}
  if(!img.isConnected){const raf=window.requestAnimationFrame||((fn)=>setTimeout(fn,16));raf(()=>{if(img.isConnected)mount(img);});return;}
  if(!ensureRenderer())return;
+ if(img.dataset.piecePriority==="high"){enqueue(img);return;}
  if(!observer&&"IntersectionObserver" in window){
   observer=new IntersectionObserver(entries=>entries.forEach(entry=>{
    if(entry.isIntersecting){observer.unobserve(entry.target);enqueue(entry.target);}
