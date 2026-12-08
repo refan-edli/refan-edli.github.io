@@ -22,8 +22,8 @@ const nodeMaps = {
  },
  "glb-5": {
   url:"./Source-5(1).glb",
-  white:{k:"piece_king_white",q:"piece_queen_white",b:"prefix:piece_bishop_white_01",n:"piece_knight_white_01",r:"piece_rook_white_01",p:"piece_pawn_white_01"},
-  black:{k:"piece_king_black",q:"piece_queen_black",b:"prefix:piece_bishop_black_01",n:"piece_knight_black_01",r:"piece_rook_black_01",p:"piece_pawn_black_01"}
+  white:{k:"piece_king_white",q:"piece_queen_white",b:"piece_bishop_white_01",n:"piece_knight_white_01",r:"piece_rook_white_01",p:"piece_pawn_white_01"},
+  black:{k:"piece_king_black",q:"piece_queen_black",b:"piece_bishop_black_01",n:"piece_knight_black_01",r:"piece_rook_black_01",p:"piece_pawn_black_01"}
  },
  "glb-6": {
   url:"./Source-6(1).glb", tint:true,
