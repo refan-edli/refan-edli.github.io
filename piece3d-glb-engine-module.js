@@ -17,8 +17,8 @@ const targetHeights = { k:2.4, q:2.4, b:2.4, n:2.4, r:2.4, p:2.4 };
 const nodeMaps = {
  "glb-4": {
   url:"./Source-4(1).glb",
-  white:{k:"Sphere.005_White_0",q:"Sphere.006_White_0",b:"Plane.001_White_0",n:"Sphere.007_White_0",r:"Sphere.008_White_0",p:"Sphere.009_White_0"},
-  black:{k:"Sphere.032_Black_0",q:"Sphere.031_Black_0",b:"Plane.004_Black_0",n:"Sphere.030_Black_0",r:"Sphere.029_Black_0",p:"Sphere.021_Black_0"}
+  white:{k:"Sphere005_White_0",q:"Sphere006_White_0",b:"Plane001_White_0",n:"Sphere007_White_0",r:"Sphere008_White_0",p:"Sphere009_White_0"},
+  black:{k:"Sphere032_Black_0",q:"Sphere031_Black_0",b:"Plane004_Black_0",n:"Sphere030_Black_0",r:"Sphere029_Black_0",p:"Sphere021_Black_0"}
  },
  "glb-5": {
   url:"./Source-5(1).glb",
@@ -27,8 +27,8 @@ const nodeMaps = {
  },
  "glb-6": {
   url:"./Source-6(1).glb", tint:true,
-  white:{k:"chesspiece_king_Cylinder.012",q:"chesspiece_queen_Cylinder.013",b:"White_Bishop.002_Cylinder.011",n:"chesspiece_knight.002_Cylinder.009",r:"chesspiece_rook.002_Cylinder.008",p:"White_Pawn.008_Cylinder.010"},
-  black:{k:"chesspiece_king.001_Cylinder.002",q:"chesspiece_queen.001_Cylinder.005",b:"White_Bishop_Cylinder.001",n:"chesspiece_knight.000_Cylinder.006",r:"chesspiece_rook.000_Cylinder.007",p:"White_Pawn_Cylinder"}
+  white:{k:"chesspiece_king_Cylinder012",q:"chesspiece_queen_Cylinder013",b:"White_Bishop002_Cylinder011",n:"chesspiece_knight002_Cylinder009",r:"chesspiece_rook002_Cylinder008",p:"White_Pawn008_Cylinder010"},
+  black:{k:"chesspiece_king001_Cylinder002",q:"chesspiece_queen001_Cylinder005",b:"White_Bishop_Cylinder001",n:"chesspiece_knight000_Cylinder006",r:"chesspiece_rook000_Cylinder007",p:"White_Pawn_Cylinder"}
  },
  "glb-10": {
   url:"./Source-10(1).glb", tint:true,
@@ -37,7 +37,7 @@ const nodeMaps = {
  }
 };
 
-const zip8Names = {k:"01_king",q:"03_queen",b:"05_bishop",n:"07_knight",r:"09_rook",p:"11_pawn"};
+const zip8Names = {k:{white:"01_king_light.glb",black:"02_king_dark.glb"},q:{white:"03_queen_light.glb",black:"04_queen_dark.glb"},b:{white:"05_bishop_light.glb",black:"06_bishop_dark.glb"},n:{white:"07_knight_light.glb",black:"08_knight_dark.glb"},r:{white:"09_rook_light.glb",black:"10_rook_dark.glb"},p:{white:"11_pawn_light.glb",black:"12_pawn_dark.glb"}};
 
 function getConfig(shape,type,side){
  const map=nodeMaps[shape];
@@ -47,7 +47,7 @@ function getConfig(shape,type,side){
  }
  if(shape==="glb-8"){
   const suffix=side==="white"?"light":"dark";
-  return {url:"./"+zip8Names[type]+"_"+suffix+".glb",fullScene:true};
+  return {url:"./"+zip8Names[type][side],fullScene:true};
  }
  if(shape==="glb-9"){
   const suffix=side==="white"?"blue":"orange";
@@ -147,7 +147,7 @@ function createPieceGroup(scene,config,side){
  }else{
   group=new THREE.Group();
   const nodes=findNodes(scene,config.spec);
-  if(!nodes.length)throw new Error("Model GLB tidak memiliki node: "+config.spec);
+  if(!nodes.length){const names=[];scene.traverse(object=>{if(object.name)names.push(object.name)});console.warn("GLB scene node diagnostic:",config.url,names.slice(0,120));throw new Error("Model GLB tidak memiliki node: "+config.spec);}
   nodes.forEach(node=>group.add(cloneNodeWithWorldTransform(node)));
  }
  if(config.rotateX)group.rotation.x=config.rotateX;
