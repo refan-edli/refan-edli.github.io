@@ -253,7 +253,7 @@ select{max-width:125px}
 }
 .piece{
  position:relative;z-index:2;font-family:"Noto Sans Symbols 2",sans-serif;
- font-size:clamp(27px,8vw,49px);
+ font-size:clamp(35px,10.33vw,63px);
  line-height:1;font-weight:400;
  -webkit-text-stroke:1px rgba(0,0,0,.35);
 }
@@ -275,7 +275,7 @@ select{max-width:125px}
 .piece.shape-classic-serif,.theme-piece-symbol.shape-classic-serif,.settings-piece-preview .shape-classic-serif{font-family:"Noto Sans Symbols 2",sans-serif;-webkit-text-stroke-width:1.35px}
 .piece.shape-bold,.theme-piece-symbol.shape-bold,.settings-piece-preview .shape-bold{font-family:"Noto Sans Symbols 2",sans-serif;font-weight:700;-webkit-text-stroke-width:1.7px}
 .piece.shape-soft,.theme-piece-symbol.shape-soft,.settings-piece-preview .shape-soft{font-family:"Noto Sans Symbols 2",sans-serif;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
-.piece.shape-compact,.theme-piece-symbol.shape-compact,.settings-piece-preview .shape-compact{font-family:"Noto Sans Symbols 2",sans-serif;transform:scale(.9)}
+.piece.shape-compact,.theme-piece-symbol.shape-compact,.settings-piece-preview .shape-compact{font-family:"Noto Sans Symbols 2",sans-serif;transform:scale(1)}
 .piece.shape-elegant,.theme-piece-symbol.shape-elegant,.settings-piece-preview .shape-elegant{font-family:"Noto Sans Symbols 2",sans-serif;text-shadow:0 1px 2px rgba(0,0,0,.24)}
 .piece.shape-metal,.theme-piece-symbol.shape-metal,.settings-piece-preview .shape-metal{font-family:"DejaVu Sans","Segoe UI Symbol",serif;text-shadow:0 1px 0 rgba(255,255,255,.5),0 2px 2px rgba(0,0,0,.38)}
 #board.pieces-marble .piece.white{color:#f2eadb;-webkit-text-fill-color:#f2eadb;-webkit-text-stroke:2px #fff;text-shadow:0 1px 2px #887d6d,1px 2px 3px #887d6d}
@@ -1065,7 +1065,7 @@ body{
   @media (min-width: 900px) and (hover: hover) and (pointer: fine) {
     #board { container-type: inline-size; }
     .app.active .piece {
-      font-size: clamp(27px, 9.75cqi, 70px);
+      font-size: clamp(35px, 12.59cqi, 90px);
     }
     .app.active .square.selected {
       box-shadow: inset 0 0 0 clamp(3px, .6cqi, 6px) #f5d65d;
@@ -3765,7 +3765,7 @@ body.app-is-offline #modeMenu .menu-page[id^="menuOnline"]{pointer-events:none;o
 body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] button,body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] input,body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] select{cursor:not-allowed}
 </style>
 <script>
-(()=>{const APP_VERSION="192";const settingsVersion=document.getElementById("appVersionSettings");if(settingsVersion)settingsVersion.textContent="AI Chess Companion · PWA v"+APP_VERSION;const accountVersion=document.getElementById("accountApkVersion");if(accountVersion)accountVersion.textContent="Versi APK: v"+APP_VERSION;})();
+(()=>{const APP_VERSION="193";const settingsVersion=document.getElementById("appVersionSettings");if(settingsVersion)settingsVersion.textContent="AI Chess Companion · PWA v"+APP_VERSION;const accountVersion=document.getElementById("accountApkVersion");if(accountVersion)accountVersion.textContent="Versi APK: v"+APP_VERSION;})();
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", async () => {
     try {
