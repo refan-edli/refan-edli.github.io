@@ -2165,6 +2165,7 @@ function setPieceGraphic(element,type,shape){
  img.dataset.pieceShape=shape;
  img.dataset.pieceSide=side;
  img.dataset.fallback="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
+ img.src=img.dataset.fallback;
  element.replaceChildren(img);
  if(shape.startsWith("glb-")){
   if(window.ChessPieceGLB)window.ChessPieceGLB.mount(img);else img.src=img.dataset.fallback;
