@@ -1396,7 +1396,7 @@ body{
     </section>
    </section>
    <section id="menuBoardThemes" class="menu-page theme-gallery-page"><div class="theme-gallery-header"><button class="theme-gallery-back" type="button" aria-label="Kembali ke Pengaturan">‹</button><div><strong>1 Tema Papan</strong><small>Pilih warna papan yang kamu suka</small></div></div><input id="boardThemeSearch" class="theme-gallery-search" type="search" placeholder="Cari tema papan..." aria-label="Cari tema papan"><div class="theme-gallery-search-meta"><small id="boardThemeResultCount" role="status" aria-live="polite">Memuat tema…</small><button id="boardThemeClearSearch" type="button">Hapus pencarian</button></div><div class="menu-gallery-tools"><select id="boardThemeSort" aria-label="Urutan tema"><option value="default">Urutan awal</option><option value="az">Nama A–Z</option><option value="za">Nama Z–A</option></select><button id="boardThemeRandom" type="button">Acak tema</button></div><div id="boardThemeGalleryGrid" class="theme-gallery-grid" aria-label="Daftar 1 tema papan"></div></section>
-   <section id="menuPieceShapes" class="menu-page theme-gallery-page"><div class="theme-gallery-header"><button class="theme-gallery-back" type="button" aria-label="Kembali ke Pengaturan">‹</button><div><strong>1 Bentuk Bidak</strong><small>Pilih gaya tampilan bentuk bidak catur</small></div></div><div id="pieceShapeGalleryGrid" class="theme-gallery-grid" aria-label="Daftar 1 bentuk bidak"></div></section>
+   <section id="menuPieceShapes" class="menu-page theme-gallery-page"><div class="theme-gallery-header"><button class="theme-gallery-back" type="button" aria-label="Kembali ke Pengaturan">‹</button><div><strong>7 Bentuk Bidak</strong><small>Pilih gaya tampilan bentuk bidak catur</small></div></div><div id="pieceShapeGalleryGrid" class="theme-gallery-grid" aria-label="Daftar 1 bentuk bidak"></div></section>
    <section id="menuPieceThemes" class="menu-page theme-gallery-page"><div class="theme-gallery-header"><button class="theme-gallery-back" type="button" aria-label="Kembali ke Pengaturan">‹</button><div><strong>1 Tema Bidak</strong><small>Pilih gaya warna bidak catur</small></div></div><input id="pieceThemeSearch" class="theme-gallery-search" type="search" placeholder="Cari tema bidak..." aria-label="Cari tema bidak"><div class="theme-gallery-search-meta"><small id="pieceThemeResultCount" role="status" aria-live="polite">Memuat tema…</small><button id="pieceThemeClearSearch" type="button">Hapus pencarian</button></div><div class="menu-gallery-tools"><select id="pieceThemeSort" aria-label="Urutan tema"><option value="default">Urutan awal</option><option value="az">Nama A–Z</option><option value="za">Nama Z–A</option></select><button id="pieceThemeRandom" type="button">Acak tema</button></div><div id="pieceThemeGalleryGrid" class="theme-gallery-grid" aria-label="Daftar 1 tema bidak"></div></section>
   </div>
   <nav class="main-nav" aria-label="Navigasi utama">
@@ -1584,7 +1584,7 @@ const SAVE_KEY = "aiChessCompanionSavedGameV1";
 const THEME_KEY = "aiChessCompanionBoardThemeV1";
 const PIECE_THEME_KEY = "aiChessCompanionPieceThemeV1";
 const PIECE_SHAPE_KEY = "aiChessCompanionPieceShapeV1";
-const pieceShapeCatalog=[{id:"classic-original",name:"Classic"}];
+const pieceShapeCatalog=[{id:"classic-original",name:"Classic"},{id:"glb-4",name:"GLB Set 4"},{id:"glb-5",name:"GLB Set 5"},{id:"glb-6",name:"GLB Set 6"},{id:"glb-8",name:"Boxwood & Walnut"},{id:"glb-9",name:"Blue & Orange"},{id:"glb-10",name:"GLB Set 10"}];
 let pieceShape="classic-original";
 const PUZZLE_STATS_KEY = "aiChessCompanionPuzzleStatsV1";
 const SOUND_KEY = "aiChessCompanionSoundEnabledV1";
@@ -3721,7 +3721,7 @@ body.app-is-offline #modeMenu .menu-page[id^="menuOnline"]{pointer-events:none;o
 body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] button,body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] input,body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] select{cursor:not-allowed}
 </style>
 <script>
-(()=>{const APP_VERSION="191";const settingsVersion=document.getElementById("appVersionSettings");if(settingsVersion)settingsVersion.textContent="AI Chess Companion · PWA v"+APP_VERSION;const accountVersion=document.getElementById("accountApkVersion");if(accountVersion)accountVersion.textContent="Versi APK: v"+APP_VERSION;})();
+(()=>{const APP_VERSION="192";const settingsVersion=document.getElementById("appVersionSettings");if(settingsVersion)settingsVersion.textContent="AI Chess Companion · PWA v"+APP_VERSION;const accountVersion=document.getElementById("accountApkVersion");if(accountVersion)accountVersion.textContent="Versi APK: v"+APP_VERSION;})();
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", async () => {
     try {
@@ -6156,7 +6156,7 @@ body{
   board.appendChild(cell);
  }));
  board.dataset.ready="true";
- const shapeIds=["classic-original"];
+ const shapeIds=["classic-original","glb-4","glb-5","glb-6","glb-8","glb-9","glb-10"];
  const choiceGrid=$("themeHubPieceChoiceGrid");
  function syncPiecePreviewShape(shape){
   board.querySelectorAll(".theme-hub-piece").forEach(piece=>{
