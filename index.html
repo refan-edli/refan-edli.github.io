@@ -2171,7 +2171,7 @@ function setPieceGraphic(element,type,shape){
  img.dataset.fallback="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
  if(isGlb){
   img.classList.add("piece-glb-pending");
-  img.style.display="none";
+  img.style.opacity="0";
   element.querySelectorAll(".piece-glb-pending").forEach(previous=>previous.remove());
   element.appendChild(img);
   if(window.ChessPieceGLB)window.ChessPieceGLB.mount(img);
