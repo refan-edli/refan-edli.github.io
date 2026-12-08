@@ -37,7 +37,10 @@ const nodeMaps = {
  }
 };
 
-const zip8Names = {k:"01_king",q:"03_queen",b:"05_bishop",n:"07_knight",r:"09_rook",p:"11_pawn"};
+const zip8Names = {
+ white:{k:"01_king",q:"03_queen",b:"05_bishop",n:"07_knight",r:"09_rook",p:"11_pawn"},
+ black:{k:"02_king",q:"04_queen",b:"06_bishop",n:"08_knight",r:"10_rook",p:"12_pawn"}
+};
 
 function getConfig(shape,type,side){
  const map=nodeMaps[shape];
@@ -47,7 +50,7 @@ function getConfig(shape,type,side){
  }
  if(shape==="glb-8"){
   const suffix=side==="white"?"light":"dark";
-  return {url:"./"+zip8Names[type]+"_"+suffix+".glb",fullScene:true};
+  return {url:"./"+zip8Names[side][type]+"_"+suffix+".glb",fullScene:true};
  }
  if(shape==="glb-9"){
   const suffix=side==="white"?"blue":"orange";
