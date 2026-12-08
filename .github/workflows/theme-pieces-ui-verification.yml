@@ -1,0 +1,50 @@
+name: Theme Pieces UI verification
+
+on:
+  push:
+    branches:
+      - tools/theme-pieces-ui-verification
+    paths:
+      - ".github/workflows/theme-pieces-ui-verification.yml"
+      - "scripts/test-theme-pieces-ui.mjs"
+      - "index.html"
+      - "piece3d-glb-engine.js"
+      - "piece3d-glb-engine-module.js"
+
+permissions:
+  contents: read
+
+jobs:
+  ui-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Checkout isolated verification branch
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Start local static server
+        run: |
+          python3 -m http.server 8080 --bind 127.0.0.1 > /tmp/theme-pieces-server.log 2>&1 &
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8080/index.html > /dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/theme-pieces-server.log
+          exit 1
+      - name: Test Theme Pieces UI and GLB loading
+        run: node scripts/test-theme-pieces-ui.mjs
+      - name: Upload UI screenshots and report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: theme-pieces-ui-verification
+          path: theme-pieces-ui-results/
+          if-no-files-found: warn
+          retention-days: 3
