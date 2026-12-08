@@ -203,7 +203,7 @@ function buildScene(type,shape,side){
  group.position.y-=box.min.y;
  group.position.z-=center.z;
  group.updateMatrixWorld(true);
- const camera=new THREE.OrthographicCamera(-1.40,1.40,1.40,-1.40,.1,50);
+ const camera=new THREE.OrthographicCamera(-1.55,1.55,1.55,-1.55,.1,50);
  camera.position.set(4.6,4.9,7.4);camera.lookAt(0,1.2,0);
  return {scene,camera,group};
 }
