@@ -204,7 +204,7 @@ function buildScene(type,shape,side){
  group.position.z-=center.z;
  group.updateMatrixWorld(true);
  const camera=new THREE.OrthographicCamera(-1.55,1.55,1.55,-1.55,.1,50);
- camera.position.set(4.6,4.9,7.4);camera.lookAt(0,1.2,0);
+ camera.position.set(4.6,4.775,7.4);camera.lookAt(0,1.075,0);
  return {scene,camera,group};
 }
 function keyFor(img){return [img.dataset.pieceShape||"classic",(img.dataset.pieceType||"p").toUpperCase(),img.dataset.pieceSide||"white"].join(":");}
