@@ -176,7 +176,7 @@ function renderSceneFor(group){
  scene.add(group);
  const camera=new THREE.OrthographicCamera(-1.40,1.40,1.40,-1.40,0.01,40);
  camera.position.set(3.8,4.5,6.2);
- camera.lookAt(0,1.2,0);
+ camera.lookAt(0,1.4,0);
  return {scene,camera};
 }
 
