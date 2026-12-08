@@ -1332,7 +1332,7 @@ body{
       <div class="settings-group"><strong>Cadangan data</strong><span>Ekspor pengaturan, statistik, tema, dan permainan tersimpan ke berkas JSON.</span><div class="menu-data-actions"><button id="menuExportData" type="button">Ekspor data</button><button id="menuImportTrigger" type="button">Pulihkan data</button><input id="menuImportFile" type="file" accept="application/json,.json" hidden></div><small id="menuBackupStatus" aria-live="polite"></small></div>
       <div class="settings-group"><strong>Pemeriksaan aplikasi</strong><span id="menuDiagnosticsText">Informasi penyimpanan dan perangkat.</span><button id="menuRunDiagnostics" type="button">Periksa sekarang</button></div>
       <div class="settings-group"><strong>Statistik</strong><span>Hapus hanya catatan statistik permainan dan puzzle. Pengaturan serta permainan tersimpan tidak ikut dihapus.</span><button id="menuClearStats" type="button">Hapus statistik</button></div>
-      <div class="settings-group"><strong>Versi aplikasi</strong><span id="appVersionSettings">AI Chess Companion · PWA v200</span></div>
+      <div class="settings-group"><strong>Versi aplikasi</strong><span id="appVersionSettings">AI Chess Companion · PWA v201</span></div>
      </div>
     </details>
    </section>
@@ -1374,7 +1374,7 @@ body{
       </div>
       <div class="account-sync-state" id="accountSyncState" role="status" aria-live="polite">Menyiapkan sinkronisasi progres…</div>
       <button id="accountLogout" class="account-action account-secondary" type="button">Log Out</button>
-      <div id="accountApkVersion" style="margin-top:9px;text-align:center;color:#9eb9c9;font-size:10px;letter-spacing:.4px">Versi APK: v200</div>
+      <div id="accountApkVersion" style="margin-top:9px;text-align:center;color:#9eb9c9;font-size:10px;letter-spacing:.4px">Versi APK: v201</div>
      </div>
      <p id="accountMessage" class="account-message" role="status" aria-live="polite">Progres puzzle, level komputer, statistik, dan pengaturan akan disimpan ke akun.</p>
     </div>
@@ -2168,6 +2168,7 @@ function setPieceGraphic(element,type,shape){
  img.dataset.fallback="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
  img.src=img.dataset.fallback;
  element.replaceChildren(img);
+ if(element.dataset.deferPieceRender==="true")return;
  if(shape.startsWith("glb-")){
   if(window.ChessPieceGLB)window.ChessPieceGLB.mount(img);else img.src=img.dataset.fallback;
  }else if(window.ChessPiece3D)window.ChessPiece3D.mount(img);else img.src=img.dataset.fallback;
@@ -3766,7 +3767,7 @@ body.app-is-offline #modeMenu .menu-page[id^="menuOnline"]{pointer-events:none;o
 body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] button,body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] input,body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] select{cursor:not-allowed}
 </style>
 <script>
-(()=>{const APP_VERSION="200";const settingsVersion=document.getElementById("appVersionSettings");if(settingsVersion)settingsVersion.textContent="AI Chess Companion · PWA v"+APP_VERSION;const accountVersion=document.getElementById("accountApkVersion");if(accountVersion)accountVersion.textContent="Versi APK: v"+APP_VERSION;})();
+(()=>{const APP_VERSION="201";const settingsVersion=document.getElementById("appVersionSettings");if(settingsVersion)settingsVersion.textContent="AI Chess Companion · PWA v"+APP_VERSION;const accountVersion=document.getElementById("accountApkVersion");if(accountVersion)accountVersion.textContent="Versi APK: v"+APP_VERSION;})();
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", async () => {
     try {
@@ -6196,7 +6197,7 @@ body{
   const cell=document.createElement("div");cell.className="theme-hub-preview-square "+(((r+c)%2)?"dark":"light");
   if(piece!=="."){
    cell.classList.add(piece===piece.toUpperCase()?"white-piece":"black-piece");
-   const symbol=document.createElement("span");symbol.className="theme-hub-piece theme-piece-symbol "+(piece===piece.toUpperCase()?"white":"black");symbol.dataset.pieceType=piece;setPieceGraphic(symbol,piece,localStorage.getItem("aiChessCompanionPieceShapeV1")||"classic");cell.appendChild(symbol);
+   const symbol=document.createElement("span");symbol.className="theme-hub-piece theme-piece-symbol "+(piece===piece.toUpperCase()?"white":"black");symbol.dataset.pieceType=piece;symbol.dataset.deferPieceRender="true";setPieceGraphic(symbol,piece,localStorage.getItem("aiChessCompanionPieceShapeV1")||"classic");cell.appendChild(symbol);
   }
   board.appendChild(cell);
  }));
@@ -6244,10 +6245,22 @@ body{
   const heading=$("themeHubBoardTitle");if(heading)heading.textContent=item.name;
  };
  const boardTab=$("themeTabBoard"),piecesTab=$("themeTabPieces"),boardPanel=$("themeHubBoardPanel"),piecesPanel=$("themeHubPiecesPanel");
+ function mountDeferredBoardPieces(){
+  board.querySelectorAll(".theme-hub-piece[data-defer-piece-render='true']").forEach(piece=>{
+   piece.dataset.deferPieceRender="false";
+   const img=piece.querySelector(".piece-3d-image");
+   if(!img)return;
+   const shape=img.dataset.pieceShape||"classic";
+   if(shape.startsWith("glb-")){
+    if(window.ChessPieceGLB)window.ChessPieceGLB.mount(img);
+   }else if(window.ChessPiece3D)window.ChessPiece3D.mount(img);
+  });
+ }
  function chooseTab(which){
   const isBoard=which==="board";boardTab.classList.toggle("active",isBoard);piecesTab.classList.toggle("active",!isBoard);
   boardTab.setAttribute("aria-selected",String(isBoard));piecesTab.setAttribute("aria-selected",String(!isBoard));
   boardPanel.hidden=!isBoard;piecesPanel.hidden=isBoard;
+  if(isBoard)mountDeferredBoardPieces();
  }
  boardTab.addEventListener("click",()=>chooseTab("board"));piecesTab.addEventListener("click",()=>{chooseTab("pieces");drawPieceChoices();});
  drawBoardOptions();syncPreview();
