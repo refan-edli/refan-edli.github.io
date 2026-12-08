@@ -6221,7 +6221,7 @@ body{
   pieceShapeCatalog.forEach(item=>{
    const button=document.createElement("button");button.type="button";button.className="theme-hub-piece-choice";button.dataset.shapeId=item.id;button.setAttribute("aria-label",item.name);button.setAttribute("aria-pressed","false");
    const horse=document.createElement("span");horse.className="theme-hub-horse theme-piece-symbol shape-"+item.id;setPieceGraphic(horse,"N",item.id);button.appendChild(horse);
-   button.addEventListener("click",()=>{applyPieceShape(item.id);syncPiecePreviewShape(item.id);});
+   button.addEventListener("click",()=>{applyPieceShape(item.id);syncPiecePreviewShape(item.id);renderBoard();});
    choiceGrid.appendChild(button);
   });
   choiceGrid.dataset.built="true";syncPiecePreviewShape(shapeIds.includes(selected)?selected:"classic",false);
