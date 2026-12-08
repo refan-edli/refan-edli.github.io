@@ -6202,7 +6202,7 @@ body{
   board.appendChild(cell);
  }));
  board.dataset.ready="true";
- const shapeIds=["classic-original","classic","neo","wood","ocean","natural","marble","motion","chesskid","royal"];
+ const shapeIds=pieceShapeCatalog.map(item=>item.id);
  const choiceGrid=$("themeHubPieceChoiceGrid");
  function syncPiecePreviewShape(shape,updateBoard=true){
   if(updateBoard)board.querySelectorAll(".theme-hub-piece").forEach(piece=>{
@@ -6221,7 +6221,7 @@ body{
   pieceShapeCatalog.forEach(item=>{
    const button=document.createElement("button");button.type="button";button.className="theme-hub-piece-choice";button.dataset.shapeId=item.id;button.setAttribute("aria-label",item.name);button.setAttribute("aria-pressed","false");
    const horse=document.createElement("span");horse.className="theme-hub-horse theme-piece-symbol shape-"+item.id;setPieceGraphic(horse,"N",item.id);button.appendChild(horse);
-   button.addEventListener("click",()=>{applyPieceShape(item.id);syncPiecePreviewShape(item.id);renderBoard();});
+   button.addEventListener("click",()=>{applyPieceShape(item.id);syncPiecePreviewShape(item.id);mountDeferredBoardPieces();renderBoard();});
    choiceGrid.appendChild(button);
   });
   choiceGrid.dataset.built="true";syncPiecePreviewShape(shapeIds.includes(selected)?selected:"classic",false);
