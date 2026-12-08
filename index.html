@@ -1332,7 +1332,7 @@ body{
       <div class="settings-group"><strong>Cadangan data</strong><span>Ekspor pengaturan, statistik, tema, dan permainan tersimpan ke berkas JSON.</span><div class="menu-data-actions"><button id="menuExportData" type="button">Ekspor data</button><button id="menuImportTrigger" type="button">Pulihkan data</button><input id="menuImportFile" type="file" accept="application/json,.json" hidden></div><small id="menuBackupStatus" aria-live="polite"></small></div>
       <div class="settings-group"><strong>Pemeriksaan aplikasi</strong><span id="menuDiagnosticsText">Informasi penyimpanan dan perangkat.</span><button id="menuRunDiagnostics" type="button">Periksa sekarang</button></div>
       <div class="settings-group"><strong>Statistik</strong><span>Hapus hanya catatan statistik permainan dan puzzle. Pengaturan serta permainan tersimpan tidak ikut dihapus.</span><button id="menuClearStats" type="button">Hapus statistik</button></div>
-      <div class="settings-group"><strong>Versi aplikasi</strong><span id="appVersionSettings">AI Chess Companion · PWA v203</span></div>
+      <div class="settings-group"><strong>Versi aplikasi</strong><span id="appVersionSettings">AI Chess Companion · PWA v204</span></div>
      </div>
     </details>
    </section>
@@ -1374,7 +1374,7 @@ body{
       </div>
       <div class="account-sync-state" id="accountSyncState" role="status" aria-live="polite">Menyiapkan sinkronisasi progres…</div>
       <button id="accountLogout" class="account-action account-secondary" type="button">Log Out</button>
-      <div id="accountApkVersion" style="margin-top:9px;text-align:center;color:#9eb9c9;font-size:10px;letter-spacing:.4px">Versi APK: v203</div>
+      <div id="accountApkVersion" style="margin-top:9px;text-align:center;color:#9eb9c9;font-size:10px;letter-spacing:.4px">Versi APK: v204</div>
      </div>
      <p id="accountMessage" class="account-message" role="status" aria-live="polite">Progres puzzle, level komputer, statistik, dan pengaturan akan disimpan ke akun.</p>
     </div>
@@ -3767,7 +3767,7 @@ body.app-is-offline #modeMenu .menu-page[id^="menuOnline"]{pointer-events:none;o
 body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] button,body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] input,body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] select{cursor:not-allowed}
 </style>
 <script>
-(()=>{const APP_VERSION="203";const settingsVersion=document.getElementById("appVersionSettings");if(settingsVersion)settingsVersion.textContent="AI Chess Companion · PWA v"+APP_VERSION;const accountVersion=document.getElementById("accountApkVersion");if(accountVersion)accountVersion.textContent="Versi APK: v"+APP_VERSION;})();
+(()=>{const APP_VERSION="204";const settingsVersion=document.getElementById("appVersionSettings");if(settingsVersion)settingsVersion.textContent="AI Chess Companion · PWA v"+APP_VERSION;const accountVersion=document.getElementById("accountApkVersion");if(accountVersion)accountVersion.textContent="Versi APK: v"+APP_VERSION;})();
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", async () => {
     try {
@@ -6210,21 +6210,28 @@ body{
    holder.setAttribute("aria-hidden","true");
    holder.style.cssText="position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;overflow:hidden;pointer-events:none;z-index:-1";
    document.body.appendChild(holder);
-   const jobs=pieceShapeCatalog.filter(item=>item.id!=="classic-original").map(item=>{
-    const horse=document.createElement("span");
-    horse.className="theme-hub-horse black shape-"+item.id;
-    holder.appendChild(horse);
-    setPieceGraphic(horse,"N",item.id);
-    const img=horse.querySelector(".piece-3d-image");
-    if(!img)return Promise.resolve([item.id,false]);
-    return new Promise(done=>{
-     const deadline=Date.now()+30000;
-     const check=()=>{
-      if(img.classList.contains("piece-3d-ready"))done([item.id,true]);
-      else if(img.classList.contains("piece-3d-fallback")||Date.now()>deadline)done([item.id,false]);
-      else requestAnimationFrame(check);
-     };
-     check();
+   const jobs=[];
+   pieceShapeCatalog.filter(item=>item.id!=="classic-original").forEach(item=>{
+    const specs=item.id.startsWith("glb-")
+     ?["K","Q","R","B","N","P"].flatMap(type=>["white","black"].map(side=>({type,side})))
+     :[{type:"N",side:"black"}];
+    specs.forEach(({type,side})=>{
+     const key=item.id+":"+type.toLowerCase()+":"+side;
+     const horse=document.createElement("span");
+     horse.className="theme-hub-horse "+side+" shape-"+item.id;
+     holder.appendChild(horse);
+     setPieceGraphic(horse,type,item.id);
+     const img=horse.querySelector(".piece-3d-image");
+     if(!img){jobs.push(Promise.resolve([key,false]));return;}
+     jobs.push(new Promise(done=>{
+      const deadline=Date.now()+30000;
+      const check=()=>{
+       if(img.classList.contains("piece-3d-ready"))done([key,true]);
+       else if(img.classList.contains("piece-3d-fallback")||Date.now()>deadline)done([key,false]);
+       else requestAnimationFrame(check);
+      };
+      check();
+     }));
     });
    });
    Promise.all(jobs).then(results=>{holder.remove();resolve(Object.fromEntries(results));});
@@ -6254,7 +6261,7 @@ body{
   const selected=(localStorage.getItem("aiChessCompanionPieceShapeV1")||"classic");
   pieceShapeCatalog.forEach(item=>{
    const button=document.createElement("button");button.type="button";button.className="theme-hub-piece-choice";button.dataset.shapeId=item.id;button.setAttribute("aria-label",item.name);button.setAttribute("aria-pressed","false");
-   if(item.id!=="classic-original"&&iconStatus[item.id]!==true){
+   if(item.id!=="classic-original"&&iconStatus[item.id+":n:black"]!==true){
     const unavailable=document.createElement("span");unavailable.className="theme-hub-choice-unavailable";unavailable.textContent="Pratinjau belum siap";button.appendChild(unavailable);
    }else{
     const horse=document.createElement("span");horse.className="theme-hub-horse theme-piece-symbol shape-"+item.id;setPieceGraphic(horse,"N",item.id);button.appendChild(horse);
