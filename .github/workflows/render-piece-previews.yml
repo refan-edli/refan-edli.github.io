@@ -1,0 +1,47 @@
+name: Render GLB piece previews
+
+on:
+  push:
+    branches:
+      - tools/render-piece-previews-main-verification
+    paths:
+      - ".github/workflows/render-piece-previews.yml"
+      - "scripts/render-piece-previews.mjs"
+      - "piece3d-glb-engine-module.js"
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout main verification branch
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Start local static server
+        run: |
+          python3 -m http.server 8080 --bind 127.0.0.1 > /tmp/piece-preview-server.log 2>&1 &
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8080/index.html > /dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/piece-preview-server.log
+          exit 1
+      - name: Render previews from the app GLB engine
+        run: node scripts/render-piece-previews.mjs
+      - name: Upload rendered previews for inspection
+        uses: actions/upload-artifact@v4
+        with:
+          name: glb-piece-previews-test
+          path: rendered-piece-previews/
+          if-no-files-found: error
+          retention-days: 3
