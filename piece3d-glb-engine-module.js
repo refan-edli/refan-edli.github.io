@@ -174,7 +174,7 @@ function renderSceneFor(group){
  const fill=new THREE.DirectionalLight(0x9bc9f0,1.25);fill.position.set(-5,3,-3);scene.add(fill);
  const rim=new THREE.PointLight(0xffe3b8,1.05,10);rim.position.set(-2,4,4);scene.add(rim);
  scene.add(group);
- const camera=new THREE.OrthographicCamera(-1.17,1.17,1.17,-1.17,0.01,40);
+ const camera=new THREE.OrthographicCamera(-1.24,1.24,1.24,-1.24,0.01,40);
  camera.position.set(3.8,4.5,6.2);
  camera.lookAt(0,1.275,0);
  return {scene,camera};
