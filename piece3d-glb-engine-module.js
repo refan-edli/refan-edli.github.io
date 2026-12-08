@@ -147,7 +147,7 @@ function createPieceGroup(scene,config,side){
  }else{
   group=new THREE.Group();
   const nodes=findNodes(scene,config.spec);
-  if(!nodes.length)throw new Error("Model GLB tidak memiliki node: "+config.spec);
+  if(!nodes.length){const names=[];scene.traverse(object=>{if(object.name)names.push(object.name)});console.warn("GLB scene node diagnostic:",config.url,names.slice(0,120));throw new Error("Model GLB tidak memiliki node: "+config.spec);}
   nodes.forEach(node=>group.add(cloneNodeWithWorldTransform(node)));
  }
  if(config.rotateX)group.rotation.x=config.rotateX;
