@@ -185,26 +185,38 @@ function renderSceneFor(group){
  return {scene,camera};
 }
 
+function isCurrentImage(img){
+ const parent=img&&img.parentElement;
+ return !!(parent&&parent.dataset.pieceRenderToken===img.dataset.pieceRenderToken);
+}
+function commitImage(img,data){
+ if(!img||!img.isConnected||!isCurrentImage(img))return;
+ img.src=data;
+ img.classList.remove("piece-glb-pending");
+ img.classList.add("piece-3d-ready");
+ img.style.display="";
+ const parent=img.parentElement;
+ Array.from(parent.childNodes).forEach(node=>{if(node!==img)node.remove();});
+}
 async function renderImage(img){
  if(!img||!img.isConnected)return;
  const shape=img.dataset.pieceShape||"";
  const type=(img.dataset.pieceType||"p").toLowerCase();
  const side=img.dataset.pieceSide||"white";
  const key=[shape,type,side].join(":");
- if(imageCache.has(key)){img.src=imageCache.get(key);img.classList.add("piece-3d-ready");return;}
+ if(imageCache.has(key)){commitImage(img,imageCache.get(key));return;}
  const config=getConfig(shape,type,side);
- if(!config||!ensureRenderer())return;
+ if(!config||!ensureRenderer()){img.remove();return;}
  config.type=type;
  try{
   const source=await loadScene(config.url);
-  if(!img.isConnected)return;
+  if(!img.isConnected||!isCurrentImage(img))return;
   const group=createPieceGroup(source,config,side);
   const model=renderSceneFor(group);
   renderer.render(model.scene,model.camera);
   const data=renderer.domElement.toDataURL("image/png");
   imageCache.set(key,data);
-  img.src=data;
-  img.classList.add("piece-3d-ready");
+  commitImage(img,data);
   model.scene.remove(group);
   group.traverse(object=>{
    if(object.material){
@@ -214,10 +226,9 @@ async function renderImage(img){
   });
  }catch(error){
   console.warn("GLB piece fallback:",shape,type,side,error);
-  img.classList.add("piece-3d-fallback");
+  if(isCurrentImage(img))img.remove();
  }
 }
-
 async function pump(){
  if(working)return;
  working=true;
@@ -243,9 +254,9 @@ function enqueue(img){
 function mount(img){
  if(!img)return;
  const key=[img.dataset.pieceShape||"",img.dataset.pieceType||"p",img.dataset.pieceSide||"white"].join(":");
- if(imageCache.has(key)){img.src=imageCache.get(key);img.classList.add("piece-3d-ready");return;}
+ if(imageCache.has(key)){commitImage(img,imageCache.get(key));return;}
  if(!img.isConnected){const raf=window.requestAnimationFrame||((fn)=>setTimeout(fn,16));raf(()=>{if(img.isConnected)mount(img);});return;}
- if(!ensureRenderer())return;
+ if(!ensureRenderer()){img.remove();return;}
  if(!observer&&"IntersectionObserver" in window){
   observer=new IntersectionObserver(entries=>entries.forEach(entry=>{
    if(entry.isIntersecting){observer.unobserve(entry.target);enqueue(entry.target);}
@@ -253,7 +264,6 @@ function mount(img){
  }
  if(observer)observer.observe(img);else enqueue(img);
 }
-
 function clearCache(){
  imageCache.clear();
  sceneCache.forEach(scene=>disposeScene(scene));
