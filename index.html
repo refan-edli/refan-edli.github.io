@@ -6247,7 +6247,10 @@ body{
   if(!choiceGrid||choiceGrid.dataset.built==="true"||choiceGrid.dataset.loading==="true")return;
   choiceGrid.dataset.loading="true";
   choiceGrid.setAttribute("aria-busy","true");
+  const loading=document.createElement("div");loading.textContent="Menyiapkan pratinjau bidak…";loading.style.cssText="grid-column:1/-1;text-align:center;padding:16px 8px;color:#cfd7e3;font-size:12px";
+  choiceGrid.replaceChildren(loading);
   const iconStatus=await pieceChoiceIconsReady;
+  choiceGrid.replaceChildren();
   const selected=(localStorage.getItem("aiChessCompanionPieceShapeV1")||"classic");
   pieceShapeCatalog.forEach(item=>{
    const button=document.createElement("button");button.type="button";button.className="theme-hub-piece-choice";button.dataset.shapeId=item.id;button.setAttribute("aria-label",item.name);button.setAttribute("aria-pressed","false");
