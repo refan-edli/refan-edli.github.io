@@ -12,7 +12,7 @@ let activeUrl = "";
 let activeScene = null;
 
 const typeNames = { k:"king", q:"queen", r:"rook", b:"bishop", n:"knight", p:"pawn" };
-const targetHeights = { k:2.4, q:2.4, b:2.4, n:2.4, r:2.4, p:2.4 };
+const targetHeights = { k:3.1, q:3.1, b:3.1, n:3.1, r:3.1, p:3.1 };
 
 const nodeMaps = {
  "glb-4": {
