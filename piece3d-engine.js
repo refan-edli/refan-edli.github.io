@@ -192,8 +192,19 @@ function buildScene(type,shape,side){
   }
  }
  addTop(group,type,bodyMat,accentMat,style);
- const camera=new THREE.OrthographicCamera(-1.30,1.30,1.30,-1.30,.1,50);
- camera.position.set(4.6,4.9,7.4);camera.lookAt(0,1.02,0);
+ const initialBox=new THREE.Box3().setFromObject(group);
+ const initialSize=initialBox.getSize(new THREE.Vector3());
+ if(!Number.isFinite(initialSize.y)||initialSize.y<0.00001)throw new Error("Ukuran model 3D tidak valid");
+ group.scale.setScalar(2.4/initialSize.y);
+ group.updateMatrixWorld(true);
+ const box=new THREE.Box3().setFromObject(group);
+ const center=box.getCenter(new THREE.Vector3());
+ group.position.x-=center.x;
+ group.position.y-=box.min.y;
+ group.position.z-=center.z;
+ group.updateMatrixWorld(true);
+ const camera=new THREE.OrthographicCamera(-1.40,1.40,1.40,-1.40,.1,50);
+ camera.position.set(4.6,4.9,7.4);camera.lookAt(0,1.2,0);
  return {scene,camera,group};
 }
 function keyFor(img){return [img.dataset.pieceShape||"classic",(img.dataset.pieceType||"p").toUpperCase(),img.dataset.pieceSide||"white"].join(":");}
