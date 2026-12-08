@@ -8,8 +8,8 @@ const queued = new WeakSet();
 let renderer = null;
 let observer = null;
 let working = false;
-let activeUrl = "";
-let activeScene = null;
+const sceneCache = new Map();
+const sceneLoads = new Map();
 
 const typeNames = { k:"king", q:"queen", r:"rook", b:"bishop", n:"knight", p:"pawn" };
 const targetHeights = { k:2.4, q:2.4, b:2.4, n:2.4, r:2.4, p:2.4 };
@@ -96,15 +96,20 @@ function disposeScene(root){
 }
 
 async function loadScene(url){
- if(activeUrl===url&&activeScene)return activeScene;
- disposeScene(activeScene);
- activeScene=null;
- activeUrl="";
- const gltf=await loader.loadAsync(url);
- activeScene=gltf.scene;
- activeScene.updateMatrixWorld(true);
- activeUrl=url;
- return activeScene;
+ if(sceneCache.has(url))return sceneCache.get(url);
+ if(sceneLoads.has(url))return sceneLoads.get(url);
+ const loading=loader.loadAsync(url).then(gltf=>{
+  const scene=gltf.scene;
+  scene.updateMatrixWorld(true);
+  sceneCache.set(url,scene);
+  sceneLoads.delete(url);
+  return scene;
+ }).catch(error=>{
+  sceneLoads.delete(url);
+  throw error;
+ });
+ sceneLoads.set(url,loading);
+ return loading;
 }
 
 function findNodes(scene,spec){
@@ -251,9 +256,9 @@ function mount(img){
 
 function clearCache(){
  imageCache.clear();
- disposeScene(activeScene);
- activeScene=null;
- activeUrl="";
+ sceneCache.forEach(scene=>disposeScene(scene));
+ sceneCache.clear();
+ sceneLoads.clear();
 }
 
 export { mount, clearCache };
