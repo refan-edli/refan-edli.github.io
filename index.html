@@ -2148,13 +2148,16 @@ function pieceSvgMarkup(type,shape,side){
 }
 function setPieceGraphic(element,type,shape){
  const side=element.classList.contains("white")?"white":"black";
+ const isGlb=shape.startsWith("glb-");
  element.classList.toggle("shape-classic-original",shape==="classic-original");
+ const renderToken=String((Number(element.dataset.pieceRenderToken)||0)+1);
+ element.dataset.pieceRenderToken=renderToken;
  if(shape==="classic-original"){
   const glyphs=side==="white"?{k:"♔",q:"♕",r:"♖",b:"♗",n:"♘",p:"♙"}:{k:"♚",q:"♛",r:"♜",b:"♝",n:"♞",p:"♟"};
   element.replaceChildren(document.createTextNode(glyphs[String(type).toLowerCase()]||""));
   return;
  }
- const fallbackShape=shape.startsWith("glb-")?"classic":shape;
+ const fallbackShape=isGlb?"classic":shape;
  const svg=pieceSvgMarkup(type.toLowerCase(),fallbackShape,side).replace("<svg ","<svg xmlns=\"http://www.w3.org/2000/svg\" ");
  const img=document.createElement("img");
  img.className="piece-3d-image";
@@ -2164,12 +2167,20 @@ function setPieceGraphic(element,type,shape){
  img.dataset.pieceType=type.toLowerCase();
  img.dataset.pieceShape=shape;
  img.dataset.pieceSide=side;
+ img.dataset.pieceRenderToken=renderToken;
  img.dataset.fallback="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
+ if(isGlb){
+  img.classList.add("piece-glb-pending");
+  img.style.display="none";
+  element.querySelectorAll(".piece-glb-pending").forEach(previous=>previous.remove());
+  element.appendChild(img);
+  if(window.ChessPieceGLB)window.ChessPieceGLB.mount(img);
+  else img.remove();
+  return;
+ }
  img.src=img.dataset.fallback;
  element.replaceChildren(img);
- if(shape.startsWith("glb-")){
-  if(window.ChessPieceGLB)window.ChessPieceGLB.mount(img);else img.src=img.dataset.fallback;
- }else if(window.ChessPiece3D)window.ChessPiece3D.mount(img);else img.src=img.dataset.fallback;
+ if(window.ChessPiece3D)window.ChessPiece3D.mount(img);
 }
 function applyPieceShape(shape){
  const item=pieceShapeCatalog.find(entry=>entry.id===shape)||pieceShapeCatalog[0];pieceShape=item.id;
