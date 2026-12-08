@@ -195,7 +195,7 @@ function buildScene(type,shape,side){
  const initialBox=new THREE.Box3().setFromObject(group);
  const initialSize=initialBox.getSize(new THREE.Vector3());
  if(!Number.isFinite(initialSize.y)||initialSize.y<0.00001)throw new Error("Ukuran model 3D tidak valid");
- group.scale.setScalar(2.15/initialSize.y);
+ group.scale.setScalar(2.10/initialSize.y);
  group.updateMatrixWorld(true);
  const box=new THREE.Box3().setFromObject(group);
  const center=box.getCenter(new THREE.Vector3());
