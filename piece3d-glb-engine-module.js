@@ -12,7 +12,7 @@ let activeUrl = "";
 let activeScene = null;
 
 const typeNames = { k:"king", q:"queen", r:"rook", b:"bishop", n:"knight", p:"pawn" };
-const targetHeights = { k:2.7, q:2.7, b:2.7, n:2.7, r:2.7, p:2.7 };
+const targetHeights = { k:2.55, q:2.55, b:2.55, n:2.55, r:2.55, p:2.55 };
 
 const nodeMaps = {
  "glb-4": {
@@ -174,9 +174,9 @@ function renderSceneFor(group){
  const fill=new THREE.DirectionalLight(0x9bc9f0,1.25);fill.position.set(-5,3,-3);scene.add(fill);
  const rim=new THREE.PointLight(0xffe3b8,1.05,10);rim.position.set(-2,4,4);scene.add(rim);
  scene.add(group);
- const camera=new THREE.OrthographicCamera(-1.08,1.08,1.08,-1.08,0.01,40);
+ const camera=new THREE.OrthographicCamera(-1.17,1.17,1.17,-1.17,0.01,40);
  camera.position.set(3.8,4.5,6.2);
- camera.lookAt(0,0.72,0);
+ camera.lookAt(0,1.275,0);
  return {scene,camera};
 }
 
