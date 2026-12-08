@@ -31,7 +31,7 @@ const nodeMaps = {
   black:{k:"chesspiece_king.001_Cylinder.002",q:"chesspiece_queen.001_Cylinder.005",b:"White_Bishop_Cylinder.001",n:"chesspiece_knight.000_Cylinder.006",r:"chesspiece_rook.000_Cylinder.007",p:"White_Pawn_Cylinder"}
  },
  "glb-10": {
-  url:"./Source-10(1).glb", tint:true, rotateX:-Math.PI/2,
+  url:"./Source-10(1).glb", tint:true,
   white:{k:"Knig_default_0",q:"Queen_default_0",b:"Bishop_default_0",n:"Knight_default_0",r:"Rook_default_0",p:"Pawn_default_0"},
   black:{k:"Knig_default_0",q:"Queen_default_0",b:"Bishop_default_0",n:"Knight_default_0",r:"Rook_default_0",p:"Pawn_default_0"}
  }
