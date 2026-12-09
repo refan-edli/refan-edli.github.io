@@ -167,20 +167,61 @@ function createPieceGroup(scene,config,side){
  return group;
 }
 
-function renderSceneFor(group){
+function projectedMetrics(group){
+ group.updateMatrixWorld(true);
+ const bounds=new THREE.Box3().setFromObject(group),center=bounds.getCenter(new THREE.Vector3());
+ const camera=new THREE.OrthographicCamera(-1,1,1,-1,0.01,40);
+ camera.position.set(center.x+3.8,center.y+3.225,center.z+6.2);
+ camera.lookAt(center);camera.updateMatrixWorld(true);
+ const right=new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld,0);
+ const up=new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld,1);
+ let maxExtent=0;
+ for(const x of [bounds.min.x,bounds.max.x])for(const y of [bounds.min.y,bounds.max.y])for(const z of [bounds.min.z,bounds.max.z]){
+  const offset=new THREE.Vector3(x,y,z).sub(center);
+  maxExtent=Math.max(maxExtent,Math.abs(offset.dot(right)),Math.abs(offset.dot(up)));
+ }
+ return {center,maxExtent,halfExtent:maxExtent*1.12};
+}
+const rookFrameCache=new Map();
+async function getRookFrame(shape,side){
+ const key=shape+":"+side;
+ if(rookFrameCache.has(key))return rookFrameCache.get(key);
+ const config=getConfig(shape,"r",side);
+ if(!config)throw new Error("Acuan Rook GLB tidak tersedia: "+shape);
+ config.type="r";
+ const source=await loadScene(config.url);
+ const group=createPieceGroup(source,config,side);
+ const frame=projectedMetrics(group);
+ group.traverse(object=>{
+  if(object.material){
+   const list=Array.isArray(object.material)?object.material:[object.material];
+   list.forEach(material=>material.dispose());
+  }
+ });
+ group.clear();
+ rookFrameCache.set(key,frame);
+ return frame;
+}
+function renderSceneFor(group,rookFrame){
+ group.updateMatrixWorld(true);
+ let frame=projectedMetrics(group);
+ if(rookFrame){
+  group.scale.multiplyScalar(rookFrame.maxExtent/frame.maxExtent);
+  group.updateMatrixWorld(true);
+  frame=projectedMetrics(group);
+ }
  const scene=new THREE.Scene();
  scene.add(new THREE.HemisphereLight(0xf5f7ff,0x55483a,2.1));
  const key=new THREE.DirectionalLight(0xffffff,3.1);key.position.set(4,7,6);scene.add(key);
  const fill=new THREE.DirectionalLight(0x9bc9f0,1.25);fill.position.set(-5,3,-3);scene.add(fill);
  const rim=new THREE.PointLight(0xffe3b8,1.05,10);rim.position.set(-2,4,4);scene.add(rim);
  scene.add(group);
- group.updateMatrixWorld(true);
- const bounds=new THREE.Box3().setFromObject(group);
- const target=bounds.getCenter(new THREE.Vector3());
- const halfExtent=1.35;
- const camera=new THREE.OrthographicCamera(-halfExtent,halfExtent,halfExtent,-halfExtent,0.01,40);
- camera.position.set(target.x+3.8,target.y+3.225,target.z+6.2);
- camera.lookAt(target);
+ const camera=new THREE.OrthographicCamera(-1,1,1,-1,0.01,40);
+ camera.position.set(frame.center.x+3.8,frame.center.y+3.225,frame.center.z+6.2);
+ camera.lookAt(frame.center);
+ const halfExtent=rookFrame?rookFrame.halfExtent:frame.halfExtent;
+ camera.left=-halfExtent;camera.right=halfExtent;camera.top=halfExtent;camera.bottom=-halfExtent;
+ camera.updateProjectionMatrix();
  return {scene,camera};
 }
 
@@ -195,10 +236,11 @@ async function renderImage(img){
  if(!config||!ensureRenderer())return;
  config.type=type;
  try{
+  const rookFrame=type==="r"?null:await getRookFrame(shape,side);
   const source=await loadScene(config.url);
   if(!img.isConnected)return;
   const group=createPieceGroup(source,config,side);
-  const model=renderSceneFor(group);
+  const model=renderSceneFor(group,rookFrame);
   renderer.render(model.scene,model.camera);
   const data=renderer.domElement.toDataURL("image/png");
   imageCache.set(key,data);
