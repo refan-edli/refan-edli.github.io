@@ -2,6 +2,9 @@
 (function(){
 "use strict";
 const cache=new Map(),rookFrameCache=new Map(),queue=[],queued=new WeakSet();
+const persistentImagePrefix="aiChessCompanionPieceImageCacheV1:";
+function readPersistentImage(key){try{return localStorage.getItem(persistentImagePrefix+key)||"";}catch(e){return "";}}
+function savePersistentImage(key,data){try{localStorage.setItem(persistentImagePrefix+key,data);}catch(e){}}
 let renderer=null,observer=null,working=false,failed=false;
 const styles={
  classic:{segments:48,profile:"classic",metal:.14,rough:.27,white:"#e8e1d4",black:"#373b43",accent:"#c7b58e"},
@@ -248,14 +251,16 @@ function fallback(img){if(img.dataset.fallback)img.src=img.dataset.fallback;img.
 function render(img){
  if(!img||!img.isConnected)return;
  const key=keyFor(img);
- if(cache.has(key)){img.src=cache.get(key);return;}
+ if(cache.has(key)){img.src=cache.get(key);img.classList.add("piece-3d-ready");return;}
+ const persisted=readPersistentImage(key);
+ if(persisted){cache.set(key,persisted);img.src=persisted;img.classList.add("piece-3d-ready");return;}
  if(!initRenderer()){fallback(img);return;}
  try{
   const [shape,type,side]=key.split(":");
   const model=buildScene(type,shape,side);
   renderer.render(model.scene,model.camera);
   const data=renderer.domElement.toDataURL("image/png");
-  cache.set(key,data);img.src=data;img.classList.add("piece-3d-ready");
+  cache.set(key,data);savePersistentImage(key,data);img.src=data;img.classList.add("piece-3d-ready");
   model.group.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material.dispose();}});
   model.scene.clear();
  }catch(e){fallback(img);}
@@ -272,7 +277,9 @@ function enqueue(img){
 function mount(img){
  if(!img)return;
  const key=keyFor(img);
- if(cache.has(key)){img.src=cache.get(key);return;}
+ if(cache.has(key)){img.src=cache.get(key);img.classList.add("piece-3d-ready");return;}
+ const persisted=readPersistentImage(key);
+ if(persisted){cache.set(key,persisted);img.src=persisted;img.classList.add("piece-3d-ready");return;}
  if(!initRenderer()){fallback(img);return;}
  if(!observer&&"IntersectionObserver" in window){
   observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){observer.unobserve(entry.target);enqueue(entry.target);}}),{root:null,rootMargin:"120px",threshold:.01});
