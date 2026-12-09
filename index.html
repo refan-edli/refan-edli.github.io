@@ -1344,7 +1344,7 @@ body{
       <div class="settings-group"><strong>Cadangan data</strong><span>Ekspor pengaturan, statistik, tema, dan permainan tersimpan ke berkas JSON.</span><div class="menu-data-actions"><button id="menuExportData" type="button">Ekspor data</button><button id="menuImportTrigger" type="button">Pulihkan data</button><input id="menuImportFile" type="file" accept="application/json,.json" hidden></div><small id="menuBackupStatus" aria-live="polite"></small></div>
       <div class="settings-group"><strong>Pemeriksaan aplikasi</strong><span id="menuDiagnosticsText">Informasi penyimpanan dan perangkat.</span><button id="menuRunDiagnostics" type="button">Periksa sekarang</button></div>
       <div class="settings-group"><strong>Statistik</strong><span>Hapus hanya catatan statistik permainan dan puzzle. Pengaturan serta permainan tersimpan tidak ikut dihapus.</span><button id="menuClearStats" type="button">Hapus statistik</button></div>
-      <div class="settings-group"><strong>Versi aplikasi</strong><span id="appVersionSettings">AI Chess Companion · PWA v224</span></div>
+      <div class="settings-group"><strong>Versi aplikasi</strong><span id="appVersionSettings">AI Chess Companion · PWA v225</span></div>
      </div>
     </details>
    </section>
@@ -1386,7 +1386,7 @@ body{
       </div>
       <div class="account-sync-state" id="accountSyncState" role="status" aria-live="polite">Menyiapkan sinkronisasi progres…</div>
       <button id="accountLogout" class="account-action account-secondary" type="button">Log Out</button>
-      <div id="accountApkVersion" style="margin-top:9px;text-align:center;color:#9eb9c9;font-size:10px;letter-spacing:.4px">Versi APK: v224</div>
+      <div id="accountApkVersion" style="margin-top:9px;text-align:center;color:#9eb9c9;font-size:10px;letter-spacing:.4px">Versi APK: v225</div>
      </div>
      <p id="accountMessage" class="account-message" role="status" aria-live="polite">Progres puzzle, level komputer, statistik, dan pengaturan akan disimpan ke akun.</p>
     </div>
@@ -3822,7 +3822,7 @@ body.app-is-offline #modeMenu .menu-page[id^="menuOnline"]{pointer-events:none;o
 body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] button,body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] input,body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] select{cursor:not-allowed}
 </style>
 <script>
-(()=>{const APP_VERSION="224";const settingsVersion=document.getElementById("appVersionSettings");if(settingsVersion)settingsVersion.textContent="AI Chess Companion · PWA v"+APP_VERSION;const accountVersion=document.getElementById("accountApkVersion");if(accountVersion)accountVersion.textContent="Versi APK: v"+APP_VERSION;})();
+(()=>{const APP_VERSION="225";const settingsVersion=document.getElementById("appVersionSettings");if(settingsVersion)settingsVersion.textContent="AI Chess Companion · PWA v"+APP_VERSION;const accountVersion=document.getElementById("accountApkVersion");if(accountVersion)accountVersion.textContent="Versi APK: v"+APP_VERSION;})();
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", async () => {
     try {
@@ -6382,5 +6382,79 @@ body{
  $("themeSettingsBack").addEventListener("click",()=>showMenuTab("menuSettings"));
 })();
 </script>
+
+<style id="responsiveCenteredBoardV225">
+/* Tata letak desktop: papan berada di tengah viewport; kontrol dan panel tersusun di bawahnya. */
+@media (min-width: 900px) {
+  body { padding-inline: 24px; }
+  .app.active {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+    max-width: 920px;
+    margin-inline: auto;
+    column-gap: 0;
+    row-gap: 10px;
+    align-items: start;
+  }
+  .app.active > * {
+    grid-column: 1 !important;
+    grid-row: auto !important;
+    justify-self: center;
+    width: 100%;
+    max-width: 760px;
+    min-width: 0;
+    margin-inline: auto;
+  }
+  .app.active > .header,
+  .app.active > .sound-volume,
+  .app.active > .player-profile {
+    max-width: 920px;
+  }
+  .app.active > .board-wrap {
+    width: min(100%, 78vh, 760px);
+    max-width: 760px;
+    margin-inline: auto;
+  }
+  .app.active #board {
+    width: 100%;
+    max-width: 760px;
+    margin-inline: auto;
+  }
+  .app:has(#mode option[value="two"]:checked),
+  .app.online-match {
+    width: 100%;
+    max-width: 920px;
+    margin-inline: auto;
+  }
+  .app:has(#mode option[value="two"]:checked) .board-wrap,
+  .app.online-match .board-wrap {
+    width: min(100%, 78vh, 760px);
+    max-width: 760px;
+    margin-inline: auto;
+  }
+  .app:has(#mode option[value="two"]:checked) #board,
+  .app.online-match #board {
+    width: 100%;
+    max-width: 760px;
+    margin-inline: auto;
+  }
+}
+@media (min-width: 600px) and (max-width: 899px) {
+  .app.active { width: 100%; max-width: 720px; margin-inline: auto; }
+  .app.active > .board-wrap {
+    width: min(100%, 76vh, 620px);
+    max-width: 620px;
+    margin-inline: auto;
+  }
+  .app.active #board { width: 100%; max-width: 620px; margin-inline: auto; }
+}
+@media (max-width: 599px) {
+  .app.active { width: 100%; max-width: 520px; margin-inline: auto; }
+  .app.active > .board-wrap,
+  .app.active #board { width: 100%; max-width: 100%; }
+}
+</style>
+
 </body>
 </html>
