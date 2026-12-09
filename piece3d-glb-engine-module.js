@@ -10,6 +10,13 @@ let observer = null;
 let working = false;
 let activeUrl = "";
 let activeScene = null;
+const persistentImagePrefix = "aiChessCompanionPieceImageCacheV1:";
+function readPersistentImage(key){
+ try{return localStorage.getItem(persistentImagePrefix+key)||"";}catch(error){return "";}
+}
+function savePersistentImage(key,data){
+ try{localStorage.setItem(persistentImagePrefix+key,data);}catch(error){}
+}
 
 const typeNames = { k:"king", q:"queen", r:"rook", b:"bishop", n:"knight", p:"pawn" };
 const targetHeights = { k:2.4, q:2.4, b:2.4, n:2.4, r:2.4, p:2.4 };
@@ -232,6 +239,8 @@ async function renderImage(img){
  const side=img.dataset.pieceSide||"white";
  const key=[shape,type,side].join(":");
  if(imageCache.has(key)){img.src=imageCache.get(key);img.classList.add("piece-3d-ready");return;}
+ const persisted=readPersistentImage(key);
+ if(persisted){imageCache.set(key,persisted);img.src=persisted;img.classList.add("piece-3d-ready");return;}
  const config=getConfig(shape,type,side);
  if(!config||!ensureRenderer())return;
  config.type=type;
@@ -244,6 +253,7 @@ async function renderImage(img){
   renderer.render(model.scene,model.camera);
   const data=renderer.domElement.toDataURL("image/png");
   imageCache.set(key,data);
+  savePersistentImage(key,data);
   img.src=data;
   img.classList.add("piece-3d-ready");
   model.scene.remove(group);
@@ -285,6 +295,8 @@ function mount(img){
  if(!img)return;
  const key=[img.dataset.pieceShape||"",img.dataset.pieceType||"p",img.dataset.pieceSide||"white"].join(":");
  if(imageCache.has(key)){img.src=imageCache.get(key);img.classList.add("piece-3d-ready");return;}
+ const persisted=readPersistentImage(key);
+ if(persisted){imageCache.set(key,persisted);img.src=persisted;img.classList.add("piece-3d-ready");return;}
  if(!img.isConnected){const raf=window.requestAnimationFrame||((fn)=>setTimeout(fn,16));raf(()=>{if(img.isConnected)mount(img);});return;}
  if(!ensureRenderer())return;
  if(img.dataset.piecePriority==="high"){enqueue(img);return;}
