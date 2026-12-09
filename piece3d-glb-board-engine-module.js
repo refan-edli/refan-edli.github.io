@@ -177,10 +177,24 @@ function renderSceneFor(group){
  group.updateMatrixWorld(true);
  const bounds=new THREE.Box3().setFromObject(group);
  const target=bounds.getCenter(new THREE.Vector3());
- const halfExtent=1.35;
- const camera=new THREE.OrthographicCamera(-halfExtent,halfExtent,halfExtent,-halfExtent,0.01,40);
+ const camera=new THREE.OrthographicCamera(-1,1,1,-1,0.01,40);
  camera.position.set(target.x+3.8,target.y+3.225,target.z+6.2);
  camera.lookAt(target);
+ camera.updateMatrixWorld(true);
+ const right=new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld,0);
+ const up=new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld,1);
+ let maxExtent=0;
+ for(const x of [bounds.min.x,bounds.max.x]){
+  for(const y of [bounds.min.y,bounds.max.y]){
+   for(const z of [bounds.min.z,bounds.max.z]){
+    const offset=new THREE.Vector3(x,y,z).sub(target);
+    maxExtent=Math.max(maxExtent,Math.abs(offset.dot(right)),Math.abs(offset.dot(up)));
+   }
+  }
+ }
+ const halfExtent=maxExtent*1.12;
+ camera.left=-halfExtent;camera.right=halfExtent;camera.top=halfExtent;camera.bottom=-halfExtent;
+ camera.updateProjectionMatrix();
  return {scene,camera};
 }
 
