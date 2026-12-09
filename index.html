@@ -4006,7 +4006,7 @@ window.addEventListener("load",()=>{
   renderLevels();
   if(typeof window.updateMenuAchievements==="function")window.updateMenuAchievements();
   updateGameStatus();
-  statusEl.textContent=currentLevel===TOTAL?"CHECKMATE! Semua 500 level telah diselesaikan.":"CHECKMATE! Level "+currentLevel+" selesai. Level "+(currentLevel+1)+" sekarang terbuka."; 
+  statusEl.textContent=currentLevel===TOTAL?"CHECKMATE! Semua 500 level telah diselesaikan.":"CHECKMATE! Level "+currentLevel+" selesai. Level "+(currentLevel+1)+" sekarang terbuka.";
   setPuzzleProfile(activePuzzle);
   if($("puzzleLevelHint"))$("puzzleLevelHint").textContent="Level "+currentLevel+" selesai. Level berikutnya sudah terbuka.";
   resultTitle.textContent="CHECKMATE";
@@ -4049,7 +4049,7 @@ window.addEventListener("load",()=>{
    const terminalStatus=puzzleTerminalStatus();
    if(terminalStatus){failLevel(terminalStatus);return;}
    if(game.game_over()){failLevel();return;}
-   statusEl.textContent="Komputer sudah membalas. Sekarang mainkan langkah keduamu sendiri."; 
+   statusEl.textContent="Komputer sudah membalas. Sekarang mainkan langkah keduamu sendiri.";
   },420);
  }
  function moveToUci(move){return move.from+move.to+(move.promotion||"");}
