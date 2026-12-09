@@ -1746,7 +1746,9 @@ function showGameResult(title,reason){
  else matchResult="Remis";
  updateMatchStats();
  resultTitle.textContent=title;
- resultReason.textContent=reason;
+ if(title==="CHECKMATE"&&modeEl.value!=="puzzle"){
+  resultReason.textContent=String(reason).includes("WHITE")?"Putih menang · Hitam kalah":"Hitam menang · Putih kalah";
+ }else resultReason.textContent=reason;
  resultOverlay.classList.toggle("is-win",isWin);
  resultOverlay.classList.toggle("is-draw",!isWin);
  resultOverlay.classList.toggle("is-checkmate",title==="CHECKMATE");
@@ -1755,7 +1757,7 @@ function showGameResult(title,reason){
  recordComputerResult(title,reason);
  paintOnlineOutcomeFlags(title,reason);
  if(modeEl.value==="puzzle")return;
- if(modeEl.value==="analysis"){$("nextPuzzle").style.display="none";}
+ $("nextPuzzle").style.display="none";
  setTimeout(()=>{resultOverlay.style.display="flex";playSound(title==="CHECKMATE"?"checkmate":(isWin?"win":"draw"));},2200);
 }
 
