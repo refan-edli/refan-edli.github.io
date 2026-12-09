@@ -1611,6 +1611,7 @@ let clockFlagged = false;
 let lastClockSave = 0;
 
 let resultShown = false;
+let puzzleResultTimer = null;
 let matchStartedAt=0;
 let matchElapsedMs=0;
 let matchResult="Belum dimulai";
@@ -1723,6 +1724,7 @@ function paintOnlineOutcomeFlags(title,reason){
  }
 }
 function showGameResult(title,reason){
+ if(modeEl.value==="puzzle")return;
  if(resultShown)return;
  const isWin=title==="CHECKMATE"||title==="TIME OUT"||title==="RESIGN"||title==="DISCONNECT";
  if(isWin)matchResult=String(reason).includes("WHITE")?"Putih menang":(String(reason).includes("BLACK")?"Hitam menang":"Menang");
@@ -1741,6 +1743,7 @@ function showGameResult(title,reason){
 }
 
 function hideGameResult(){
+ if(puzzleResultTimer){clearTimeout(puzzleResultTimer);puzzleResultTimer=null;}
  resultOverlay.style.display="none";
  resultOverlay.classList.remove("is-win","is-draw","is-checkmate");
 }
@@ -4013,7 +4016,9 @@ window.addEventListener("load",()=>{
   resultReason.textContent=currentLevel===TOTAL?"Kamu telah menyelesaikan semua 500 level!":"Level "+currentLevel+" berhasil diselesaikan.";
   resultOverlay.classList.remove("is-draw");resultOverlay.classList.add("is-win","is-checkmate");
   const nextButton=$("nextPuzzle");if(nextButton)nextButton.style.display=currentLevel<TOTAL?"inline-block":"none";
-  resultOverlay.style.display="none";resultShown=true;setTimeout(()=>{if(resultShown)resultOverlay.style.display="flex";playSound("checkmate");},600);
+  resultOverlay.style.display="none";resultShown=true;
+  if(puzzleResultTimer)clearTimeout(puzzleResultTimer);
+  puzzleResultTimer=setTimeout(()=>{puzzleResultTimer=null;if(resultShown&&modeEl.value==="puzzle"&&puzzleSolved){resultOverlay.style.display="flex";playSound("checkmate");}},600);
  }
  function wrongMove(){
   selectedSquare=null;legalMoves=[];renderBoard();statusEl.textContent="Langkah tidak dapat dimainkan. Pilih langkah legal.";
@@ -4031,7 +4036,8 @@ window.addEventListener("load",()=>{
   resultOverlay.classList.add("is-draw");
   resultOverlay.style.display="none";
   resultShown=true;
-  setTimeout(()=>{if(resultShown)resultOverlay.style.display="flex";playSound(terminalStatus==="CHECKMATE"?"checkmate":"draw");},600);
+  if(puzzleResultTimer)clearTimeout(puzzleResultTimer);
+  puzzleResultTimer=setTimeout(()=>{puzzleResultTimer=null;if(resultShown&&modeEl.value==="puzzle"&&puzzleSolved){resultOverlay.style.display="flex";playSound(terminalStatus==="CHECKMATE"?"checkmate":"draw");}},600);
   if($("puzzleLevelHint"))$("puzzleLevelHint").textContent="Percobaan selesai. Kamu bisa mengulang level ini atau memilih level lain.";
  }
  function scheduleReply(){
