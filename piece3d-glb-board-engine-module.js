@@ -24,8 +24,8 @@ const targetHeights = { k:2.4, q:2.4, b:2.4, n:2.4, r:2.4, p:2.4 };
 const nodeMaps = {
  "glb-4": {
   url:"./Source-4(1).glb",
-  white:{k:"Sphere005_White_0",q:"Sphere006_White_0",b:"Plane001_White_0",n:"Sphere007_White_0",r:"Sphere008_White_0",p:"Sphere009_White_0"},
-  black:{k:"Sphere032_Black_0",q:"Sphere031_Black_0",b:"Plane004_Black_0",n:"Sphere030_Black_0",r:"Sphere029_Black_0",p:"Sphere021_Black_0"}
+  white:{k:"Sphere005_White_0",q:"Sphere006_White_0",b:"Sphere007_White_0",n:"Plane001_White_0",r:"Sphere008_White_0",p:"Sphere009_White_0"},
+  black:{k:"Sphere032_Black_0",q:"Sphere031_Black_0",b:"Sphere030_Black_0",n:"Plane004_Black_0",r:"Sphere029_Black_0",p:"Sphere021_Black_0"}
  },
  "glb-5": {
   url:"./Source-5(1).glb",
@@ -237,7 +237,7 @@ async function renderImage(img){
  const shape=img.dataset.pieceShape||"";
  const type=(img.dataset.pieceType||"p").toLowerCase();
  const side=img.dataset.pieceSide||"white";
- const key=[shape,type,side,shape==="glb-4"?"board-map-5":""].filter(Boolean).join(":");
+ const key=[shape,type,side,shape==="glb-4"?"board-map-6":""].filter(Boolean).join(":");
  if(imageCache.has(key)){img.src=imageCache.get(key);img.classList.add("piece-3d-ready");return;}
  const persisted=readPersistentImage(key);
  if(persisted){imageCache.set(key,persisted);img.src=persisted;img.classList.add("piece-3d-ready");return;}
@@ -294,7 +294,7 @@ function enqueue(img){
 function mount(img){
  if(!img)return;
  const shape=img.dataset.pieceShape||"";
- const key=[shape,img.dataset.pieceType||"p",img.dataset.pieceSide||"white",shape==="glb-4"?"board-map-5":""].filter(Boolean).join(":");
+ const key=[shape,img.dataset.pieceType||"p",img.dataset.pieceSide||"white",shape==="glb-4"?"board-map-6":""].filter(Boolean).join(":");
  if(imageCache.has(key)){img.src=imageCache.get(key);img.classList.add("piece-3d-ready");return;}
  const persisted=readPersistentImage(key);
  if(persisted){imageCache.set(key,persisted);img.src=persisted;img.classList.add("piece-3d-ready");return;}
