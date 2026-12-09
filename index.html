@@ -2950,7 +2950,7 @@ function applyImportedFen(showError=true){
  fenImportStatus.textContent="Posisi papan berhasil dimuat dari FEN.";
  return true;
 }
-fenInput.addEventListener("input",()=>{if(fenInput.value.trim())applyImportedFen(false);});
+
 applyFenBtn.addEventListener("click",()=>applyImportedFen(true));
 
 function copyCurrentFen(){
