@@ -24,8 +24,8 @@ const targetHeights = { k:2.4, q:2.4, b:2.4, n:2.4, r:2.4, p:2.4 };
 const nodeMaps = {
  "glb-4": {
   url:"./Source-4(1).glb",
-  white:{k:"Sphere005_White_0",q:"Sphere006_White_0",b:"Sphere007_White_0",n:"Plane001_White_0",r:"Sphere008_White_0",p:"Sphere009_White_0"},
-  black:{k:"Sphere032_Black_0",q:"Sphere031_Black_0",b:"Sphere030_Black_0",n:"Plane004_Black_0",r:"Sphere029_Black_0",p:"Sphere021_Black_0"}
+  white:{k:"Sphere005_White_0",q:"Sphere006_White_0",b:"Plane001_White_0",n:"Sphere007_White_0",r:"Sphere008_White_0",p:"Sphere009_White_0"},
+  black:{k:"Sphere032_Black_0",q:"Sphere031_Black_0",b:"Plane004_Black_0",n:"Sphere030_Black_0",r:"Sphere029_Black_0",p:"Sphere021_Black_0"}
  },
  "glb-5": {
   url:"./Source-5(1).glb",
