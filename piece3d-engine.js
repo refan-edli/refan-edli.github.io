@@ -1,7 +1,7 @@
 /* Original procedural 3D chess-piece renderer. Meshes are generated locally with Three.js. */
 (function(){
 "use strict";
-const cache=new Map(),queue=[],queued=new WeakSet();
+const cache=new Map(),rookFrameCache=new Map(),queue=[],queued=new WeakSet();
 let renderer=null,observer=null,working=false,failed=false;
 const styles={
  classic:{segments:48,profile:"classic",metal:.14,rough:.27,white:"#e8e1d4",black:"#373b43",accent:"#c7b58e"},
@@ -199,25 +199,33 @@ function buildScene(type,shape,side){
  group.scale.setScalar(pieceScale);
  group.position.y-=initialBounds.min.y*pieceScale;
  group.updateMatrixWorld(true);
- const bounds=new THREE.Box3().setFromObject(group);
- const target=bounds.getCenter(new THREE.Vector3());
- const camera=new THREE.OrthographicCamera(-1,1,1,-1,.1,50);
- camera.position.set(target.x+4.6,target.y+4.9,target.z+7.4);camera.lookAt(target);
- camera.updateMatrixWorld(true);
- const right=new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld,0);
- const up=new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld,1);
- let maxExtent=0;
- for(const x of [bounds.min.x,bounds.max.x]){
-  for(const y of [bounds.min.y,bounds.max.y]){
-   for(const z of [bounds.min.z,bounds.max.z]){
-    const offset=new THREE.Vector3(x,y,z).sub(target);
-    maxExtent=Math.max(maxExtent,Math.abs(offset.dot(right)),Math.abs(offset.dot(up)));
-   }
+ const projectedMetrics=pieceGroup=>{
+  pieceGroup.updateMatrixWorld(true);
+  const box=new THREE.Box3().setFromObject(pieceGroup),center=box.getCenter(new THREE.Vector3());
+  const viewCamera=new THREE.OrthographicCamera(-1,1,1,-1,.1,50);
+  viewCamera.position.set(center.x+4.6,center.y+4.9,center.z+7.4);viewCamera.lookAt(center);viewCamera.updateMatrixWorld(true);
+  const right=new THREE.Vector3().setFromMatrixColumn(viewCamera.matrixWorld,0),up=new THREE.Vector3().setFromMatrixColumn(viewCamera.matrixWorld,1);
+  let maxExtent=0;
+  for(const x of [box.min.x,box.max.x])for(const y of [box.min.y,box.max.y])for(const z of [box.min.z,box.max.z]){
+   const offset=new THREE.Vector3(x,y,z).sub(center);maxExtent=Math.max(maxExtent,Math.abs(offset.dot(right)),Math.abs(offset.dot(up)));
   }
+  return {center,maxExtent,halfExtent:maxExtent*1.12};
+ };
+ let frame=projectedMetrics(group);
+ const frameKey=shape+":"+side;
+ if(type!=="R"){
+  let rookFrame=rookFrameCache.get(frameKey);
+  if(!rookFrame){
+   const reference=buildScene("R",shape,side);rookFrame=projectedMetrics(reference.group);rookFrameCache.set(frameKey,rookFrame);
+   reference.group.traverse(object=>{if(object.geometry)object.geometry.dispose();if(object.material){if(Array.isArray(object.material))object.material.forEach(item=>item.dispose());else object.material.dispose();}});
+   reference.scene.clear();
+  }
+  group.scale.multiplyScalar(rookFrame.maxExtent/frame.maxExtent);group.updateMatrixWorld(true);frame=projectedMetrics(group);
  }
- const halfExtent=maxExtent*1.12;
- camera.left=-halfExtent;camera.right=halfExtent;camera.top=halfExtent;camera.bottom=-halfExtent;
- camera.updateProjectionMatrix();
+ const camera=new THREE.OrthographicCamera(-1,1,1,-1,.1,50);
+ camera.position.set(frame.center.x+4.6,frame.center.y+4.9,frame.center.z+7.4);camera.lookAt(frame.center);
+ const halfExtent=type==="R"?frame.halfExtent:rookFrameCache.get(frameKey).halfExtent;
+ camera.left=-halfExtent;camera.right=halfExtent;camera.top=halfExtent;camera.bottom=-halfExtent;camera.updateProjectionMatrix();
  return {scene,camera,group};
 }
 function keyFor(img){return [img.dataset.pieceShape||"classic",(img.dataset.pieceType||"p").toUpperCase(),img.dataset.pieceSide||"white"].join(":");}
