@@ -200,9 +200,8 @@ function buildScene(type,shape,side){
  group.position.y-=initialBounds.min.y*pieceScale;
  group.updateMatrixWorld(true);
  const bounds=new THREE.Box3().setFromObject(group);
- const sphere=bounds.getBoundingSphere(new THREE.Sphere());
- const target=sphere.center;
- const halfExtent=Math.max(sphere.radius*1.12,0.9);
+ const target=bounds.getCenter(new THREE.Vector3());
+ const halfExtent=1.7;
  const camera=new THREE.OrthographicCamera(-halfExtent,halfExtent,halfExtent,-halfExtent,.1,50);
  camera.position.set(target.x+4.6,target.y+4.9,target.z+7.4);camera.lookAt(target);
  return {scene,camera,group};
