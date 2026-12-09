@@ -1,5 +1,5 @@
 const CACHE_PREFIX = "ai-chess-companion-pwa-";
-const CACHE_NAME = "ai-chess-companion-pwa-v209";
+const CACHE_NAME = "ai-chess-companion-pwa-v210";
 const CORE_FILES = [
   "./",
   "./index.html",
@@ -18,6 +18,8 @@ const OPTIONAL_FILES = [
   "./piece3d-engine.js",
   "./piece3d-glb-engine.js",
   "./piece3d-glb-engine-module.js",
+  "./piece3d-glb-board-engine.js",
+  "./piece3d-glb-board-engine-module.js",
   "./GLTFLoader.js",
   "./BufferGeometryUtils.js",
   "./three-bridge.js",
