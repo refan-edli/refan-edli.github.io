@@ -1737,6 +1737,7 @@ function showGameResult(title,reason){
  resultShown=true;
  recordComputerResult(title,reason);
  paintOnlineOutcomeFlags(title,reason);
+ if(modeEl.value==="puzzle")return;
  setTimeout(()=>{resultOverlay.style.display="flex";playSound(title==="CHECKMATE"?"checkmate":(isWin?"win":"draw"));},2200);
 }
 
