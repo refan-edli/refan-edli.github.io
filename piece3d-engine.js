@@ -72,7 +72,7 @@ function makeProfile(type,style){
  return base.map(([r,y],i)=>{
   const shoulder=(y>.68&&type!=="P"&&type!=="N")?1.025:1;
   const facet=(style.profile==="neo"||style.profile==="titanium")&&i>1&&i<base.length-1?.985:1;
-  return [r*styleWidth*shoulder*facet,y*height+(i===0?0:.2)];
+  return [r*styleWidth*shoulder*facet,y*height];
  });
 }
 function addKnight(group,bodyMat,accentMat,style){
@@ -192,8 +192,19 @@ function buildScene(type,shape,side){
   }
  }
  addTop(group,type,bodyMat,accentMat,style);
- const camera=new THREE.OrthographicCamera(-1.30,1.30,1.30,-1.30,.1,50);
- camera.position.set(4.6,4.9,7.4);camera.lookAt(0,1.02,0);
+ const initialBounds=new THREE.Box3().setFromObject(group);
+ const initialSize=initialBounds.getSize(new THREE.Vector3());
+ if(!Number.isFinite(initialSize.y)||initialSize.y<0.00001)throw new Error("Ukuran bidak 3D tidak valid");
+ const pieceScale=2.4/initialSize.y;
+ group.scale.setScalar(pieceScale);
+ group.position.y-=initialBounds.min.y*pieceScale;
+ group.updateMatrixWorld(true);
+ const bounds=new THREE.Box3().setFromObject(group);
+ const sphere=bounds.getBoundingSphere(new THREE.Sphere());
+ const target=sphere.center;
+ const halfExtent=Math.max(sphere.radius*1.12,0.9);
+ const camera=new THREE.OrthographicCamera(-halfExtent,halfExtent,halfExtent,-halfExtent,.1,50);
+ camera.position.set(target.x+4.6,target.y+4.9,target.z+7.4);camera.lookAt(target);
  return {scene,camera,group};
 }
 function keyFor(img){return [img.dataset.pieceShape||"classic",(img.dataset.pieceType||"p").toUpperCase(),img.dataset.pieceSide||"white"].join(":");}
