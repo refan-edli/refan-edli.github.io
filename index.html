@@ -337,6 +337,11 @@ select{max-width:125px}
 }
 .recommendation strong{color:#f2d19e}
 .history{font-size:12px;color:#d3c5ca;line-height:1.8;word-break:break-word}
+.fen-import-panel{display:grid;gap:7px;margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.08)}
+.fen-import-panel label{font-size:9px;letter-spacing:.8px;color:#9eb6c4;font-weight:700}
+.fen-import-panel input{width:100%;min-width:0;box-sizing:border-box;padding:10px;border:1px solid rgba(137,207,239,.38);border-radius:8px;background:#29232b;color:#f2f4f6;font-size:11px}
+.fen-import-panel button{min-height:36px;border-color:rgba(137,207,239,.42);background:linear-gradient(105deg,#304453,#352b38);color:#d9efff;font-size:11px}
+.fen-import-panel #fenImportStatus{font-size:10px;line-height:1.45;color:#aebfc8}
 .history-list{display:flex;flex-direction:column;gap:5px}
 .move-row{display:grid;grid-template-columns:28px minmax(0,1fr) minmax(0,1fr);gap:7px;align-items:center;padding:5px 7px;border-radius:7px;background:rgba(255,255,255,.025)}
 .move-number{color:#8f8188;font-size:10px;text-align:right}
@@ -1339,7 +1344,7 @@ body{
       <div class="settings-group"><strong>Cadangan data</strong><span>Ekspor pengaturan, statistik, tema, dan permainan tersimpan ke berkas JSON.</span><div class="menu-data-actions"><button id="menuExportData" type="button">Ekspor data</button><button id="menuImportTrigger" type="button">Pulihkan data</button><input id="menuImportFile" type="file" accept="application/json,.json" hidden></div><small id="menuBackupStatus" aria-live="polite"></small></div>
       <div class="settings-group"><strong>Pemeriksaan aplikasi</strong><span id="menuDiagnosticsText">Informasi penyimpanan dan perangkat.</span><button id="menuRunDiagnostics" type="button">Periksa sekarang</button></div>
       <div class="settings-group"><strong>Statistik</strong><span>Hapus hanya catatan statistik permainan dan puzzle. Pengaturan serta permainan tersimpan tidak ikut dihapus.</span><button id="menuClearStats" type="button">Hapus statistik</button></div>
-      <div class="settings-group"><strong>Versi aplikasi</strong><span id="appVersionSettings">AI Chess Companion · PWA v221</span></div>
+      <div class="settings-group"><strong>Versi aplikasi</strong><span id="appVersionSettings">AI Chess Companion · PWA v222</span></div>
      </div>
     </details>
    </section>
@@ -1381,7 +1386,7 @@ body{
       </div>
       <div class="account-sync-state" id="accountSyncState" role="status" aria-live="polite">Menyiapkan sinkronisasi progres…</div>
       <button id="accountLogout" class="account-action account-secondary" type="button">Log Out</button>
-      <div id="accountApkVersion" style="margin-top:9px;text-align:center;color:#9eb9c9;font-size:10px;letter-spacing:.4px">Versi APK: v221</div>
+      <div id="accountApkVersion" style="margin-top:9px;text-align:center;color:#9eb9c9;font-size:10px;letter-spacing:.4px">Versi APK: v222</div>
      </div>
      <p id="accountMessage" class="account-message" role="status" aria-live="polite">Progres puzzle, level komputer, statistik, dan pengaturan akan disimpan ke akun.</p>
     </div>
@@ -1536,6 +1541,12 @@ body{
  <div class="panel">
   <h2>Riwayat Langkah</h2>
   <div id="history" class="history">Belum ada langkah.</div>
+  <div id="fenImportPanel" class="fen-import-panel" style="display:none">
+   <label for="fenInput">MASUKKAN FEN</label>
+   <input id="fenInput" type="text" autocomplete="off" spellcheck="false" placeholder="Tempel FEN di sini">
+   <button id="applyFen" type="button">Terapkan FEN</button>
+   <div id="fenImportStatus" role="status" aria-live="polite">Masukkan FEN untuk memuat posisi papan.</div>
+  </div>
  </div>
 
 </div>
@@ -1573,6 +1584,10 @@ const evaluationBoxEl=document.getElementById("evaluationBox");
 const evaluationTextEl=document.getElementById("evaluationText");
 const evaluationFillEl=document.getElementById("evaluationFill");
 const copyFenBtn=document.getElementById("copyFen");
+const fenImportPanel=document.getElementById("fenImportPanel");
+const fenInput=document.getElementById("fenInput");
+const applyFenBtn=document.getElementById("applyFen");
+const fenImportStatus=document.getElementById("fenImportStatus");
 
 const resultOverlay = document.getElementById("resultOverlay");
 const resultTitle = document.getElementById("resultTitle");
@@ -2916,6 +2931,28 @@ function updateEvaluation(score,fen){
  evaluationFillEl.style.width=(50+bounded/12*100)+"%";
 }
 
+function applyImportedFen(showError=true){
+ if(modeEl.value!=="analysis")return false;
+ const value=fenInput.value.trim();
+ if(!value){if(showError)fenImportStatus.textContent="Masukkan FEN terlebih dahulu.";return false;}
+ let parsed;
+ try{parsed=new Chess(value);}catch(error){if(showError)fenImportStatus.textContent="FEN tidak valid. Posisi papan tidak diubah.";return false;}
+ if(engineBusy)stopAnalysis();
+ game.load(parsed.fen());
+ sideEl.value=parsed.turn();
+ applyBoardOrientation();
+ clearSelection();
+ resultShown=false;
+ hideGameResult();
+ renderBoard();
+ updateGameStatus();
+ fenInput.value=parsed.fen();
+ fenImportStatus.textContent="Posisi papan berhasil dimuat dari FEN.";
+ return true;
+}
+fenInput.addEventListener("input",()=>{if(fenInput.value.trim())applyImportedFen(false);});
+applyFenBtn.addEventListener("click",()=>applyImportedFen(true));
+
 function copyCurrentFen(){
  const fen=game.fen();
  const fallback=()=>{
@@ -3057,6 +3094,7 @@ modeEl.addEventListener("change",()=>{
  const analysisMode=modeEl.value==="analysis";
  const puzzleMode=modeEl.value==="puzzle";
  evaluationBoxEl.style.display=analysisMode?"block":"none";
+ fenImportPanel.style.display=analysisMode?"grid":"none";
  document.querySelector(".board-options").classList.toggle("single-option",!analysisMode);
  clockEnabled=!analysisMode&&!puzzleMode;
  clockPanel.style.display=clockEnabled?"block":"none";
@@ -3778,7 +3816,7 @@ body.app-is-offline #modeMenu .menu-page[id^="menuOnline"]{pointer-events:none;o
 body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] button,body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] input,body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] select{cursor:not-allowed}
 </style>
 <script>
-(()=>{const APP_VERSION="221";const settingsVersion=document.getElementById("appVersionSettings");if(settingsVersion)settingsVersion.textContent="AI Chess Companion · PWA v"+APP_VERSION;const accountVersion=document.getElementById("accountApkVersion");if(accountVersion)accountVersion.textContent="Versi APK: v"+APP_VERSION;})();
+(()=>{const APP_VERSION="222";const settingsVersion=document.getElementById("appVersionSettings");if(settingsVersion)settingsVersion.textContent="AI Chess Companion · PWA v"+APP_VERSION;const accountVersion=document.getElementById("accountApkVersion");if(accountVersion)accountVersion.textContent="Versi APK: v"+APP_VERSION;})();
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", async () => {
     try {
