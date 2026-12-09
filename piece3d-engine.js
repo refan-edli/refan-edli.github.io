@@ -220,7 +220,36 @@ function buildScene(type,shape,side){
  camera.updateProjectionMatrix();
  return {scene,camera,group};
 }
-function keyFor(img){return [img.dataset.pieceShape||"classic",(img.dataset.pieceType||"p").toUpperCase(),img.dataset.pieceSide||"white"].join(":");}
+const rookFrameCache=new Map();
+function projectedMetrics(group,camera){
+ group.updateMatrixWorld(true);
+ const bounds=new THREE.Box3().setFromObject(group);
+ const target=bounds.getCenter(new THREE.Vector3());
+ camera.position.set(target.x+4.6,target.y+4.9,target.z+7.4);
+ camera.lookAt(target);
+ camera.updateMatrixWorld(true);
+ const right=new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld,0);
+ const up=new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld,1);
+ let maxExtent=0;
+ for(const x of [bounds.min.x,bounds.max.x])for(const y of [bounds.min.y,bounds.max.y])for(const z of [bounds.min.z,bounds.max.z]){
+  const offset=new THREE.Vector3(x,y,z).sub(target);
+  maxExtent=Math.max(maxExtent,Math.abs(offset.dot(right)),Math.abs(offset.dot(up)));
+ }
+ return {maxExtent,halfExtent:maxExtent*1.12,target};
+}
+function disposeGeneratedGroup(group){
+ group.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material.dispose();}});
+}
+function rookFrame(shape,side){
+ const key=shape+":"+side;
+ if(rookFrameCache.has(key))return rookFrameCache.get(key);
+ const rook=buildScene("R",shape,side);
+ const metrics=projectedMetrics(rook.group,rook.camera);
+ disposeGeneratedGroup(rook.group);
+ rook.scene.clear();
+ rookFrameCache.set(key,metrics);
+ return metrics;
+}
 function fallback(img){if(img.dataset.fallback)img.src=img.dataset.fallback;img.classList.add("piece-3d-fallback");}
 function render(img){
  if(!img||!img.isConnected)return;
@@ -230,10 +259,19 @@ function render(img){
  try{
   const [shape,type,side]=key.split(":");
   const model=buildScene(type,shape,side);
+  const reference=type==="R"?projectedMetrics(model.group,model.camera):rookFrame(shape,side);
+  if(type!=="R"){
+   const own=projectedMetrics(model.group,model.camera);
+   if(own.maxExtent>0.00001)model.group.scale.multiplyScalar(reference.maxExtent/own.maxExtent);
+  }
+  projectedMetrics(model.group,model.camera);
+  model.camera.left=-reference.halfExtent;model.camera.right=reference.halfExtent;
+  model.camera.top=reference.halfExtent;model.camera.bottom=-reference.halfExtent;
+  model.camera.updateProjectionMatrix();
   renderer.render(model.scene,model.camera);
   const data=renderer.domElement.toDataURL("image/png");
   cache.set(key,data);img.src=data;img.classList.add("piece-3d-ready");
-  model.group.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material.dispose();}});
+  disposeGeneratedGroup(model.group);
   model.scene.clear();
  }catch(e){fallback(img);}
 }
