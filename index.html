@@ -1381,7 +1381,7 @@ body{
       </div>
       <div class="account-sync-state" id="accountSyncState" role="status" aria-live="polite">Menyiapkan sinkronisasi progres…</div>
       <button id="accountLogout" class="account-action account-secondary" type="button">Log Out</button>
-      <div id="accountApkVersion" style="margin-top:9px;text-align:center;color:#9eb9c9;font-size:10px;letter-spacing:.4px">Versi APK: v219</div>
+      <div id="accountApkVersion" style="margin-top:9px;text-align:center;color:#9eb9c9;font-size:10px;letter-spacing:.4px">Versi APK: v218</div>
      </div>
      <p id="accountMessage" class="account-message" role="status" aria-live="polite">Progres puzzle, level komputer, statistik, dan pengaturan akan disimpan ke akun.</p>
     </div>
@@ -1397,7 +1397,7 @@ body{
      <h3 id="themeHubBoardTitle">Klasik</h3><div id="themeHubBoardGrid" class="theme-hub-board-grid" aria-label="Pilihan tema papan"></div>
     </section>
     <section id="themeHubPiecesPanel" class="theme-hub-panel" hidden>
-     <h3 id="themeHubPiecesTitle">Classic Heritage</h3>
+     <h3>Pilih Bentuk Bidak</h3>
      <div id="themeHubPieceChoiceGrid" class="theme-hub-piece-grid" aria-label="Pilihan 10 bentuk bidak"></div>
     </section>
    </section>
@@ -1591,7 +1591,7 @@ const SAVE_KEY = "aiChessCompanionSavedGameV1";
 const THEME_KEY = "aiChessCompanionBoardThemeV1";
 const PIECE_THEME_KEY = "aiChessCompanionPieceThemeV1";
 const PIECE_SHAPE_KEY = "aiChessCompanionPieceShapeV1";
-const pieceShapeCatalog=[{id:"classic-original",name:"Classic Heritage"},{id:"glb-4",name:"Royal Heritage"},{id:"glb-5",name:"Imperial Crown"},{id:"glb-6",name:"Noble Regent"},{id:"glb-10",name:"Majestic Court"},{id:"glb-8",name:"Boxwood & Walnut"},{id:"glb-9",name:"Blue & Orange"},{id:"classic",name:"Classic 3D"},{id:"neo",name:"Neo Chrome"},{id:"royal",name:"Royal Gold"},{id:"wood",name:"Walnut Wood"},{id:"marble",name:"Marble Sculpt"},{id:"obsidian",name:"Obsidian"},{id:"ocean",name:"Ocean Crystal"},{id:"ivory",name:"Ivory Carved"},{id:"titanium",name:"Titanium"}];
+const pieceShapeCatalog=[{id:"classic-original",name:"Classic"},{id:"glb-4",name:"GLB Set 4"},{id:"glb-5",name:"GLB Set 5"},{id:"glb-6",name:"GLB Set 6"},{id:"glb-10",name:"GLB Set 10"},{id:"glb-8",name:"Boxwood & Walnut"},{id:"glb-9",name:"Blue & Orange"},{id:"classic",name:"Klasik 3D"},{id:"neo",name:"Neo Chrome"},{id:"royal",name:"Royal Gold"},{id:"wood",name:"Walnut Wood"},{id:"marble",name:"Marble Sculpt"},{id:"obsidian",name:"Obsidian"},{id:"ocean",name:"Ocean Crystal"},{id:"ivory",name:"Ivory Carved"},{id:"titanium",name:"Titanium"}];
 let pieceShape="classic-original";
 const PUZZLE_STATS_KEY = "aiChessCompanionPuzzleStatsV1";
 const SOUND_KEY = "aiChessCompanionSoundEnabledV1";
@@ -3777,7 +3777,7 @@ body.app-is-offline #modeMenu .menu-page[id^="menuOnline"]{pointer-events:none;o
 body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] button,body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] input,body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] select{cursor:not-allowed}
 </style>
 <script>
-(()=>{const APP_VERSION="219";const settingsVersion=document.getElementById("appVersionSettings");if(settingsVersion)settingsVersion.textContent="AI Chess Companion · PWA v"+APP_VERSION;const accountVersion=document.getElementById("accountApkVersion");if(accountVersion)accountVersion.textContent="Versi APK: v"+APP_VERSION;})();
+(()=>{const APP_VERSION="218";const settingsVersion=document.getElementById("appVersionSettings");if(settingsVersion)settingsVersion.textContent="AI Chess Companion · PWA v"+APP_VERSION;const accountVersion=document.getElementById("accountApkVersion");if(accountVersion)accountVersion.textContent="Versi APK: v"+APP_VERSION;})();
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", async () => {
     try {
@@ -6256,8 +6256,6 @@ body{
    piece.classList.add("shape-"+shape);
    if(piece.dataset.pieceType)setPieceGraphic(piece,piece.dataset.pieceType,shape);
   });
-  const selectedItem=pieceShapeCatalog.find(item=>item.id===shape)||pieceShapeCatalog[0];
-  const heading=$("themeHubPiecesTitle");if(heading)heading.textContent=selectedItem.name;
   choiceGrid?.querySelectorAll("button").forEach(button=>{
    const active=button.dataset.shapeId===shape;
    button.classList.toggle("selected",active);button.setAttribute("aria-pressed",String(active));
@@ -6272,9 +6270,7 @@ body{
   const previews=[];
   pieceShapeCatalog.forEach(item=>{
    const button=document.createElement("button");button.type="button";button.className="theme-hub-piece-choice";button.dataset.shapeId=item.id;button.setAttribute("aria-label",item.name);button.setAttribute("aria-pressed","false");
-   button.style.gridTemplateRows="1fr auto";
    const horse=document.createElement("span");horse.className="theme-hub-horse theme-piece-symbol shape-"+item.id;button.appendChild(horse);
-   const name=document.createElement("span");name.className="theme-hub-piece-choice-name";name.textContent=item.name;name.style.cssText="display:block;width:100%;font-size:9px;line-height:1.1;text-align:center;overflow-wrap:anywhere;padding:0 1px 2px;";button.appendChild(name);
    button.addEventListener("click",()=>{applyPieceShape(item.id);syncPiecePreviewShape(item.id);mountDeferredBoardPieces();renderBoard();});
    fragment.appendChild(button);
    previews.push({horse,shape:item.id});
