@@ -1758,7 +1758,7 @@ function showGameResult(title,reason){
  paintOnlineOutcomeFlags(title,reason);
  if(modeEl.value==="puzzle")return;
  $("nextPuzzle").style.display="none";
- setTimeout(()=>{resultOverlay.style.display="flex";playSound(title==="CHECKMATE"?"checkmate":(isWin?"win":"draw"));},2200);
+ setTimeout(()=>{resultOverlay.style.display="flex";playSound(title==="CHECKMATE"?"checkmate":(isWin?"win":"draw"));},title==="CHECKMATE"?600:2200);
 }
 
 function hideGameResult(){
