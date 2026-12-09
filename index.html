@@ -1339,7 +1339,7 @@ body{
       <div class="settings-group"><strong>Cadangan data</strong><span>Ekspor pengaturan, statistik, tema, dan permainan tersimpan ke berkas JSON.</span><div class="menu-data-actions"><button id="menuExportData" type="button">Ekspor data</button><button id="menuImportTrigger" type="button">Pulihkan data</button><input id="menuImportFile" type="file" accept="application/json,.json" hidden></div><small id="menuBackupStatus" aria-live="polite"></small></div>
       <div class="settings-group"><strong>Pemeriksaan aplikasi</strong><span id="menuDiagnosticsText">Informasi penyimpanan dan perangkat.</span><button id="menuRunDiagnostics" type="button">Periksa sekarang</button></div>
       <div class="settings-group"><strong>Statistik</strong><span>Hapus hanya catatan statistik permainan dan puzzle. Pengaturan serta permainan tersimpan tidak ikut dihapus.</span><button id="menuClearStats" type="button">Hapus statistik</button></div>
-      <div class="settings-group"><strong>Versi aplikasi</strong><span id="appVersionSettings">AI Chess Companion · PWA v220</span></div>
+      <div class="settings-group"><strong>Versi aplikasi</strong><span id="appVersionSettings">AI Chess Companion · PWA v221</span></div>
      </div>
     </details>
    </section>
@@ -1381,7 +1381,7 @@ body{
       </div>
       <div class="account-sync-state" id="accountSyncState" role="status" aria-live="polite">Menyiapkan sinkronisasi progres…</div>
       <button id="accountLogout" class="account-action account-secondary" type="button">Log Out</button>
-      <div id="accountApkVersion" style="margin-top:9px;text-align:center;color:#9eb9c9;font-size:10px;letter-spacing:.4px">Versi APK: v220</div>
+      <div id="accountApkVersion" style="margin-top:9px;text-align:center;color:#9eb9c9;font-size:10px;letter-spacing:.4px">Versi APK: v221</div>
      </div>
      <p id="accountMessage" class="account-message" role="status" aria-live="polite">Progres puzzle, level komputer, statistik, dan pengaturan akan disimpan ke akun.</p>
     </div>
@@ -3777,7 +3777,7 @@ body.app-is-offline #modeMenu .menu-page[id^="menuOnline"]{pointer-events:none;o
 body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] button,body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] input,body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] select{cursor:not-allowed}
 </style>
 <script>
-(()=>{const APP_VERSION="220";const settingsVersion=document.getElementById("appVersionSettings");if(settingsVersion)settingsVersion.textContent="AI Chess Companion · PWA v"+APP_VERSION;const accountVersion=document.getElementById("accountApkVersion");if(accountVersion)accountVersion.textContent="Versi APK: v"+APP_VERSION;})();
+(()=>{const APP_VERSION="221";const settingsVersion=document.getElementById("appVersionSettings");if(settingsVersion)settingsVersion.textContent="AI Chess Companion · PWA v"+APP_VERSION;const accountVersion=document.getElementById("accountApkVersion");if(accountVersion)accountVersion.textContent="Versi APK: v"+APP_VERSION;})();
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", async () => {
     try {
@@ -3991,6 +3991,11 @@ window.addEventListener("load",()=>{
    if($("puzzleLevelHint"))$("puzzleLevelHint").textContent=e.message||"Puzzle gagal dimuat.";
   }
  }
+ function puzzleTerminalStatus(){
+  if(game.in_checkmate())return "CHECKMATE";
+  if(game.in_stalemate())return "STALEMATE";
+  return null;
+ }
  function finishLevel(){
   if(puzzleSolved)return;
   puzzleSolved=true;
@@ -4001,10 +4006,10 @@ window.addEventListener("load",()=>{
   renderLevels();
   if(typeof window.updateMenuAchievements==="function")window.updateMenuAchievements();
   updateGameStatus();
-  statusEl.textContent=currentLevel===TOTAL?"Luar biasa! Semua 500 level telah diselesaikan.":"Level "+currentLevel+" selesai! Level "+(currentLevel+1)+" sekarang terbuka. Kembali ke Puzzle untuk memilihnya.";
+  statusEl.textContent=currentLevel===TOTAL?"CHECKMATE! Semua 500 level telah diselesaikan.":"CHECKMATE! Level "+currentLevel+" selesai. Level "+(currentLevel+1)+" sekarang terbuka."; 
   setPuzzleProfile(activePuzzle);
   if($("puzzleLevelHint"))$("puzzleLevelHint").textContent="Level "+currentLevel+" selesai. Level berikutnya sudah terbuka.";
-  resultTitle.textContent="PUZZLE BERHASIL";
+  resultTitle.textContent="CHECKMATE";
   resultReason.textContent=currentLevel===TOTAL?"Kamu telah menyelesaikan semua 500 level!":"Level "+currentLevel+" berhasil diselesaikan.";
   resultOverlay.classList.remove("is-draw");resultOverlay.classList.add("is-win","is-checkmate");
   const nextButton=$("nextPuzzle");if(nextButton)nextButton.style.display=currentLevel<TOTAL?"inline-block":"none";
@@ -4013,18 +4018,20 @@ window.addEventListener("load",()=>{
  function wrongMove(){
   selectedSquare=null;legalMoves=[];renderBoard();statusEl.textContent="Langkah tidak dapat dimainkan. Pilih langkah legal.";
  }
- function failLevel(){
+ function failLevel(terminalStatus){
   if(puzzleSolved)return;
   puzzleSolved=true;selectedSquare=null;legalMoves=[];renderBoard();updateGameStatus();
-  statusEl.textContent="Kamu gagal dalam menyelesaikan puzzle ini.";
+  const title=terminalStatus==="CHECKMATE"?"CHECKMATE":terminalStatus==="STALEMATE"?"STALEMATE":"PUZZLE GAGAL";
+  const reason=terminalStatus==="CHECKMATE"?"Raja yang mendapat giliran terkena skak dan tidak memiliki langkah legal. Puzzle tidak berhasil diselesaikan.":terminalStatus==="STALEMATE"?"STALEMATE: raja tidak sedang terkena skak dan tidak ada langkah legal. Posisi ini bukan checkmate.":"Kamu gagal dalam menyelesaikan puzzle ini.";
+  statusEl.textContent=title+" — "+reason;
   const nextButton=$("nextPuzzle");if(nextButton)nextButton.style.display="none";
-  resultTitle.textContent="PUZZLE GAGAL";
-  resultReason.textContent="Kamu gagal dalam menyelesaikan puzzle ini.";
+  resultTitle.textContent=title;
+  resultReason.textContent=reason;
   resultOverlay.classList.remove("is-win","is-checkmate");
   resultOverlay.classList.add("is-draw");
   resultOverlay.style.display="none";
   resultShown=true;
-  setTimeout(()=>{if(resultShown)resultOverlay.style.display="flex";playSound("draw");},600);
+  setTimeout(()=>{if(resultShown)resultOverlay.style.display="flex";playSound(terminalStatus==="CHECKMATE"?"checkmate":"draw");},600);
   if($("puzzleLevelHint"))$("puzzleLevelHint").textContent="Percobaan selesai. Kamu bisa mengulang level ini atau memilih level lain.";
  }
  function scheduleReply(){
@@ -4039,8 +4046,10 @@ window.addEventListener("load",()=>{
    const result=game.move({from:reply.from,to:reply.to,promotion:reply.promotion||"q"});
    if(!result){statusEl.textContent="Balasan komputer tidak valid. Silakan ulangi level.";return;}
    solutionPly=2;playSound(result.captured?"capture":"move");clearSelection();renderBoard();animatePieceToSquare(result.from,result.to,result);updateGameStatus();
+   const terminalStatus=puzzleTerminalStatus();
+   if(terminalStatus){failLevel(terminalStatus);return;}
    if(game.game_over()){failLevel();return;}
-   statusEl.textContent="Komputer sudah membalas. Sekarang mainkan langkah keduamu sendiri.";
+   statusEl.textContent="Komputer sudah membalas. Sekarang mainkan langkah keduamu sendiri."; 
   },420);
  }
  function moveToUci(move){return move.from+move.to+(move.promotion||"");}
@@ -4070,7 +4079,9 @@ window.addEventListener("load",()=>{
     if(!result){wrongMove();return;}
     playSound(result.promotion?"promotion":(result.captured?"capture":"move"));
     selectedSquare=null;legalMoves=[];renderBoard();animatePieceToSquare(result.from,result.to,result);
-    if(game.in_checkmate()){finishLevel();return;}
+    const terminalStatus=puzzleTerminalStatus();
+    if(terminalStatus==="CHECKMATE"){finishLevel();return;}
+    if(terminalStatus==="STALEMATE"){failLevel("STALEMATE");return;}
     if(activePuzzle.mate===1){failLevel();return;}
     if(isFirstPlayerMove){
      solutionPly=1;switchClockToTurn();
