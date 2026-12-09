@@ -6220,7 +6220,8 @@ body{
    document.body.appendChild(holder);
    const jobs=[];
    pieceShapeCatalog.filter(item=>item.id!=="classic-original").forEach(item=>{
-    const specs=item.id.startsWith("glb-")
+    const selectedShapeForWarmup=localStorage.getItem("aiChessCompanionPieceShapeV1")||"classic";
+    const specs=item.id.startsWith("glb-")||item.id===selectedShapeForWarmup
      ?["K","Q","R","B","N","P"].flatMap(type=>["white","black"].map(side=>({type,side})))
      :[{type:"N",side:"black"}];
     specs.forEach(({type,side})=>{
