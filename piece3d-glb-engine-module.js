@@ -174,9 +174,13 @@ function renderSceneFor(group){
  const fill=new THREE.DirectionalLight(0x9bc9f0,1.25);fill.position.set(-5,3,-3);scene.add(fill);
  const rim=new THREE.PointLight(0xffe3b8,1.05,10);rim.position.set(-2,4,4);scene.add(rim);
  scene.add(group);
- const camera=new THREE.OrthographicCamera(-1.24,1.24,1.24,-1.24,0.01,40);
- camera.position.set(3.8,4.5,6.2);
- camera.lookAt(0,1.275,0);
+ group.updateMatrixWorld(true);
+ const bounds=new THREE.Box3().setFromObject(group);
+ const target=bounds.getCenter(new THREE.Vector3());
+ const halfExtent=1.7;
+ const camera=new THREE.OrthographicCamera(-halfExtent,halfExtent,halfExtent,-halfExtent,0.01,40);
+ camera.position.set(target.x+3.8,target.y+3.225,target.z+6.2);
+ camera.lookAt(target);
  return {scene,camera};
 }
 
