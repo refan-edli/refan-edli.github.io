@@ -1746,9 +1746,10 @@ function showGameResult(title,reason){
  else matchResult="Remis";
  updateMatchStats();
  resultTitle.textContent=title;
- if(title==="CHECKMATE"&&modeEl.value!=="puzzle"){
-  resultReason.textContent=String(reason).includes("WHITE")?"Putih menang · Hitam kalah":"Hitam menang · Putih kalah";
- }else resultReason.textContent=reason;
+ const winnerColor=String(reason).includes("WHITE")?"w":(String(reason).includes("BLACK")?"b":null);
+ if(isWin&&winnerColor){
+  resultReason.textContent=winnerColor===(sideEl.value==="b"?"b":"w")?"KAMU MENANG":"KAMU KALAH";
+ }else resultReason.textContent=isWin?reason:"DRAW";
  resultOverlay.classList.toggle("is-win",isWin);
  resultOverlay.classList.toggle("is-draw",!isWin);
  resultOverlay.classList.toggle("is-checkmate",title==="CHECKMATE");
@@ -1758,7 +1759,7 @@ function showGameResult(title,reason){
  paintOnlineOutcomeFlags(title,reason);
  if(modeEl.value==="puzzle")return;
  $("nextPuzzle").style.display="none";
- setTimeout(()=>{resultOverlay.style.display="flex";playSound(title==="CHECKMATE"?"checkmate":(isWin?"win":"draw"));},title==="CHECKMATE"?600:2200);
+ setTimeout(()=>{resultOverlay.style.display="flex";playSound(title==="CHECKMATE"?"checkmate":(isWin?"win":"draw"));},600);
 }
 
 function hideGameResult(){
@@ -3823,7 +3824,7 @@ body.app-is-offline #modeMenu .menu-page[id^="menuOnline"]{pointer-events:none;o
 body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] button,body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] input,body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] select{cursor:not-allowed}
 </style>
 <script>
-(()=>{const APP_VERSION="226";const settingsVersion=document.getElementById("appVersionSettings");if(settingsVersion)settingsVersion.textContent="AI Chess Companion · PWA v"+APP_VERSION;const accountVersion=document.getElementById("accountApkVersion");if(accountVersion)accountVersion.textContent="Versi APK: v"+APP_VERSION;})();
+(()=>{const APP_VERSION="228";const settingsVersion=document.getElementById("appVersionSettings");if(settingsVersion)settingsVersion.textContent="AI Chess Companion · PWA v"+APP_VERSION;const accountVersion=document.getElementById("accountApkVersion");if(accountVersion)accountVersion.textContent="Versi APK: v"+APP_VERSION;})();
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", async () => {
     try {
