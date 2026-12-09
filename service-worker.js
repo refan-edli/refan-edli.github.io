@@ -134,6 +134,21 @@ self.addEventListener("fetch", event => {
       }
     }
 
+    // Puzzle bank is shared by every account/device. Prefer the canonical GitHub Pages copy online.
+    // Keep the last verified copy only as an offline fallback.
+    const puzzleBankPath = new URL("./puzzle-levels.json", self.registration.scope).pathname;
+    if (isSameOrigin && url.pathname === puzzleBankPath) {
+      try {
+        const freshPuzzleBank = await fetch(request, { cache: "no-cache" });
+        await putInCache(cache, request, freshPuzzleBank);
+        return freshPuzzleBank;
+      } catch (networkError) {
+        const offlinePuzzleBank = await cache.match(request);
+        if (offlinePuzzleBank) return offlinePuzzleBank;
+        throw networkError;
+      }
+    }
+
     let cached = null;
     try {
       cached = await cache.match(request);
