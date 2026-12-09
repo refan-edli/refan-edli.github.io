@@ -1339,7 +1339,7 @@ body{
       <div class="settings-group"><strong>Cadangan data</strong><span>Ekspor pengaturan, statistik, tema, dan permainan tersimpan ke berkas JSON.</span><div class="menu-data-actions"><button id="menuExportData" type="button">Ekspor data</button><button id="menuImportTrigger" type="button">Pulihkan data</button><input id="menuImportFile" type="file" accept="application/json,.json" hidden></div><small id="menuBackupStatus" aria-live="polite"></small></div>
       <div class="settings-group"><strong>Pemeriksaan aplikasi</strong><span id="menuDiagnosticsText">Informasi penyimpanan dan perangkat.</span><button id="menuRunDiagnostics" type="button">Periksa sekarang</button></div>
       <div class="settings-group"><strong>Statistik</strong><span>Hapus hanya catatan statistik permainan dan puzzle. Pengaturan serta permainan tersimpan tidak ikut dihapus.</span><button id="menuClearStats" type="button">Hapus statistik</button></div>
-      <div class="settings-group"><strong>Versi aplikasi</strong><span id="appVersionSettings">AI Chess Companion · PWA v217</span></div>
+      <div class="settings-group"><strong>Versi aplikasi</strong><span id="appVersionSettings">AI Chess Companion · PWA v218</span></div>
      </div>
     </details>
    </section>
@@ -1381,7 +1381,7 @@ body{
       </div>
       <div class="account-sync-state" id="accountSyncState" role="status" aria-live="polite">Menyiapkan sinkronisasi progres…</div>
       <button id="accountLogout" class="account-action account-secondary" type="button">Log Out</button>
-      <div id="accountApkVersion" style="margin-top:9px;text-align:center;color:#9eb9c9;font-size:10px;letter-spacing:.4px">Versi APK: v217</div>
+      <div id="accountApkVersion" style="margin-top:9px;text-align:center;color:#9eb9c9;font-size:10px;letter-spacing:.4px">Versi APK: v218</div>
      </div>
      <p id="accountMessage" class="account-message" role="status" aria-live="polite">Progres puzzle, level komputer, statistik, dan pengaturan akan disimpan ke akun.</p>
     </div>
@@ -2162,8 +2162,7 @@ function setPieceGraphic(element,type,shape){
   element.replaceChildren(document.createTextNode(glyphs[String(type).toLowerCase()]||""));
   return;
  }
- const fallbackShape=shape.startsWith("glb-")?"classic":shape;
- const svg=pieceSvgMarkup(type.toLowerCase(),fallbackShape,side).replace("<svg ","<svg xmlns=\"http://www.w3.org/2000/svg\" ");
+ const isGlbShape=shape.startsWith("glb-");
  const img=document.createElement("img");
  img.className="piece-3d-image";
  img.alt="";
@@ -2173,12 +2172,15 @@ function setPieceGraphic(element,type,shape){
  img.dataset.pieceShape=shape;
  img.dataset.pieceSide=side;
  if(element.classList.contains("theme-hub-horse"))img.dataset.piecePriority="high";
- img.dataset.fallback="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
- img.src=img.dataset.fallback;
+ if(!isGlbShape){
+  const svg=pieceSvgMarkup(type.toLowerCase(),shape,side).replace("<svg ","<svg xmlns=\"http://www.w3.org/2000/svg\" ");
+  img.dataset.fallback="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
+  img.src=img.dataset.fallback;
+ }
  element.replaceChildren(img);
  if(element.dataset.deferPieceRender==="true")return;
- if(shape.startsWith("glb-")){
-  const boardPiece=!!element.closest("#board");const glbEngine=boardPiece?window.ChessPieceGLBBoard:window.ChessPieceGLB;if(glbEngine)glbEngine.mount(img);else img.src=img.dataset.fallback;
+ if(isGlbShape){
+  const boardPiece=!!element.closest("#board");const glbEngine=boardPiece?window.ChessPieceGLBBoard:window.ChessPieceGLB;if(glbEngine)glbEngine.mount(img);
  }else if(window.ChessPiece3D)window.ChessPiece3D.mount(img);else img.src=img.dataset.fallback;
 }
 function applyPieceShape(shape){
@@ -3775,7 +3777,7 @@ body.app-is-offline #modeMenu .menu-page[id^="menuOnline"]{pointer-events:none;o
 body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] button,body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] input,body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] select{cursor:not-allowed}
 </style>
 <script>
-(()=>{const APP_VERSION="217";const settingsVersion=document.getElementById("appVersionSettings");if(settingsVersion)settingsVersion.textContent="AI Chess Companion · PWA v"+APP_VERSION;const accountVersion=document.getElementById("accountApkVersion");if(accountVersion)accountVersion.textContent="Versi APK: v"+APP_VERSION;})();
+(()=>{const APP_VERSION="218";const settingsVersion=document.getElementById("appVersionSettings");if(settingsVersion)settingsVersion.textContent="AI Chess Companion · PWA v"+APP_VERSION;const accountVersion=document.getElementById("accountApkVersion");if(accountVersion)accountVersion.textContent="Versi APK: v"+APP_VERSION;})();
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", async () => {
     try {
