@@ -177,7 +177,7 @@ function renderSceneFor(group){
  group.updateMatrixWorld(true);
  const bounds=new THREE.Box3().setFromObject(group);
  const target=bounds.getCenter(new THREE.Vector3());
- const halfExtent=1.7;
+ const halfExtent=1.35;
  const camera=new THREE.OrthographicCamera(-halfExtent,halfExtent,halfExtent,-halfExtent,0.01,40);
  camera.position.set(target.x+3.8,target.y+3.225,target.z+6.2);
  camera.lookAt(target);
