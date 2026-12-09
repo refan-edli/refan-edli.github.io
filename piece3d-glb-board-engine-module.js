@@ -167,7 +167,40 @@ function createPieceGroup(scene,config,side){
  return group;
 }
 
-function renderSceneFor(group){
+const rookFrameCache=new Map();
+function projectedMetrics(group){
+ group.updateMatrixWorld(true);
+ const bounds=new THREE.Box3().setFromObject(group);
+ const target=bounds.getCenter(new THREE.Vector3());
+ const camera=new THREE.OrthographicCamera(-1,1,1,-1,0.01,40);
+ camera.position.set(target.x+3.8,target.y+3.225,target.z+6.2);
+ camera.lookAt(target);
+ camera.updateMatrixWorld(true);
+ const right=new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld,0);
+ const up=new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld,1);
+ let maxExtent=0;
+ for(const x of [bounds.min.x,bounds.max.x])for(const y of [bounds.min.y,bounds.max.y])for(const z of [bounds.min.z,bounds.max.z]){
+  const offset=new THREE.Vector3(x,y,z).sub(target);
+  maxExtent=Math.max(maxExtent,Math.abs(offset.dot(right)),Math.abs(offset.dot(up)));
+ }
+ return {maxExtent,halfExtent:maxExtent*1.12};
+}
+async function getRookFrame(shape,side){
+ const key=shape+":"+side;
+ if(rookFrameCache.has(key))return rookFrameCache.get(key);
+ const config=getConfig(shape,"r",side);
+ if(!config)throw new Error("Model Rook referensi tidak tersedia: "+shape);
+ config.type="r";
+ const source=await loadScene(config.url);
+ const group=createPieceGroup(source,config,side);
+ const metrics=projectedMetrics(group);
+ group.traverse(object=>{
+  if(object.material){const list=Array.isArray(object.material)?object.material:[object.material];list.forEach(material=>material.dispose());}
+ });
+ rookFrameCache.set(key,metrics);
+ return metrics;
+}
+function renderSceneFor(group,halfExtent){
  const scene=new THREE.Scene();
  scene.add(new THREE.HemisphereLight(0xf5f7ff,0x55483a,2.1));
  const key=new THREE.DirectionalLight(0xffffff,3.1);key.position.set(4,7,6);scene.add(key);
@@ -180,19 +213,6 @@ function renderSceneFor(group){
  const camera=new THREE.OrthographicCamera(-1,1,1,-1,0.01,40);
  camera.position.set(target.x+3.8,target.y+3.225,target.z+6.2);
  camera.lookAt(target);
- camera.updateMatrixWorld(true);
- const right=new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld,0);
- const up=new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld,1);
- let maxExtent=0;
- for(const x of [bounds.min.x,bounds.max.x]){
-  for(const y of [bounds.min.y,bounds.max.y]){
-   for(const z of [bounds.min.z,bounds.max.z]){
-    const offset=new THREE.Vector3(x,y,z).sub(target);
-    maxExtent=Math.max(maxExtent,Math.abs(offset.dot(right)),Math.abs(offset.dot(up)));
-   }
-  }
- }
- const halfExtent=maxExtent*1.12;
  camera.left=-halfExtent;camera.right=halfExtent;camera.top=halfExtent;camera.bottom=-halfExtent;
  camera.updateProjectionMatrix();
  return {scene,camera};
@@ -209,10 +229,14 @@ async function renderImage(img){
  if(!config||!ensureRenderer())return;
  config.type=type;
  try{
+  const reference=await getRookFrame(shape,side);
   const source=await loadScene(config.url);
   if(!img.isConnected)return;
   const group=createPieceGroup(source,config,side);
-  const model=renderSceneFor(group);
+  const own=projectedMetrics(group);
+  if(own.maxExtent>0.00001)group.scale.multiplyScalar(reference.maxExtent/own.maxExtent);
+  group.updateMatrixWorld(true);
+  const model=renderSceneFor(group,reference.halfExtent);
   renderer.render(model.scene,model.camera);
   const data=renderer.domElement.toDataURL("image/png");
   imageCache.set(key,data);
@@ -270,6 +294,7 @@ function mount(img){
 
 function clearCache(){
  imageCache.clear();
+ rookFrameCache.clear();
  disposeScene(activeScene);
  activeScene=null;
  activeUrl="";
