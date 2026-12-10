@@ -18,6 +18,25 @@ function savePersistentImage(key,data){
  try{localStorage.setItem(persistentImagePrefix+key,data);}catch(error){}
 }
 
+function showRoyalFallback(img,shape,type,side){
+ if(shape!=="glb-4")return false;
+ const glyphs={
+  white:{k:"♔",q:"♕",r:"♖",b:"♗",n:"♘",p:"♙"},
+  black:{k:"♚",q:"♛",r:"♜",b:"♝",n:"♞",p:"♟"}
+ };
+ const symbol=(glyphs[side]||glyphs.black)[String(type).toLowerCase()]||"♟";
+ if(img.parentElement&&img.parentElement.classList.contains("theme-hub-horse")){
+  img.classList.add("piece-3d-fallback");
+  return true;
+ }
+ const fill=side==="white"?"#bfe8ff":"#77716e";
+ const stroke=side==="white"?"#ffffff":"#211b19";
+ const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text x="50" y="77" text-anchor="middle" font-family="DejaVu Sans,serif" font-size="78" fill="'+fill+'" stroke="'+stroke+'" stroke-width="1.8" paint-order="stroke">'+symbol+'</text></svg>';
+ img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
+ img.classList.add("piece-3d-fallback");
+ return true;
+}
+
 const typeNames = { k:"king", q:"queen", r:"rook", b:"bishop", n:"knight", p:"pawn" };
 const targetHeights = { k:2.4, q:2.4, b:2.4, n:2.4, r:2.4, p:2.4 };
 
@@ -237,12 +256,13 @@ async function renderImage(img){
  const shape=img.dataset.pieceShape||"";
  const type=(img.dataset.pieceType||"p").toLowerCase();
  const side=img.dataset.pieceSide||"white";
- const key=[shape,type,side,shape==="glb-4"?"royal-heritage-preview-map-14":""].filter(Boolean).join(":");
+ const key=[shape,type,side,shape==="glb-4"?"royal-heritage-preview-map-15":""].filter(Boolean).join(":");
  if(imageCache.has(key)){img.src=imageCache.get(key);img.classList.add("piece-3d-ready");return;}
  const persisted=readPersistentImage(key);
  if(persisted){imageCache.set(key,persisted);img.src=persisted;img.classList.add("piece-3d-ready");return;}
  const config=getConfig(shape,type,side);
- if(!config||!ensureRenderer())return;
+ if(!config)return;
+ if(!ensureRenderer()){showRoyalFallback(img,shape,type,side);return;}
  config.type=type;
  try{
   const rookFrame=type==="r"?null:await getRookFrame(shape,side);
@@ -265,7 +285,7 @@ async function renderImage(img){
   });
  }catch(error){
   console.warn("GLB piece fallback:",shape,type,side,error);
-  img.classList.add("piece-3d-fallback");
+  if(!showRoyalFallback(img,shape,type,side))img.classList.add("piece-3d-fallback");
  }
 }
 
@@ -294,12 +314,12 @@ function enqueue(img){
 function mount(img){
  if(!img)return;
  const shape=img.dataset.pieceShape||"";
- const key=[shape,img.dataset.pieceType||"p",img.dataset.pieceSide||"white",shape==="glb-4"?"royal-heritage-preview-map-14":""].filter(Boolean).join(":");
+ const key=[shape,img.dataset.pieceType||"p",img.dataset.pieceSide||"white",shape==="glb-4"?"royal-heritage-preview-map-15":""].filter(Boolean).join(":");
  if(imageCache.has(key)){img.src=imageCache.get(key);img.classList.add("piece-3d-ready");return;}
  const persisted=readPersistentImage(key);
  if(persisted){imageCache.set(key,persisted);img.src=persisted;img.classList.add("piece-3d-ready");return;}
  if(!img.isConnected){const raf=window.requestAnimationFrame||((fn)=>setTimeout(fn,16));raf(()=>{if(img.isConnected)mount(img);});return;}
- if(!ensureRenderer())return;
+ if(!ensureRenderer()){showRoyalFallback(img,shape,(img.dataset.pieceType||"p").toLowerCase(),img.dataset.pieceSide||"white");return;}
  if(img.dataset.piecePriority==="high"){enqueue(img);return;}
  if(!observer&&"IntersectionObserver" in window){
   observer=new IntersectionObserver(entries=>entries.forEach(entry=>{
