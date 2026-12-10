@@ -1136,6 +1136,9 @@ body{
 .theme-hub-piece-choice .theme-hub-horse[class*="shape-glb-"]::before{content:"♞";display:block}
 .theme-hub-piece-choice .theme-hub-horse[class*="shape-glb-"]:has(.piece-3d-ready)::before{display:none}
 .theme-hub-piece-choice .theme-hub-horse[class*="shape-glb-"] .piece-3d-image:not(.piece-3d-ready){visibility:hidden}
+.theme-hub-piece-choice .theme-hub-horse.shape-glb-4 .piece-3d-image{width:100%;height:100%;object-fit:contain}
+.theme-hub-preview-square .theme-hub-piece.shape-glb-4{width:100%;height:100%;display:grid;place-items:center}
+.theme-hub-preview-square .theme-hub-piece.shape-glb-4 .piece-3d-image{width:100%;height:100%;object-fit:contain}
 .app.active #board .piece-3d-image:not(.piece-3d-ready):not(.piece-3d-fallback){visibility:hidden}
 .theme-hub-preview-square .theme-hub-piece{font-size:clamp(13px,3.7vw,22px);line-height:1}
 #themeHubPiecesPanel h3{margin:10px 0 12px;text-align:center;font-size:13px;color:#ddd6d9;font-weight:700}
@@ -1344,7 +1347,7 @@ body{
       <div class="settings-group"><strong>Cadangan data</strong><span>Ekspor pengaturan, statistik, tema, dan permainan tersimpan ke berkas JSON.</span><div class="menu-data-actions"><button id="menuExportData" type="button">Ekspor data</button><button id="menuImportTrigger" type="button">Pulihkan data</button><input id="menuImportFile" type="file" accept="application/json,.json" hidden></div><small id="menuBackupStatus" aria-live="polite"></small></div>
       <div class="settings-group"><strong>Pemeriksaan aplikasi</strong><span id="menuDiagnosticsText">Informasi penyimpanan dan perangkat.</span><button id="menuRunDiagnostics" type="button">Periksa sekarang</button></div>
       <div class="settings-group"><strong>Statistik</strong><span>Hapus hanya catatan statistik permainan dan puzzle. Pengaturan serta permainan tersimpan tidak ikut dihapus.</span><button id="menuClearStats" type="button">Hapus statistik</button></div>
-      <div class="settings-group"><strong>Versi aplikasi</strong><span id="appVersionSettings">AI Chess Companion · PWA v234</span></div>
+      <div class="settings-group"><strong>Versi aplikasi</strong><span id="appVersionSettings">AI Chess Companion · PWA v235</span></div>
      </div>
     </details>
    </section>
@@ -1386,7 +1389,7 @@ body{
       </div>
       <div class="account-sync-state" id="accountSyncState" role="status" aria-live="polite">Menyiapkan sinkronisasi progres…</div>
       <button id="accountLogout" class="account-action account-secondary" type="button">Log Out</button>
-      <div id="accountApkVersion" style="margin-top:9px;text-align:center;color:#9eb9c9;font-size:10px;letter-spacing:.4px">Versi APK: v234</div>
+      <div id="accountApkVersion" style="margin-top:9px;text-align:center;color:#9eb9c9;font-size:10px;letter-spacing:.4px">Versi APK: v235</div>
      </div>
      <p id="accountMessage" class="account-message" role="status" aria-live="polite">Progres puzzle, level komputer, statistik, dan pengaturan akan disimpan ke akun.</p>
     </div>
@@ -3824,7 +3827,7 @@ body.app-is-offline #modeMenu .menu-page[id^="menuOnline"]{pointer-events:none;o
 body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] button,body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] input,body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] select{cursor:not-allowed}
 </style>
 <script>
-(()=>{const APP_VERSION="234";const settingsVersion=document.getElementById("appVersionSettings");if(settingsVersion)settingsVersion.textContent="AI Chess Companion · PWA v"+APP_VERSION;const accountVersion=document.getElementById("accountApkVersion");if(accountVersion)accountVersion.textContent="Versi APK: v"+APP_VERSION;})();
+(()=>{const APP_VERSION="235";const settingsVersion=document.getElementById("appVersionSettings");if(settingsVersion)settingsVersion.textContent="AI Chess Companion · PWA v"+APP_VERSION;const accountVersion=document.getElementById("accountApkVersion");if(accountVersion)accountVersion.textContent="Versi APK: v"+APP_VERSION;})();
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", async () => {
     try {
@@ -6272,6 +6275,40 @@ body{
  board.dataset.ready="true";
  const shapeIds=pieceShapeCatalog.map(item=>item.id);
  const choiceGrid=$("themeHubPieceChoiceGrid");
+ const royalHeritageWarmup=(()=>{
+  const holder=document.createElement("div");
+  holder.setAttribute("aria-hidden","true");
+  holder.style.cssText="position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none;z-index:-1;contain:strict";
+  document.body.appendChild(holder);
+  const jobs=[];
+  ["K","Q","R","B","N","P"].forEach(type=>{
+   ["white","black"].forEach(side=>{
+    const piece=document.createElement("span");
+    piece.className="theme-hub-horse "+side+" shape-glb-4";
+    holder.appendChild(piece);
+    setPieceGraphic(piece,type,"glb-4");
+    const img=piece.querySelector(".piece-3d-image");
+    if(!img)return;
+    jobs.push(new Promise(resolve=>{
+     let settled=false;
+     const finish=ok=>{if(settled)return;settled=true;resolve(ok);};
+     const deadline=Date.now()+45000;
+     const check=()=>{
+      if(img.classList.contains("piece-3d-ready"))finish(true);
+      else if(img.classList.contains("piece-3d-fallback")||Date.now()>deadline)finish(false);
+      else requestAnimationFrame(check);
+     };
+     check();
+     setTimeout(()=>finish(false),45000);
+    }));
+   });
+  });
+  return Promise.all(jobs).then(results=>{
+   holder.remove();
+   window.aiChessRoyalHeritageReady=results.every(Boolean);
+   return window.aiChessRoyalHeritageReady;
+  });
+ })();
  const pieceChoiceIconsReady=new Promise(resolve=>{
   const prepare=()=>{
    const holder=document.createElement("div");
