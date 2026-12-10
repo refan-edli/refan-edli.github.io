@@ -255,7 +255,7 @@ async function renderImage(img){
  const shape=img.dataset.pieceShape||"";
  const type=(img.dataset.pieceType||"p").toLowerCase();
  const side=img.dataset.pieceSide||"white";
- const key=[shape,type,side,shape==="glb-4"?"royal-heritage-preview-map-15":""].filter(Boolean).join(":");
+ const key=[shape,type,side,shape==="glb-4"?"royal-heritage-map-16":""].filter(Boolean).join(":");
  if(imageCache.has(key)){img.src=imageCache.get(key);img.classList.add("piece-3d-ready");return;}
  const persisted=readPersistentImage(key);
  if(persisted){imageCache.set(key,persisted);img.src=persisted;img.classList.add("piece-3d-ready");return;}
@@ -313,7 +313,7 @@ function enqueue(img){
 function mount(img){
  if(!img)return;
  const shape=img.dataset.pieceShape||"";
- const key=[shape,img.dataset.pieceType||"p",img.dataset.pieceSide||"white",shape==="glb-4"?"royal-heritage-preview-map-15":""].filter(Boolean).join(":");
+ const key=[shape,img.dataset.pieceType||"p",img.dataset.pieceSide||"white",shape==="glb-4"?"royal-heritage-map-16":""].filter(Boolean).join(":");
  if(imageCache.has(key)){img.src=imageCache.get(key);img.classList.add("piece-3d-ready");return;}
  const persisted=readPersistentImage(key);
  if(persisted){imageCache.set(key,persisted);img.src=persisted;img.classList.add("piece-3d-ready");return;}
