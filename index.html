@@ -1344,7 +1344,7 @@ body{
       <div class="settings-group"><strong>Cadangan data</strong><span>Ekspor pengaturan, statistik, tema, dan permainan tersimpan ke berkas JSON.</span><div class="menu-data-actions"><button id="menuExportData" type="button">Ekspor data</button><button id="menuImportTrigger" type="button">Pulihkan data</button><input id="menuImportFile" type="file" accept="application/json,.json" hidden></div><small id="menuBackupStatus" aria-live="polite"></small></div>
       <div class="settings-group"><strong>Pemeriksaan aplikasi</strong><span id="menuDiagnosticsText">Informasi penyimpanan dan perangkat.</span><button id="menuRunDiagnostics" type="button">Periksa sekarang</button></div>
       <div class="settings-group"><strong>Statistik</strong><span>Hapus hanya catatan statistik permainan dan puzzle. Pengaturan serta permainan tersimpan tidak ikut dihapus.</span><button id="menuClearStats" type="button">Hapus statistik</button></div>
-      <div class="settings-group"><strong>Versi aplikasi</strong><span id="appVersionSettings">AI Chess Companion · PWA v232</span></div>
+      <div class="settings-group"><strong>Versi aplikasi</strong><span id="appVersionSettings">AI Chess Companion · PWA v233</span></div>
      </div>
     </details>
    </section>
@@ -1386,7 +1386,7 @@ body{
       </div>
       <div class="account-sync-state" id="accountSyncState" role="status" aria-live="polite">Menyiapkan sinkronisasi progres…</div>
       <button id="accountLogout" class="account-action account-secondary" type="button">Log Out</button>
-      <div id="accountApkVersion" style="margin-top:9px;text-align:center;color:#9eb9c9;font-size:10px;letter-spacing:.4px">Versi APK: v232</div>
+      <div id="accountApkVersion" style="margin-top:9px;text-align:center;color:#9eb9c9;font-size:10px;letter-spacing:.4px">Versi APK: v233</div>
      </div>
      <p id="accountMessage" class="account-message" role="status" aria-live="polite">Progres puzzle, level komputer, statistik, dan pengaturan akan disimpan ke akun.</p>
     </div>
@@ -2177,7 +2177,7 @@ function pieceSvgMarkup(type,shape,side){
  return '<svg class="piece-svg" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="'+id+'" x1="0" y1="0" x2="1" y2="1"><stop stop-color="'+shine+'"/><stop offset=".3" stop-color="'+body+'"/><stop offset=".72" stop-color="'+mid+'"/><stop offset="1" stop-color="'+dark+'"/></linearGradient><linearGradient id="'+id+'b" x2="0" y2="1"><stop stop-color="'+m[1]+'"/><stop offset="1" stop-color="'+dark+'"/></linearGradient><radialGradient id="'+id+'h" cx=".25" cy=".15" r=".8"><stop stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><g stroke="'+dark+'" stroke-width="2" stroke-linejoin="round"><g transform="translate(0 4)" fill="url(#'+id+'b)">'+forms[type]+'</g><g fill="url(#'+id+')">'+forms[type]+'</g></g><g>'+detail[shape]+'</g><ellipse cx="38" cy="27" rx="17" ry="22" fill="url(#'+id+'h)" opacity=".5"/></svg>';
 }
 function setPieceGraphic(element,type,shape){
- const side=element.classList.contains("white")?"white":"black";
+ const side=element.classList.contains("white")||element.classList.contains("piece-preview-white")||element.classList.contains("white-piece")?"white":"black";
  element.classList.toggle("shape-classic-original",shape==="classic-original");
  if(shape==="classic-original"){
   const glyphs=side==="white"?{k:"♔",q:"♕",r:"♖",b:"♗",n:"♘",p:"♙"}:{k:"♚",q:"♛",r:"♜",b:"♝",n:"♞",p:"♟"};
@@ -2194,7 +2194,11 @@ function setPieceGraphic(element,type,shape){
  img.dataset.pieceShape=shape;
  img.dataset.pieceSide=side;
  if(element.classList.contains("theme-hub-horse"))img.dataset.piecePriority="high";
- if(!isGlbShape){
+ if(shape==="glb-4"){
+  const svg=pieceSvgMarkup(type.toLowerCase(),"classic",side).replace("<svg ","<svg xmlns=\"http://www.w3.org/2000/svg\" ");
+  img.dataset.fallback="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
+  img.src=img.dataset.fallback;
+ }else if(!isGlbShape){
   const svg=pieceSvgMarkup(type.toLowerCase(),shape,side).replace("<svg ","<svg xmlns=\"http://www.w3.org/2000/svg\" ");
   img.dataset.fallback="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
   img.src=img.dataset.fallback;
@@ -3824,7 +3828,7 @@ body.app-is-offline #modeMenu .menu-page[id^="menuOnline"]{pointer-events:none;o
 body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] button,body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] input,body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] select{cursor:not-allowed}
 </style>
 <script>
-(()=>{const APP_VERSION="232";const settingsVersion=document.getElementById("appVersionSettings");if(settingsVersion)settingsVersion.textContent="AI Chess Companion · PWA v"+APP_VERSION;const accountVersion=document.getElementById("accountApkVersion");if(accountVersion)accountVersion.textContent="Versi APK: v"+APP_VERSION;})();
+(()=>{const APP_VERSION="233";const settingsVersion=document.getElementById("appVersionSettings");if(settingsVersion)settingsVersion.textContent="AI Chess Companion · PWA v"+APP_VERSION;const accountVersion=document.getElementById("accountApkVersion");if(accountVersion)accountVersion.textContent="Versi APK: v"+APP_VERSION;})();
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", async () => {
     try {
