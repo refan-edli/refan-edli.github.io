@@ -1118,7 +1118,7 @@ body{
 .theme-hub-preview-square.light{background:#e8c69b}.theme-hub-preview-square.dark{background:#54232e}
 .theme-hub-preview-square.white-piece{color:#bfe8ff;-webkit-text-stroke:.6px #fff;text-shadow:0 1px 2px #333}
 .theme-hub-preview-square.black-piece{color:#77716e;-webkit-text-stroke:.6px #211b19;text-shadow:0 1px 2px #000}
-.theme-hub-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;border-bottom:1px solid #71656b;margin-top:2px}
+.theme-hub-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-bottom:1px solid #71656b;margin-top:2px}
 .theme-hub-tabs button{border:0;border-radius:0;background:transparent;color:#eee8eb;padding:12px 8px 10px;font-weight:700;font-size:13px;border-bottom:3px solid transparent}
 .theme-hub-tabs button.active{border-bottom-color:#d8d8d8;color:#fff}
 .theme-hub-panel h3{margin:10px 0 13px;text-align:center;font-size:13px;color:#ddd6d9;font-weight:700}
@@ -1142,6 +1142,21 @@ body{
 .app.active #board .piece-3d-image:not(.piece-3d-ready):not(.piece-3d-fallback){visibility:hidden}
 .theme-hub-preview-square .theme-hub-piece{font-size:clamp(13px,3.7vw,22px);line-height:1}
 #themeHubPiecesPanel h3{margin:10px 0 12px;text-align:center;font-size:13px;color:#ddd6d9;font-weight:700}
+.theme-hub-sound-wrap{display:grid;gap:10px;padding:4px 0 12px}
+.theme-hub-sound-select{position:relative}
+.theme-hub-sound-select>button,.theme-hub-sound-current{width:100%;min-height:54px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 16px;border:1px solid #514a4d;border-radius:9px;background:#383536;color:#eee;font-size:14px;font-weight:700;text-align:left}
+.theme-hub-sound-menu{display:grid;overflow:hidden;border:1px solid #514a4d;border-radius:9px;background:#302d2e}
+.theme-hub-sound-menu[hidden],.theme-hub-sound-default[hidden]{display:none!important}
+.theme-hub-sound-menu button{min-height:64px;padding:0 16px;border:0;border-bottom:1px solid rgba(255,255,255,.045);background:#302d2e;color:#e8e5e5;text-align:left;font-size:14px;font-weight:600}
+.theme-hub-sound-menu button:last-child{border-bottom:0}
+.theme-hub-sound-menu button.selected{background:#403d3e}
+.theme-hub-sound-check{color:#91d34e;font-size:22px;font-weight:800}
+.theme-hub-sound-current{min-height:62px}
+.theme-hub-sound-default{padding:10px 12px;border:1px solid #514a4d;border-radius:9px;background:#302d2e}
+.theme-hub-sound-option{min-height:58px;display:flex;align-items:center;gap:12px;padding:0 4px 0 8px;color:#eee;font-size:14px}
+.theme-hub-sound-option strong{flex:1;font-weight:600}
+.theme-hub-sound-option .theme-hub-sound-check{margin-right:4px}
+.theme-hub-sound-play{width:48px;height:48px;flex:0 0 48px;display:grid;place-items:center;border:1px solid #514d4e;border-radius:9px;background:#454243;color:#f5f5f5;font-size:20px;box-shadow:0 2px 5px rgba(0,0,0,.2)}
 @media(max-width:370px){#themeHubPiecesPanel .theme-hub-piece-grid{gap:6px;padding-left:2px;padding-right:2px}}
 @media(max-width:370px){.theme-hub-board-grid{gap:7px;padding-left:5px;padding-right:5px}}
 .app.active #board .piece-3d-image{width:100%;height:100%;object-fit:contain;transform:none;flex:0 0 100%}
@@ -1400,6 +1415,7 @@ body{
     <div class="theme-hub-tabs" role="tablist" aria-label="Kategori Theme">
      <button id="themeTabBoard" class="active" type="button" role="tab" aria-selected="true">Board</button>
      <button id="themeTabPieces" type="button" role="tab" aria-selected="false">Pieces</button>
+     <button id="themeTabSounds" type="button" role="tab" aria-selected="false">Sounds</button>
     </div>
     <section id="themeHubBoardPanel" class="theme-hub-panel">
      <h3 id="themeHubBoardTitle">Klasik</h3><div id="themeHubBoardGrid" class="theme-hub-board-grid" aria-label="Pilihan tema papan"></div>
@@ -1407,6 +1423,27 @@ body{
     <section id="themeHubPiecesPanel" class="theme-hub-panel" hidden>
      <h3 id="themeHubPiecesTitle">Classic Heritage</h3>
      <div id="themeHubPieceChoiceGrid" class="theme-hub-piece-grid" aria-label="Pilihan 10 bentuk bidak"></div>
+    </section>
+    <section id="themeHubSoundsPanel" class="theme-hub-panel" hidden>
+     <div class="theme-hub-sound-wrap">
+      <div class="theme-hub-sound-select">
+       <button id="themeHubSoundCategoryToggle" type="button" aria-expanded="false" aria-controls="themeHubSoundCategoryMenu"><span id="themeHubSoundCategoryLabel">Opponent move</span><span aria-hidden="true">⌄</span></button>
+       <div id="themeHubSoundCategoryMenu" class="theme-hub-sound-menu" hidden>
+        <button type="button" data-sound-category="move">Move</button>
+        <button type="button" data-sound-category="opponent">Opponent move <span class="theme-hub-sound-check">✓</span></button>
+        <button type="button" data-sound-category="capture">Capture</button>
+        <button type="button" data-sound-category="check">Check</button>
+        <button type="button" data-sound-category="castle">Castle</button>
+        <button type="button" data-sound-category="promote">Promote</button>
+       </div>
+      </div>
+      <div class="theme-hub-sound-select">
+       <button id="themeHubSoundDefaultToggle" class="theme-hub-sound-current" type="button" aria-expanded="true" aria-controls="themeHubSoundDefault"><span id="themeHubSoundCurrentLabel">Opponent move</span><span aria-hidden="true">⌃</span></button>
+       <div id="themeHubSoundDefault" class="theme-hub-sound-default">
+        <div class="theme-hub-sound-option"><strong>Default</strong><span class="theme-hub-sound-check" aria-label="Terpilih">✓</span><button id="themeHubSoundPreview" class="theme-hub-sound-play" type="button" aria-label="Pratinjau suara Default">▶</button></div>
+       </div>
+      </div>
+     </div>
     </section>
    </section>
    <section id="menuBoardThemes" class="menu-page theme-gallery-page"><div class="theme-gallery-header"><button class="theme-gallery-back" type="button" aria-label="Kembali ke Pengaturan">‹</button><div><strong>100 Tema Papan</strong><small>Pilih warna papan yang kamu suka</small></div></div><input id="boardThemeSearch" class="theme-gallery-search" type="search" placeholder="Cari tema papan..." aria-label="Cari tema papan"><div class="theme-gallery-search-meta"><small id="boardThemeResultCount" role="status" aria-live="polite">Memuat tema…</small><button id="boardThemeClearSearch" type="button">Hapus pencarian</button></div><div class="menu-gallery-tools"><select id="boardThemeSort" aria-label="Urutan tema"><option value="default">Urutan awal</option><option value="az">Nama A–Z</option><option value="za">Nama Z–A</option></select><button id="boardThemeRandom" type="button">Acak tema</button></div><div id="boardThemeGalleryGrid" class="theme-gallery-grid" aria-label="Daftar 100 tema papan"></div></section>
@@ -6398,7 +6435,7 @@ body{
   board.style.borderColor=item.border;
   const heading=$("themeHubBoardTitle");if(heading)heading.textContent=item.name;
  };
- const boardTab=$("themeTabBoard"),piecesTab=$("themeTabPieces"),boardPanel=$("themeHubBoardPanel"),piecesPanel=$("themeHubPiecesPanel");
+ const boardTab=$("themeTabBoard"),piecesTab=$("themeTabPieces"),soundsTab=$("themeTabSounds"),boardPanel=$("themeHubBoardPanel"),piecesPanel=$("themeHubPiecesPanel"),soundsPanel=$("themeHubSoundsPanel");
  function mountDeferredBoardPieces(){
   board.querySelectorAll(".theme-hub-piece[data-defer-piece-render='true']").forEach(piece=>{
    piece.dataset.deferPieceRender="false";
@@ -6411,12 +6448,25 @@ body{
   });
  }
  function chooseTab(which){
-  const isBoard=which==="board";boardTab.classList.toggle("active",isBoard);piecesTab.classList.toggle("active",!isBoard);
-  boardTab.setAttribute("aria-selected",String(isBoard));piecesTab.setAttribute("aria-selected",String(!isBoard));
-  boardPanel.hidden=!isBoard;piecesPanel.hidden=isBoard;
+  const isBoard=which==="board",isPieces=which==="pieces",isSounds=which==="sounds";
+  boardTab.classList.toggle("active",isBoard);piecesTab.classList.toggle("active",isPieces);soundsTab.classList.toggle("active",isSounds);
+  boardTab.setAttribute("aria-selected",String(isBoard));piecesTab.setAttribute("aria-selected",String(isPieces));soundsTab.setAttribute("aria-selected",String(isSounds));
+  boardPanel.hidden=!isBoard;piecesPanel.hidden=!isPieces;soundsPanel.hidden=!isSounds;
   if(isBoard||localStorage.getItem("aiChessCompanionPieceShapeV1")==="glb-4")mountDeferredBoardPieces();
  }
- boardTab.addEventListener("click",()=>chooseTab("board"));piecesTab.addEventListener("click",()=>{chooseTab("pieces");drawPieceChoices();});
+ boardTab.addEventListener("click",()=>chooseTab("board"));piecesTab.addEventListener("click",()=>{chooseTab("pieces");drawPieceChoices();});soundsTab.addEventListener("click",()=>chooseTab("sounds"));
+ const soundCategoryToggle=$("themeHubSoundCategoryToggle"),soundCategoryMenu=$("themeHubSoundCategoryMenu"),soundCategoryLabel=$("themeHubSoundCategoryLabel"),soundCurrentLabel=$("themeHubSoundCurrentLabel"),soundDefaultToggle=$("themeHubSoundDefaultToggle"),soundDefaultPanel=$("themeHubSoundDefault"),soundPreview=$("themeHubSoundPreview");
+ let selectedThemeSound="opponent";
+ const soundPreviewTypes={move:"move",opponent:"move",capture:"capture",check:"check",castle:"move",promote:"promotion"};
+ soundCategoryToggle.addEventListener("click",()=>{const open=soundCategoryMenu.hidden;soundCategoryMenu.hidden=!open;soundCategoryToggle.setAttribute("aria-expanded",String(open));});
+ soundCategoryMenu.querySelectorAll("[data-sound-category]").forEach(button=>button.addEventListener("click",()=>{
+  selectedThemeSound=button.dataset.soundCategory;
+  const label=button.textContent.replace("✓","").trim();soundCategoryLabel.textContent=label;soundCurrentLabel.textContent=label;
+  soundCategoryMenu.querySelectorAll("button").forEach(option=>{const active=option===button;option.classList.toggle("selected",active);const check=option.querySelector(".theme-hub-sound-check");if(check)check.remove();if(active){const mark=document.createElement("span");mark.className="theme-hub-sound-check";mark.textContent="✓";option.appendChild(mark);}});
+  soundCategoryMenu.hidden=true;soundCategoryToggle.setAttribute("aria-expanded","false");
+ }));
+ soundDefaultToggle.addEventListener("click",()=>{const open=soundDefaultPanel.hidden;soundDefaultPanel.hidden=!open;soundDefaultToggle.setAttribute("aria-expanded",String(open));soundDefaultToggle.lastElementChild.textContent=open?"⌃":"⌄";});
+ soundPreview.addEventListener("click",()=>{if(typeof playSound==="function")playSound(soundPreviewTypes[selectedThemeSound]||"move");});
  drawBoardOptions();syncPreview();
  if(localStorage.getItem("aiChessCompanionPieceShapeV1")==="glb-4")mountDeferredBoardPieces();
  $("themeSettingsBack").addEventListener("click",()=>showMenuTab("menuSettings"));
