@@ -209,6 +209,10 @@ async function getRookFrame(shape,side){
  rookFrameCache.set(key,frame);
  return frame;
 }
+function showRoyalHeritageFallback(img,shape){
+ if(shape==="glb-4"&&img&&img.dataset.fallback){img.src=img.dataset.fallback;img.classList.add("piece-3d-fallback");}
+}
+
 function renderSceneFor(group,rookFrame){
  group.updateMatrixWorld(true);
  let frame=projectedMetrics(group);
@@ -242,7 +246,8 @@ async function renderImage(img){
  const persisted=readPersistentImage(key);
  if(persisted){imageCache.set(key,persisted);img.src=persisted;img.classList.add("piece-3d-ready");return;}
  const config=getConfig(shape,type,side);
- if(!config||!ensureRenderer())return;
+ if(!config)return;
+ if(!ensureRenderer()){showRoyalHeritageFallback(img,shape);return;}
  config.type=type;
  try{
   const rookFrame=type==="r"?null:await getRookFrame(shape,side);
@@ -265,7 +270,7 @@ async function renderImage(img){
   });
  }catch(error){
   console.warn("GLB piece fallback:",shape,type,side,error);
-  img.classList.add("piece-3d-fallback");
+  showRoyalHeritageFallback(img,shape);
  }
 }
 
@@ -299,7 +304,7 @@ function mount(img){
  const persisted=readPersistentImage(key);
  if(persisted){imageCache.set(key,persisted);img.src=persisted;img.classList.add("piece-3d-ready");return;}
  if(!img.isConnected){const raf=window.requestAnimationFrame||((fn)=>setTimeout(fn,16));raf(()=>{if(img.isConnected)mount(img);});return;}
- if(!ensureRenderer())return;
+ if(!ensureRenderer()){showRoyalHeritageFallback(img,shape);return;}
  if(img.dataset.piecePriority==="high"){enqueue(img);return;}
  if(!observer&&"IntersectionObserver" in window){
   observer=new IntersectionObserver(entries=>entries.forEach(entry=>{
