@@ -27,7 +27,6 @@ function showRoyalFallback(img,shape,type,side){
  const symbol=(glyphs[side]||glyphs.black)[String(type).toLowerCase()]||"♟";
  if(img.parentElement&&img.parentElement.classList.contains("theme-hub-horse")){
   img.classList.add("piece-3d-fallback");
-  return true;
  }
  const fill=side==="white"?"#bfe8ff":"#77716e";
  const stroke=side==="white"?"#ffffff":"#211b19";
@@ -307,7 +306,7 @@ function enqueue(img){
   return;
  }
  queued.add(img);
- if(img.dataset.piecePriority==="high")queue.unshift(img);else queue.push(img);
+ if(img.dataset.piecePriority==="high"||img.dataset.pieceShape==="glb-4")queue.unshift(img);else queue.push(img);
  pump();
 }
 
@@ -320,7 +319,7 @@ function mount(img){
  if(persisted){imageCache.set(key,persisted);img.src=persisted;img.classList.add("piece-3d-ready");return;}
  if(!img.isConnected){const raf=window.requestAnimationFrame||((fn)=>setTimeout(fn,16));raf(()=>{if(img.isConnected)mount(img);});return;}
  if(!ensureRenderer()){showRoyalFallback(img,shape,(img.dataset.pieceType||"p").toLowerCase(),img.dataset.pieceSide||"white");return;}
- if(img.dataset.piecePriority==="high"){enqueue(img);return;}
+ if(shape==="glb-4"||img.dataset.piecePriority==="high"){enqueue(img);return;}
  if(!observer&&"IntersectionObserver" in window){
   observer=new IntersectionObserver(entries=>entries.forEach(entry=>{
    if(entry.isIntersecting){observer.unobserve(entry.target);enqueue(entry.target);}
