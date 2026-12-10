@@ -209,10 +209,6 @@ async function getRookFrame(shape,side){
  rookFrameCache.set(key,frame);
  return frame;
 }
-function showRoyalHeritageFallback(img,shape){
- if(shape==="glb-4"&&img&&img.dataset.fallback){img.src=img.dataset.fallback;img.classList.add("piece-3d-fallback");}
-}
-
 function renderSceneFor(group,rookFrame){
  group.updateMatrixWorld(true);
  let frame=projectedMetrics(group);
@@ -241,13 +237,13 @@ async function renderImage(img){
  const shape=img.dataset.pieceShape||"";
  const type=(img.dataset.pieceType||"p").toLowerCase();
  const side=img.dataset.pieceSide||"white";
- const key=[shape,type,side,shape==="glb-4"?"royal-heritage-preview-map-14":""].filter(Boolean).join(":");
+ const key=[shape,type,side,shape==="glb-4"?"royal-heritage-preview-map-15":""].filter(Boolean).join(":");
  if(imageCache.has(key)){img.src=imageCache.get(key);img.classList.add("piece-3d-ready");return;}
  const persisted=readPersistentImage(key);
  if(persisted){imageCache.set(key,persisted);img.src=persisted;img.classList.add("piece-3d-ready");return;}
  const config=getConfig(shape,type,side);
  if(!config)return;
- if(!ensureRenderer()){showRoyalHeritageFallback(img,shape);return;}
+ if(!ensureRenderer()){return;}
  config.type=type;
  try{
   const rookFrame=type==="r"?null:await getRookFrame(shape,side);
@@ -270,7 +266,7 @@ async function renderImage(img){
   });
  }catch(error){
   console.warn("GLB piece fallback:",shape,type,side,error);
-  showRoyalHeritageFallback(img,shape);
+  
  }
 }
 
@@ -299,12 +295,12 @@ function enqueue(img){
 function mount(img){
  if(!img)return;
  const shape=img.dataset.pieceShape||"";
- const key=[shape,img.dataset.pieceType||"p",img.dataset.pieceSide||"white",shape==="glb-4"?"royal-heritage-preview-map-14":""].filter(Boolean).join(":");
+ const key=[shape,img.dataset.pieceType||"p",img.dataset.pieceSide||"white",shape==="glb-4"?"royal-heritage-preview-map-15":""].filter(Boolean).join(":");
  if(imageCache.has(key)){img.src=imageCache.get(key);img.classList.add("piece-3d-ready");return;}
  const persisted=readPersistentImage(key);
  if(persisted){imageCache.set(key,persisted);img.src=persisted;img.classList.add("piece-3d-ready");return;}
  if(!img.isConnected){const raf=window.requestAnimationFrame||((fn)=>setTimeout(fn,16));raf(()=>{if(img.isConnected)mount(img);});return;}
- if(!ensureRenderer()){showRoyalHeritageFallback(img,shape);return;}
+ if(!ensureRenderer()){return;}
  if(img.dataset.piecePriority==="high"){enqueue(img);return;}
  if(!observer&&"IntersectionObserver" in window){
   observer=new IntersectionObserver(entries=>entries.forEach(entry=>{
