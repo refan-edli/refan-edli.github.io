@@ -1922,12 +1922,16 @@ function playSound(type){
 }
 function playMoveSound(result){
  if(!result)return;
- if(game.in_checkmate()){playSound("checkmate");return;}
  const flags=String(result.flags||"");
- if(result.promotion)playSound("promotion");
- else if(/[kq]/.test(flags))playSound("castling");
- else if(result.captured)playSound("capture");
- else playSound(result.color==="b"?"black-move":"move");
+ let soundType;
+ if(game.in_checkmate())soundType="checkmate";
+ else if(result.promotion)soundType="promotion";
+ else if(/[kq]/.test(flags))soundType="castling";
+ else if(result.captured)soundType="capture";
+ else soundType=result.color==="b"?"black-move":"move";
+ const moveAnimationDuration=animationDurations[animationSpeedEl.value]||380;
+ const soundDelay=Math.max(0,moveAnimationDuration-150);
+ setTimeout(()=>playSound(soundType),soundDelay);
 }
 function prepareAudio(){if(soundEnabled)unlockAudio();}
 function formatClock(ms){
@@ -3797,7 +3801,7 @@ body.app-is-offline #modeMenu .menu-page[id^="menuOnline"]{pointer-events:none;o
 body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] button,body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] input,body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] select{cursor:not-allowed}
 </style>
 <script>
-(()=>{const APP_VERSION="243";const settingsVersion=document.getElementById("appVersionSettings");if(settingsVersion)settingsVersion.textContent="AI Chess Companion · PWA v"+APP_VERSION;const accountVersion=document.getElementById("accountApkVersion");if(accountVersion)accountVersion.textContent="Versi APK: v"+APP_VERSION;})();
+(()=>{const APP_VERSION="244";const settingsVersion=document.getElementById("appVersionSettings");if(settingsVersion)settingsVersion.textContent="AI Chess Companion · PWA v"+APP_VERSION;const accountVersion=document.getElementById("accountApkVersion");if(accountVersion)accountVersion.textContent="Versi APK: v"+APP_VERSION;})();
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", async () => {
     try {
