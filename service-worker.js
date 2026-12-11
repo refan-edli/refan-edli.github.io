@@ -1,5 +1,5 @@
 const CACHE_PREFIX = "ai-chess-companion-pwa-";
-const CACHE_NAME = "ai-chess-companion-pwa-v235-royal-heritage-instant-cache";
+const CACHE_NAME = "ai-chess-companion-pwa-v239-royal-heritage-instant-cache";
 const CORE_FILES = [
   "./",
   "./index.html",
@@ -23,7 +23,14 @@ const OPTIONAL_FILES = [
   "./GLTFLoader.js",
   "./BufferGeometryUtils.js",
   "./three-bridge.js",
-  "./THREE-LICENSE.txt"
+  "./THREE-LICENSE.txt",
+  "./assets/move_20261210_220937.mp3",
+  "./assets/black%20move_20261210_220937.mp3",
+  "./assets/capture_20261210_220936.mp3",
+  "./assets/castling_20261210_220937.mp3",
+  "./assets/promotion_20261210_220937.mp3",
+  "./assets/check_20261210_220937.mp3",
+  "./assets/checkmate_20261211_072916.mp3"
 ];
 
 const EXTERNAL_ASSETS = [];
