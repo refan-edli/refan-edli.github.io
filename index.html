@@ -1888,23 +1888,39 @@ const gameplaySoundAssets={
  checkmate:"./assets/checkmate_20261211_072916.mp3"
 };
 const gameplaySoundAudioCache={};
+const gameplaySoundPlayTokens=Object.create(null);
+let audioUnlockPromise=null;
 Object.entries(gameplaySoundAssets).forEach(([type,asset])=>{
  const audio=new Audio();audio.preload="auto";audio.volume=soundVolume/100;
- audio.src=asset;gameplaySoundAudioCache[type]=audio;audio.load();
+ audio.src=asset;gameplaySoundAudioCache[type]=audio;gameplaySoundPlayTokens[type]=0;audio.load();
 });
 function unlockAudio(){
  if(!soundEnabled)return Promise.resolve(false);
  if(audioUnlocked)return Promise.resolve(true);
- const jobs=Object.values(gameplaySoundAudioCache).map(audio=>{
+ if(audioUnlockPromise)return audioUnlockPromise;
+ audioUnlockPromise=Promise.all(Object.entries(gameplaySoundAudioCache).map(([type,audio])=>{
+  const token=gameplaySoundPlayTokens[type];
   audio.muted=true;let attempt;
-  try{attempt=audio.play();}catch(error){audio.muted=false;return Promise.resolve(false);}
-  if(attempt&&typeof attempt.then==="function"){
-   return attempt.then(()=>{audio.pause();audio.currentTime=0;audio.muted=false;return true;})
-    .catch(error=>{audio.muted=false;return false;});
+  try{attempt=audio.play();}catch(error){
+   if(gameplaySoundPlayTokens[type]===token)audio.muted=false;
+   return Promise.resolve(false);
   }
-  audio.pause();audio.currentTime=0;audio.muted=false;return Promise.resolve(true);
- });
- return Promise.all(jobs).then(results=>{audioUnlocked=results.some(Boolean);return audioUnlocked;});
+  if(attempt&&typeof attempt.then==="function"){
+   return attempt.then(()=>{
+    if(gameplaySoundPlayTokens[type]===token){audio.pause();audio.currentTime=0;audio.muted=false;}
+    return true;
+   }).catch(error=>{
+    if(gameplaySoundPlayTokens[type]===token)audio.muted=false;
+    return false;
+   });
+  }
+  if(gameplaySoundPlayTokens[type]===token){audio.pause();audio.currentTime=0;audio.muted=false;}
+  return Promise.resolve(true);
+ })).then(results=>{
+  audioUnlocked=results.some(Boolean);
+  return audioUnlocked;
+ }).finally(()=>{audioUnlockPromise=null;});
+ return audioUnlockPromise;
 }
 function playSound(type){
  if(!soundEnabled)return;
@@ -1913,6 +1929,7 @@ function playSound(type){
  const play=()=>{
   if(!soundEnabled)return;
   try{
+   gameplaySoundPlayTokens[type]=(gameplaySoundPlayTokens[type]||0)+1;
    audio.pause();audio.currentTime=0;audio.muted=false;audio.volume=soundVolume/100;
    const playback=audio.play();
    if(playback&&typeof playback.catch==="function")playback.catch(error=>console.warn("File suara gagal diputar:",type,error));
@@ -3800,7 +3817,7 @@ body.app-is-offline #modeMenu .menu-page[id^="menuOnline"]{pointer-events:none;o
 body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] button,body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] input,body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] select{cursor:not-allowed}
 </style>
 <script>
-(()=>{const APP_VERSION="247";const settingsVersion=document.getElementById("appVersionSettings");if(settingsVersion)settingsVersion.textContent="AI Chess Companion · PWA v"+APP_VERSION;const accountVersion=document.getElementById("accountApkVersion");if(accountVersion)accountVersion.textContent="Versi APK: v"+APP_VERSION;})();
+(()=>{const APP_VERSION="248";const settingsVersion=document.getElementById("appVersionSettings");if(settingsVersion)settingsVersion.textContent="AI Chess Companion · PWA v"+APP_VERSION;const accountVersion=document.getElementById("accountApkVersion");if(accountVersion)accountVersion.textContent="Versi APK: v"+APP_VERSION;})();
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", async () => {
     try {
