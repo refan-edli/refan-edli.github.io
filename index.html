@@ -2531,9 +2531,11 @@ function animateDraggedPieceToSquare(drag,to,moveResult){
  const sx=start.left+start.width/2,sy=start.top+start.height/2,ex=end.left+end.width/2,ey=end.top+end.height/2;
  const layer=document.createElement("span");
  Object.assign(layer.style,{position:"fixed",left:sx+"px",top:sy+"px",width:start.width+"px",height:start.height+"px",display:"flex",alignItems:"center",justifyContent:"center",pointerEvents:"none",zIndex:"10001",margin:"0",transform:"translate(-50%,-50%)"});
- drag.floating.classList.remove("drag-piece");
- Object.assign(drag.floating.style,{position:"relative",left:"auto",top:"auto",transform:"none",width:"100%",height:"100%"});
- layer.appendChild(drag.floating);document.body.appendChild(layer);drag.shadow.remove();destination.style.visibility="hidden";
+ const movingVisual=moveResult.promotion?destination.cloneNode(true):drag.floating;
+ if(moveResult.promotion){copyPieceVisual(destination,movingVisual);drag.floating.remove();}
+ movingVisual.classList.remove("drag-piece");
+ Object.assign(movingVisual.style,{position:"relative",left:"auto",top:"auto",transform:"none",width:"100%",height:"100%"});
+ layer.appendChild(movingVisual);document.body.appendChild(layer);drag.shadow.remove();destination.style.visibility="hidden";
  const finish=()=>{layer.remove();destination.style.visibility="";};
  if(typeof layer.animate==="function"){
   const a=layer.animate([{transform:"translate(-50%,-50%)"},{transform:"translate(calc(-50% + "+(ex-sx)+"px),calc(-50% + "+(ey-sy)+"px))"}],{duration:animationDurations[animationSpeedEl.value]||380,easing:"cubic-bezier(.18,.78,.22,1)",fill:"forwards"});
