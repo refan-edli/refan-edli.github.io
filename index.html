@@ -3003,7 +3003,7 @@ function updateGameStatus(){
   if(game.in_check()){
    statusEl.classList.add("is-check");
    statusEl.textContent="Skak! Raja sedang dalam ancaman.";
-   playSound("check");
+   setTimeout(()=>playSound("check"),Math.max(0,(animationDurations[animationSpeedEl.value]||380)-150));
 
   }else{
    statusEl.classList.add("is-turn");
