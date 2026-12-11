@@ -2556,11 +2556,11 @@ document.addEventListener("pointerup",event=>{
   const result=game.move({from:drag.from,to,promotion:"q"});
   suppressNextClick();
   if(result){
-   playMoveSound(result);
    if(window.onlinePublishMove)window.onlinePublishMove(result);
    selectedSquare=null;
    legalMoves=[];
    renderBoard();
+   playMoveSound(result);
    animatePieceToSquare(drag.from,to,result);
    switchClockToTurn();
    updateGameStatus();
@@ -2813,11 +2813,11 @@ function handleSquareClick(square){
    });
 
    if(result){
-    playMoveSound(result);
     if(window.onlinePublishMove)window.onlinePublishMove(result);
     selectedSquare=null;
     legalMoves=[];
     renderBoard();
+    playMoveSound(result);
    animatePieceToSquare(result.from,result.to,result);
     switchClockToTurn();
     if(modeEl.value==="puzzle"&&activePuzzle&&!puzzleSolved){puzzleSolved=true;}
@@ -3432,9 +3432,9 @@ async function playComputerTurn(){
   const move=uciToMove(best);
   const result=game.move({from:move.from,to:move.to,promotion:move.promotion||"q"});
   if(result){
-   playMoveSound(result);
    clearSelection();
    renderBoard();
+   playMoveSound(result);
    animatePieceToSquare(move.from,move.to,result);
    switchClockToTurn();
    updateGameStatus();
@@ -3586,9 +3586,10 @@ async function analyzePosition(){
   });
 
   if(result){
-   playMoveSound(result);
+
    clearSelection();
    renderBoard();
+   playMoveSound(result);
    animatePieceToSquare(move.from,move.to,result);
    switchClockToTurn();
    updateGameStatus();
@@ -3808,7 +3809,7 @@ body.app-is-offline #modeMenu .menu-page[id^="menuOnline"]{pointer-events:none;o
 body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] button,body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] input,body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] select{cursor:not-allowed}
 </style>
 <script>
-(()=>{const APP_VERSION="254";const settingsVersion=document.getElementById("appVersionSettings");if(settingsVersion)settingsVersion.textContent="AI Chess Companion · PWA v"+APP_VERSION;const accountVersion=document.getElementById("accountApkVersion");if(accountVersion)accountVersion.textContent="Versi APK: v"+APP_VERSION;})();
+(()=>{const APP_VERSION="253";const settingsVersion=document.getElementById("appVersionSettings");if(settingsVersion)settingsVersion.textContent="AI Chess Companion · PWA v"+APP_VERSION;const accountVersion=document.getElementById("accountApkVersion");if(accountVersion)accountVersion.textContent="Versi APK: v"+APP_VERSION;})();
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", async () => {
     try {
@@ -4076,7 +4077,7 @@ window.addEventListener("load",()=>{
    const reply=legalReplies.find(m=>moveToUci(m)===preferred)||legalReplies[0];
    const result=game.move({from:reply.from,to:reply.to,promotion:reply.promotion||"q"});
    if(!result){statusEl.textContent="Balasan komputer tidak valid. Silakan ulangi level.";return;}
-   solutionPly=2;playMoveSound(result);clearSelection();renderBoard();
+   solutionPly=2;clearSelection();renderBoard();playMoveSound(result);
    animatePieceToSquare(result.from,result.to,result);updateGameStatus();
    const terminalStatus=puzzleTerminalStatus();
    if(terminalStatus){failLevel(terminalStatus);return;}
@@ -4108,7 +4109,7 @@ window.addEventListener("load",()=>{
     const isSecondPlayerMove=solutionPly===2;
     const result=game.move(candidate);
     if(!result){wrongMove();return;}
-    selectedSquare=null;legalMoves=[];playMoveSound(result);renderBoard();
+    selectedSquare=null;legalMoves=[];renderBoard();playMoveSound(result);
    animatePieceToSquare(result.from,result.to,result);
     const terminalStatus=puzzleTerminalStatus();
     if(terminalStatus==="CHECKMATE"){finishLevel();return;}
