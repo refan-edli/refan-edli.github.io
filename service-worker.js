@@ -1,5 +1,5 @@
 const CACHE_PREFIX = "ai-chess-companion-pwa-";
-const CACHE_NAME = "ai-chess-companion-pwa-v247-restored-audio";
+const CACHE_NAME = "ai-chess-companion-pwa-v248-audio-race-fix";
 const CORE_FILES = [
   "./",
   "./index.html",
