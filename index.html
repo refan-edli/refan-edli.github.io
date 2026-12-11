@@ -6483,10 +6483,25 @@ body{
    checkmate:"./assets/checkmate_20261211_072916.mp3"
   }
  };
+ const soundPreviewAudioCache={};
+ Object.entries(soundPreviewAssets).forEach(([theme,categories])=>{
+  Object.entries(categories).forEach(([category,asset])=>{
+   const audio=new Audio();
+   audio.preload="auto";
+   audio.src=asset;
+   soundPreviewAudioCache[theme+":"+category]=audio;
+   audio.load();
+  });
+ });
  function playThemeSoundPreview(category,theme){
-  const asset=soundPreviewAssets[theme]&&soundPreviewAssets[theme][category];
-  if(!asset)return;
-  const audio=new Audio(asset);audio.currentTime=0;audio.play().catch(()=>{});
+  const audio=soundPreviewAudioCache[theme+":"+category];
+  if(!audio)return;
+  try{
+   audio.pause();
+   audio.currentTime=0;
+   const playback=audio.play();
+   if(playback&&typeof playback.catch==="function")playback.catch(()=>{});
+  }catch(error){}
  }
  soundCategoryToggle.addEventListener("click",()=>{const open=soundCategoryMenu.hidden;soundCategoryMenu.hidden=!open;soundCategoryToggle.setAttribute("aria-expanded",String(open));});
  soundCategoryMenu.querySelectorAll("[data-sound-category]").forEach(button=>button.addEventListener("click",()=>{
