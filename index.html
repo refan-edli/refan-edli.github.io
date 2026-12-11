@@ -1892,84 +1892,33 @@ Object.entries(gameplaySoundAssets).forEach(([type,asset])=>{
  const audio=new Audio();audio.preload="auto";audio.volume=soundVolume/100;
  audio.src=asset;gameplaySoundAudioCache[type]=audio;audio.load();
 });
-
-// Audio permainan disiapkan lebih awal lalu dimainkan melalui Web Audio API.
-// Elemen Audio lama tetap tersedia khusus untuk pratinjau tema suara.
-let gameplayAudioContext=null;
-const gameplaySoundBuffers={};
-let gameplaySoundBuffersReady=false;
-let gameplaySoundBuffersPromise=null;
-function getGameplayAudioContext(){
- if(gameplayAudioContext)return gameplayAudioContext;
- const AudioContextClass=window.AudioContext||window.webkitAudioContext;
- if(!AudioContextClass)return null;
- try{gameplayAudioContext=new AudioContextClass({latencyHint:"interactive"});}
- catch(error){try{gameplayAudioContext=new AudioContextClass();}catch(fallbackError){return null;}}
- return gameplayAudioContext;
-}
-function preloadGameplaySoundBuffers(){
- if(gameplaySoundBuffersPromise)return gameplaySoundBuffersPromise;
- const context=getGameplayAudioContext();
- if(!context)return Promise.resolve(false);
- const entries=Object.entries(gameplaySoundAssets);
- gameplaySoundBuffersPromise=Promise.all(entries.map(async([type,asset])=>{
-  try{
-   const response=await fetch(asset,{cache:"force-cache"});
-   if(!response.ok)throw new Error("HTTP "+response.status);
-   const encoded=await response.arrayBuffer();
-   gameplaySoundBuffers[type]=await context.decodeAudioData(encoded);
-   return true;
-  }catch(error){
-   console.warn("Buffer suara belum siap:",type,error);
-   return false;
-  }
- })).then(results=>{
-  gameplaySoundBuffersReady=results.every(Boolean);
-  return gameplaySoundBuffersReady;
- });
- return gameplaySoundBuffersPromise;
-}
-preloadGameplaySoundBuffers();
 function unlockAudio(){
  if(!soundEnabled)return Promise.resolve(false);
- const context=getGameplayAudioContext();
- if(!context)return Promise.resolve(false);
- let resumePromise=Promise.resolve();
- if(context.state!=="running"){
-  try{resumePromise=context.resume();}catch(error){return Promise.resolve(false);}
- }
- return Promise.all([Promise.resolve(resumePromise),preloadGameplaySoundBuffers()]).then(()=>{
-  audioUnlocked=context.state==="running";
-  return audioUnlocked;
- }).catch(error=>{
-  console.warn("Audio context belum aktif:",error);
-  audioUnlocked=false;
-  return false;
+ if(audioUnlocked)return Promise.resolve(true);
+ const jobs=Object.values(gameplaySoundAudioCache).map(audio=>{
+  audio.muted=true;let attempt;
+  try{attempt=audio.play();}catch(error){audio.muted=false;return Promise.resolve(false);}
+  if(attempt&&typeof attempt.then==="function"){
+   return attempt.then(()=>{audio.pause();audio.currentTime=0;audio.muted=false;return true;})
+    .catch(error=>{audio.muted=false;return false;});
+  }
+  audio.pause();audio.currentTime=0;audio.muted=false;return Promise.resolve(true);
  });
+ return Promise.all(jobs).then(results=>{audioUnlocked=results.some(Boolean);return audioUnlocked;});
 }
 function playSound(type){
  if(!soundEnabled)return;
  if(Object.prototype.hasOwnProperty.call(soundCategories,type)&&!soundCategories[type])return;
- const buffer=gameplaySoundBuffers[type];
- const context=getGameplayAudioContext();
- if(buffer&&context&&context.state==="running"){
-  try{
-   const source=context.createBufferSource();
-   const gain=context.createGain();
-   source.buffer=buffer;
-   gain.gain.value=soundVolume/100;
-   source.connect(gain);gain.connect(context.destination);
-   source.start(0);
-   return;
-  }catch(error){console.warn("Web Audio gagal memutar:",type,error);}
- }
- // Cadangan untuk browser yang belum mendukung Web Audio atau saat buffer gagal dimuat.
  const audio=gameplaySoundAudioCache[type];if(!audio)return;
- try{
-  audio.pause();audio.currentTime=0;audio.muted=false;audio.volume=soundVolume/100;
-  const playback=audio.play();
-  if(playback&&typeof playback.catch==="function")playback.catch(error=>console.warn("File suara gagal diputar:",type,error));
- }catch(error){console.warn("File suara gagal diputar:",type,error);}
+ const play=()=>{
+  if(!soundEnabled)return;
+  try{
+   audio.pause();audio.currentTime=0;audio.muted=false;audio.volume=soundVolume/100;
+   const playback=audio.play();
+   if(playback&&typeof playback.catch==="function")playback.catch(error=>console.warn("File suara gagal diputar:",type,error));
+  }catch(error){console.warn("File suara gagal diputar:",type,error);}
+ };
+ play();
 }
 function playMoveSound(result){
  if(!result)return;
@@ -3851,7 +3800,7 @@ body.app-is-offline #modeMenu .menu-page[id^="menuOnline"]{pointer-events:none;o
 body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] button,body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] input,body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] select{cursor:not-allowed}
 </style>
 <script>
-(()=>{const APP_VERSION="246";const settingsVersion=document.getElementById("appVersionSettings");if(settingsVersion)settingsVersion.textContent="AI Chess Companion · PWA v"+APP_VERSION;const accountVersion=document.getElementById("accountApkVersion");if(accountVersion)accountVersion.textContent="Versi APK: v"+APP_VERSION;})();
+(()=>{const APP_VERSION="247";const settingsVersion=document.getElementById("appVersionSettings");if(settingsVersion)settingsVersion.textContent="AI Chess Companion · PWA v"+APP_VERSION;const accountVersion=document.getElementById("accountApkVersion");if(accountVersion)accountVersion.textContent="Versi APK: v"+APP_VERSION;})();
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", async () => {
     try {
