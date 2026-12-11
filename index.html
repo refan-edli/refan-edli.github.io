@@ -1421,7 +1421,7 @@ body{
       </div>
       <div class="account-sync-state" id="accountSyncState" role="status" aria-live="polite">Menyiapkan sinkronisasi progres…</div>
       <button id="accountLogout" class="account-action account-secondary" type="button">Log Out</button>
-      <div id="accountApkVersion" style="margin-top:9px;text-align:center;color:#9eb9c9;font-size:10px;letter-spacing:.4px">Versi APK: v239</div>
+      <div id="accountApkVersion" style="margin-top:9px;text-align:center;color:#9eb9c9;font-size:10px;letter-spacing:.4px">Versi APK: v240</div>
      </div>
      <p id="accountMessage" class="account-message" role="status" aria-live="polite">Progres puzzle, level komputer, statistik, dan pengaturan akan disimpan ke akun.</p>
     </div>
@@ -1858,10 +1858,7 @@ function setSoundCategory(type,enabled){
  if(enabled&&soundEnabled)playSound(type);
 }
 syncSettingsSound();
-let audioContext = null;
-let masterGain = null;
 let audioUnlocked = false;
-let audioStarting = null;
 
 let engine = null;
 let engineReady = false;
@@ -1881,138 +1878,57 @@ const symbols = {
 // SISTEM SUARA UNIVERSAL
 // =====================================
 
+const gameplaySoundAssets={
+ move:"./assets/move_20261210_220937.mp3",
+ "black-move":"./assets/black%20move_20261210_220937.mp3",
+ capture:"./assets/capture_20261210_220936.mp3",
+ castling:"./assets/castling_20261210_220937.mp3",
+ promotion:"./assets/promotion_20261210_220937.mp3",
+ check:"./assets/check_20261210_220937.mp3",
+ checkmate:"./assets/checkmate_20261211_072916.mp3"
+};
+const gameplaySoundAudioCache={};
+Object.entries(gameplaySoundAssets).forEach(([type,asset])=>{
+ const audio=new Audio();audio.preload="auto";audio.volume=soundVolume/100;
+ audio.src=asset;gameplaySoundAudioCache[type]=audio;audio.load();
+});
 function unlockAudio(){
- try{
-  const AudioAPI =
-   window.AudioContext ||
-   window.webkitAudioContext;
-
-  if(!AudioAPI)return Promise.resolve(false);
-
-  if(!audioContext){
-   audioContext = new AudioAPI();
-   masterGain = audioContext.createGain();
-
-   // Mengikuti volume media perangkat
-   masterGain.gain.value = soundVolume/100;
-   masterGain.connect(audioContext.destination);
+ if(!soundEnabled)return Promise.resolve(false);
+ if(audioUnlocked)return Promise.resolve(true);
+ const jobs=Object.values(gameplaySoundAudioCache).map(audio=>{
+  audio.muted=true;let attempt;
+  try{attempt=audio.play();}catch(error){audio.muted=false;return Promise.resolve(false);}
+  if(attempt&&typeof attempt.then==="function"){
+   return attempt.then(()=>{audio.pause();audio.currentTime=0;audio.muted=false;return true;})
+    .catch(error=>{audio.muted=false;return false;});
   }
-
-  if(audioContext.state === "running"){
-   audioUnlocked = true;
-   return Promise.resolve(true);
-  }
-
-  const resumePromise = audioContext.resume();
-
-  audioUnlocked = true;
-
-  return resumePromise.then(()=>{
-   audioUnlocked = audioContext.state === "running";
-   return audioUnlocked;
-  }).catch(error=>{
-   console.warn("Audio gagal diaktifkan:",error);
-   audioUnlocked = false;
-   return false;
-  });
-
- }catch(error){
-  console.warn("Audio tidak tersedia:",error);
-  audioUnlocked = false;
-  return Promise.resolve(false);
- }
+  audio.pause();audio.currentTime=0;audio.muted=false;return Promise.resolve(true);
+ });
+ return Promise.all(jobs).then(results=>{audioUnlocked=results.some(Boolean);return audioUnlocked;});
 }
-
-function tone(freq,duration,delay=0,volume=0.20){
- if(!soundEnabled || !audioContext || !masterGain)return;
-
- try{
-  const start = audioContext.currentTime + delay;
-
-  const oscillator = audioContext.createOscillator();
-  const gain = audioContext.createGain();
-
-  oscillator.type = "sine";
-  oscillator.frequency.setValueAtTime(freq,start);
-
-  gain.gain.setValueAtTime(0.0001,start);
-  gain.gain.exponentialRampToValueAtTime(
-   volume,start+0.025
-  );
-  gain.gain.exponentialRampToValueAtTime(
-   0.0001,start+duration
-  );
-
-  oscillator.connect(gain);
-  gain.connect(masterGain);
-
-  oscillator.start(start);
-  oscillator.stop(start+duration+0.04);
-
- }catch(error){
-  console.warn("Nada gagal dimainkan:",error);
- }
-}
-
 function playSound(type){
  if(!soundEnabled)return;
  if(Object.prototype.hasOwnProperty.call(soundCategories,type)&&!soundCategories[type])return;
-
+ const audio=gameplaySoundAudioCache[type];if(!audio)return;
  const play=()=>{
-  if(!soundEnabled || !audioUnlocked)return;
-
-  // Efek suara orisinal dengan karakter berbeda untuk tiap kejadian.
-  if(type==="capture"){
-   tone(235,0.085,0,0.30);
-   tone(155,0.075,0.018,0.20);
-  }else if(type==="promotion"){
-   tone(520,0.10,0,0.24);
-   tone(660,0.11,0.075,0.25);
-   tone(820,0.14,0.15,0.27);
-  }else if(type==="check"){
-   tone(620,0.09,0,0.27);
-   tone(790,0.12,0.105,0.25);
-  }else if(type==="start"){
-   tone(392,0.09,0,0.18);
-   tone(523,0.11,0.09,0.20);
-   tone(659,0.13,0.20,0.20);
-  }else if(type==="checkmate"){
-   tone(392,0.13,0,0.24);
-   tone(523,0.14,0.12,0.27);
-   tone(659,0.16,0.25,0.29);
-   tone(784,0.18,0.40,0.31);
-   tone(1047,0.32,0.58,0.34);
-  }else if(type==="win"){
-   tone(523,0.13,0,0.25);
-   tone(659,0.14,0.13,0.27);
-   tone(784,0.18,0.27,0.30);
-   tone(1047,0.24,0.45,0.28);
-  }else if(type==="draw"){
-   tone(440,0.14,0,0.22);
-   tone(554,0.16,0.16,0.22);
-   tone(494,0.22,0.34,0.20);
-  }else{
-   tone(430,0.075,0,0.28);
-   tone(270,0.055,0.012,0.14);
-  }
+  if(!soundEnabled)return;
+  try{
+   audio.pause();audio.currentTime=0;audio.muted=false;audio.volume=soundVolume/100;
+   const playback=audio.play();
+   if(playback&&typeof playback.catch==="function")playback.catch(error=>console.warn("File suara gagal diputar:",type,error));
+  }catch(error){console.warn("File suara gagal diputar:",type,error);}
  };
-
- if(audioContext && audioContext.state==="running"){
-  audioUnlocked=true;
-  play();
- }else{
-  unlockAudio().then(ready=>{
-   if(ready)play();
-  });
- }
+ if(audioUnlocked)play();else unlockAudio().then(()=>play());
 }
-
-function prepareAudio(){
- if(soundEnabled){
-  unlockAudio();
- }
+function playMoveSound(result){
+ if(!result)return;
+ const flags=String(result.flags||"");
+ if(result.promotion)playSound("promotion");
+ else if(/[kq]/.test(flags))playSound("castling");
+ else if(result.captured)playSound("capture");
+ else playSound(result.color==="b"?"black-move":"move");
 }
-
+function prepareAudio(){if(soundEnabled)unlockAudio();}
 function formatClock(ms){
  const total=Math.max(0,Math.ceil(ms/1000));
  const minutes=Math.floor(total/60);
@@ -2509,7 +2425,7 @@ document.addEventListener("visibilitychange",()=>{
 soundVolumeEl.addEventListener("input",()=>{
  soundVolume=Math.max(0,Math.min(100,Number(soundVolumeEl.value)||0));
  soundVolumeValueEl.textContent=soundVolume+"%";
- if(masterGain&&audioContext){masterGain.gain.setTargetAtTime(soundVolume/100,audioContext.currentTime,.025);}
+ Object.values(gameplaySoundAudioCache).forEach(audio=>{audio.volume=soundVolume/100;});
  try{localStorage.setItem("aiChessCompanionVolumeV1",String(soundVolume));}catch(error){}
 });
 
@@ -2525,12 +2441,13 @@ soundBtn.addEventListener("click",()=>{
 
   unlockAudio().then(ready=>{
    if(ready && soundEnabled){
-    tone(700,0.16,0,0.35);
+    // Nada aktivasi lama dihapus; suara permainan memakai MP3 Default.
    }
   });
 
  }else{
   soundEnabled=false;
+  Object.values(gameplaySoundAudioCache).forEach(audio=>audio.pause());
 
   soundBtn.textContent="🔇";
   soundBtn.classList.add("off");
@@ -2625,7 +2542,7 @@ document.addEventListener("pointerup",event=>{
   suppressNextClick();
   if(result){
    if(window.onlinePublishMove)window.onlinePublishMove(result);
-   playSound(result.promotion?"promotion":(result.captured?"capture":"move"));
+   playMoveSound(result);
    selectedSquare=null;
    legalMoves=[];
    renderBoard();
@@ -2883,7 +2800,7 @@ function handleSquareClick(square){
 
    if(result){
     if(window.onlinePublishMove)window.onlinePublishMove(result);
-    playSound(result.promotion?"promotion":(result.captured?"capture":"move"));
+    playMoveSound(result);
     selectedSquare=null;
     legalMoves=[];
     renderBoard();
@@ -3501,7 +3418,7 @@ async function playComputerTurn(){
   const move=uciToMove(best);
   const result=game.move({from:move.from,to:move.to,promotion:move.promotion||"q"});
   if(result){
-   playSound(result.promotion?"promotion":(result.captured?"capture":"move"));
+   playMoveSound(result);
    clearSelection();
    renderBoard();
    animatePieceToSquare(move.from,move.to,result);
@@ -3656,7 +3573,7 @@ async function analyzePosition(){
   });
 
   if(result){
-   playSound(result.promotion?"promotion":(result.captured?"capture":"move"));
+   playMoveSound(result);
 
    clearSelection();
    renderBoard();
@@ -3742,7 +3659,7 @@ function openGameMode(mode){
  modeEl.dispatchEvent(new Event("change"));
  updatePlayerProfile();
  if(mode==="puzzle"&&activePuzzle)statusEl.textContent=activePuzzle.prompt;
- playSound("start");
+
 }
 
 function showMenuTab(tabId){
@@ -3879,7 +3796,7 @@ body.app-is-offline #modeMenu .menu-page[id^="menuOnline"]{pointer-events:none;o
 body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] button,body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] input,body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] select{cursor:not-allowed}
 </style>
 <script>
-(()=>{const APP_VERSION="239";const settingsVersion=document.getElementById("appVersionSettings");if(settingsVersion)settingsVersion.textContent="AI Chess Companion · PWA v"+APP_VERSION;const accountVersion=document.getElementById("accountApkVersion");if(accountVersion)accountVersion.textContent="Versi APK: v"+APP_VERSION;})();
+(()=>{const APP_VERSION="240";const settingsVersion=document.getElementById("appVersionSettings");if(settingsVersion)settingsVersion.textContent="AI Chess Companion · PWA v"+APP_VERSION;const accountVersion=document.getElementById("accountApkVersion");if(accountVersion)accountVersion.textContent="Versi APK: v"+APP_VERSION;})();
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", async () => {
     try {
@@ -4086,7 +4003,7 @@ window.addEventListener("load",()=>{
    clearSelection();resultShown=false;hideGameResult();renderBoard();updateGameStatus();
    setPuzzleProfile(p);statusEl.textContent="Level "+currentLevel+" · "+activePuzzle.prompt;
    if($("puzzleLevelHint"))$("puzzleLevelHint").textContent="Level "+currentLevel+" dimulai. Pilih langkah checkmate yang tepat.";
-   playSound("start");
+  
   }catch(e){
    if(requestId!==startRequestId)return;
    statusEl.textContent=e.message||"Puzzle gagal dimuat.";
@@ -4147,7 +4064,7 @@ window.addEventListener("load",()=>{
    const reply=legalReplies.find(m=>moveToUci(m)===preferred)||legalReplies[0];
    const result=game.move({from:reply.from,to:reply.to,promotion:reply.promotion||"q"});
    if(!result){statusEl.textContent="Balasan komputer tidak valid. Silakan ulangi level.";return;}
-   solutionPly=2;playSound(result.captured?"capture":"move");clearSelection();renderBoard();animatePieceToSquare(result.from,result.to,result);updateGameStatus();
+   solutionPly=2;playMoveSound(result);clearSelection();renderBoard();animatePieceToSquare(result.from,result.to,result);updateGameStatus();
    const terminalStatus=puzzleTerminalStatus();
    if(terminalStatus){failLevel(terminalStatus);return;}
    if(game.game_over()){failLevel();return;}
@@ -4179,7 +4096,7 @@ window.addEventListener("load",()=>{
     const isSecondPlayerMove=solutionPly===2;
     const result=game.move(candidate);
     if(!result){wrongMove();return;}
-    playSound(result.promotion?"promotion":(result.captured?"capture":"move"));
+    playMoveSound(result);
     selectedSquare=null;legalMoves=[];renderBoard();animatePieceToSquare(result.from,result.to,result);
     const terminalStatus=puzzleTerminalStatus();
     if(terminalStatus==="CHECKMATE"){finishLevel();return;}
@@ -6472,35 +6389,14 @@ body{
  boardTab.addEventListener("click",()=>chooseTab("board"));piecesTab.addEventListener("click",()=>{chooseTab("pieces");drawPieceChoices();});soundsTab.addEventListener("click",()=>chooseTab("sounds"));
  const soundCategoryToggle=$("themeHubSoundCategoryToggle"),soundCategoryMenu=$("themeHubSoundCategoryMenu"),soundCategoryLabel=$("themeHubSoundCategoryLabel");
  let selectedSoundCategory="move",selectedSoundTheme="default";
- const soundPreviewAssets={
-  default:{
-   move:"./assets/move_20261210_220937.mp3",
-   "black-move":"./assets/black%20move_20261210_220937.mp3",
-   capture:"./assets/capture_20261210_220936.mp3",
-   castling:"./assets/castling_20261210_220937.mp3",
-   promotion:"./assets/promotion_20261210_220937.mp3",
-   check:"./assets/check_20261210_220937.mp3",
-   checkmate:"./assets/checkmate_20261211_072916.mp3"
-  }
- };
- const soundPreviewAudioCache={};
- Object.entries(soundPreviewAssets).forEach(([theme,categories])=>{
-  Object.entries(categories).forEach(([category,asset])=>{
-   const audio=new Audio();
-   audio.preload="auto";
-   audio.src=asset;
-   soundPreviewAudioCache[theme+":"+category]=audio;
-   audio.load();
-  });
- });
+ try{if(localStorage.getItem("aiChessCompanionSoundThemeV1")==="default")selectedSoundTheme="default";}catch(error){}
+ const soundPreviewAudioCache=gameplaySoundAudioCache;
  function playThemeSoundPreview(category,theme){
-  const audio=soundPreviewAudioCache[theme+":"+category];
-  if(!audio)return;
+  if(theme!=="default")return;
+  const audio=soundPreviewAudioCache[category];if(!audio)return;
   try{
-   audio.pause();
-   audio.currentTime=0;
-   const playback=audio.play();
-   if(playback&&typeof playback.catch==="function")playback.catch(()=>{});
+   audio.pause();audio.currentTime=0;audio.volume=soundVolume/100;audio.muted=false;
+   const playback=audio.play();if(playback&&typeof playback.catch==="function")playback.catch(()=>{});
   }catch(error){}
  }
  soundCategoryToggle.addEventListener("click",()=>{const open=soundCategoryMenu.hidden;soundCategoryMenu.hidden=!open;soundCategoryToggle.setAttribute("aria-expanded",String(open));});
@@ -6519,6 +6415,7 @@ body{
   option.addEventListener("click",event=>{
    if(event.target.closest(".theme-hub-sound-play"))return;
    selectedSoundTheme=option.dataset.soundTheme;
+   try{localStorage.setItem("aiChessCompanionSoundThemeV1",selectedSoundTheme);}catch(error){}
    soundThemeList.querySelectorAll("[data-sound-theme]").forEach(item=>{
     item.classList.toggle("selected",item===option);
     const mark=item.querySelector(".theme-hub-sound-check");if(mark)mark.remove();
