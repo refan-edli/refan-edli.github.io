@@ -1887,59 +1887,37 @@ const gameplaySoundAssets={
  check:"./assets/check_20261210_220937.mp3",
  checkmate:"./assets/checkmate_20261211_072916.mp3"
 };
-const gameplaySoundBuffers=Object.create(null);
-let gameplayAudioContext=null;
-let gameplaySoundLoadPromise=null;
+const gameplaySoundAudioCache={};
+const gameplaySoundPlayTokens=Object.create(null);
 let audioUnlockPromise=null;
-function getGameplayAudioContext(){
- if(gameplayAudioContext)return gameplayAudioContext;
- const AudioContextClass=window.AudioContext||window.webkitAudioContext;
- if(!AudioContextClass)return null;
- try{gameplayAudioContext=new AudioContextClass({latencyHint:"interactive"});}
- catch(error){try{gameplayAudioContext=new AudioContextClass();}catch(fallbackError){console.warn("AudioContext tidak tersedia:",fallbackError);return null;}}
- return gameplayAudioContext;
-}
-function findGameplaySoundStartOffset(buffer){
- const threshold=0.0001;
- let first=buffer.length;
- for(let channel=0;channel<buffer.numberOfChannels;channel++){
-  const samples=buffer.getChannelData(channel);
-  for(let i=0;i<first;i++){
-   if(Math.abs(samples[i])>threshold){first=i;break;}
-  }
- }
- if(first===buffer.length)return 0;
- return Math.max(0,first/buffer.sampleRate-0.005);
-}
-function loadGameplaySoundBuffers(){
- const context=getGameplayAudioContext();
- if(!context)return Promise.resolve(false);
- if(gameplaySoundLoadPromise)return gameplaySoundLoadPromise;
- gameplaySoundLoadPromise=Promise.all(Object.entries(gameplaySoundAssets).map(async([type,asset])=>{
-  const response=await fetch(asset,{cache:"force-cache"});
-  if(!response.ok)throw new Error("HTTP "+response.status+" saat memuat "+type);
-  const encoded=await response.arrayBuffer();
-  const buffer=await context.decodeAudioData(encoded.slice(0));
-  gameplaySoundBuffers[type]={buffer,startOffset:findGameplaySoundStartOffset(buffer)};
- })).then(()=>true).catch(error=>{
-  console.warn("Pemuatan suara permainan gagal:",error);
-  gameplaySoundLoadPromise=null;
-  return false;
- });
- return gameplaySoundLoadPromise;
-}
+Object.entries(gameplaySoundAssets).forEach(([type,asset])=>{
+ const audio=new Audio();audio.preload="auto";audio.volume=soundVolume/100;
+ audio.src=asset;gameplaySoundAudioCache[type]=audio;gameplaySoundPlayTokens[type]=0;audio.load();
+});
 function unlockAudio(){
  if(!soundEnabled)return Promise.resolve(false);
- const context=getGameplayAudioContext();
- if(!context)return Promise.resolve(false);
- if(audioUnlocked&&context.state==="running")return Promise.resolve(true);
+ if(audioUnlocked)return Promise.resolve(true);
  if(audioUnlockPromise)return audioUnlockPromise;
- let resumePromise;
- try{resumePromise=context.state==="running"?Promise.resolve(true):context.resume().then(()=>context.state==="running").catch(error=>{console.warn("AudioContext gagal diaktifkan:",error);return false;});}
- catch(error){resumePromise=Promise.resolve(false);}
- const loadPromise=loadGameplaySoundBuffers();
- audioUnlockPromise=Promise.all([resumePromise,loadPromise]).then(([resumed,loaded])=>{
-  audioUnlocked=Boolean(resumed&&loaded&&context.state==="running");
+ audioUnlockPromise=Promise.all(Object.entries(gameplaySoundAudioCache).map(([type,audio])=>{
+  const token=gameplaySoundPlayTokens[type];
+  audio.muted=true;let attempt;
+  try{attempt=audio.play();}catch(error){
+   if(gameplaySoundPlayTokens[type]===token)audio.muted=false;
+   return Promise.resolve(false);
+  }
+  if(attempt&&typeof attempt.then==="function"){
+   return attempt.then(()=>{
+    if(gameplaySoundPlayTokens[type]===token){audio.pause();audio.currentTime=0;audio.muted=false;}
+    return true;
+   }).catch(error=>{
+    if(gameplaySoundPlayTokens[type]===token)audio.muted=false;
+    return false;
+   });
+  }
+  if(gameplaySoundPlayTokens[type]===token){audio.pause();audio.currentTime=0;audio.muted=false;}
+  return Promise.resolve(true);
+ })).then(results=>{
+  audioUnlocked=results.some(Boolean);
   return audioUnlocked;
  }).finally(()=>{audioUnlockPromise=null;});
  return audioUnlockPromise;
@@ -1947,21 +1925,17 @@ function unlockAudio(){
 function playSound(type){
  if(!soundEnabled)return;
  if(Object.prototype.hasOwnProperty.call(soundCategories,type)&&!soundCategories[type])return;
- const context=getGameplayAudioContext();
- const sound=gameplaySoundBuffers[type];
- if(!context||context.state!=="running"||!sound){
-  unlockAudio();
-  return;
- }
- try{
-  const source=context.createBufferSource();
-  const gain=context.createGain();
-  source.buffer=sound.buffer;
-  gain.gain.setValueAtTime(Math.max(0,soundVolume/100),context.currentTime);
-  source.connect(gain);
-  gain.connect(context.destination);
-  source.start(0,sound.startOffset);
- }catch(error){console.warn("File suara gagal diputar:",type,error);}
+ const audio=gameplaySoundAudioCache[type];if(!audio)return;
+ const play=()=>{
+  if(!soundEnabled)return;
+  try{
+   gameplaySoundPlayTokens[type]=(gameplaySoundPlayTokens[type]||0)+1;
+   audio.pause();audio.currentTime=0;audio.muted=false;audio.volume=soundVolume/100;
+   const playback=audio.play();
+   if(playback&&typeof playback.catch==="function")playback.catch(error=>console.warn("File suara gagal diputar:",type,error));
+  }catch(error){console.warn("File suara gagal diputar:",type,error);}
+ };
+ play();
 }
 function playMoveSound(result){
  if(!result)return;
@@ -1976,7 +1950,6 @@ function playMoveSound(result){
  if(soundType!=="checkmate"&&game.in_check())playSound("check");
 }
 function prepareAudio(){if(soundEnabled)unlockAudio();}
-loadGameplaySoundBuffers();
 function formatClock(ms){
  const total=Math.max(0,Math.ceil(ms/1000));
  const minutes=Math.floor(total/60);
@@ -2473,6 +2446,7 @@ document.addEventListener("visibilitychange",()=>{
 soundVolumeEl.addEventListener("input",()=>{
  soundVolume=Math.max(0,Math.min(100,Number(soundVolumeEl.value)||0));
  soundVolumeValueEl.textContent=soundVolume+"%";
+ Object.values(gameplaySoundAudioCache).forEach(audio=>{audio.volume=soundVolume/100;});
  try{localStorage.setItem("aiChessCompanionVolumeV1",String(soundVolume));}catch(error){}
 });
 
@@ -2494,8 +2468,7 @@ soundBtn.addEventListener("click",()=>{
 
  }else{
   soundEnabled=false;
-  if(gameplayAudioContext&&gameplayAudioContext.state==="running")gameplayAudioContext.suspend().catch(()=>{});
-  audioUnlocked=false;
+  Object.values(gameplaySoundAudioCache).forEach(audio=>audio.pause());
 
   soundBtn.textContent="🔇";
   soundBtn.classList.add("off");
@@ -3844,7 +3817,7 @@ body.app-is-offline #modeMenu .menu-page[id^="menuOnline"]{pointer-events:none;o
 body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] button,body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] input,body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] select{cursor:not-allowed}
 </style>
 <script>
-(()=>{const APP_VERSION="249";const settingsVersion=document.getElementById("appVersionSettings");if(settingsVersion)settingsVersion.textContent="AI Chess Companion · PWA v"+APP_VERSION;const accountVersion=document.getElementById("accountApkVersion");if(accountVersion)accountVersion.textContent="Versi APK: v"+APP_VERSION;})();
+(()=>{const APP_VERSION="250";const settingsVersion=document.getElementById("appVersionSettings");if(settingsVersion)settingsVersion.textContent="AI Chess Companion · PWA v"+APP_VERSION;const accountVersion=document.getElementById("accountApkVersion");if(accountVersion)accountVersion.textContent="Versi APK: v"+APP_VERSION;})();
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", async () => {
     try {
@@ -6438,9 +6411,14 @@ body{
  const soundCategoryToggle=$("themeHubSoundCategoryToggle"),soundCategoryMenu=$("themeHubSoundCategoryMenu"),soundCategoryLabel=$("themeHubSoundCategoryLabel");
  let selectedSoundCategory="move",selectedSoundTheme="default";
  try{if(localStorage.getItem("aiChessCompanionSoundThemeV1")==="default")selectedSoundTheme="default";}catch(error){}
+ const soundPreviewAudioCache=gameplaySoundAudioCache;
  function playThemeSoundPreview(category,theme){
   if(theme!=="default")return;
-  unlockAudio().then(ready=>{if(ready&&soundEnabled)playSound(category);});
+  const audio=soundPreviewAudioCache[category];if(!audio)return;
+  try{
+   audio.pause();audio.currentTime=0;audio.volume=soundVolume/100;audio.muted=false;
+   const playback=audio.play();if(playback&&typeof playback.catch==="function")playback.catch(()=>{});
+  }catch(error){}
  }
  soundCategoryToggle.addEventListener("click",()=>{const open=soundCategoryMenu.hidden;soundCategoryMenu.hidden=!open;soundCategoryToggle.setAttribute("aria-expanded",String(open));});
  soundCategoryMenu.querySelectorAll("[data-sound-category]").forEach(button=>button.addEventListener("click",()=>{
