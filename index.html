@@ -1951,7 +1951,7 @@ function playMoveSound(result){
  playSound(soundType);
  if(soundType!=="checkmate"&&game.in_check())playSound("check");
 }
-function prepareAudio(){if(soundEnabled)unlockAudio();}
+function prepareAudio(){}
 function formatClock(ms){
  const total=Math.max(0,Math.ceil(ms/1000));
  const minutes=Math.floor(total/60);
@@ -2442,7 +2442,7 @@ document.addEventListener("visibilitychange",()=>{
   if(clockEnabled&&!clockPaused&&!clockFlagged)tickClock();
   saveGameState();
  }
- if(!document.hidden && soundEnabled){unlockAudio();}
+
 });
 
 soundVolumeEl.addEventListener("input",()=>{
@@ -2453,8 +2453,8 @@ soundVolumeEl.addEventListener("input",()=>{
 });
 
 soundBtn.addEventListener("click",()=>{
- // Jika audio belum aktif, tekan pertama untuk mengaktifkan
- if(!soundEnabled || !audioUnlocked){
+ // Tombol hanya mengubah status suara; pemutaran dilakukan langsung saat langkah.
+ if(!soundEnabled){
   soundEnabled=true;
 
   soundBtn.textContent="🔊";
@@ -2462,13 +2462,7 @@ soundBtn.addEventListener("click",()=>{
   soundBtn.setAttribute("aria-label","Matikan suara");
   soundBtn.setAttribute("aria-pressed","true");
 
-  unlockAudio().then(ready=>{
-   if(ready && soundEnabled){
-    // Nada aktivasi lama dihapus; suara permainan memakai MP3 Default.
-   }
-  });
-
- }else{
+}else{
   soundEnabled=false;
   Object.values(gameplaySoundAudioCache).forEach(audio=>audio.pause());
 
@@ -3462,7 +3456,6 @@ async function playComputerTurn(){
 // =====================================
 
 async function analyzePosition(){
- unlockAudio();
  if(clockFlagged)return;
  if(game.game_over()){
   updateGameStatus();
@@ -3816,7 +3809,7 @@ body.app-is-offline #modeMenu .menu-page[id^="menuOnline"]{pointer-events:none;o
 body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] button,body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] input,body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] select{cursor:not-allowed}
 </style>
 <script>
-(()=>{const APP_VERSION="251";const settingsVersion=document.getElementById("appVersionSettings");if(settingsVersion)settingsVersion.textContent="AI Chess Companion · PWA v"+APP_VERSION;const accountVersion=document.getElementById("accountApkVersion");if(accountVersion)accountVersion.textContent="Versi APK: v"+APP_VERSION;})();
+(()=>{const APP_VERSION="252";const settingsVersion=document.getElementById("appVersionSettings");if(settingsVersion)settingsVersion.textContent="AI Chess Companion · PWA v"+APP_VERSION;const accountVersion=document.getElementById("accountApkVersion");if(accountVersion)accountVersion.textContent="Versi APK: v"+APP_VERSION;})();
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", async () => {
     try {
