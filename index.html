@@ -1922,19 +1922,12 @@ function playSound(type){
 }
 function playMoveSound(result){
  if(!result)return;
- let soundType;
- if(game.in_checkmate())soundType="checkmate";
- else{
-  const flags=String(result.flags||"");
-  if(result.promotion)soundType="promotion";
-  else if(/[kq]/.test(flags))soundType="castling";
-  else if(result.captured)soundType="capture";
-  else soundType=result.color==="b"?"black-move":"move";
- }
- // Mulai suara sekitar 70 ms sebelum animasi bidak selesai.
- const animationDuration=animationDurations[animationSpeedEl.value]||380;
- const nearLandingDelay=Math.max(0,animationDuration-70);
- window.setTimeout(()=>playSound(soundType),nearLandingDelay);
+ if(game.in_checkmate()){playSound("checkmate");return;}
+ const flags=String(result.flags||"");
+ if(result.promotion)playSound("promotion");
+ else if(/[kq]/.test(flags))playSound("castling");
+ else if(result.captured)playSound("capture");
+ else playSound(result.color==="b"?"black-move":"move");
 }
 function prepareAudio(){if(soundEnabled)unlockAudio();}
 function formatClock(ms){
@@ -2550,11 +2543,11 @@ document.addEventListener("pointerup",event=>{
   suppressNextClick();
   if(result){
    if(window.onlinePublishMove)window.onlinePublishMove(result);
-   playMoveSound(result);
    selectedSquare=null;
    legalMoves=[];
    renderBoard();
    animatePieceToSquare(drag.from,to,result);
+   playMoveSound(result);
    switchClockToTurn();
    updateGameStatus();
    scheduleComputerTurn();
@@ -2808,11 +2801,11 @@ function handleSquareClick(square){
 
    if(result){
     if(window.onlinePublishMove)window.onlinePublishMove(result);
-    playMoveSound(result);
     selectedSquare=null;
     legalMoves=[];
     renderBoard();
     animatePieceToSquare(result.from,result.to,result);
+    playMoveSound(result);
     switchClockToTurn();
     if(modeEl.value==="puzzle"&&activePuzzle&&!puzzleSolved){puzzleSolved=true;}
     updateGameStatus();
@@ -3426,10 +3419,10 @@ async function playComputerTurn(){
   const move=uciToMove(best);
   const result=game.move({from:move.from,to:move.to,promotion:move.promotion||"q"});
   if(result){
-   playMoveSound(result);
    clearSelection();
    renderBoard();
    animatePieceToSquare(move.from,move.to,result);
+   playMoveSound(result);
    switchClockToTurn();
    updateGameStatus();
    if(!game.game_over())statusEl.textContent="Komputer melangkah: "+result.san+". Giliranmu.";
@@ -3581,11 +3574,11 @@ async function analyzePosition(){
   });
 
   if(result){
-   playMoveSound(result);
 
    clearSelection();
    renderBoard();
    animatePieceToSquare(move.from,move.to,result);
+   playMoveSound(result);
    switchClockToTurn();
    updateGameStatus();
 
@@ -3804,7 +3797,7 @@ body.app-is-offline #modeMenu .menu-page[id^="menuOnline"]{pointer-events:none;o
 body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] button,body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] input,body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] select{cursor:not-allowed}
 </style>
 <script>
-(()=>{const APP_VERSION="242";const settingsVersion=document.getElementById("appVersionSettings");if(settingsVersion)settingsVersion.textContent="AI Chess Companion · PWA v"+APP_VERSION;const accountVersion=document.getElementById("accountApkVersion");if(accountVersion)accountVersion.textContent="Versi APK: v"+APP_VERSION;})();
+(()=>{const APP_VERSION="243";const settingsVersion=document.getElementById("appVersionSettings");if(settingsVersion)settingsVersion.textContent="AI Chess Companion · PWA v"+APP_VERSION;const accountVersion=document.getElementById("accountApkVersion");if(accountVersion)accountVersion.textContent="Versi APK: v"+APP_VERSION;})();
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", async () => {
     try {
@@ -4072,7 +4065,7 @@ window.addEventListener("load",()=>{
    const reply=legalReplies.find(m=>moveToUci(m)===preferred)||legalReplies[0];
    const result=game.move({from:reply.from,to:reply.to,promotion:reply.promotion||"q"});
    if(!result){statusEl.textContent="Balasan komputer tidak valid. Silakan ulangi level.";return;}
-   solutionPly=2;playMoveSound(result);clearSelection();renderBoard();animatePieceToSquare(result.from,result.to,result);updateGameStatus();
+   solutionPly=2;clearSelection();renderBoard();animatePieceToSquare(result.from,result.to,result);playMoveSound(result);updateGameStatus();
    const terminalStatus=puzzleTerminalStatus();
    if(terminalStatus){failLevel(terminalStatus);return;}
    if(game.game_over()){failLevel();return;}
@@ -4104,8 +4097,8 @@ window.addEventListener("load",()=>{
     const isSecondPlayerMove=solutionPly===2;
     const result=game.move(candidate);
     if(!result){wrongMove();return;}
-    playMoveSound(result);
     selectedSquare=null;legalMoves=[];renderBoard();animatePieceToSquare(result.from,result.to,result);
+    playMoveSound(result);
     const terminalStatus=puzzleTerminalStatus();
     if(terminalStatus==="CHECKMATE"){finishLevel();return;}
     if(terminalStatus==="STALEMATE"){failLevel("STALEMATE");return;}
