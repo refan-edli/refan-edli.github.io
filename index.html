@@ -1930,7 +1930,9 @@ function playSound(type){
   if(!soundEnabled)return;
   try{
    gameplaySoundPlayTokens[type]=(gameplaySoundPlayTokens[type]||0)+1;
-   audio.pause();audio.currentTime=0;audio.muted=false;audio.volume=soundVolume/100;
+   if(!audio.paused)audio.pause();
+   if(audio.ended||audio.currentTime>0.01)audio.currentTime=0;
+   audio.muted=false;audio.volume=soundVolume/100;
    const playback=audio.play();
    if(playback&&typeof playback.catch==="function")playback.catch(error=>console.warn("File suara gagal diputar:",type,error));
   }catch(error){console.warn("File suara gagal diputar:",type,error);}
@@ -2499,8 +2501,6 @@ document.addEventListener("pointerdown",event=>{
  const piece=game.get(from);
  if(!piece || piece.color!==game.turn())return;
  if(event.pointerType==="mouse" && event.button!==0)return;
-
- unlockAudio();
  const sourcePiece=square.querySelector(".piece");
  const floating=sourcePiece?sourcePiece.cloneNode(true):document.createElement("span");
  if(!sourcePiece){
@@ -2566,8 +2566,8 @@ document.addEventListener("pointerup",event=>{
    selectedSquare=null;
    legalMoves=[];
    renderBoard();
-   animatePieceToSquare(drag.from,to,result);
    playMoveSound(result);
+   animatePieceToSquare(drag.from,to,result);
    switchClockToTurn();
    updateGameStatus();
    scheduleComputerTurn();
@@ -2797,7 +2797,6 @@ function handleSquareClick(square){
   suppressSquareClick=false;
   return;
  }
- unlockAudio();
 
  if(game.game_over() || clockFlagged || !isHumanTurn())return;
 
@@ -2824,8 +2823,8 @@ function handleSquareClick(square){
     selectedSquare=null;
     legalMoves=[];
     renderBoard();
-    animatePieceToSquare(result.from,result.to,result);
     playMoveSound(result);
+   animatePieceToSquare(result.from,result.to,result);
     switchClockToTurn();
     if(modeEl.value==="puzzle"&&activePuzzle&&!puzzleSolved){puzzleSolved=true;}
     updateGameStatus();
@@ -3441,8 +3440,8 @@ async function playComputerTurn(){
   if(result){
    clearSelection();
    renderBoard();
-   animatePieceToSquare(move.from,move.to,result);
    playMoveSound(result);
+   animatePieceToSquare(move.from,move.to,result);
    switchClockToTurn();
    updateGameStatus();
    if(!game.game_over())statusEl.textContent="Komputer melangkah: "+result.san+". Giliranmu.";
@@ -3597,8 +3596,8 @@ async function analyzePosition(){
 
    clearSelection();
    renderBoard();
-   animatePieceToSquare(move.from,move.to,result);
    playMoveSound(result);
+   animatePieceToSquare(move.from,move.to,result);
    switchClockToTurn();
    updateGameStatus();
 
@@ -3817,7 +3816,7 @@ body.app-is-offline #modeMenu .menu-page[id^="menuOnline"]{pointer-events:none;o
 body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] button,body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] input,body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] select{cursor:not-allowed}
 </style>
 <script>
-(()=>{const APP_VERSION="250";const settingsVersion=document.getElementById("appVersionSettings");if(settingsVersion)settingsVersion.textContent="AI Chess Companion · PWA v"+APP_VERSION;const accountVersion=document.getElementById("accountApkVersion");if(accountVersion)accountVersion.textContent="Versi APK: v"+APP_VERSION;})();
+(()=>{const APP_VERSION="251";const settingsVersion=document.getElementById("appVersionSettings");if(settingsVersion)settingsVersion.textContent="AI Chess Companion · PWA v"+APP_VERSION;const accountVersion=document.getElementById("accountApkVersion");if(accountVersion)accountVersion.textContent="Versi APK: v"+APP_VERSION;})();
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", async () => {
     try {
@@ -4085,7 +4084,8 @@ window.addEventListener("load",()=>{
    const reply=legalReplies.find(m=>moveToUci(m)===preferred)||legalReplies[0];
    const result=game.move({from:reply.from,to:reply.to,promotion:reply.promotion||"q"});
    if(!result){statusEl.textContent="Balasan komputer tidak valid. Silakan ulangi level.";return;}
-   solutionPly=2;clearSelection();renderBoard();animatePieceToSquare(result.from,result.to,result);playMoveSound(result);updateGameStatus();
+   solutionPly=2;clearSelection();renderBoard();playMoveSound(result);
+   animatePieceToSquare(result.from,result.to,result);updateGameStatus();
    const terminalStatus=puzzleTerminalStatus();
    if(terminalStatus){failLevel(terminalStatus);return;}
    if(game.game_over()){failLevel();return;}
@@ -4107,7 +4107,6 @@ window.addEventListener("load",()=>{
  }
  function puzzleClick(square){
   if(!activePuzzle||puzzleSolved||replyTimer||game.game_over())return;
-  unlockAudio();
   const piece=game.get(square);
   if(selectedSquare){
    const legal=legalMoves.find(m=>m.to===square);
@@ -4117,8 +4116,8 @@ window.addEventListener("load",()=>{
     const isSecondPlayerMove=solutionPly===2;
     const result=game.move(candidate);
     if(!result){wrongMove();return;}
-    selectedSquare=null;legalMoves=[];renderBoard();animatePieceToSquare(result.from,result.to,result);
-    playMoveSound(result);
+    selectedSquare=null;legalMoves=[];renderBoard();playMoveSound(result);
+   animatePieceToSquare(result.from,result.to,result);
     const terminalStatus=puzzleTerminalStatus();
     if(terminalStatus==="CHECKMATE"){finishLevel();return;}
     if(terminalStatus==="STALEMATE"){failLevel("STALEMATE");return;}
