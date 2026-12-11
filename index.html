@@ -1814,7 +1814,7 @@ function showGameResult(title,reason){
  paintOnlineOutcomeFlags(title,reason);
  if(modeEl.value==="puzzle")return;
  $("nextPuzzle").style.display="none";
- setTimeout(()=>{resultOverlay.style.display="flex";playSound(title==="CHECKMATE"?"checkmate":(isWin?"win":"draw"));},600);
+ setTimeout(()=>{resultOverlay.style.display="flex";if(title!=="CHECKMATE")playSound(isWin?"win":"draw");},600);
 }
 
 function hideGameResult(){
@@ -1922,6 +1922,7 @@ function playSound(type){
 }
 function playMoveSound(result){
  if(!result)return;
+ if(game.in_checkmate()){playSound("checkmate");return;}
  const flags=String(result.flags||"");
  if(result.promotion)playSound("promotion");
  else if(/[kq]/.test(flags))playSound("castling");
@@ -3796,7 +3797,7 @@ body.app-is-offline #modeMenu .menu-page[id^="menuOnline"]{pointer-events:none;o
 body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] button,body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] input,body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] select{cursor:not-allowed}
 </style>
 <script>
-(()=>{const APP_VERSION="240";const settingsVersion=document.getElementById("appVersionSettings");if(settingsVersion)settingsVersion.textContent="AI Chess Companion · PWA v"+APP_VERSION;const accountVersion=document.getElementById("accountApkVersion");if(accountVersion)accountVersion.textContent="Versi APK: v"+APP_VERSION;})();
+(()=>{const APP_VERSION="241";const settingsVersion=document.getElementById("appVersionSettings");if(settingsVersion)settingsVersion.textContent="AI Chess Companion · PWA v"+APP_VERSION;const accountVersion=document.getElementById("accountApkVersion");if(accountVersion)accountVersion.textContent="Versi APK: v"+APP_VERSION;})();
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", async () => {
     try {
@@ -4032,7 +4033,7 @@ window.addEventListener("load",()=>{
   resultReason.textContent=currentLevel===TOTAL?"Kamu telah menyelesaikan semua 500 level!":"Level "+currentLevel+" berhasil diselesaikan.";
   resultOverlay.classList.remove("is-draw");resultOverlay.classList.add("is-win","is-checkmate");
   const nextButton=$("nextPuzzle");if(nextButton)nextButton.style.display=currentLevel<TOTAL?"inline-block":"none";
-  resultOverlay.style.display="none";resultShown=true;setTimeout(()=>{if(resultShown)resultOverlay.style.display="flex";playSound("checkmate");},600);
+  resultOverlay.style.display="none";resultShown=true;setTimeout(()=>{if(resultShown)resultOverlay.style.display="flex";},600);
  }
  function wrongMove(){
   selectedSquare=null;legalMoves=[];renderBoard();statusEl.textContent="Langkah tidak dapat dimainkan. Pilih langkah legal.";
@@ -4050,7 +4051,7 @@ window.addEventListener("load",()=>{
   resultOverlay.classList.add("is-draw");
   resultOverlay.style.display="none";
   resultShown=true;
-  setTimeout(()=>{if(resultShown)resultOverlay.style.display="flex";playSound(terminalStatus==="CHECKMATE"?"checkmate":"draw");},600);
+  setTimeout(()=>{if(resultShown)resultOverlay.style.display="flex";if(terminalStatus!=="CHECKMATE")playSound("draw");},600);
   if($("puzzleLevelHint"))$("puzzleLevelHint").textContent="Percobaan selesai. Kamu bisa mengulang level ini atau memilih level lain.";
  }
  function scheduleReply(){
