@@ -1918,7 +1918,7 @@ function playSound(type){
    if(playback&&typeof playback.catch==="function")playback.catch(error=>console.warn("File suara gagal diputar:",type,error));
   }catch(error){console.warn("File suara gagal diputar:",type,error);}
  };
- if(audioUnlocked)play();else unlockAudio().then(()=>play());
+ play();
 }
 function playMoveSound(result){
  if(!result)return;
@@ -1929,9 +1929,8 @@ function playMoveSound(result){
  else if(/[kq]/.test(flags))soundType="castling";
  else if(result.captured)soundType="capture";
  else soundType=result.color==="b"?"black-move":"move";
- const moveAnimationDuration=animationDurations[animationSpeedEl.value]||380;
- const soundDelay=Math.max(0,moveAnimationDuration-150);
- setTimeout(()=>playSound(soundType),soundDelay);
+ playSound(soundType);
+ if(soundType!=="checkmate"&&game.in_check())playSound("check");
 }
 function prepareAudio(){if(soundEnabled)unlockAudio();}
 function formatClock(ms){
@@ -3003,7 +3002,7 @@ function updateGameStatus(){
   if(game.in_check()){
    statusEl.classList.add("is-check");
    statusEl.textContent="Skak! Raja sedang dalam ancaman.";
-   setTimeout(()=>playSound("check"),Math.max(0,(animationDurations[animationSpeedEl.value]||380)-150));
+
 
   }else{
    statusEl.classList.add("is-turn");
@@ -3801,7 +3800,7 @@ body.app-is-offline #modeMenu .menu-page[id^="menuOnline"]{pointer-events:none;o
 body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] button,body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] input,body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] select{cursor:not-allowed}
 </style>
 <script>
-(()=>{const APP_VERSION="244";const settingsVersion=document.getElementById("appVersionSettings");if(settingsVersion)settingsVersion.textContent="AI Chess Companion · PWA v"+APP_VERSION;const accountVersion=document.getElementById("accountApkVersion");if(accountVersion)accountVersion.textContent="Versi APK: v"+APP_VERSION;})();
+(()=>{const APP_VERSION="245";const settingsVersion=document.getElementById("appVersionSettings");if(settingsVersion)settingsVersion.textContent="AI Chess Companion · PWA v"+APP_VERSION;const accountVersion=document.getElementById("accountApkVersion");if(accountVersion)accountVersion.textContent="Versi APK: v"+APP_VERSION;})();
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", async () => {
     try {
