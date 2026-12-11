@@ -225,14 +225,22 @@ select{max-width:125px}
  justify-content:center;aspect-ratio:1;cursor:grab;
  touch-action:none;
 }
-.square.drag-origin .piece{opacity:.18}
+.square.drag-origin .piece{opacity:.14}
+.square.drag-invalid{
+ box-shadow:inset 0 0 0 4px #ff3434!important;
+ background-image:linear-gradient(rgba(255,45,45,.28),rgba(255,45,45,.28))!important;
+}
+.drag-shadow{
+ position:fixed!important;left:0;top:0;width:54px;height:15px;
+ border-radius:50%;background:radial-gradient(ellipse,rgba(0,0,0,.62) 0%,rgba(0,0,0,.34) 48%,rgba(0,0,0,0) 76%);
+ filter:blur(3px);pointer-events:none!important;z-index:9998;margin:0;
+ will-change:transform;
+}
 .drag-piece{
- position:fixed!important;
- left:0;top:0;
- transform:translate(-50%,-50%);
- pointer-events:none!important;
- z-index:9999;
- margin:0;
+ position:fixed!important;left:0;top:0;
+ transform:translate3d(0,0,0) translate(-50%,-50%);
+ pointer-events:none!important;z-index:10000;margin:0;
+ will-change:transform;
 }
 .light{background:#e8c69b}
 .dark{background:#54232e}
@@ -2478,110 +2486,106 @@ soundBtn.addEventListener("click",()=>{
 // PAPAN CATUR
 // =====================================
 
-// Drag-and-drop dengan Pointer Events; pointerup dipantau di document
+// Drag-and-drop dengan Pointer Events; seluruh validasi memakai daftar legal move yang sudah ada.
 let dragState=null;
 let suppressSquareClick=false;
-
-function suppressNextClick(){
- suppressSquareClick=true;
- setTimeout(()=>{suppressSquareClick=false;},0);
+function suppressNextClick(){suppressSquareClick=true;setTimeout(()=>{suppressSquareClick=false;},0);}
+function clearDragMarkers(){
+ boardEl.querySelectorAll(".square.drag-invalid").forEach(s=>s.classList.remove("drag-invalid"));
+ boardEl.querySelectorAll(".square.selected,.square.legal,.square.capture").forEach(s=>s.classList.remove("selected","legal","capture"));
 }
-
+function markDragTarget(square,drag){
+ if(drag.lastTarget===square)return;
+ if(drag.lastTarget)drag.lastTarget.classList.remove("drag-invalid");
+ drag.lastTarget=square||null;
+ if(square&&!drag.legalMoves.some(move=>move.to===square.dataset.square))square.classList.add("drag-invalid");
+}
+function animateCapturedPiece(moveResult){
+ if(!moveResult||!moveResult.captured)return;
+ const flags=String(moveResult.flags||"");
+ const name=flags.includes("e")?moveResult.to[0]+moveResult.from[1]:moveResult.to;
+ const square=boardEl.querySelector('[data-square="'+name+'"]');
+ const source=square&&square.querySelector(".piece");if(!source)return;
+ const rect=source.getBoundingClientRect(),visual=source.cloneNode(true);copyPieceVisual(source,visual);
+ const layer=document.createElement("span");
+ Object.assign(layer.style,{position:"fixed",left:(rect.left+rect.width/2)+"px",top:(rect.top+rect.height/2)+"px",width:rect.width+"px",height:rect.height+"px",display:"flex",alignItems:"center",justifyContent:"center",pointerEvents:"none",zIndex:"10002",margin:"0",transform:"translate(-50%,-50%)"});
+ layer.appendChild(visual);document.body.appendChild(layer);
+ if(typeof layer.animate==="function"){const a=layer.animate([{opacity:1,transform:"translate(-50%,-50%) scale(1)"},{opacity:0,transform:"translate(-50%,-50%) scale(.68)"}],{duration:190,easing:"ease-out",fill:"forwards"});a.onfinish=()=>layer.remove();a.oncancel=()=>layer.remove();}else layer.remove();
+}
+function animateDragReturn(drag){
+ if(drag.lastTarget)drag.lastTarget.classList.remove("drag-invalid");
+ clearDragMarkers();
+ const origin=drag.origin.getBoundingClientRect(),piece=drag.floating.getBoundingClientRect();
+ const sx=piece.left+piece.width/2,sy=piece.top+piece.height/2,ex=origin.left+origin.width/2,ey=origin.top+origin.height/2;
+ const finish=()=>{drag.floating.remove();drag.shadow.remove();drag.origin.classList.remove("drag-origin");selectedSquare=null;legalMoves=[];renderBoard();};
+ if(typeof drag.floating.animate==="function"){
+  const a=drag.floating.animate([{transform:"translate3d("+sx+"px,"+sy+"px,0) translate(-50%,-50%)"},{transform:"translate3d("+ex+"px,"+(ey-8)+"px,0) translate(-50%,-50%)"}],{duration:210,easing:"cubic-bezier(.2,.75,.25,1)",fill:"forwards"});
+  drag.shadow.animate([{transform:"translate3d("+sx+"px,"+(sy+18)+"px,0) translate(-50%,-50%)"},{transform:"translate3d("+ex+"px,"+(ey+18)+"px,0) translate(-50%,-50%)"}],{duration:210,easing:"cubic-bezier(.2,.75,.25,1)",fill:"forwards"});
+  a.onfinish=finish;a.oncancel=finish;
+ }else finish();
+}
+function animateDraggedPieceToSquare(drag,to,moveResult){
+ const square=boardEl.querySelector('[data-square="'+to+'"]'),destination=square&&square.querySelector(".piece");
+ if(!square||!destination){drag.floating.remove();drag.shadow.remove();return;}
+ const start=drag.floating.getBoundingClientRect(),end=square.getBoundingClientRect();
+ const sx=start.left+start.width/2,sy=start.top+start.height/2,ex=end.left+end.width/2,ey=end.top+end.height/2;
+ const layer=document.createElement("span");
+ Object.assign(layer.style,{position:"fixed",left:sx+"px",top:sy+"px",width:start.width+"px",height:start.height+"px",display:"flex",alignItems:"center",justifyContent:"center",pointerEvents:"none",zIndex:"10001",margin:"0",transform:"translate(-50%,-50%)"});
+ drag.floating.classList.remove("drag-piece");
+ Object.assign(drag.floating.style,{position:"relative",left:"auto",top:"auto",transform:"none",width:"100%",height:"100%"});
+ layer.appendChild(drag.floating);document.body.appendChild(layer);drag.shadow.remove();destination.style.visibility="hidden";
+ const finish=()=>{layer.remove();destination.style.visibility="";};
+ if(typeof layer.animate==="function"){
+  const a=layer.animate([{transform:"translate(-50%,-50%)"},{transform:"translate(calc(-50% + "+(ex-sx)+"px),calc(-50% + "+(ey-sy)+"px))"}],{duration:animationDurations[animationSpeedEl.value]||380,easing:"cubic-bezier(.18,.78,.22,1)",fill:"forwards"});
+  a.onfinish=finish;a.oncancel=finish;playMoveSound(moveResult);
+ }else{finish();playMoveSound(moveResult);}
+}
 document.addEventListener("pointerdown",event=>{
- if(dragState || game.game_over() || clockFlagged || !isHumanTurn())return;
- const square=event.target.closest && event.target.closest("#board .square");
- if(!square)return;
- const from=square.dataset.square;
- const piece=game.get(from);
- if(!piece || piece.color!==game.turn())return;
- if(event.pointerType==="mouse" && event.button!==0)return;
- const sourcePiece=square.querySelector(".piece");
- const floating=sourcePiece?sourcePiece.cloneNode(true):document.createElement("span");
- if(!sourcePiece){
-  floating.className="piece "+(piece.color==="w"?"white":"black")+" shape-"+pieceShape;
-  floating.textContent=symbols[piece.color==="w"?piece.type.toUpperCase():piece.type];
- }
- floating.classList.add("drag-piece");
- copyPieceVisual(sourcePiece,floating);
- const floatingRect=(sourcePiece||square).getBoundingClientRect();
- floating.style.width=floatingRect.width+"px";
- floating.style.height=floatingRect.height+"px";
- floating.style.boxSizing="border-box";
- floating.style.left=event.clientX+"px";
- floating.style.top=event.clientY+"px";
- document.body.appendChild(floating);
- square.classList.add("drag-origin");
- dragState={
-  from,
-  pointerId:event.pointerId,
-  origin:square,
-  floating,
-  moved:false,
-  startX:event.clientX,
-  startY:event.clientY
- };
+ if(dragState||game.game_over()||clockFlagged||!isHumanTurn())return;
+ const square=event.target.closest&&event.target.closest("#board .square");if(!square)return;
+ const from=square.dataset.square,piece=game.get(from);
+ if(!piece||piece.color!==game.turn()||(event.pointerType==="mouse"&&event.button!==0))return;
+ selectedSquare=from;legalMoves=game.moves({square:from,verbose:true});square.classList.add("selected");
+ legalMoves.forEach(move=>{const target=boardEl.querySelector('[data-square="'+move.to+'"]');if(target)target.classList.add(game.get(move.to)?"capture":"legal");});
+ const source=square.querySelector(".piece"),floating=source?source.cloneNode(true):document.createElement("span");
+ if(!source){floating.className="piece "+(piece.color==="w"?"white":"black")+" shape-"+pieceShape;floating.textContent=symbols[piece.color==="w"?piece.type.toUpperCase():piece.type];}
+ floating.classList.add("drag-piece");copyPieceVisual(source,floating);
+ const rect=(source||square).getBoundingClientRect();
+ floating.style.width=rect.width+"px";floating.style.height=rect.height+"px";floating.style.boxSizing="border-box";
+ floating.style.transform="translate3d("+event.clientX+"px,"+(event.clientY-8)+"px,0) translate(-50%,-50%)";
+ const shadow=document.createElement("span");shadow.className="drag-shadow";shadow.style.width=Math.max(34,Math.round(rect.width*.62))+"px";
+ shadow.style.transform="translate3d("+event.clientX+"px,"+(event.clientY+rect.height*.28)+"px,0) translate(-50%,-50%)";
+ document.body.appendChild(shadow);document.body.appendChild(floating);square.classList.add("drag-origin");
+ dragState={from,pointerId:event.pointerId,origin:square,floating,shadow,moved:false,startX:event.clientX,startY:event.clientY,legalMoves:legalMoves.slice(),lastTarget:null};
 });
-
 document.addEventListener("pointermove",event=>{
- if(!dragState || event.pointerId!==dragState.pointerId)return;
- if(Math.abs(event.clientX-dragState.startX)>4 ||
-    Math.abs(event.clientY-dragState.startY)>4){
-  dragState.moved=true;
- }
- dragState.floating.style.left=event.clientX+"px";
- dragState.floating.style.top=event.clientY+"px";
+ if(!dragState||event.pointerId!==dragState.pointerId)return;
+ const drag=dragState;if(Math.abs(event.clientX-drag.startX)>4||Math.abs(event.clientY-drag.startY)>4)drag.moved=true;
+ drag.floating.style.transform="translate3d("+event.clientX+"px,"+(event.clientY-8)+"px,0) translate(-50%,-50%)";
+ drag.shadow.style.transform="translate3d("+event.clientX+"px,"+(event.clientY+drag.floating.getBoundingClientRect().height*.28)+"px,0) translate(-50%,-50%)";
+ if(drag.moved){const target=document.elementFromPoint(event.clientX,event.clientY),square=target&&target.closest?target.closest("#board .square"):null;markDragTarget(square,drag);}
 });
-
 document.addEventListener("pointerup",event=>{
- if(!dragState || event.pointerId!==dragState.pointerId)return;
- const drag=dragState;
- dragState=null;
- drag.floating.remove();
- drag.origin.classList.remove("drag-origin");
-
- const target=document.elementFromPoint(event.clientX,event.clientY);
- const square=target && target.closest ? target.closest("#board .square") : null;
- const to=square ? square.dataset.square : null;
-
- if(drag.moved && to && to!==drag.from){
-  if(modeEl.value==="puzzle"){
-   selectedSquare=drag.from;
-   legalMoves=game.moves({square:drag.from,verbose:true});
-   window.handleSquareClick(to);
-   suppressNextClick();
-   return;
-  }
-  tickClock();
-  if(clockFlagged)return;
-  const result=game.move({from:drag.from,to,promotion:"q"});
-  suppressNextClick();
-  if(result){
-   if(window.onlinePublishMove)window.onlinePublishMove(result);
-   selectedSquare=null;
-   legalMoves=[];
-   renderBoard();
-   playMoveSound(result);
-   animatePieceToSquare(drag.from,to,result);
-   switchClockToTurn();
-   updateGameStatus();
-   scheduleComputerTurn();
-   return;
-  }
+ if(!dragState||event.pointerId!==dragState.pointerId)return;
+ const drag=dragState;dragState=null;
+ const target=document.elementFromPoint(event.clientX,event.clientY),square=target&&target.closest?target.closest("#board .square"):null,to=square?square.dataset.square:null;
+ if(!drag.moved){drag.floating.remove();drag.shadow.remove();drag.origin.classList.remove("drag-origin");if(drag.lastTarget)drag.lastTarget.classList.remove("drag-invalid");return;}
+ suppressNextClick();
+ if(!to||to===drag.from||!drag.legalMoves.some(move=>move.to===to)){animateDragReturn(drag);return;}
+ if(modeEl.value==="puzzle"){
+  drag.floating.remove();drag.shadow.remove();drag.origin.classList.remove("drag-origin");
+  selectedSquare=drag.from;legalMoves=game.moves({square:drag.from,verbose:true});window.handleSquareClick(to);return;
  }
- if(drag.moved){
-  suppressNextClick();
-  renderBoard();
- }
+ tickClock();if(clockFlagged){animateDragReturn(drag);return;}
+ const result=game.move({from:drag.from,to,promotion:"q"});if(!result){animateDragReturn(drag);return;}
+ animateCapturedPiece(result);if(window.onlinePublishMove)window.onlinePublishMove(result);
+ selectedSquare=null;legalMoves=[];renderBoard();animateDraggedPieceToSquare(drag,to,result);
+ switchClockToTurn();updateGameStatus();scheduleComputerTurn();
 });
-
 document.addEventListener("pointercancel",event=>{
- if(!dragState || event.pointerId!==dragState.pointerId)return;
- dragState.floating.remove();
- dragState.origin.classList.remove("drag-origin");
- dragState=null;
- renderBoard();
+ if(!dragState||event.pointerId!==dragState.pointerId)return;
+ const drag=dragState;dragState=null;animateDragReturn(drag);
 });
-
 function copyPieceVisual(source,target,includeSize=true){
  if(!source||!target)return;
  const style=getComputedStyle(source);
@@ -2814,11 +2818,12 @@ function handleSquareClick(square){
 
    if(result){
     if(window.onlinePublishMove)window.onlinePublishMove(result);
+    animateCapturedPiece(result);
     selectedSquare=null;
     legalMoves=[];
     renderBoard();
+    animatePieceToSquare(result.from,result.to,result);
     playMoveSound(result);
-   animatePieceToSquare(result.from,result.to,result);
     switchClockToTurn();
     if(modeEl.value==="puzzle"&&activePuzzle&&!puzzleSolved){puzzleSolved=true;}
     updateGameStatus();
@@ -3433,9 +3438,10 @@ async function playComputerTurn(){
   const result=game.move({from:move.from,to:move.to,promotion:move.promotion||"q"});
   if(result){
    clearSelection();
+   animateCapturedPiece(result);
    renderBoard();
-   playMoveSound(result);
    animatePieceToSquare(move.from,move.to,result);
+   playMoveSound(result);
    switchClockToTurn();
    updateGameStatus();
    if(!game.game_over())statusEl.textContent="Komputer melangkah: "+result.san+". Giliranmu.";
@@ -3588,9 +3594,10 @@ async function analyzePosition(){
   if(result){
 
    clearSelection();
+   animateCapturedPiece(result);
    renderBoard();
-   playMoveSound(result);
    animatePieceToSquare(move.from,move.to,result);
+   playMoveSound(result);
    switchClockToTurn();
    updateGameStatus();
 
@@ -3809,7 +3816,7 @@ body.app-is-offline #modeMenu .menu-page[id^="menuOnline"]{pointer-events:none;o
 body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] button,body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] input,body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] select{cursor:not-allowed}
 </style>
 <script>
-(()=>{const APP_VERSION="253";const settingsVersion=document.getElementById("appVersionSettings");if(settingsVersion)settingsVersion.textContent="AI Chess Companion · PWA v"+APP_VERSION;const accountVersion=document.getElementById("accountApkVersion");if(accountVersion)accountVersion.textContent="Versi APK: v"+APP_VERSION;})();
+(()=>{const APP_VERSION="254";const settingsVersion=document.getElementById("appVersionSettings");if(settingsVersion)settingsVersion.textContent="AI Chess Companion · PWA v"+APP_VERSION;const accountVersion=document.getElementById("accountApkVersion");if(accountVersion)accountVersion.textContent="Versi APK: v"+APP_VERSION;})();
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", async () => {
     try {
@@ -4077,8 +4084,8 @@ window.addEventListener("load",()=>{
    const reply=legalReplies.find(m=>moveToUci(m)===preferred)||legalReplies[0];
    const result=game.move({from:reply.from,to:reply.to,promotion:reply.promotion||"q"});
    if(!result){statusEl.textContent="Balasan komputer tidak valid. Silakan ulangi level.";return;}
-   solutionPly=2;clearSelection();renderBoard();playMoveSound(result);
-   animatePieceToSquare(result.from,result.to,result);updateGameStatus();
+   solutionPly=2;clearSelection();animateCapturedPiece(result);renderBoard();
+   animatePieceToSquare(result.from,result.to,result);playMoveSound(result);updateGameStatus();
    const terminalStatus=puzzleTerminalStatus();
    if(terminalStatus){failLevel(terminalStatus);return;}
    if(game.game_over()){failLevel();return;}
@@ -4109,8 +4116,8 @@ window.addEventListener("load",()=>{
     const isSecondPlayerMove=solutionPly===2;
     const result=game.move(candidate);
     if(!result){wrongMove();return;}
-    selectedSquare=null;legalMoves=[];renderBoard();playMoveSound(result);
-   animatePieceToSquare(result.from,result.to,result);
+    selectedSquare=null;legalMoves=[];animateCapturedPiece(result);renderBoard();
+   animatePieceToSquare(result.from,result.to,result);playMoveSound(result);
     const terminalStatus=puzzleTerminalStatus();
     if(terminalStatus==="CHECKMATE"){finishLevel();return;}
     if(terminalStatus==="STALEMATE"){failLevel("STALEMATE");return;}
