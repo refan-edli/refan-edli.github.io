@@ -1160,6 +1160,22 @@ body{
 @media(max-width:370px){#themeHubPiecesPanel .theme-hub-piece-grid{gap:6px;padding-left:2px;padding-right:2px}}
 @media(max-width:370px){.theme-hub-board-grid{gap:7px;padding-left:5px;padding-right:5px}}
 .app.active #board .piece-3d-image{width:100%;height:100%;object-fit:contain;transform:none;flex:0 0 100%}
+
+/* Sounds: ukuran dan susunan mengikuti referensi pengguna; seluruh aturan dibatasi ke panel Sounds. */
+#themeHubSoundsPanel .theme-hub-sound-wrap{gap:8px;padding:4px 0 12px}
+#themeHubSoundsPanel .theme-hub-sound-select>button{min-height:62px;padding:0 24px;border-radius:8px;background:#302d2e;font-size:16px}
+#themeHubSoundsPanel .theme-hub-sound-menu{border-radius:8px;background:#302d2e}
+#themeHubSoundsPanel .theme-hub-sound-menu button{min-height:98px;padding:0 24px;font-size:16px;font-weight:700}
+#themeHubSoundsPanel .theme-hub-sound-check{font-size:24px}
+#themeHubSoundsPanel .theme-hub-sound-default{display:grid;gap:12px;padding:8px 0 0;border:0;border-radius:0;background:transparent}
+#themeHubSoundsPanel .theme-hub-sound-option{min-height:102px;padding:0 0 0 64px;gap:14px;font-size:16px}
+#themeHubSoundsPanel .theme-hub-sound-option strong{font-weight:500}
+#themeHubSoundsPanel .theme-hub-sound-option.selected .theme-hub-sound-check{margin-left:-48px;margin-right:0;order:-1;font-size:38px}
+#themeHubSoundsPanel .theme-hub-sound-play{width:66px;height:66px;flex:0 0 66px;border-radius:10px;font-size:27px}
+@media(max-width:420px){
+ #themeHubSoundsPanel .theme-hub-sound-menu button{min-height:98px}
+ #themeHubSoundsPanel .theme-hub-sound-option{min-height:102px;padding-left:64px}
+}
 </style>
 </head>
 
@@ -1362,7 +1378,7 @@ body{
       <div class="settings-group"><strong>Cadangan data</strong><span>Ekspor pengaturan, statistik, tema, dan permainan tersimpan ke berkas JSON.</span><div class="menu-data-actions"><button id="menuExportData" type="button">Ekspor data</button><button id="menuImportTrigger" type="button">Pulihkan data</button><input id="menuImportFile" type="file" accept="application/json,.json" hidden></div><small id="menuBackupStatus" aria-live="polite"></small></div>
       <div class="settings-group"><strong>Pemeriksaan aplikasi</strong><span id="menuDiagnosticsText">Informasi penyimpanan dan perangkat.</span><button id="menuRunDiagnostics" type="button">Periksa sekarang</button></div>
       <div class="settings-group"><strong>Statistik</strong><span>Hapus hanya catatan statistik permainan dan puzzle. Pengaturan serta permainan tersimpan tidak ikut dihapus.</span><button id="menuClearStats" type="button">Hapus statistik</button></div>
-      <div class="settings-group"><strong>Versi aplikasi</strong><span id="appVersionSettings">AI Chess Companion · PWA v236</span></div>
+      <div class="settings-group"><strong>Versi aplikasi</strong><span id="appVersionSettings">AI Chess Companion · PWA v237</span></div>
      </div>
     </details>
    </section>
@@ -1404,7 +1420,7 @@ body{
       </div>
       <div class="account-sync-state" id="accountSyncState" role="status" aria-live="polite">Menyiapkan sinkronisasi progres…</div>
       <button id="accountLogout" class="account-action account-secondary" type="button">Log Out</button>
-      <div id="accountApkVersion" style="margin-top:9px;text-align:center;color:#9eb9c9;font-size:10px;letter-spacing:.4px">Versi APK: v236</div>
+      <div id="accountApkVersion" style="margin-top:9px;text-align:center;color:#9eb9c9;font-size:10px;letter-spacing:.4px">Versi APK: v237</div>
      </div>
      <p id="accountMessage" class="account-message" role="status" aria-live="polite">Progres puzzle, level komputer, statistik, dan pengaturan akan disimpan ke akun.</p>
     </div>
@@ -1430,16 +1446,19 @@ body{
        <button id="themeHubSoundCategoryToggle" type="button" aria-expanded="false" aria-controls="themeHubSoundCategoryMenu"><span id="themeHubSoundCategoryLabel">Move</span><span aria-hidden="true">⌄</span></button>
        <div id="themeHubSoundCategoryMenu" class="theme-hub-sound-menu" hidden>
         <button type="button" class="selected" data-sound-category="move">Move <span class="theme-hub-sound-check">✓</span></button>
-        <button type="button" data-sound-category="black-move">Black move</button>
+        <button type="button" data-sound-category="opponent-move">Opponent move</button>
         <button type="button" data-sound-category="capture">Capture</button>
-        <button type="button" data-sound-category="castling">Castling</button>
-        <button type="button" data-sound-category="promotion">Promotion</button>
         <button type="button" data-sound-category="check">Check</button>
-        <button type="button" data-sound-category="checkmate">Checkmate</button>
+        <button type="button" data-sound-category="castle">Castle</button>
+        <button type="button" data-sound-category="promote">Promote</button>
        </div>
       </div>
-      <div class="theme-hub-sound-default">
-       <div class="theme-hub-sound-option"><strong>Default</strong><span class="theme-hub-sound-check" aria-label="Terpilih">✓</span></div>
+      <div class="theme-hub-sound-default" id="themeHubSoundThemes" aria-label="Pilihan tema suara">
+       <div class="theme-hub-sound-option selected" data-sound-theme="default"><strong>Default</strong><span class="theme-hub-sound-check" aria-label="Terpilih">✓</span><button class="theme-hub-sound-play" type="button" data-sound-play="default" aria-label="Putar suara Default">▶</button></div>
+       <div class="theme-hub-sound-option" data-sound-theme="nature"><strong>Nature</strong><button class="theme-hub-sound-play" type="button" data-sound-play="nature" aria-label="Putar suara Nature">▶</button></div>
+       <div class="theme-hub-sound-option" data-sound-theme="metal"><strong>Metal</strong><button class="theme-hub-sound-play" type="button" data-sound-play="metal" aria-label="Putar suara Metal">▶</button></div>
+       <div class="theme-hub-sound-option" data-sound-theme="marble"><strong>Marble</strong><button class="theme-hub-sound-play" type="button" data-sound-play="marble" aria-label="Putar suara Marble">▶</button></div>
+       <div class="theme-hub-sound-option" data-sound-theme="space"><strong>Space</strong><button class="theme-hub-sound-play" type="button" data-sound-play="space" aria-label="Putar suara Space">▶</button></div>
       </div>
      </div>
     </section>
@@ -6454,8 +6473,16 @@ body{
  }
  boardTab.addEventListener("click",()=>chooseTab("board"));piecesTab.addEventListener("click",()=>{chooseTab("pieces");drawPieceChoices();});soundsTab.addEventListener("click",()=>chooseTab("sounds"));
  const soundCategoryToggle=$("themeHubSoundCategoryToggle"),soundCategoryMenu=$("themeHubSoundCategoryMenu"),soundCategoryLabel=$("themeHubSoundCategoryLabel");
+ let selectedSoundCategory="move",selectedSoundTheme="default";
+ const soundPreviewAssets={};
+ function playThemeSoundPreview(category,theme){
+  const asset=soundPreviewAssets[theme]&&soundPreviewAssets[theme][category];
+  if(!asset)return;
+  const audio=new Audio(asset);audio.currentTime=0;audio.play().catch(()=>{});
+ }
  soundCategoryToggle.addEventListener("click",()=>{const open=soundCategoryMenu.hidden;soundCategoryMenu.hidden=!open;soundCategoryToggle.setAttribute("aria-expanded",String(open));});
  soundCategoryMenu.querySelectorAll("[data-sound-category]").forEach(button=>button.addEventListener("click",()=>{
+  selectedSoundCategory=button.dataset.soundCategory;
   soundCategoryLabel.textContent=button.textContent.replace("✓","").trim();
   soundCategoryMenu.querySelectorAll("button").forEach(option=>{
    const active=option===button;option.classList.toggle("selected",active);
@@ -6463,6 +6490,21 @@ body{
    if(active){const mark=document.createElement("span");mark.className="theme-hub-sound-check";mark.textContent="✓";option.appendChild(mark);}
   });
   soundCategoryMenu.hidden=true;soundCategoryToggle.setAttribute("aria-expanded","false");
+ }));
+ const soundThemeList=$("themeHubSoundThemes");
+ soundThemeList.querySelectorAll("[data-sound-theme]").forEach(option=>{
+  option.addEventListener("click",event=>{
+   if(event.target.closest(".theme-hub-sound-play"))return;
+   selectedSoundTheme=option.dataset.soundTheme;
+   soundThemeList.querySelectorAll("[data-sound-theme]").forEach(item=>{
+    item.classList.toggle("selected",item===option);
+    const mark=item.querySelector(".theme-hub-sound-check");if(mark)mark.remove();
+    if(item===option){const check=document.createElement("span");check.className="theme-hub-sound-check";check.setAttribute("aria-label","Terpilih");check.textContent="✓";item.insertBefore(check,item.querySelector(".theme-hub-sound-play"));}
+   });
+  });
+ });
+ soundThemeList.querySelectorAll("[data-sound-play]").forEach(button=>button.addEventListener("click",event=>{
+  event.stopPropagation();playThemeSoundPreview(selectedSoundCategory,button.dataset.soundPlay);
  }));
  drawBoardOptions();syncPreview();
  if(localStorage.getItem("aiChessCompanionPieceShapeV1")==="glb-4")mountDeferredBoardPieces();
