@@ -2560,6 +2560,7 @@ document.addEventListener("pointerup",event=>{
    if(window.onlinePublishMove)window.onlinePublishMove(result);
    selectedSquare=null;
    legalMoves=[];
+   renderBoard();
    animatePieceToSquare(drag.from,to,result);
    switchClockToTurn();
    updateGameStatus();
