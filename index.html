@@ -245,8 +245,10 @@ select{max-width:125px}
 .light{background:#e8c69b}
 .dark{background:#54232e}
 #board.theme-custom{border-color:var(--custom-board-border)}
-#board.theme-custom .square.light{background:var(--custom-board-light)}
-#board.theme-custom .square.dark{background:var(--custom-board-dark)}
+#board.theme-custom .square.light{background-color:var(--custom-board-light);background-image:var(--custom-board-light-texture,none)}
+#board.theme-custom .square.dark{background-color:var(--custom-board-dark);background-image:var(--custom-board-dark-texture,none)}
+#board.theme-custom .square.light.last-move{background-image:linear-gradient(rgba(92,190,232,.24),rgba(92,190,232,.24)),var(--custom-board-light-texture,none)}
+#board.theme-custom .square.dark.last-move{background-image:linear-gradient(rgba(92,190,232,.24),rgba(92,190,232,.24)),var(--custom-board-dark-texture,none)}
 .square.selected{box-shadow:inset 0 0 0 4px #f5d65d}
 .square.last-move{background-image:linear-gradient(rgba(92,190,232,.24),rgba(92,190,232,.24))}
 .square.legal:after{
@@ -2072,45 +2074,110 @@ const pieceThemeCatalog=[
  {id:"piece-silver",name:"Perak",white:"#f1f3f5",whiteStroke:"#ffffff",black:"#737b85",blackStroke:"#252a31"},
  {id:"piece-bronze",name:"Cokelat Susu & Cream",white:"#f4e5cf",whiteStroke:"#fff8ec",black:"#80583f",blackStroke:"#3e281d"}
 ];
+const boardTexturePresets={
+ wood:[
+  "repeating-linear-gradient(0deg,rgba(100,65,32,.15) 0 2px,transparent 2px 7px),linear-gradient(135deg,rgba(255,255,255,.12),transparent 48%,rgba(80,45,20,.10))",
+  "repeating-linear-gradient(0deg,rgba(35,20,10,.22) 0 2px,transparent 2px 7px),linear-gradient(135deg,rgba(255,255,255,.08),transparent 48%,rgba(25,12,5,.18))"
+ ],
+ glass:[
+  "linear-gradient(135deg,rgba(255,255,255,.52),transparent 48%,rgba(255,255,255,.16)),linear-gradient(45deg,rgba(130,180,195,.12),transparent 55%)",
+  "linear-gradient(135deg,rgba(255,255,255,.18),transparent 48%,rgba(0,20,35,.18)),linear-gradient(45deg,rgba(150,210,225,.10),transparent 55%)"
+ ],
+ ice:[
+  "linear-gradient(135deg,rgba(255,255,255,.58),transparent 42%),repeating-linear-gradient(135deg,rgba(110,165,195,.08) 0 1px,transparent 1px 9px)",
+  "linear-gradient(135deg,rgba(255,255,255,.20),transparent 42%),repeating-linear-gradient(135deg,rgba(20,75,105,.12) 0 1px,transparent 1px 9px)"
+ ],
+ paper:[
+  "repeating-linear-gradient(0deg,rgba(70,65,50,.07) 0 1px,transparent 1px 4px),radial-gradient(ellipse at 30% 25%,rgba(255,255,255,.38),transparent 70%)",
+  "repeating-linear-gradient(0deg,rgba(25,25,25,.12) 0 1px,transparent 1px 4px),radial-gradient(ellipse at 70% 75%,rgba(255,255,255,.12),transparent 70%)"
+ ],
+ sky:[
+  "radial-gradient(ellipse at 25% 20%,rgba(255,255,255,.48),transparent 58%),linear-gradient(135deg,rgba(255,255,255,.10),transparent)",
+  "radial-gradient(ellipse at 70% 75%,rgba(220,240,255,.18),transparent 58%),linear-gradient(135deg,rgba(0,30,70,.10),transparent)"
+ ],
+ stone:[
+  "repeating-linear-gradient(135deg,rgba(70,70,70,.07) 0 1px,transparent 1px 5px),radial-gradient(ellipse at 25% 25%,rgba(255,255,255,.25),transparent 70%)",
+  "repeating-linear-gradient(135deg,rgba(0,0,0,.12) 0 1px,transparent 1px 5px),radial-gradient(ellipse at 75% 75%,rgba(255,255,255,.10),transparent 70%)"
+ ],
+ pixel:[
+  "repeating-linear-gradient(0deg,transparent 0 5px,rgba(70,65,55,.10) 5px 6px),repeating-linear-gradient(90deg,transparent 0 5px,rgba(70,65,55,.10) 5px 6px)",
+  "repeating-linear-gradient(0deg,transparent 0 5px,rgba(0,0,0,.16) 5px 6px),repeating-linear-gradient(90deg,transparent 0 5px,rgba(0,0,0,.16) 5px 6px)"
+ ],
+ marble:[
+  "radial-gradient(ellipse at 20% 30%,rgba(255,255,255,.45),transparent 45%),repeating-linear-gradient(125deg,transparent 0 12px,rgba(110,105,100,.10) 13px 14px,transparent 15px 25px)",
+  "radial-gradient(ellipse at 75% 65%,rgba(255,255,255,.16),transparent 45%),repeating-linear-gradient(125deg,transparent 0 12px,rgba(0,0,0,.15) 13px 14px,transparent 15px 25px)"
+ ],
+ metal:[
+  "repeating-linear-gradient(0deg,rgba(255,255,255,.22) 0 1px,transparent 1px 3px),linear-gradient(90deg,rgba(0,0,0,.05),rgba(255,255,255,.18),rgba(0,0,0,.05))",
+  "repeating-linear-gradient(0deg,rgba(255,255,255,.12) 0 1px,transparent 1px 3px),linear-gradient(90deg,rgba(0,0,0,.18),rgba(255,255,255,.08),rgba(0,0,0,.18))"
+ ],
+ neon:[
+  "linear-gradient(135deg,rgba(255,255,255,.30),transparent 40%),repeating-linear-gradient(45deg,rgba(255,70,180,.10) 0 2px,transparent 2px 10px)",
+  "linear-gradient(135deg,rgba(0,255,245,.16),transparent 40%),repeating-linear-gradient(45deg,rgba(255,40,140,.16) 0 2px,transparent 2px 10px)"
+ ],
+ sand:[
+  "repeating-radial-gradient(ellipse at 30% 40%,rgba(120,85,40,.08) 0 1px,transparent 1px 5px),linear-gradient(135deg,rgba(255,255,255,.20),transparent)",
+  "repeating-radial-gradient(ellipse at 70% 60%,rgba(40,25,10,.14) 0 1px,transparent 1px 5px),linear-gradient(135deg,rgba(255,255,255,.08),transparent)"
+ ],
+ clear:[
+  "linear-gradient(135deg,rgba(255,255,255,.40),rgba(255,255,255,.06) 48%,rgba(120,160,180,.14))",
+  "linear-gradient(135deg,rgba(255,255,255,.18),rgba(0,0,0,.04) 48%,rgba(0,30,50,.18))"
+ ],
+ graffiti:[
+  "repeating-linear-gradient(135deg,rgba(255,80,40,.10) 0 3px,transparent 3px 12px),repeating-linear-gradient(45deg,rgba(20,80,220,.08) 0 2px,transparent 2px 10px)",
+  "repeating-linear-gradient(135deg,rgba(255,200,30,.12) 0 3px,transparent 3px 12px),repeating-linear-gradient(45deg,rgba(30,220,180,.10) 0 2px,transparent 2px 10px)"
+ ],
+ flat:["none","none"]
+};
 const photoBoardPalette=[
- ["Pearl Mist","#e7e9ed","#b9c5d3",["#c5cbd3","#eef1f5","#aeb9c7","#f7f8fa"]],
- ["Jade & Pearl","#0b9b78","#f4f4ee",["#079b79","#f3f5f1","#0b8d70","#ffffff"]],
- ["Mahogany Gold","#8e3b1c","#f3a91f",["#8d3519","#d98a12","#a8441c","#ffc23b"]],
- ["Copper Marble","#9e351c","#f6d6a1",["#a13b20","#e7a76c","#c05a2c","#ffe0ad"]],
- ["Ocean Blue","#078acb","#f1f5f7",["#078acb","#f3f6f7","#0875b5","#ffffff"]],
- ["Rose Quartz","#f2c8df","#fff8fb",["#edb9d7","#fff5fb","#f6d6e8","#ffffff"]],
- ["Crimson Night","#f04445","#24262c",["#ed3e43","#202329","#24262c","#f04445"]],
- ["Aurora Marble","#9db9df","#f4bd73",["#9db9df","#e9b96d","#e4d7c8","#b9c9e5"]],
- ["Glacier Blue","#dce9f4","#a9c9e5",["#dce9f4","#c4d9ed","#a9c9e5","#eff5fa"]],
- ["Smoke & Pearl","#c7c9cc","#777b83",["#c7c9cc","#f0f0f0","#777b83","#a9adb4"]],
- ["Amber Cream","#ffe5b4","#f4a000",["#ffe5b4","#f4a000","#e89a00","#fff0cc"]],
- ["Silver Graphite","#d7d9dc","#92969c",["#d7d9dc","#f3f4f5","#92969c","#b7bbc0"]],
- ["Lemon Marble","#f5edc9","#d6b51c",["#f5edc9","#d6b51c","#eee2a4","#fff8df"]],
- ["Coral White","#fff0e9","#f04b3e",["#fff0e9","#f04b3e","#f7d8d0","#e83e35"]],
- ["Blush Marble","#f6d9d8","#fff5f2",["#f6d9d8","#fff5f2","#edc8c9","#ffffff"]],
- ["Sunset Gold","#ffe1a2","#f5a51b",["#ffe1a2","#f5a51b","#f6bd43","#fff0c9"]],
- ["Sapphire Ice","#e9f1fa","#168ed9",["#e9f1fa","#168ed9","#c7e0f7","#087bc5"]],
- ["Pink Frost","#f7d2e7","#fff8fc",["#f7d2e7","#fff8fc","#efb7d5","#ffffff"]],
- ["Lavender Silver","#d7d5e7","#a6a7b2",["#d7d5e7","#f4f3f8","#a6a7b2","#c1c2cf"]],
- ["Golden Sun","#fff0bd","#f1b600",["#fff0bd","#f1b600","#f6c83b","#fff7d9"]],
- ["Ivory Gold","#fff4d9","#e4a91b",["#fff4d9","#e4a91b","#f6d36d","#ffffff"]],
- ["Blue Marble","#e8f4fb","#0874cf",["#e8f4fb","#0874cf","#b8e0f2","#0756ae"]],
- ["Emerald Pearl","#e8f4ed","#16875d",["#e8f4ed","#16875d","#d2eee1","#0b704e"]],
- ["Walnut Honey","#e7b56b","#7b3c1d",["#e7b56b","#7b3c1d","#f2ca83","#9a4d22"]],
- ["Sky Glass","#e5f0f8","#81b9dc",["#e5f0f8","#81b9dc","#c9e4f4","#6aaed5"]],
- ["Charcoal Frost","#e7e8e9","#41464d",["#e7e8e9","#41464d","#c2c5c9","#282c31"]],
- ["Teal Frost","#e7f4f1","#168b75",["#e7f4f1","#168b75","#c9e9e2","#08745f"]],
- ["Red Onyx","#f0443e","#25262c",["#f0443e","#25262c","#d92f35","#191b20"]],
- ["Pastel Aurora","#d9e6ed","#f0b85e",["#d9e6ed","#f0b85e","#b8c9df","#f7d69a"]],
- ["Stone Silver","#e8e8e8","#aeb1b3",["#e8e8e8","#aeb1b3","#f7f7f7","#969ba0"]],
- ["Cobalt Marble","#e1efff","#1764c7",["#e1efff","#1764c7","#b6dcf7","#0d4ea8"]]
+ ["Hijau","#c5d9a5","#64844d","leaf"],
+ ["Kayu","#d7ad7c","#8b5b35","wood"],
+ ["Kaca","#c7dce5","#657f91","glass"],
+ ["Cokelat","#e0c09a","#956744","wood"],
+ ["Lautan Es","#e5f2f8","#82b4cc","ice"],
+ ["Surat Kabar","#dddcd5","#858681","paper"],
+ ["Langit","#d8eafa","#7ba6ce","sky"],
+ ["Lolz","#d5dfb8","#8b9e75","leaf"],
+ ["Batu","#d2d1ca","#858783","stone"],
+ ["Dasar","#e8e8e8","#a7a7a7","flat"],
+ ["8 Bits","#e4e0d2","#66645d","pixel"],
+ ["Marmer","#e8e3db","#92969a","marble"],
+ ["Ungu","#e0d8ee","#806a9b","marble"],
+ ["Tembus Cahaya","#e3edf0","#8ba6b5","glass"],
+ ["Metal","#d9dde1","#7a838d","metal"],
+ ["Turnamen","#e5e4df","#777b80","metal"],
+ ["Dash","#d7d9d8","#747b80","stone"],
+ ["Kayu Bermotif","#d0a16e","#75472e","wood"],
+ ["Biru Tua","#d7e0ec","#3e5878","stone"],
+ ["Permen Karet","#f6d8e4","#d987a7","clear"],
+ ["Checkers","#ededed","#777777","flat"],
+ ["Grafiti","#e8d9c8","#42434b","graffiti"],
+ ["Terang","#f4f4f4","#c8c8c8","flat"],
+ ["Neon","#f2d2e6","#30343b","neon"],
+ ["Jingga","#f3d0a3","#ce7837","sand"],
+ ["Semi-transparan","#e4edf0","#8b9ca5","clear"],
+ ["Kertas dari kulit","#e8d5ad","#aa8b5d","paper"],
+ ["Merah","#f0ceca","#b74b4b","clear"],
+ ["Pasir","#e8d5a6","#c08f4c","sand"],
+ ["Sawo Matang","#d9b58b","#95613d","wood"],
+ ["Biru","#d9e8f5","#588ab7","ice"],
+ ["Merah Muda","#f5d9e5","#dc91b0","clear"],
+ ["Chess The Musical","#e8d1ad","#a16e3c","wood"],
+ ["Event - Naroditsky Memorial","#f0d0c5","#b8423c","paper"],
+ ["Event - Esports World Cup 2026","#f1d9a8","#9c6e2b","metal"],
+ ["Sky and Sea","#dcecf3","#548da9","sky"]
 ];
-photoBoardPalette.forEach((entry,index)=>boardThemeCatalog.push({id:"board-"+String(index+6).padStart(3,"0"),name:entry[0],light:entry[1],dark:entry[2],border:entry[2],swatchColors:entry[3]}));
+photoBoardPalette.forEach((entry,index)=>boardThemeCatalog.push({
+ id:"board-"+String(index+6).padStart(3,"0"),name:entry[0],light:entry[1],dark:entry[2],border:entry[2],
+ swatchColors:[entry[1],entry[2],entry[1],entry[2]],
+ lightTexture:boardTexturePresets[entry[3]][0],darkTexture:boardTexturePresets[entry[3]][1]
+}));
+({id:"board-"+String(index+6).padStart(3,"0"),name:entry[0],light:entry[1],dark:entry[2],border:entry[2],swatchColors:entry[3]}));
 boardTheme.innerHTML=boardThemeCatalog.map(item=>`<option value="${item.id}">${item.name}</option>`).join("");
 document.getElementById("pieceTheme").innerHTML=pieceThemeCatalog.map(item=>`<option value="${item.id}">${item.name}</option>`).join("");
 function syncBoardThemePreview(theme){
  const item=boardThemeCatalog.find(entry=>entry.id===theme)||boardThemeCatalog[0],preview=document.getElementById("boardThemePreview");
- if(preview){preview.querySelectorAll("span").forEach((square,index)=>square.style.background=(Math.floor(index/4)+index)%2?item.dark:item.light);preview.style.borderColor=item.border;}
+ if(preview){preview.querySelectorAll("span").forEach((square,index)=>{const dark=(Math.floor(index/4)+index)%2;square.style.backgroundColor=dark?item.dark:item.light;square.style.backgroundImage=dark?(item.darkTexture||"none"):(item.lightTexture||"none");});preview.style.borderColor=item.border;}
  const label=document.getElementById("boardThemeCurrent");if(label)label.textContent=item.name;
 }
 function syncPieceThemePreview(theme){
@@ -2128,13 +2195,13 @@ function updateThemeGallerySelection(kind,selected){
 function applyBoardTheme(theme){
  const item=boardThemeCatalog.find(entry=>entry.id===theme)||boardThemeCatalog[0];
  boardEl.classList.remove("theme-classic","theme-ocean","theme-forest","theme-slate","theme-walnut","theme-custom");
- if(item.id.startsWith("board-")){boardEl.classList.add("theme-custom");boardEl.style.setProperty("--custom-board-light",item.light);boardEl.style.setProperty("--custom-board-dark",item.dark);boardEl.style.setProperty("--custom-board-border",item.border);}
- else{boardEl.classList.add("theme-"+item.id);["--custom-board-light","--custom-board-dark","--custom-board-border"].forEach(prop=>boardEl.style.removeProperty(prop));}
+ if(item.id.startsWith("board-")){boardEl.classList.add("theme-custom");boardEl.style.setProperty("--custom-board-light",item.light);boardEl.style.setProperty("--custom-board-dark",item.dark);boardEl.style.setProperty("--custom-board-border",item.border);boardEl.style.setProperty("--custom-board-light-texture",item.lightTexture||"none");boardEl.style.setProperty("--custom-board-dark-texture",item.darkTexture||"none");}
+ else{boardEl.classList.add("theme-"+item.id);["--custom-board-light","--custom-board-dark","--custom-board-border","--custom-board-light-texture","--custom-board-dark-texture"].forEach(prop=>boardEl.style.removeProperty(prop));}
  boardTheme.value=item.id;syncBoardThemePreview(item.id);
  const themePageBoard=document.getElementById("themeHubPreviewBoard");
  if(themePageBoard){
   themePageBoard.querySelectorAll(".theme-hub-preview-square").forEach((square,index)=>{
-   square.style.background=((Math.floor(index/8)+(index%8))%2)?item.dark:item.light;
+   const dark=((Math.floor(index/8)+(index%8))%2)===1;square.style.backgroundColor=dark?item.dark:item.light;square.style.backgroundImage=dark?(item.darkTexture||"none"):(item.lightTexture||"none");
   });
   themePageBoard.style.borderColor=item.border;
   const themePageTitle=document.getElementById("themeHubBoardTitle");
@@ -3818,7 +3885,7 @@ body.app-is-offline #modeMenu .menu-page[id^="menuOnline"]{pointer-events:none;o
 body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] button,body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] input,body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] select{cursor:not-allowed}
 </style>
 <script>
-(()=>{const APP_VERSION="254";const settingsVersion=document.getElementById("appVersionSettings");if(settingsVersion)settingsVersion.textContent="AI Chess Companion · PWA v"+APP_VERSION;const accountVersion=document.getElementById("accountApkVersion");if(accountVersion)accountVersion.textContent="Versi APK: v"+APP_VERSION;})();
+(()=>{const APP_VERSION="256";const settingsVersion=document.getElementById("appVersionSettings");if(settingsVersion)settingsVersion.textContent="AI Chess Companion · PWA v"+APP_VERSION;const accountVersion=document.getElementById("accountApkVersion");if(accountVersion)accountVersion.textContent="Versi APK: v"+APP_VERSION;})();
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", async () => {
     try {
@@ -6375,7 +6442,7 @@ body{
   boardThemeCatalog.forEach(item=>{
    const button=document.createElement("button");button.type="button";button.className="theme-hub-board-choice";button.dataset.themeId=item.id;button.setAttribute("aria-label",item.name);
    const swatch=document.createElement("span");swatch.className="theme-hub-board-swatch";const colors=item.swatchColors||[item.light,item.dark,item.dark,item.light];
-   for(let i=0;i<4;i++){const tile=document.createElement("span");tile.style.background=colors[i];swatch.appendChild(tile);}
+   for(let i=0;i<4;i++){const tile=document.createElement("span");const dark=i===1||i===2;tile.style.backgroundColor=colors[i];tile.style.backgroundImage=dark?(item.darkTexture||"none"):(item.lightTexture||"none");swatch.appendChild(tile);}
    button.appendChild(swatch);
    button.addEventListener("click",()=>{applyBoardTheme(item.id);syncBoardChoice();syncPreview();});
    boardGrid.appendChild(button);
@@ -6385,7 +6452,7 @@ body{
  const syncBoardChoice=()=>boardGrid.querySelectorAll("button").forEach(b=>b.classList.toggle("selected",b.dataset.themeId===boardTheme.value));
  const syncPreview=()=>{
   const item=boardThemeCatalog.find(x=>x.id===boardTheme.value)||boardThemeCatalog[0];
-  board.querySelectorAll(".theme-hub-preview-square").forEach((cell,i)=>{cell.style.background=((Math.floor(i/8)+(i%8))%2)?item.dark:item.light;});
+  board.querySelectorAll(".theme-hub-preview-square").forEach((cell,i)=>{const dark=((Math.floor(i/8)+(i%8))%2)===1;cell.style.backgroundColor=dark?item.dark:item.light;cell.style.backgroundImage=dark?(item.darkTexture||"none"):(item.lightTexture||"none");});
   board.style.borderColor=item.border;
   const heading=$("themeHubBoardTitle");if(heading)heading.textContent=item.name;
  };
