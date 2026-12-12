@@ -247,7 +247,7 @@ select{max-width:125px}
 #board.theme-custom{border-color:var(--custom-board-border)}
 #board.theme-custom .square.light{background-color:var(--custom-board-light);background-image:var(--custom-board-light-texture,none)}
 #board.theme-custom .square.dark{background-color:var(--custom-board-dark);background-image:var(--custom-board-dark-texture,none)}
-.square.selected{box-shadow:inset 0 0 0 4px #f5d65d}
+.square.selected{box-shadow:inset 0 0 0 4px var(--board-highlight,#f5d65d)}
 .square.last-move{background-image:linear-gradient(rgba(92,190,232,.24),rgba(92,190,232,.24))}
 .square.legal:after{
  content:"";position:absolute;width:23%;height:23%;
@@ -2058,7 +2058,11 @@ function syncBoardThemePreview(theme){
 }
 const themeFamilies=["Aurora","Ocean","Forest","Sunset","Royal","Crystal","Desert","Galaxy","Jade","Ember"];
 const boardThemeCatalog=[
- {id:"classic",name:"Klasik",light:"#e8c69b",dark:"#54232e",border:"#39252c"}
+ {id:"classic",name:"Klasik",light:"#e8c69b",dark:"#54232e",border:"#39252c",highlight:"#f5d65d"},
+ {id:"board-002",name:"Klasik Hijau (Turnamen)",light:"#EEEED2",dark:"#769656",border:"#769656",highlight:"#BACA44"},
+ {id:"board-003",name:"Kayu Tradisional",light:"#F0D9B5",dark:"#B58863",border:"#B58863",highlight:"#CDD26A"},
+ {id:"board-004",name:"Biru Modern",light:"#DEE3E6",dark:"#8CA2AD",border:"#8CA2AD",highlight:"#7FC9FF"},
+ {id:"board-005",name:"Mode Gelap (Dark Mode)",light:"#706677",dark:"#4A4252",border:"#4A4252",highlight:"#9B89B3"}
 ];
 const pieceThemeCatalog=[
  {id:"classic",name:"Klasik",white:"#bfe8ff",whiteStroke:"#ffffff",black:"#77716e",blackStroke:"#211b19"},
@@ -2099,7 +2103,7 @@ const photoBoardPalette=[
  ["Pasir","#e8d5a6","#c08f4c","sand"],["Sawo Matang","#d9b58b","#95613d","wood"],["Biru","#d9e8f5","#588ab7","ice"],["Merah Muda","#f5d9e5","#dc91b0","clear"],
  ["Chess The Musical","#e8d1ad","#a16e3c","wood"],["Event - Naroditsky Memorial","#f0d0c5","#b8423c","paper"],["Event - Esports World Cup 2026","#f1d9a8","#9c6e2b","metal"],["Sky and Sea","#dcecf3","#548da9","sky"]
 ];
-photoBoardPalette.forEach((entry,index)=>boardThemeCatalog.push({id:"board-"+String(index+6).padStart(3,"0"),name:entry[0],light:entry[1],dark:entry[2],border:entry[2],swatchColors:[entry[1],entry[2],entry[1],entry[2]],lightTexture:boardTexturePresets[entry[3]][0],darkTexture:boardTexturePresets[entry[3]][1]}));
+photoBoardPalette.forEach((entry,index)=>boardThemeCatalog.push({id:"board-"+String(index+6).padStart(3,"0"),name:entry[0],light:entry[1],dark:entry[2],border:entry[2],swatchColors:[entry[1],entry[2],entry[1],entry[2]],lightTexture:boardTexturePresets[entry[3]][0],darkTexture:boardTexturePresets[entry[3]][1],highlight:"#f5d65d"}));
 boardTheme.innerHTML=boardThemeCatalog.map(item=>`<option value="${item.id}">${item.name}</option>`).join("");
 document.getElementById("pieceTheme").innerHTML=pieceThemeCatalog.map(item=>`<option value="${item.id}">${item.name}</option>`).join("");
 function syncBoardThemePreview(theme){
@@ -2124,6 +2128,7 @@ function applyBoardTheme(theme){
  boardEl.classList.remove("theme-classic","theme-ocean","theme-forest","theme-slate","theme-walnut","theme-custom");
  if(item.id.startsWith("board-")){boardEl.classList.add("theme-custom");boardEl.style.setProperty("--custom-board-light",item.light);boardEl.style.setProperty("--custom-board-dark",item.dark);boardEl.style.setProperty("--custom-board-border",item.border);boardEl.style.setProperty("--custom-board-light-texture",item.lightTexture||"none");boardEl.style.setProperty("--custom-board-dark-texture",item.darkTexture||"none");}
  else{boardEl.classList.add("theme-"+item.id);["--custom-board-light","--custom-board-dark","--custom-board-border","--custom-board-light-texture","--custom-board-dark-texture"].forEach(prop=>boardEl.style.removeProperty(prop));}
+ boardEl.style.setProperty("--board-highlight",item.highlight||"#f5d65d");
  boardTheme.value=item.id;syncBoardThemePreview(item.id);
  const themePageBoard=document.getElementById("themeHubPreviewBoard");
  if(themePageBoard){
@@ -3812,7 +3817,7 @@ body.app-is-offline #modeMenu .menu-page[id^="menuOnline"]{pointer-events:none;o
 body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] button,body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] input,body.app-is-offline #modeMenu .menu-page[id^="menuOnline"] select{cursor:not-allowed}
 </style>
 <script>
-(()=>{const APP_VERSION="257";const settingsVersion=document.getElementById("appVersionSettings");if(settingsVersion)settingsVersion.textContent="AI Chess Companion · PWA v"+APP_VERSION;const accountVersion=document.getElementById("accountApkVersion");if(accountVersion)accountVersion.textContent="Versi APK: v"+APP_VERSION;})();
+(()=>{const APP_VERSION="258";const settingsVersion=document.getElementById("appVersionSettings");if(settingsVersion)settingsVersion.textContent="AI Chess Companion · PWA v"+APP_VERSION;const accountVersion=document.getElementById("accountApkVersion");if(accountVersion)accountVersion.textContent="Versi APK: v"+APP_VERSION;})();
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", async () => {
     try {
