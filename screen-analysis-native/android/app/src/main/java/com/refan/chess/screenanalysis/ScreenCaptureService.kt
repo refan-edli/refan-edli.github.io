@@ -12,7 +12,9 @@ import android.media.ImageReader
 import android.media.projection.MediaProjection
 import android.media.projection.MediaProjectionManager
 import android.os.Build
+import android.os.Handler
 import android.os.IBinder
+import android.os.Looper
 import android.util.DisplayMetrics
 import android.view.WindowManager
 
@@ -29,7 +31,7 @@ class ScreenCaptureService : Service() {
             stopSelf()
             return START_NOT_STICKY
         }
-        if (intent?.action != ACTION_START) return START_NOT_STICKY
+        if (intent?.action != ACTION_START || projection != null) return START_NOT_STICKY
 
         val resultCode = intent.getIntExtra(EXTRA_RESULT_CODE, 0)
         @Suppress("DEPRECATION")
@@ -39,22 +41,36 @@ class ScreenCaptureService : Service() {
             intent.getParcelableExtra(EXTRA_RESULT_DATA)
         } ?: return START_NOT_STICKY
 
-        startForeground(NOTIFICATION_ID, buildNotification(), ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION)
+        if (Build.VERSION.SDK_INT >= 29) {
+            startForeground(NOTIFICATION_ID, buildNotification(), ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION)
+        } else {
+            startForeground(NOTIFICATION_ID, buildNotification())
+        }
 
         val manager = getSystemService(MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
         projection = manager.getMediaProjection(resultCode, resultData)
         projection?.registerCallback(object : MediaProjection.Callback() {
             override fun onStop() {
-                stopCapture()
+                releaseCaptureResources()
+                stopForeground(STOP_FOREGROUND_REMOVE)
                 stopSelf()
             }
-        }, null)
+        }, Handler(Looper.getMainLooper()))
 
         val metrics = DisplayMetrics()
         @Suppress("DEPRECATION")
         (getSystemService(WINDOW_SERVICE) as WindowManager).defaultDisplay.getRealMetrics(metrics)
 
-        imageReader = ImageReader.newInstance(metrics.widthPixels, metrics.heightPixels, android.graphics.PixelFormat.RGBA_8888, 2)
+        imageReader = ImageReader.newInstance(
+            metrics.widthPixels, metrics.heightPixels, android.graphics.PixelFormat.RGBA_8888, 2
+        ).also { reader ->
+            // Drain frames to prevent the ImageReader queue from filling.
+            // Chessboard recognition will consume frames in a later implementation step.
+            reader.setOnImageAvailableListener({ source ->
+                source.acquireLatestImage()?.close()
+            }, Handler(Looper.getMainLooper()))
+        }
+
         virtualDisplay = projection?.createVirtualDisplay(
             "ChessScreenAnalysis",
             metrics.widthPixels,
@@ -94,13 +110,19 @@ class ScreenCaptureService : Service() {
         }
     }
 
-    private fun stopCapture() {
+    private fun releaseCaptureResources() {
         virtualDisplay?.release()
         virtualDisplay = null
+        imageReader?.setOnImageAvailableListener(null, null)
         imageReader?.close()
         imageReader = null
-        projection?.stop()
         projection = null
+    }
+
+    private fun stopCapture() {
+        val activeProjection = projection
+        releaseCaptureResources()
+        activeProjection?.stop()
         stopForeground(STOP_FOREGROUND_REMOVE)
     }
 
