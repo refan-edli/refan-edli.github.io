@@ -23,6 +23,14 @@ import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.SeekBar
 import android.widget.TextView
+import android.webkit.JavascriptInterface
+import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
+import android.webkit.WebSettings
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import androidx.webkit.WebViewAssetLoader
+import org.json.JSONObject
 
 /**
  * Android-only floating controls shell. It deliberately reports recognition as pending;
@@ -34,6 +42,10 @@ class FloatingPanelService : Service() {
     private var expanded = true
     private val mainHandler = Handler(Looper.getMainLooper())
     private val analysisExecutor = Executors.newSingleThreadExecutor()
+    private var engineWebView: WebView? = null
+    private var engineReady = false
+    private var panelStatus: TextView? = null
+    private var engineResult: TextView? = null
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -73,6 +85,109 @@ class FloatingPanelService : Service() {
         } else {
             startForeground(4104, notification)
         }
+    }
+
+    private inner class EngineBridge {
+        @JavascriptInterface
+        fun onEngineMessage(line: String) {
+            mainHandler.post { handleEngineLine(line) }
+        }
+
+        @JavascriptInterface
+        fun onEngineReady() {
+            mainHandler.post {
+                engineReady = true
+                panelStatus?.text = "Stockfish siap. Posisi dapat dianalisis."
+            }
+        }
+
+        @JavascriptInterface
+        fun onEngineError(message: String) {
+            mainHandler.post {
+                engineReady = false
+                panelStatus?.text = "Stockfish gagal dimuat: " + message.take(140)
+            }
+        }
+    }
+
+    private fun startEngineHost(root: LinearLayout) {
+        val assetLoader = WebViewAssetLoader.Builder()
+            .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this))
+            .build()
+        val webView = WebView(this).apply {
+            settings.javaScriptEnabled = true
+            settings.domStorageEnabled = false
+            settings.allowFileAccess = false
+            settings.allowContentAccess = true
+            settings.mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
+            setBackgroundColor(Color.TRANSPARENT)
+            alpha = 0.01f
+            isClickable = false
+            isFocusable = false
+            addJavascriptInterface(EngineBridge(), "AndroidBridge")
+            webViewClient = object : WebViewClient() {
+                override fun shouldInterceptRequest(
+                    view: WebView?,
+                    request: WebResourceRequest?
+                ): WebResourceResponse? {
+                    return request?.url?.let { assetLoader.shouldInterceptRequest(it) }
+                }
+
+                override fun onPageFinished(view: WebView?, url: String?) {
+                    view?.evaluateJavascript("window.startEngine()", null)
+                }
+            }
+        }
+        engineWebView = webView
+        root.addView(webView, LinearLayout.LayoutParams(dp(1), dp(1)))
+        webView.loadUrl("https://appassets.androidplatform.net/assets/engine.html")
+    }
+
+    private fun sendUci(command: String) {
+        val quoted = JSONObject.quote(command)
+        engineWebView?.evaluateJavascript("window.sendUci($quoted)", null)
+    }
+
+    private fun handleEngineLine(line: String) {
+        if (line.startsWith("info ")) {
+            val depth = Regex("""\\bdepth (\\d+)""").find(line)?.groupValues?.get(1)
+            val score = Regex("""\\bscore (cp|mate) (-?\\d+)""").find(line)
+            val pv = Regex("""\\bpv (.+)$""").find(line)?.groupValues?.get(1)
+            if (depth != null || score != null) {
+                val summary = buildString {
+                    append("Stockfish")
+                    if (depth != null) append(" depth ").append(depth)
+                    if (score != null) {
+                        val value = score.groupValues[2].toIntOrNull() ?: 0
+                        if (score.groupValues[1] == "mate") {
+                            append(" · mate ").append(value)
+                        } else {
+                            append(" · evaluasi ")
+                                .append(if (value > 0) "+" else "")
+                                .append(String.format(java.util.Locale.US, "%.2f", value / 100.0))
+                        }
+                    }
+                    if (pv != null) append(" · ").append(pv.split(" ").take(4).joinToString(" "))
+                }
+                engineResult?.text = summary
+            }
+        } else if (line.startsWith("bestmove ")) {
+            val move = line.substringAfter("bestmove ").substringBefore(" ")
+            engineResult?.text = if (move == "(none)") {
+                "Stockfish: tidak menemukan langkah legal."
+            } else {
+                "Langkah terbaik: $move"
+            }
+            panelStatus?.text = "Analisis Stockfish selesai."
+        }
+    }
+
+    private fun searchDepth(category: String): Int = when (category) {
+        "Cepat" -> 12
+        "Seimbang" -> 16
+        "Lebih Teliti" -> 22
+        "Checkmate Cepat" -> 14
+        else -> 16
     }
 
     private fun showPanel() {
@@ -116,6 +231,7 @@ class FloatingPanelService : Service() {
             setPadding(0, dp(4), 0, dp(8))
         }
         body.addView(status)
+        panelStatus = status
 
         val fenOutput = TextView(this).apply {
             text = "FEN placement: —"
@@ -126,7 +242,17 @@ class FloatingPanelService : Service() {
         }
         body.addView(fenOutput)
 
+        val engineOutput = TextView(this).apply {
+            text = "Stockfish: memuat engine..."
+            textSize = 11f
+            setTextColor(Color.WHITE)
+            setPadding(0, 0, 0, dp(8))
+        }
+        body.addView(engineOutput)
+        engineResult = engineOutput
+
         var blackAtBottom = false
+        var selectedElo = 2600
         var blackToMove = false
 
         val categoryLabel = TextView(this).apply {
@@ -140,17 +266,19 @@ class FloatingPanelService : Service() {
         body.addView(categoryLabel)
 
         val eloLabel = TextView(this).apply {
-            text = "Player level: Elo 2600"
+            text = "Engine Elo: 2600"
             textSize = 13f
             setTextColor(Color.WHITE)
         }
         body.addView(eloLabel)
         body.addView(SeekBar(this).apply {
-            max = 3000
+            min = 1350
+            max = 2850
             progress = 2600
             setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
                 override fun onProgressChanged(seekBar: SeekBar?, value: Int, fromUser: Boolean) {
-                    eloLabel.text = "Player level: Elo ${value.coerceAtLeast(400)}"
+                    selectedElo = value
+                    eloLabel.text = "Engine Elo: $value"
                 }
                 override fun onStartTrackingTouch(seekBar: SeekBar?) {}
                 override fun onStopTrackingTouch(seekBar: SeekBar?) {}
@@ -187,7 +315,8 @@ class FloatingPanelService : Service() {
                     val selectedTurn = blackToMove
                     isEnabled = false
                     status.text = "Membaca 64 kotak papan..."
-                    fenOutput.text = "FEN placement: membaca..."
+                    fenOutput.text = "FEN sementara: membaca..."
+                    engineOutput.text = "Stockfish: menunggu posisi..."
                     analysisExecutor.execute {
                         var scan: FenRecognizer.Result? = null
                         var failure: String? = null
@@ -207,20 +336,34 @@ class FloatingPanelService : Service() {
                             if (failure != null) {
                                 status.text = failure
                                 fenOutput.text = "FEN sementara: —"
+                                engineOutput.text = "Stockfish: belum menerima posisi."
                             } else {
                                 val result = scan ?: return@post
-                                fenOutput.text = if (result.reliable) {
-                                    "FEN sementara: " + FenComposer.compose(result.placement, selectedTurn)
-                                } else {
-                                    "FEN placement (belum pasti): " + result.placement
-                                }
-                                status.text = if (result.reliable) {
-                                    "Papan terbaca. Keyakinan rata-rata: " +
-                                        (result.meanConfidence * 100).toInt() +
-                                        "%. Giliran dipilih manual. Hak rok dan riwayat langkah tidak terlihat di screenshot."
-                                } else {
-                                    "Posisi belum cukup pasti: " + result.reason +
+                                if (!result.reliable) {
+                                    fenOutput.text = "FEN placement (belum pasti): " + result.placement
+                                    status.text = "Posisi belum cukup pasti: " + result.reason +
                                         " Tidak ada rekomendasi langkah yang dibuat."
+                                    engineOutput.text = "Stockfish: dilewati karena posisi belum pasti."
+                                } else {
+                                    val fen = FenComposer.compose(result.placement, selectedTurn)
+                                    val category = preferences.getString(
+                                        MainActivity.KEY_ANALYSIS_CATEGORY,
+                                        "Checkmate Cepat"
+                                    ) ?: "Checkmate Cepat"
+                                    fenOutput.text = "FEN sementara: $fen"
+                                    if (!engineReady) {
+                                        status.text = "Papan terbaca, tetapi Stockfish masih dimuat. Tunggu sampai siap lalu tekan Analyze now."
+                                        engineOutput.text = "Stockfish: memuat engine..."
+                                    } else {
+                                        sendUci("stop")
+                                        sendUci("ucinewgame")
+                                        sendUci("setoption name UCI_LimitStrength value true")
+                                        sendUci("setoption name UCI_Elo value $selectedElo")
+                                        sendUci("position fen $fen")
+                                        sendUci("go depth ${searchDepth(category)}")
+                                        status.text = "Stockfish sedang menganalisis posisi."
+                                        engineOutput.text = "Stockfish: pencarian dimulai..."
+                                    }
                                 }
                             }
                         }
@@ -242,7 +385,9 @@ class FloatingPanelService : Service() {
                             else "Orientasi papan: White di bawah."
                         }
                         "Clear" -> {
-                            fenOutput.text = "FEN placement: —"
+                            fenOutput.text = "FEN sementara: —"
+                            engineOutput.text = "Stockfish: siap menunggu posisi."
+                            sendUci("stop")
                             "Hasil pembacaan papan dibersihkan."
                         }
                         "Area" -> {
@@ -260,6 +405,7 @@ class FloatingPanelService : Service() {
         body.addView(Button(this).apply {
             text = "Stop"
             setOnClickListener {
+                sendUci("stop")
                 stopService(Intent(this@FloatingPanelService, ScreenCaptureService::class.java))
                 stopSelf()
             }
@@ -302,6 +448,7 @@ class FloatingPanelService : Service() {
 
         panel = root
         windowManager?.addView(root, params)
+        startEngineHost(root)
     }
 
     private fun toggleExpanded(root: LinearLayout, button: Button) {
@@ -317,6 +464,14 @@ class FloatingPanelService : Service() {
         panel?.let { view -> runCatching { windowManager?.removeView(view) } }
         panel = null
         analysisExecutor.shutdownNow()
+        engineWebView?.let { web ->
+            runCatching { web.evaluateJavascript("window.stopEngine()", null) }
+            runCatching { web.stopLoading() }
+            runCatching { web.removeJavascriptInterface("AndroidBridge") }
+            runCatching { web.destroy() }
+        }
+        engineWebView = null
+        engineReady = false
         stopForeground(STOP_FOREGROUND_REMOVE)
         super.onDestroy()
     }
