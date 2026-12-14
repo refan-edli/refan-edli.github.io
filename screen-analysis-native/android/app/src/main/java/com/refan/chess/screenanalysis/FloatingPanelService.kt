@@ -160,7 +160,16 @@ class FloatingPanelService : Service() {
         val analyze = Button(this).apply {
             text = "Analyze now"
             setOnClickListener {
-                status.text = "Analisis belum tersedia: deteksi papan dan bidak masih dikerjakan."
+                val preferences = getSharedPreferences(MainActivity.PREFERENCES_NAME, MODE_PRIVATE)
+                val boardFrame = ScreenFrameBuffer.latestBoardCopy(preferences)
+                if (boardFrame == null) {
+                    status.text = "Frame papan belum tersedia. Pilih area papan dan tunggu layar tertangkap."
+                } else {
+                    val width = boardFrame.width
+                    val height = boardFrame.height
+                    boardFrame.recycle()
+                    status.text = "Area papan berhasil dipotong (\${width}×\${height}). Deteksi bidak dan analisis langkah masih dikerjakan."
+                }
             }
         }
         body.addView(analyze)
