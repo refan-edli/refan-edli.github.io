@@ -1,5 +1,5 @@
 const CACHE_PREFIX = "ai-chess-companion-pwa-";
-const CACHE_NAME = "ai-chess-companion-pwa-v258-board-four-palettes";
+const CACHE_NAME = "ai-chess-companion-pwa-v259-move-by-move-analysis";
 const CORE_FILES = [
   "./",
   "./index.html",
