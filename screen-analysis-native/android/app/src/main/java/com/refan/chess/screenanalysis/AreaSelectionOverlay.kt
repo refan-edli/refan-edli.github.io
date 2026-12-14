@@ -25,6 +25,7 @@ object AreaSelectionOverlay {
         windowManager.defaultDisplay.getRealMetrics(metrics)
 
         val root = FrameLayout(context)
+        fun cleanup() { runCatching { windowManager.removeView(root) } }
         val selector = SelectionView(context)
         root.addView(selector, FrameLayout.LayoutParams(
             FrameLayout.LayoutParams.MATCH_PARENT,
@@ -51,7 +52,7 @@ object AreaSelectionOverlay {
         }
         val cancel = Button(context).apply {
             text = "Batal"
-            setOnClickListener { remove() }
+            setOnClickListener { cleanup() }
         }
         val save = Button(context).apply {
             text = "Gunakan area"
@@ -92,10 +93,6 @@ object AreaSelectionOverlay {
         )
         windowManager.addView(root, params)
 
-        fun cleanup() {
-            runCatching { windowManager.removeView(root) }
-        }
-        cancel.setOnClickListener { cleanup() }
         root.tag = cleanup
     }
 
