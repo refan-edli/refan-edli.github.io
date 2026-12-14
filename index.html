@@ -1387,7 +1387,7 @@ body{
       <div class="settings-group"><strong>Cadangan data</strong><span>Ekspor pengaturan, statistik, tema, dan permainan tersimpan ke berkas JSON.</span><div class="menu-data-actions"><button id="menuExportData" type="button">Ekspor data</button><button id="menuImportTrigger" type="button">Pulihkan data</button><input id="menuImportFile" type="file" accept="application/json,.json" hidden></div><small id="menuBackupStatus" aria-live="polite"></small></div>
       <div class="settings-group"><strong>Pemeriksaan aplikasi</strong><span id="menuDiagnosticsText">Informasi penyimpanan dan perangkat.</span><button id="menuRunDiagnostics" type="button">Periksa sekarang</button></div>
       <div class="settings-group"><strong>Statistik</strong><span>Hapus hanya catatan statistik permainan dan puzzle. Pengaturan serta permainan tersimpan tidak ikut dihapus.</span><button id="menuClearStats" type="button">Hapus statistik</button></div>
-      <div class="settings-group"><strong>Versi aplikasi</strong><span id="appVersionSettings">AI Chess Companion · PWA v239</span></div>
+      <div class="settings-group"><strong>Versi aplikasi</strong><span id="appVersionSettings">AI Chess Companion · PWA v240</span></div>
      </div>
     </details>
    </section>
@@ -1588,6 +1588,7 @@ body{
    <option value="100">Seimbang</option>
    <option value="100">Lebih Teliti</option>
    <option value="100" selected>Checkmate Cepat</option>
+   <option value="review">Analisis Langkah</option>
   </select>
   <button id="analyze">Analisis Posisi</button>
  </div>
@@ -3462,6 +3463,106 @@ async function playComputerTurn(){
 // ANALISIS AI
 // =====================================
 
+
+async function analyzeMoveSequence(){
+ if(modeEl.value!=="analysis"){
+  statusEl.textContent="Buka Mode Analisis untuk meninjau seluruh langkah permainan.";
+  return;
+ }
+ if(engineBusy)return;
+ const playedMoves=game.history({verbose:true});
+ if(!playedMoves.length){
+  statusEl.textContent="Belum ada riwayat langkah untuk dianalisis.";
+  recommendationsEl.textContent="Mainkan beberapa langkah terlebih dahulu. Posisi dari FEN tanpa riwayat langkah tidak dapat ditinjau per langkah.";
+  return;
+ }
+ const originalFen=game.fen();
+ const originalMode=modeEl.value;
+ const movetime=Math.max(100,Number(levelEl.value)||100);
+ const replay=new Chess();
+ const results=[];
+ analyzeBtn.disabled=true;
+ analyzeBtn.textContent="Menganalisis...";
+ recommendationsEl.textContent="Menyiapkan analisis seluruh langkah...";
+ statusEl.textContent="Analisis langkah 0 dari "+playedMoves.length+".";
+ try{
+  await startEngine();
+  if(modeEl.value!==originalMode||game.fen()!==originalFen)return;
+  for(let i=0;i<playedMoves.length;i++){
+   if(modeEl.value!==originalMode||game.fen()!==originalFen)return;
+   const played=playedMoves[i];
+   const positionFen=replay.fen();
+   analysisLines={};
+   engineBusy=true;
+   engine.postMessage("setoption name MultiPV value 1");
+   engine.postMessage("position fen "+positionFen);
+   engine.postMessage("go movetime "+movetime);
+   const bestMove=await new Promise((resolve,reject)=>{
+    analysisResolve=resolve;
+    analysisTimer=setTimeout(()=>{
+     if(engineBusy){
+      analysisTimer=null;
+      analysisResolve=null;
+      discardEngineWorker();
+      reject(new Error("Analisis langkah "+(i+1)+" melewati batas waktu."));
+     }
+    },movetime+12000);
+   });
+   if(modeEl.value!==originalMode||game.fen()!==originalFen)return;
+   if(!bestMove||bestMove==="(none)")throw new Error("Mesin tidak menemukan langkah pada langkah "+(i+1)+".");
+   const best=uciToMove(bestMove);
+   const bestGame=new Chess(positionFen);
+   const bestResult=bestGame.move({from:best.from,to:best.to,promotion:best.promotion||"q"});
+   const playedUci=played.from+played.to+(played.promotion||"");
+   const bestUci=best.from+best.to+(best.promotion||"");
+   const line=analysisLines[1]||null;
+   results.push({
+    number:i+1,
+    san:played.san,
+    color:played.color==="w"?"Putih":"Hitam",
+    from:played.from,
+    to:played.to,
+    bestSan:bestResult?bestResult.san:(best.from+" → "+best.to),
+    score:line?line.score:null,
+    matched:playedUci===bestUci
+   });
+   const applied=replay.move({from:played.from,to:played.to,promotion:played.promotion||"q"});
+   if(!applied)throw new Error("Riwayat langkah tidak valid pada langkah "+(i+1)+".");
+   statusEl.textContent="Menganalisis langkah "+(i+1)+" dari "+playedMoves.length+"...";
+  }
+  if(modeEl.value!==originalMode||game.fen()!==originalFen)return;
+  const matched=results.filter(item=>item.matched).length;
+  const fragment=document.createDocumentFragment();
+  const summary=document.createElement("div");
+  summary.className="recommendation";
+  summary.textContent="Selesai: "+results.length+" langkah ditinjau. "+matched+" langkah sama dengan pilihan utama Stockfish.";
+  fragment.appendChild(summary);
+  results.forEach(item=>{
+   const card=document.createElement("div");
+   card.className="recommendation";
+   const heading=document.createElement("strong");
+   heading.textContent=item.number+". "+item.color+" — "+item.san+" ("+item.from+" → "+item.to+")";
+   const detail=document.createElement("div");
+   detail.className="small";
+   detail.textContent=(item.matched?"Sesuai pilihan utama Stockfish":"Pilihan utama Stockfish: "+item.bestSan)+(item.score?" · "+scoreText(item.score):"");
+   card.append(heading,document.createElement("br"),detail);
+   fragment.appendChild(card);
+  });
+  recommendationsEl.replaceChildren(fragment);
+  statusEl.textContent="Analisis seluruh langkah selesai. Posisi papan permainan tetap seperti semula.";
+ }catch(error){
+  if(modeEl.value===originalMode&&game.fen()===originalFen){
+   statusEl.textContent=error.message||"Analisis langkah gagal.";
+   recommendationsEl.textContent="Analisis langkah gagal. Periksa file Stockfish dan koneksi internet.";
+  }
+ }finally{
+  engineBusy=false;
+  analyzeBtn.disabled=false;
+  analyzeBtn.textContent=levelEl.value==="review"?"Mulai Analisis Langkah":"Analisis Posisi";
+  scheduleComputerTurn();
+ }
+}
+
 async function analyzePosition(){
  if(clockFlagged)return;
  if(game.game_over()){
@@ -3630,7 +3731,13 @@ async function analyzePosition(){
  }
 }
 
-analyzeBtn.addEventListener("click",analyzePosition);
+levelEl.addEventListener("change",()=>{
+ analyzeBtn.textContent=levelEl.value==="review"?"Mulai Analisis Langkah":"Analisis Posisi";
+});
+analyzeBtn.addEventListener("click",()=>{
+ if(levelEl.value==="review")analyzeMoveSequence();
+ else analyzePosition();
+});
 
 
 // =====================================
