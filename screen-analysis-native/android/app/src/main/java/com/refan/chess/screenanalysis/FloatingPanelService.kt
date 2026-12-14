@@ -1,6 +1,10 @@
 package com.refan.chess.screenanalysis
 
 import android.app.Service
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.content.pm.ServiceInfo
 import android.content.Intent
 import android.graphics.Color
 import android.graphics.PixelFormat
@@ -30,8 +34,40 @@ class FloatingPanelService : Service() {
 
     override fun onCreate() {
         super.onCreate()
+        startPanelForeground()
         windowManager = getSystemService(WINDOW_SERVICE) as WindowManager
         showPanel()
+    }
+
+    private fun startPanelForeground() {
+        val channelId = "screen_analysis_overlay"
+        val manager = getSystemService(NotificationManager::class.java)
+        if (Build.VERSION.SDK_INT >= 26) {
+            manager.createNotificationChannel(
+                NotificationChannel(channelId, "Kontrol Analisis Layar", NotificationManager.IMPORTANCE_LOW)
+            )
+        }
+        val notification = if (Build.VERSION.SDK_INT >= 26) {
+            Notification.Builder(this, channelId)
+                .setContentTitle("Kontrol Analisis Layar aktif")
+                .setContentText("Panel analisis melayang sedang berjalan.")
+                .setSmallIcon(android.R.drawable.ic_menu_view)
+                .setOngoing(true)
+                .build()
+        } else {
+            @Suppress("DEPRECATION")
+            Notification.Builder(this)
+                .setContentTitle("Kontrol Analisis Layar aktif")
+                .setContentText("Panel analisis melayang sedang berjalan.")
+                .setSmallIcon(android.R.drawable.ic_menu_view)
+                .setOngoing(true)
+                .build()
+        }
+        if (Build.VERSION.SDK_INT >= 34) {
+            startForeground(4104, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
+        } else {
+            startForeground(4104, notification)
+        }
     }
 
     private fun showPanel() {
@@ -193,6 +229,7 @@ class FloatingPanelService : Service() {
     override fun onDestroy() {
         panel?.let { view -> runCatching { windowManager?.removeView(view) } }
         panel = null
+        stopForeground(STOP_FOREGROUND_REMOVE)
         super.onDestroy()
     }
 }
