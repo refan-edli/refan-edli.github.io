@@ -11,7 +11,10 @@ import android.graphics.PixelFormat
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.os.IBinder
+import java.util.concurrent.Executors
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
@@ -29,6 +32,8 @@ class FloatingPanelService : Service() {
     private var windowManager: WindowManager? = null
     private var panel: View? = null
     private var expanded = true
+    private val mainHandler = Handler(Looper.getMainLooper())
+    private val analysisExecutor = Executors.newSingleThreadExecutor()
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -112,6 +117,17 @@ class FloatingPanelService : Service() {
         }
         body.addView(status)
 
+        val fenOutput = TextView(this).apply {
+            text = "FEN placement: —"
+            textSize = 11f
+            setTextColor(Color.WHITE)
+            setTextIsSelectable(true)
+            setPadding(0, 0, 0, dp(8))
+        }
+        body.addView(fenOutput)
+
+        var blackAtBottom = false
+
         val categoryLabel = TextView(this).apply {
             val category = getSharedPreferences(MainActivity.PREFERENCES_NAME, MODE_PRIVATE)
                 .getString(MainActivity.KEY_ANALYSIS_CATEGORY, "Checkmate Cepat")
@@ -150,7 +166,8 @@ class FloatingPanelService : Service() {
         val sideButton = Button(this).apply {
             text = "White / Black"
             setOnClickListener {
-                sideLabel.text = if (sideLabel.text.toString().endsWith("White")) "Side: Black" else "Side: White"
+                blackAtBottom = !blackAtBottom
+                sideLabel.text = if (blackAtBottom) "Side: Black" else "Side: White"
             }
         }
         side.addView(sideLabel, LinearLayout.LayoutParams(0, dp(44), 1f))
@@ -165,10 +182,43 @@ class FloatingPanelService : Service() {
                 if (boardFrame == null) {
                     status.text = "Frame papan belum tersedia. Pilih area papan dan tunggu layar tertangkap."
                 } else {
-                    val width = boardFrame.width
-                    val height = boardFrame.height
-                    boardFrame.recycle()
-                    status.text = "Area papan berhasil dipotong (\${width}×\${height}). Deteksi bidak dan analisis langkah masih dikerjakan."
+                    val selectedOrientation = blackAtBottom
+                    isEnabled = false
+                    status.text = "Membaca 64 kotak papan..."
+                    fenOutput.text = "FEN placement: membaca..."
+                    analysisExecutor.execute {
+                        var scan: FenRecognizer.Result? = null
+                        var failure: String? = null
+                        try {
+                            scan = FenRecognizer(applicationContext).use {
+                                it.recognize(boardFrame, selectedOrientation)
+                            }
+                        } catch (error: Exception) {
+                            failure = error.message ?: "Pengenalan papan gagal."
+                        } finally {
+                            if (!boardFrame.isRecycled) boardFrame.recycle()
+                        }
+
+                        mainHandler.post {
+                            if (panel == null) return@post
+                            isEnabled = true
+                            if (failure != null) {
+                                status.text = failure
+                                fenOutput.text = "FEN placement: —"
+                            } else {
+                                val result = scan ?: return@post
+                                fenOutput.text = "FEN placement: " + result.placement
+                                status.text = if (result.reliable) {
+                                    "Papan terbaca. Keyakinan rata-rata: " +
+                                        (result.meanConfidence * 100).toInt() +
+                                        "%. Giliran jalan belum dapat diketahui dari gambar."
+                                } else {
+                                    "Posisi belum cukup pasti: " + result.reason +
+                                        " Tidak ada rekomendasi langkah yang dibuat."
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -180,8 +230,16 @@ class FloatingPanelService : Service() {
                 text = label
                 setOnClickListener {
                     status.text = when (label) {
-                        "Flip" -> "Orientasi papan akan dibalik setelah papan terdeteksi."
-                        "Clear" -> "Data papan dibersihkan."
+                        "Flip" -> {
+                            blackAtBottom = !blackAtBottom
+                            sideLabel.text = if (blackAtBottom) "Side: Black" else "Side: White"
+                            if (blackAtBottom) "Orientasi papan: Black di bawah."
+                            else "Orientasi papan: White di bawah."
+                        }
+                        "Clear" -> {
+                            fenOutput.text = "FEN placement: —"
+                            "Hasil pembacaan papan dibersihkan."
+                        }
                         "Area" -> {
                             AreaSelectionOverlay.show(this@FloatingPanelService, windowManager!!) {
                                 status.text = "Area papan tersimpan. Pengenalan bidak belum aktif."
@@ -253,6 +311,7 @@ class FloatingPanelService : Service() {
     override fun onDestroy() {
         panel?.let { view -> runCatching { windowManager?.removeView(view) } }
         panel = null
+        analysisExecutor.shutdownNow()
         stopForeground(STOP_FOREGROUND_REMOVE)
         super.onDestroy()
     }
