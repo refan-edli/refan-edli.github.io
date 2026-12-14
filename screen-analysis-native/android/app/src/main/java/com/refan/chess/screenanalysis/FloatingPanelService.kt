@@ -110,7 +110,7 @@ class FloatingPanelService : Service() {
             tag = "panel_body"
         }
         val status = TextView(this).apply {
-            text = "Menunggu papan catur. Pengenalan posisi belum aktif."
+            text = "Menunggu tangkapan layar dan area papan yang dipilih."
             textSize = 12f
             setTextColor(Color.LTGRAY)
             setPadding(0, dp(4), 0, dp(8))
@@ -127,6 +127,7 @@ class FloatingPanelService : Service() {
         body.addView(fenOutput)
 
         var blackAtBottom = false
+        var blackToMove = false
 
         val categoryLabel = TextView(this).apply {
             val category = getSharedPreferences(MainActivity.PREFERENCES_NAME, MODE_PRIVATE)
@@ -158,7 +159,7 @@ class FloatingPanelService : Service() {
 
         val side = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         val sideLabel = TextView(this).apply {
-            text = "Side: White"
+            text = "To move: White"
             textSize = 13f
             setTextColor(Color.WHITE)
             gravity = Gravity.CENTER_VERTICAL
@@ -166,8 +167,8 @@ class FloatingPanelService : Service() {
         val sideButton = Button(this).apply {
             text = "White / Black"
             setOnClickListener {
-                blackAtBottom = !blackAtBottom
-                sideLabel.text = if (blackAtBottom) "Side: Black" else "Side: White"
+                blackToMove = !blackToMove
+                sideLabel.text = if (blackToMove) "To move: Black" else "To move: White"
             }
         }
         side.addView(sideLabel, LinearLayout.LayoutParams(0, dp(44), 1f))
@@ -183,6 +184,7 @@ class FloatingPanelService : Service() {
                     status.text = "Frame papan belum tersedia. Pilih area papan dan tunggu layar tertangkap."
                 } else {
                     val selectedOrientation = blackAtBottom
+                    val selectedTurn = blackToMove
                     isEnabled = false
                     status.text = "Membaca 64 kotak papan..."
                     fenOutput.text = "FEN placement: membaca..."
@@ -204,14 +206,18 @@ class FloatingPanelService : Service() {
                             isEnabled = true
                             if (failure != null) {
                                 status.text = failure
-                                fenOutput.text = "FEN placement: —"
+                                fenOutput.text = "FEN sementara: —"
                             } else {
                                 val result = scan ?: return@post
-                                fenOutput.text = "FEN placement: " + result.placement
+                                fenOutput.text = if (result.reliable) {
+                                    "FEN sementara: " + FenComposer.compose(result.placement, selectedTurn)
+                                } else {
+                                    "FEN placement (belum pasti): " + result.placement
+                                }
                                 status.text = if (result.reliable) {
                                     "Papan terbaca. Keyakinan rata-rata: " +
                                         (result.meanConfidence * 100).toInt() +
-                                        "%. Giliran jalan belum dapat diketahui dari gambar."
+                                        "%. Giliran dipilih manual. Hak rok dan riwayat langkah tidak terlihat di screenshot."
                                 } else {
                                     "Posisi belum cukup pasti: " + result.reason +
                                         " Tidak ada rekomendasi langkah yang dibuat."
@@ -232,7 +238,6 @@ class FloatingPanelService : Service() {
                     status.text = when (label) {
                         "Flip" -> {
                             blackAtBottom = !blackAtBottom
-                            sideLabel.text = if (blackAtBottom) "Side: Black" else "Side: White"
                             if (blackAtBottom) "Orientasi papan: Black di bawah."
                             else "Orientasi papan: White di bawah."
                         }
@@ -242,7 +247,7 @@ class FloatingPanelService : Service() {
                         }
                         "Area" -> {
                             AreaSelectionOverlay.show(this@FloatingPanelService, windowManager!!) {
-                                status.text = "Area papan tersimpan. Pengenalan bidak belum aktif."
+                                status.text = "Area papan tersimpan. Tekan Analyze now untuk membaca posisi."
                             }
                             "Pilih area papan pada layar, lalu tekan Gunakan area."
                         }
