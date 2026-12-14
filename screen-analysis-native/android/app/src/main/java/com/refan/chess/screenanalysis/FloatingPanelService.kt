@@ -112,6 +112,16 @@ class FloatingPanelService : Service() {
         }
         body.addView(status)
 
+        val categoryLabel = TextView(this).apply {
+            val category = getSharedPreferences(MainActivity.PREFERENCES_NAME, MODE_PRIVATE)
+                .getString(MainActivity.KEY_ANALYSIS_CATEGORY, "Checkmate Cepat")
+            text = "Kategori: $category"
+            textSize = 12f
+            setTextColor(Color.LTGRAY)
+            setPadding(0, 0, 0, dp(6))
+        }
+        body.addView(categoryLabel)
+
         val eloLabel = TextView(this).apply {
             text = "Player level: Elo 2600"
             textSize = 13f
