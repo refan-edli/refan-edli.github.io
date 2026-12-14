@@ -150,9 +150,9 @@ class FloatingPanelService : Service() {
 
     private fun handleEngineLine(line: String) {
         if (line.startsWith("info ")) {
-            val depth = Regex("""\\bdepth (\\d+)""").find(line)?.groupValues?.get(1)
-            val score = Regex("""\\bscore (cp|mate) (-?\\d+)""").find(line)
-            val pv = Regex("""\\bpv (.+)$""").find(line)?.groupValues?.get(1)
+            val depth = Regex("""\bdepth (\d+)""").find(line)?.groupValues?.get(1)
+            val score = Regex("""\bscore (cp|mate) (-?\d+)""").find(line)
+            val pv = Regex("""\bpv (.+)$""").find(line)?.groupValues?.get(1)
             if (depth != null || score != null) {
                 val summary = buildString {
                     append("Stockfish")
