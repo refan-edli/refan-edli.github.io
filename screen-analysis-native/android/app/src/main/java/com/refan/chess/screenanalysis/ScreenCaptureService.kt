@@ -52,6 +52,7 @@ class ScreenCaptureService : Service() {
         projection?.registerCallback(object : MediaProjection.Callback() {
             override fun onStop() {
                 releaseCaptureResources()
+                stopService(Intent(this@ScreenCaptureService, FloatingPanelService::class.java))
                 stopForeground(STOP_FOREGROUND_REMOVE)
                 stopSelf()
             }
@@ -123,6 +124,7 @@ class ScreenCaptureService : Service() {
         val activeProjection = projection
         releaseCaptureResources()
         activeProjection?.stop()
+        stopService(Intent(this, FloatingPanelService::class.java))
         stopForeground(STOP_FOREGROUND_REMOVE)
     }
 
