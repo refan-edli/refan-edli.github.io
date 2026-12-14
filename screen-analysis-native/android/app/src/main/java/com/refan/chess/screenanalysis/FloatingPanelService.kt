@@ -112,13 +112,26 @@ class FloatingPanelService : Service() {
 
     private fun startEngineHost(root: LinearLayout) {
         val assetLoader = WebViewAssetLoader.Builder()
-            .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this))
+            .addPathHandler("/assets/", object : WebViewAssetLoader.PathHandler {
+                override fun handle(path: String): WebResourceResponse? {
+                    val mimeType = when {
+                        path.endsWith(".wasm") -> "application/wasm"
+                        path.endsWith(".js") -> "text/javascript"
+                        path.endsWith(".html") -> "text/html"
+                        else -> return null
+                    }
+                    val stream = runCatching { assets.open(path) }.getOrNull()
+                        ?: return WebResourceResponse(null, null, null)
+                    val encoding = if (mimeType == "application/wasm") null else "UTF-8"
+                    return WebResourceResponse(mimeType, encoding, stream)
+                }
+            })
             .build()
         val webView = WebView(this).apply {
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = false
             settings.allowFileAccess = false
-            settings.allowContentAccess = true
+            settings.allowContentAccess = false
             settings.mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
             setBackgroundColor(Color.TRANSPARENT)
             alpha = 0.01f
