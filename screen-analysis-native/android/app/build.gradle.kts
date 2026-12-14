@@ -27,4 +27,5 @@ android {
 
 dependencies {
     implementation("com.microsoft.onnxruntime:onnxruntime-android:1.23.2")
+    implementation("androidx.webkit:webkit:1.12.1")
 }
