@@ -173,7 +173,12 @@ class FloatingPanelService : Service() {
                     status.text = when (label) {
                         "Flip" -> "Orientasi papan akan dibalik setelah papan terdeteksi."
                         "Clear" -> "Data papan dibersihkan."
-                        "Area" -> "Pemilihan area papan belum tersedia."
+                        "Area" -> {
+                            AreaSelectionOverlay.show(this@FloatingPanelService, windowManager!!) {
+                                status.text = "Area papan tersimpan. Pengenalan bidak belum aktif."
+                            }
+                            "Pilih area papan pada layar, lalu tekan Gunakan area."
+                        }
                         else -> "Kontrol volume komentar belum tersedia."
                     }
                 }
