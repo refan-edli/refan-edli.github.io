@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
+<body>
+<script>
+"use strict";
+let engine = null;
+let started = false;
+window.startEngine = function () {
+  if (started) return;
+  started = true;
+  try {
+    engine = new Worker("./stockfish-19-lite-single.js");
+    engine.onmessage = function (event) {
+      const line = String(event.data);
+      if (window.AndroidBridge) window.AndroidBridge.onEngineMessage(line);
+      if (line === "uciok") engine.postMessage("isready");
+      if (line === "readyok" && window.AndroidBridge) window.AndroidBridge.onEngineReady();
+    };
+    engine.onerror = function (event) {
+      if (window.AndroidBridge) window.AndroidBridge.onEngineError(String(event.message || "Worker engine error"));
+    };
+    engine.postMessage("uci");
+  } catch (error) {
+    if (window.AndroidBridge) window.AndroidBridge.onEngineError(String(error));
+  }
+};
+window.sendUci = function (command) {
+  if (engine) engine.postMessage(String(command));
+};
+window.stopEngine = function () {
+  if (engine) {
+    engine.postMessage("stop");
+    engine.postMessage("quit");
+    engine.terminate();
+    engine = null;
+    started = false;
+  }
+};
+</script>
+</body>
+</html>
