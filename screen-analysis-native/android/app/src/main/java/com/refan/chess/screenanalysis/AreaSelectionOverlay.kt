@@ -72,7 +72,7 @@ object AreaSelectionOverlay {
                     .putInt(KEY_SCREEN_HEIGHT, metrics.heightPixels)
                     .putBoolean(KEY_AREA_SET, true)
                     .apply()
-                remove()
+                cleanup()
                 onSaved()
             }
         }
