@@ -92,8 +92,6 @@ object AreaSelectionOverlay {
             android.graphics.PixelFormat.TRANSLUCENT
         )
         windowManager.addView(root, params)
-
-        root.tag = cleanup
     }
 
     private class SelectionView(context: Context) : View(context) {
