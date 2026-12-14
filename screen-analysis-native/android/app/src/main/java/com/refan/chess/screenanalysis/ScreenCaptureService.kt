@@ -6,15 +6,20 @@ import android.app.NotificationManager
 import android.app.Service
 import android.content.Intent
 import android.content.pm.ServiceInfo
+import android.graphics.Bitmap
+import android.graphics.Rect
 import android.hardware.display.DisplayManager
 import android.hardware.display.VirtualDisplay
+import android.media.Image
 import android.media.ImageReader
 import android.media.projection.MediaProjection
 import android.media.projection.MediaProjectionManager
 import android.os.Build
 import android.os.Handler
+import android.os.HandlerThread
 import android.os.IBinder
 import android.os.Looper
+import android.os.SystemClock
 import android.util.DisplayMetrics
 import android.view.WindowManager
 
@@ -22,6 +27,9 @@ class ScreenCaptureService : Service() {
     private var projection: MediaProjection? = null
     private var virtualDisplay: VirtualDisplay? = null
     private var imageReader: ImageReader? = null
+    private var frameThread: HandlerThread? = null
+    private var frameHandler: Handler? = null
+    private var lastFrameAt = 0L
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -62,14 +70,23 @@ class ScreenCaptureService : Service() {
         @Suppress("DEPRECATION")
         (getSystemService(WINDOW_SERVICE) as WindowManager).defaultDisplay.getRealMetrics(metrics)
 
+        frameThread = HandlerThread("ChessScreenFrames").also { it.start() }
+        frameHandler = Handler(frameThread!!.looper)
+
         imageReader = ImageReader.newInstance(
             metrics.widthPixels, metrics.heightPixels, android.graphics.PixelFormat.RGBA_8888, 2
         ).also { reader ->
-            // Drain frames to prevent the ImageReader queue from filling.
-            // Chessboard recognition will consume frames in a later implementation step.
             reader.setOnImageAvailableListener({ source ->
-                source.acquireLatestImage()?.close()
-            }, Handler(Looper.getMainLooper()))
+                val image = source.acquireLatestImage() ?: return@setOnImageAvailableListener
+                image.use { captured ->
+                    // Limit conversion to 5 frames/second until board recognition is connected.
+                    val now = SystemClock.elapsedRealtime()
+                    if (now - lastFrameAt >= FRAME_INTERVAL_MS) {
+                        lastFrameAt = now
+                        convertAndPublishFrame(captured)
+                    }
+                }
+            }, frameHandler)
         }
 
         virtualDisplay = projection?.createVirtualDisplay(
@@ -83,6 +100,37 @@ class ScreenCaptureService : Service() {
             null
         )
         return START_NOT_STICKY
+    }
+
+    private fun convertAndPublishFrame(image: Image) {
+        val plane = image.planes.firstOrNull() ?: return
+        val pixelStride = plane.pixelStride
+        val rowStride = plane.rowStride
+        if (pixelStride <= 0 || rowStride <= 0) return
+
+        val paddedWidth = rowStride / pixelStride
+        if (paddedWidth < image.width) return
+
+        val paddedBitmap = try {
+            Bitmap.createBitmap(paddedWidth, image.height, Bitmap.Config.ARGB_8888).apply {
+                copyPixelsFromBuffer(plane.buffer)
+            }
+        } catch (_: RuntimeException) {
+            return
+        }
+
+        val frame = try {
+            if (paddedWidth == image.width) paddedBitmap
+            else Bitmap.createBitmap(paddedBitmap, 0, 0, image.width, image.height).also {
+                paddedBitmap.recycle()
+            }
+        } catch (_: RuntimeException) {
+            paddedBitmap.recycle()
+            return
+        }
+
+        // The repository keeps only the newest frame, bounding memory use.
+        ScreenFrameBuffer.publish(frame)
     }
 
     private fun buildNotification(): Notification {
@@ -117,6 +165,10 @@ class ScreenCaptureService : Service() {
         imageReader?.setOnImageAvailableListener(null, null)
         imageReader?.close()
         imageReader = null
+        frameHandler?.removeCallbacksAndMessages(null)
+        frameHandler = null
+        frameThread?.quitSafely()
+        frameThread = null
         projection = null
     }
 
@@ -124,6 +176,7 @@ class ScreenCaptureService : Service() {
         val activeProjection = projection
         releaseCaptureResources()
         activeProjection?.stop()
+        ScreenFrameBuffer.clear()
         stopService(Intent(this, FloatingPanelService::class.java))
         stopForeground(STOP_FOREGROUND_REMOVE)
     }
@@ -139,5 +192,6 @@ class ScreenCaptureService : Service() {
         const val EXTRA_RESULT_CODE = "result_code"
         const val EXTRA_RESULT_DATA = "result_data"
         private const val NOTIFICATION_ID = 4103
+        private const val FRAME_INTERVAL_MS = 200L
     }
 }
